@@ -16,14 +16,16 @@ export function LyricStrip({
       {entry ? (
         <>
           <p className="lyric-quote">{entry.lyric}</p>
-          <p className="lyric-credit">{lyricCredit(entry)}</p>
-          {listen ? (
-            <p className="lyric-listen">
-              <a href={listen} target="_blank" rel="noopener noreferrer">
-                Listen ↗
-              </a>
-            </p>
-          ) : null}
+          <div className="lyric-foot">
+            <p className="lyric-credit">{lyricCredit(entry)}</p>
+            {listen ? (
+              <p className="lyric-listen">
+                <a href={listen} target="_blank" rel="noopener noreferrer">
+                  Listen ↗
+                </a>
+              </p>
+            ) : null}
+          </div>
         </>
       ) : (
         <p className="lyric-empty">

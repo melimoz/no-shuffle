@@ -45,8 +45,10 @@ export default async function HomePage() {
     <div className="page">
       <YearCenterpiece piece={year} />
       <SongFeature song={song} />
-      <PinnedPhoto photo={pinned} />
-      <LyricStrip entry={lyric} />
+      <div className="desk-pair">
+        <PinnedPhoto photo={pinned} />
+        <LyricStrip entry={lyric} />
+      </div>
       <Link className="now-watching" href="/videos">
         <img src={videoThumb(watching.id)} alt="" />
         <div>
