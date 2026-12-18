@@ -11,7 +11,7 @@ import {
   type Song,
   type Verdict,
 } from "./content";
-import { ratingFrom } from "./verdicts";
+import { legacyVerdictProse, ratingFrom } from "./verdicts";
 import { mediaLinks, type Media } from "./embeds";
 import { isoFromDayNumber, pacificDayNumber } from "./format";
 import { listDocs, type StudioRow } from "./studio-store";
@@ -86,7 +86,13 @@ function byId(rows: StudioRow[]) {
 
 function coercePost(body: PostEdit): PostEdit {
   const rating = ratingFrom(String(body.verdict ?? ""), body.skips, body.sideTags);
-  return { ...body, verdict: rating.verdict, skips: body.skips ?? "", sideTags: rating.sideTags };
+  return {
+    ...body,
+    verdict: rating.verdict,
+    skips: body.skips ?? "",
+    sideTags: rating.sideTags,
+    paragraphs: legacyVerdictProse(String(body.verdict ?? ""), body.paragraphs ?? []),
+  };
 }
 
 export function postEdit(post: Post): PostEdit {
@@ -121,7 +127,10 @@ function mediaFrom(url: string, fallback?: Media): Media | undefined {
 
 export function postFromEdit(edit: PostEdit, seed: Post | null, slug: string): Post {
   const blocks: Post["blocks"] = [];
-  const paragraphs = edit.paragraphs.length ? edit.paragraphs : [edit.dek || edit.title];
+  const paragraphs = legacyVerdictProse(
+    edit.verdict,
+    edit.paragraphs.length ? edit.paragraphs : [edit.dek || edit.title],
+  );
   paragraphs.forEach((paragraph, index) => {
     blocks.push({ type: "p", text: paragraph });
     if (index === 0 && edit.quote) blocks.push({ type: "quote", text: edit.quote });

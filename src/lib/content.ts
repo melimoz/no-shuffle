@@ -134,7 +134,7 @@ export const POSTS: Post[] = [
     artist: "Westside Cowboy",
     work: "Can't See",
     tags: ["2026", "No. 2", "Westside Cowboy", "Guitar"],
-    rating: { verdict: "CRANK IT", skips: null },
+    rating: { verdict: "PLAYLISTED", skips: null },
     media: spotifyTrack("Can't See", "1dI95ZNJzyCa3CMOkTjsSx", "2026"),
     blocks: [
       {
@@ -151,7 +151,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "The stamp is CRANK IT. I play it through, and then the next song has to earn the rest of the afternoon.",
+        text: "The stamp is PLAYLISTED. I play it through, and then the next song has to earn the rest of the afternoon.",
       },
     ],
   },
@@ -164,7 +164,7 @@ export const POSTS: Post[] = [
     artist: "Ratboys",
     work: "Light Night Mountains All That",
     tags: ["2026", "No. 6", "Ratboys", "Chicago"],
-    rating: { verdict: "CRANK IT", skips: null, sideTags: ["Headphones"] },
+    rating: { verdict: "PLAYLISTED", skips: null, sideTags: ["Headphones"] },
     media: spotifyTrack("Light Night Mountains All That", "7uuisfl3OQhIIL7uT9jr65", "2026"),
     blocks: [
       {
@@ -181,7 +181,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "The stamp is CRANK IT. Come back when you have six minutes. A gap between errands is not going to be enough.",
+        text: "The stamp is PLAYLISTED. Come back when you have six minutes. A gap between errands is not going to be enough.",
       },
     ],
   },
@@ -246,7 +246,7 @@ export const POSTS: Post[] = [
     artist: "Charli xcx",
     work: "Persona",
     tags: ["2026", "No. 13", "Charli xcx"],
-    rating: { verdict: "CRANK IT", skips: null },
+    rating: { verdict: "PLAYLISTED", skips: null },
     media: spotifyTrack("Persona", "4HQMNDSYtXgZvsCHIsuWTS", "2026"),
     blocks: [
       {
@@ -263,7 +263,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "CRANK IT. The stamp, not a score out of anything. Press play. It will be over before you finish deciding whether you are too cool for it.",
+        text: "PLAYLISTED. The stamp, not a score out of anything. Press play. It will be over before you finish deciding whether you are too cool for it.",
       },
     ],
   },
@@ -358,7 +358,7 @@ export const POSTS: Post[] = [
     artist: "This Is Lorelei",
     work: "The Kid With the Crown",
     tags: ["2026", "No. 22", "This Is Lorelei", "Matador"],
-    rating: { verdict: "CRANK IT", skips: null, sideTags: ["Headphones"] },
+    rating: { verdict: "PLAYLISTED", skips: null, sideTags: ["Headphones"] },
     media: spotifyTrack("The Kid With the Crown", "67mmg6cNrlhAzJVQpP7NYc", "2026"),
     blocks: [
       {
@@ -375,7 +375,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "The stamp is CRANK IT. Nate kept the early take, and you can hear that he didn’t sand it down.",
+        text: "The stamp is PLAYLISTED. Nate kept the early take, and you can hear that he didn’t sand it down.",
       },
     ],
   },

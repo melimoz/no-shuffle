@@ -32,8 +32,12 @@ function httpsUrl(value: unknown, max = 500) {
 }
 
 function paragraphs(value: unknown, maxItems: number, maxLen: number) {
-  if (!Array.isArray(value)) return [];
-  return value.map((item) => text(item, maxLen)).filter(Boolean).slice(0, maxItems);
+  const source = Array.isArray(value)
+    ? value
+    : typeof value === "string"
+      ? value.split(/\n+/)
+      : [];
+  return source.map((item) => text(item, maxLen)).filter(Boolean).slice(0, maxItems);
 }
 
 function tags(value: unknown) {
@@ -89,7 +93,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
     };
   }
   if (kind === "song") {
-    const notes = Array.isArray(body.commentary) ? body.commentary.map((item) => text(item, 800)).slice(0, 2) : [];
+    const notes = paragraphs(body.commentary, 2, 800);
     const spotify = spotifyFrom(body.spotifyUrl);
     return {
       title: text(body.title, 140) || "Untitled",

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { StudioEditor, StudioLogin } from "@/components/StudioEditor";
 import { STUDIO_COOKIE, sessionValid, studioPassword } from "@/lib/studio-auth";
+import { listLyrics } from "@/lib/lyrics";
 import { studioCatalog } from "@/lib/published";
 
 export const dynamic = "force-dynamic";
@@ -27,18 +28,19 @@ export default async function StudioPage() {
       <div className="page studio-locked">
         <p className="kicker">Studio</p>
         <h1 className="page-title">Studio</h1>
-        <p className="lede">This is the desk. Reviews, today’s song, the lists, About, and the pinned photo.</p>
+        <p className="lede">This is the desk. Reviews, today’s song, the lists, About, the pinned photo, and the lyric bank.</p>
         <StudioLogin />
       </div>
     );
   }
   const catalog = await studioCatalog();
   const editor = JSON.parse(JSON.stringify(catalog)) as typeof catalog;
+  const lyrics = await listLyrics();
   return (
     <div className="page">
       <p className="kicker">Studio</p>
       <h1 className="page-title">The desk</h1>
-      <StudioEditor catalog={editor} />
+      <StudioEditor catalog={editor} lyrics={lyrics} />
     </div>
   );
 }

@@ -3,7 +3,7 @@ import type { Rating as RatingValue, Verdict } from "@/lib/content";
 export const VERDICT_CLASS: Record<Verdict, string> = {
   "ON REPEAT": "verdict-top",
   "NO SKIPS": "verdict-album",
-  "CRANK IT": "verdict-crank",
+  PLAYLISTED: "verdict-playlist",
   "WORTH A SPIN": "verdict-spin",
   BACKGROUND: "verdict-bg",
   "SKIP IT": "verdict-skip",

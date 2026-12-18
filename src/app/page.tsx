@@ -10,8 +10,11 @@ import { coverFor } from "@/lib/artwork";
 import { BEST_OF_2026, PLAYLIST_PIECES } from "@/lib/catalog";
 import { VIDEOS, videoThumb } from "@/lib/videos";
 import { CATEGORY_LABEL, YEAR_SO_FAR, type Post } from "@/lib/content";
+import { LyricStrip } from "@/components/LyricStrip";
+import { formatStamp, pacificDayNumber } from "@/lib/format";
+import { lyricForDay } from "@/lib/lyric-types";
+import { listLyrics } from "@/lib/lyrics";
 import { publishedListicles, publishedPinned, publishedPosts, publishedSongOnDay } from "@/lib/published";
-import { formatStamp } from "@/lib/format";
 import { pollViews } from "@/lib/polls";
 import { isVoterId, VOTER_COOKIE } from "@/lib/voter";
 
@@ -31,6 +34,7 @@ export default async function HomePage() {
   const song = await publishedSongOnDay();
   const posts = await publishedPosts();
   const pinned = await publishedPinned();
+  const lyric = lyricForDay(await listLyrics(), pacificDayNumber());
   const listicles = await publishedListicles();
   const year = listicles.find((piece) => piece.slug === BEST_OF_2026.slug) ?? BEST_OF_2026;
   const [lead, ...rest] = posts.slice(0, 3);
@@ -42,6 +46,7 @@ export default async function HomePage() {
       <YearCenterpiece piece={year} />
       <SongFeature song={song} />
       <PinnedPhoto photo={pinned} />
+      <LyricStrip entry={lyric} />
       <Link className="now-watching" href="/videos">
         <img src={videoThumb(watching.id)} alt="" />
         <div>

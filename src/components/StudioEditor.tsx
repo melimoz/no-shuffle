@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { SIDE_TAG_PRESETS, VERDICTS } from "@/lib/verdicts";
+import { useId, useState } from "react";
+import { LyricBank } from "@/components/LyricBank";
+import { Rating } from "@/components/Rating";
+import type { Lyric } from "@/lib/lyric-types";
+import { isVerdict, replaceVerdictInProse, SIDE_TAG_PRESETS, VERDICT_NOTES, VERDICTS, type Verdict } from "@/lib/verdicts";
 
 type Item = {
   id: string;
@@ -77,7 +80,8 @@ export function StudioLogin() {
   );
 }
 
-export function StudioEditor({ catalog }: { catalog: Catalog }) {
+export function StudioEditor({ catalog, lyrics }: { catalog: Catalog; lyrics: Lyric[] }) {
+  const [bank, setBank] = useState(lyrics);
   const [posts, setPosts] = useState(catalog.posts);
   const [songs, setSongs] = useState(catalog.songs);
   const [listicles, setListicles] = useState(catalog.listicles);
@@ -121,6 +125,17 @@ export function StudioEditor({ catalog }: { catalog: Catalog }) {
     replace({ ...current, body: { ...current.body, [field]: value } });
   }
 
+  function proseForSave(value: unknown, limit?: number) {
+    const parts = Array.isArray(value) ? value.map(String) : typeof value === "string" ? splitLines(value) : [];
+    return typeof limit === "number" ? parts.slice(0, limit) : parts;
+  }
+
+  function setVerdict(next: string) {
+    const previous = String(current.body.verdict ?? "WORTH A SPIN");
+    const prose = replaceVerdictInProse(lines(current.body.paragraphs), previous, next);
+    replace({ ...current, body: { ...current.body, verdict: next, paragraphs: prose } });
+  }
+
   async function save() {
     setPending(true);
     setStatus("");
@@ -134,10 +149,13 @@ export function StudioEditor({ catalog }: { catalog: Catalog }) {
       item = { ...item, id: `song:${slug}`, slug, href: "/song-of-the-day" };
     }
     const kind = item.id.includes(":") ? item.id.split(":")[0] : item.id;
+    const payload = { ...item.body };
+    if ("paragraphs" in payload) payload.paragraphs = proseForSave(payload.paragraphs);
+    if ("commentary" in payload) payload.commentary = proseForSave(payload.commentary, 2);
     const response = await fetch("/api/studio/docs", {
       method: "PUT",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id: item.id, kind, slug: item.slug, body: item.body }),
+      body: JSON.stringify({ id: item.id, kind, slug: item.slug, body: payload }),
     });
     setPending(false);
     const body = (await response.json().catch(() => null)) as { error?: string } | null;
@@ -145,7 +163,7 @@ export function StudioEditor({ catalog }: { catalog: Catalog }) {
       setStatus(body?.error ?? "Couldn’t save.");
       return;
     }
-    replace({ ...item, custom: true });
+    replace({ ...item, custom: true, body: payload });
     setStatus("Saved. The live page has it.");
   }
 
@@ -260,6 +278,10 @@ export function StudioEditor({ catalog }: { catalog: Catalog }) {
             ))}
           </div>
         ))}
+        <p className="kicker">Lyrics</p>
+        <button type="button" className={key === "lyrics" ? "is-on" : ""} onClick={() => setKey("lyrics")}>
+          Lyric Bank
+        </button>
         <button type="button" onClick={addPost}>
           Add new Review
         </button>
@@ -270,6 +292,9 @@ export function StudioEditor({ catalog }: { catalog: Catalog }) {
           Sign out
         </button>
       </aside>
+      {key === "lyrics" ? (
+        <LyricBank lyrics={bank} onChange={setBank} />
+      ) : (
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -306,13 +331,17 @@ export function StudioEditor({ catalog }: { catalog: Catalog }) {
               <>
                 <label>
                   Verdict
-                  <select value={String(body.verdict ?? "WORTH A SPIN")} onChange={(event) => update("verdict", event.target.value)}>
+                  <select value={String(body.verdict ?? "WORTH A SPIN")} onChange={(event) => setVerdict(event.target.value)}>
                     {VERDICTS.map((verdict) => (
                       <option key={verdict}>{verdict}</option>
                     ))}
                   </select>
                 </label>
-                <p className="hint">ON REPEAT is the top for a song. NO SKIPS is that tier for an album or EP.</p>
+                <VerdictPreview
+                  verdict={isVerdict(String(body.verdict ?? "")) ? (String(body.verdict) as Verdict) : "WORTH A SPIN"}
+                  skips={String(body.skips ?? "")}
+                  sideTags={Array.isArray(body.sideTags) ? body.sideTags.map(String) : []}
+                />
                 <Field label="Skip count (albums & EPs only)" value={String(body.skips ?? "")} onChange={(value) => update("skips", value)} />
                 <SideTags
                   value={Array.isArray(body.sideTags) ? body.sideTags.map(String) : []}
@@ -328,7 +357,7 @@ export function StudioEditor({ catalog }: { catalog: Catalog }) {
             <Field
               label="Body"
               value={lines(body.paragraphs)}
-              onChange={(value) => update("paragraphs", splitLines(value))}
+              onChange={(value) => update("paragraphs", value)}
               area
             />
           </>
@@ -344,7 +373,7 @@ export function StudioEditor({ catalog }: { catalog: Catalog }) {
             <Field
               label="Note"
               value={lines(body.commentary)}
-              onChange={(value) => update("commentary", splitLines(value).slice(0, 2))}
+              onChange={(value) => update("commentary", value)}
               area
             />
           </>
@@ -357,7 +386,7 @@ export function StudioEditor({ catalog }: { catalog: Catalog }) {
             <Field
               label="Notes"
               value={lines(body.paragraphs)}
-              onChange={(value) => update("paragraphs", splitLines(value))}
+              onChange={(value) => update("paragraphs", value)}
               area
             />
           </>
@@ -369,7 +398,7 @@ export function StudioEditor({ catalog }: { catalog: Catalog }) {
             <Field
               label="About"
               value={lines(body.paragraphs)}
-              onChange={(value) => update("paragraphs", splitLines(value))}
+              onChange={(value) => update("paragraphs", value)}
               area
             />
           </>
@@ -396,6 +425,7 @@ export function StudioEditor({ catalog }: { catalog: Catalog }) {
         </div>
         {status ? <p className="studio-status">{status}</p> : null}
       </form>
+      )}
     </div>
   );
 }
@@ -410,7 +440,7 @@ function SideTags({ value, onChange }: { value: string[]; onChange: (tags: strin
 
   function toggle(tag: string) {
     const on = value.some((item) => sameTag(item, tag));
-    onChange(on ? value.filter((item) => !sameTag(item, tag)) : [...value, tag].slice(0, 6));
+    onChange(on ? value.filter((item) => !sameTag(item, tag)) : [...value, tag].slice(0, 7));
   }
 
   function addCustom() {
@@ -419,7 +449,7 @@ function SideTags({ value, onChange }: { value: string[]; onChange: (tags: strin
       setCustom("");
       return;
     }
-    onChange([...value, next].slice(0, 6));
+    onChange([...value, next].slice(0, 7));
     setCustom("");
   }
 
@@ -473,6 +503,15 @@ function SideTags({ value, onChange }: { value: string[]; onChange: (tags: strin
   );
 }
 
+function VerdictPreview({ verdict, skips, sideTags }: { verdict: Verdict; skips: string; sideTags: string[] }) {
+  return (
+    <div className="verdict-preview" aria-live="polite">
+      <Rating rating={{ verdict, skips: skips.trim() || null, sideTags }} />
+      <p className="hint">{VERDICT_NOTES[verdict]}</p>
+    </div>
+  );
+}
+
 function Field({
   label,
   value,
@@ -484,10 +523,15 @@ function Field({
   onChange: (value: string) => void;
   area?: boolean;
 }) {
+  const id = useId();
   return (
-    <label>
-      {label}
-      {area ? <textarea value={value} onChange={(event) => onChange(event.target.value)} rows={label === "Body" || label === "About" ? 10 : 3} /> : <input value={value} onChange={(event) => onChange(event.target.value)} />}
-    </label>
+    <div className="studio-field">
+      <label htmlFor={id}>{label}</label>
+      {area ? (
+        <textarea id={id} value={value} onChange={(event) => onChange(event.target.value)} rows={label === "Body" || label === "About" ? 10 : 3} />
+      ) : (
+        <input id={id} value={value} onChange={(event) => onChange(event.target.value)} />
+      )}
+    </div>
   );
 }
