@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { coverFromUri } from "@/lib/artwork";
 import type { CatalogPiece } from "@/lib/catalog";
 import { formatStamp } from "@/lib/format";
 import { RankedTracks } from "./RankedTracks";
+import { Sleeve } from "./Sleeve";
 import { SpotifyEmbed } from "./SpotifyEmbed";
 
 export function CatalogArticle({
@@ -41,6 +43,7 @@ export function CatalogArticle({
           <p className="rating-num">{piece.trackCount}</p>
           <p className="rating-caption">{caption}</p>
           <p className="year-mark">{piece.stamp}</p>
+          <Sleeve src={coverFromUri(first.uri)} alt={`${first.artist} — ${first.title}`} />
           <p className="kicker">Number one</p>
           <p>
             <a href={first.href} target="_blank" rel="noopener noreferrer">

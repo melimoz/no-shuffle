@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { coverFromUri } from "@/lib/artwork";
 import { LISTICLES, type CatalogPiece } from "@/lib/catalog";
 import { RankedTracks } from "./RankedTracks";
+import { Sleeve } from "./Sleeve";
 import { SpotifyEmbed } from "./SpotifyEmbed";
 
 export function YearCenterpiece({ piece }: { piece: CatalogPiece }) {
   const others = LISTICLES.filter((item) => item.slug !== piece.slug);
+  const first = piece.tracks[0];
 
   return (
     <section className="feature-year" data-playlist-id={piece.id} aria-labelledby="best-2026-title">
@@ -12,6 +15,7 @@ export function YearCenterpiece({ piece }: { piece: CatalogPiece }) {
         <div className="centerpiece-grid">
           <div>
             <p className="sticker">Listicle · {piece.trackCount} songs</p>
+            <Sleeve src={coverFromUri(first.uri)} alt={`${first.artist} — ${first.title}`} />
             <h2 id="best-2026-title">{piece.title}</h2>
             <p className="lede">{piece.dek}</p>
             <p className="byline">{piece.subtitle}</p>

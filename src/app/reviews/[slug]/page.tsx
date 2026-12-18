@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Player } from "@/components/Player";
 import { Rating } from "@/components/Rating";
+import { LiveFrame, Sleeve } from "@/components/Sleeve";
+import { PHOTOS, coverFor } from "@/lib/artwork";
 import { AUTHOR } from "@/lib/author";
 import { CATEGORY_LABEL, POSTS, getPost, neighbors, readingMinutes } from "@/lib/content";
 import { mediaLinks } from "@/lib/embeds";
@@ -29,6 +31,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
   if (!post) notFound();
   const { newer, older } = neighbors(slug);
   const media = post.media ? mediaLinks(post.media) : null;
+  const cover = coverFor(post.media?.spotifyId);
 
   return (
     <article className="page">
@@ -36,13 +39,19 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
         <Link href="/reviews">Reviews</Link> · {AUTHOR} · {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)} ·{" "}
         {readingMinutes(post)} min
       </p>
+      {post.category === "essays" ? <LiveFrame photo={PHOTOS.essay} /> : null}
       <div className="article-grid">
         <div>
-          <h1 className="page-title">{post.title}</h1>
-          <p className="lede">{post.dek}</p>
-          <p className="byline">
-            {post.artist} — {post.work}
-          </p>
+          <div className={cover ? "article-top" : undefined}>
+            {cover ? <Sleeve src={cover} alt={`${post.artist} — ${post.work}`} /> : null}
+            <div>
+              <h1 className="page-title">{post.title}</h1>
+              <p className="lede">{post.dek}</p>
+              <p className="byline">
+                {post.artist} — {post.work}
+              </p>
+            </div>
+          </div>
           {media ? <Player title={media.title} kind={media.kind} spotify={media.spotify} apple={media.apple} eager /> : null}
           <div className="prose">
             {post.blocks.map((block) =>

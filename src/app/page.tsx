@@ -2,8 +2,10 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { PollBoard } from "@/components/PollBoard";
 import { Rating } from "@/components/Rating";
+import { LiveFrame, Sleeve } from "@/components/Sleeve";
 import { SongFeature } from "@/components/SongFeature";
 import { YearCenterpiece } from "@/components/YearCenterpiece";
+import { PHOTOS, coverFor } from "@/lib/artwork";
 import { BEST_OF_2026, PLAYLIST_PIECES } from "@/lib/catalog";
 import { VIDEOS, videoThumb } from "@/lib/videos";
 import { CATEGORY_LABEL, POSTS, YEAR_SO_FAR, songOnDay } from "@/lib/content";
@@ -26,6 +28,7 @@ export default async function HomePage() {
     <div className="page">
       <YearCenterpiece piece={BEST_OF_2026} />
       <SongFeature song={song} />
+      <LiveFrame photo={PHOTOS.home} />
       <Link className="now-watching" href="/videos">
         <img src={videoThumb(watching.id)} alt="" />
         <div>
@@ -47,6 +50,7 @@ export default async function HomePage() {
       <div className="mosaic">
         {latest.map((post, index) => (
           <article key={post.slug} className={index === 0 ? "card lead" : "card"}>
+            {post.media ? <Sleeve src={coverFor(post.media.spotifyId)} alt={`${post.artist} — ${post.work}`} /> : null}
             <p className="kicker">
               {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)}
             </p>
@@ -74,6 +78,7 @@ export default async function HomePage() {
         {YEAR_SO_FAR.map((item, index) => (
           <li key={item.title}>
             <Link href={item.href}>
+              <Sleeve kind="row" src={coverFor(POSTS.find((post) => post.slug === item.href.split("/").pop())?.media?.spotifyId)} alt="" />
               <em>0{index + 1}</em>
               <strong>{item.title}</strong>
               <span>{item.artist}</span>

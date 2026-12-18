@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CATEGORIES, CATEGORY_LABEL, type Category, type FeedEntry } from "@/lib/content";
 import { formatStamp } from "@/lib/format";
 import { Rating } from "./Rating";
+import { Sleeve } from "./Sleeve";
 
 export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
   const [filter, setFilter] = useState<"all" | Category>("all");
@@ -35,6 +36,7 @@ export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
             const href = post.href ?? `/reviews/${post.slug}`;
             return (
               <article key={post.slug} className="card">
+                {post.cover ? <Sleeve src={post.cover} alt={`${post.artist} — ${post.work}`} /> : null}
                 <p className="kicker">
                   {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)}
                 </p>

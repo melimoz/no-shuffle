@@ -1,7 +1,9 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import { coverFromUri } from "@/lib/artwork";
 import type { CatalogTrack } from "@/lib/tracks";
+import { Sleeve } from "./Sleeve";
 
 function matches(track: CatalogTrack, query: string) {
   if (!query) return true;
@@ -11,9 +13,11 @@ function matches(track: CatalogTrack, query: string) {
 }
 
 function Row({ track }: { track: CatalogTrack }) {
+  const cover = coverFromUri(track.uri);
   return (
     <li>
       <a
+        className={cover ? "has-cover" : undefined}
         href={track.href}
         data-uri={track.uri}
         data-rank={track.rank}
@@ -21,6 +25,7 @@ function Row({ track }: { track: CatalogTrack }) {
         rel="noopener noreferrer"
       >
         <span>{String(track.rank).padStart(2, "0")}</span>
+        {cover ? <Sleeve kind="row" src={cover} alt="" /> : null}
         <span>
           <strong>{track.title}</strong>
           <em>{track.artist}</em>

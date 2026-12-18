@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Player } from "./Player";
+import { Sleeve } from "./Sleeve";
 import { formatStamp } from "@/lib/format";
 import type { PresentedSong } from "@/lib/content";
 
@@ -19,6 +20,7 @@ export function ArchiveList({ songs }: { songs: PresentedSong[] }) {
               aria-expanded={expanded}
               onClick={() => setOpen(expanded ? "" : song.iso)}
             >
+              <Sleeve kind="row" src={song.cover} alt="" />
               <span className="archive-date">{formatStamp(song.iso)}</span>
               <span>
                 <strong>

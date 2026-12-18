@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LiveFrame } from "@/components/Sleeve";
+import { PHOTOS } from "@/lib/artwork";
 import { AUTHOR } from "@/lib/author";
 
 const STICKERS = [
@@ -151,6 +153,7 @@ export default function AboutPage() {
           </p>
         </div>
         <aside>
+          <LiveFrame photo={PHOTOS.about} />
           <div className="scrap">
             <p className="kicker">Sticker sheet</p>
             <ul className="stickers">

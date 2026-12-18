@@ -1176,3 +1176,72 @@ h1, h2, h3 { font-family: var(--black); letter-spacing: -0.03em; line-height: 0.
 @media (max-width: 640px) {
   .now-watching, .video-grid { grid-template-columns: 1fr; }
 }
+
+.sleeve {
+  margin: 0 0 0.75rem;
+  padding: 0.35rem;
+  background: #f7f1e4;
+  border: 1px solid rgba(28, 27, 24, 0.55);
+  box-shadow: 0 1px 0 rgba(28, 27, 24, 0.05), 2px 3px 0 rgba(42, 38, 34, 0.14);
+}
+.sleeve img { display: block; width: 100%; }
+.sleeve.is-cover img,
+.sleeve.is-row img {
+  aspect-ratio: 1;
+  object-fit: cover;
+  filter: sepia(0.12) contrast(0.98);
+}
+.sleeve.is-photo img { height: auto; filter: sepia(0.05) contrast(0.98); }
+.sleeve figcaption {
+  margin: 0.4rem 0.1rem 0.05rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+.sleeve figcaption a { color: var(--blue-deep); }
+.sleeve.is-fallback {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 0.8rem;
+}
+.sleeve.is-fallback span {
+  font-family: var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: clamp(1.1rem, 2vw, 1.6rem);
+  line-height: 0.95;
+}
+.sleeve.is-row { width: 48px; margin: 0; padding: 2px; }
+.sleeve.is-row.is-fallback { width: 48px; padding: 0.15rem; }
+.sleeve.is-row.is-fallback span { font-size: 0.55rem; }
+.hero-copy > .sleeve,
+.centerpiece .sleeve,
+.listicle-lead > .sleeve,
+.article-top .sleeve { max-width: 220px; }
+.article-top {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: end;
+  margin-bottom: 0.8rem;
+}
+.article-top .sleeve { margin-bottom: 0; }
+.centerpiece .sleeve { background: #f4ecdc; }
+.about-grid .sleeve.is-photo { margin-bottom: 0.85rem; }
+.tally .sleeve.is-row { margin-bottom: 0.45rem; }
+.archive-item button { grid-template-columns: 3.4rem 8.5rem minmax(0, 1fr) auto; }
+.rank-hero a.has-cover { grid-template-columns: auto 92px minmax(0, 1fr); }
+.rank-ten a.has-cover,
+.rank-rest a.has-cover { grid-template-columns: 2.2rem 48px minmax(0, 1fr); }
+.rank-hero .sleeve.is-row,
+.rank-ten .sleeve.is-row,
+.rank-rest .sleeve.is-row { width: 100%; }
+@media (max-width: 860px) {
+  .archive-item button { grid-template-columns: 3.4rem minmax(0, 1fr) auto; }
+  .archive-date { grid-column: 1 / -1; }
+  .article-top { grid-template-columns: 1fr; }
+  .article-top .sleeve { max-width: 200px; }
+}

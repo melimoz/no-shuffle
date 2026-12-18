@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LISTICLES } from "@/lib/catalog";
+import { coverFromUri } from "@/lib/artwork";
+import { Sleeve } from "@/components/Sleeve";
 import { SpotifyEmbed } from "@/components/SpotifyEmbed";
 
 export const metadata: Metadata = {
@@ -20,6 +22,7 @@ export default function ListiclesPage() {
         Year lists, counted all the way down. The order is mine. The players are the Spotify playlists.
       </p>
       <article className="card lead listicle-lead">
+        <Sleeve src={coverFromUri(first.uri)} alt={`${first.artist} — ${first.title}`} />
         <p className="kicker">
           {lead.trackCount} tracks · No. 1 {first.artist}
         </p>
@@ -39,6 +42,7 @@ export default function ListiclesPage() {
       <div className="card-grid gap-top">
         {rest.map((piece) => (
           <article key={piece.slug} className="card">
+            <Sleeve src={coverFromUri(piece.tracks[0].uri)} alt={`${piece.tracks[0].artist} — ${piece.tracks[0].title}`} />
             <p className="kicker">
               {piece.trackCount} tracks · No. 1 {piece.tracks[0].artist}
             </p>

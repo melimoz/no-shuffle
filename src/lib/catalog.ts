@@ -1,4 +1,5 @@
 import raw from "@/data/melissa-playlists.json";
+import { coverFromUri } from "./artwork";
 import { AUTHOR } from "./author";
 import type { FeedEntry } from "./content";
 import { trackHref, type CatalogTrack } from "./tracks";
@@ -234,6 +235,7 @@ export const LISTICLE_FEED: FeedEntry[] = LISTICLES.map((piece) => ({
   artist: piece.tracks[0].artist,
   work: piece.tracks[0].title,
   rating: { verdict: "ON REPEAT", skips: null },
+  cover: coverFromUri(piece.tracks[0].uri),
 }));
 
 export function getListicle(slug: string) {

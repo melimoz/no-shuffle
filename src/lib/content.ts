@@ -1,4 +1,5 @@
 import raw from "@/data/melissa-playlists.json";
+import { coverFor } from "./artwork";
 import { AUTHOR } from "./author";
 import { isoFromDayNumber, utcDayNumber } from "./format";
 import { mediaLinks, type Media, type ServiceLink } from "./embeds";
@@ -37,6 +38,7 @@ export type FeedEntry = {
   artist: string;
   work: string;
   rating: Rating;
+  cover?: string | null;
 };
 
 export type Song = {
@@ -618,6 +620,7 @@ export type PresentedSong = Song & {
   iso: string;
   spotify: ServiceLink;
   apple: ServiceLink | null;
+  cover: string | null;
 };
 
 export function songOnDay(day = utcDayNumber()) {
@@ -629,6 +632,7 @@ export function songOnDay(day = utcDayNumber()) {
     iso: isoFromDayNumber(day),
     spotify: links.spotify,
     apple: links.apple,
+    cover: coverFor(song.spotifyId),
   };
   return presented;
 }
