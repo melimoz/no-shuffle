@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { coverFromUri } from "@/lib/artwork";
 import { LISTICLES, type CatalogPiece } from "@/lib/catalog";
+import { Player } from "./Player";
 import { RankedTracks } from "./RankedTracks";
 import { Sleeve } from "./Sleeve";
 import { SpotifyEmbed } from "./SpotifyEmbed";
@@ -38,7 +39,18 @@ export function YearCenterpiece({ piece, heading }: { piece: CatalogPiece; headi
               ))}
             </p>
           </div>
-          <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager height={152} />
+          {piece.apple ? (
+            <Player
+              title={piece.title}
+              kind="playlist"
+              spotify={{ embed: piece.embedUrl, open: piece.url, credit: "Spotify" }}
+              apple={piece.apple}
+              height={175}
+              eager
+            />
+          ) : (
+            <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager height={152} />
+          )}
         </div>
       </div>
       <div className="rank-sheet">

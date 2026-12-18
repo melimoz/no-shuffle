@@ -67,6 +67,8 @@ export type Song = {
   commentary: [string, string];
   spotifyId: string;
   kind?: "track" | "album";
+  appleUrl?: string;
+  bandcampUrl?: string;
   youtubeId?: string;
   cover?: string;
 };
@@ -754,14 +756,16 @@ export type PresentedSong = Omit<Song, "cover"> & {
   iso: string;
   spotify: ServiceLink;
   apple: ServiceLink | null;
+  bandcamp: string | null;
   cover: string | null;
 };
 
 function looseMedia(song: Song): Media {
-  if (song.kind === "album") return { kind: "album", title: song.title, spotifyId: song.spotifyId };
+  const extra = { appleUrl: song.appleUrl, bandcampUrl: song.bandcampUrl };
+  if (song.kind === "album") return { kind: "album", title: song.title, spotifyId: song.spotifyId, ...extra };
   const ids = song.year === "2026" ? IDS_2026 : IDS_2025;
-  if (!ids.has(song.spotifyId)) return { kind: "track", title: song.title, spotifyId: song.spotifyId };
-  return spotifyTrack(song.title, song.spotifyId, song.year);
+  if (!ids.has(song.spotifyId)) return { kind: "track", title: song.title, spotifyId: song.spotifyId, ...extra };
+  return { ...spotifyTrack(song.title, song.spotifyId, song.year), ...extra };
 }
 
 export function presentSong(song: Song, day: number): PresentedSong {
@@ -772,6 +776,7 @@ export function presentSong(song: Song, day: number): PresentedSong {
     iso: isoFromDayNumber(day),
     spotify: links.spotify,
     apple: links.apple,
+    bandcamp: links.bandcamp,
     cover: song.cover || coverFor(song.spotifyId),
   };
 }

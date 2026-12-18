@@ -1,11 +1,12 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { BackupDesk } from "@/components/BackupDesk";
 import { CommentModeration } from "@/components/CommentModeration";
 import { FavoritesDesk } from "@/components/FavoritesDesk";
 import { LyricBank } from "@/components/LyricBank";
 import { Rating } from "@/components/Rating";
+import { RichText } from "@/components/RichText";
 import { SubmissionDesk } from "@/components/SubmissionDesk";
 import { SiteCopyFields } from "@/components/SiteCopyFields";
 import { SubscriberList } from "@/components/SubscriberList";
@@ -138,22 +139,51 @@ export function StudioEditor({
   const [key, setKey] = useState("pinned");
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [query, setQuery] = useState("");
+  const [draftSlug, setDraftSlug] = useState("");
+  const [slugTouched, setSlugTouched] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    "Site & Homepage": true,
+  });
   const [confirmDeleteId, setConfirmDeleteId] = useState("");
 
-  function selectKey(next: string) {
+  function groupForKey(itemKey: string) {
+    if (itemKey === "settings" || itemKey === "lead" || itemKey === "pinned" || itemKey === "favorites" || itemKey === "about") {
+      return "Site & Homepage";
+    }
+    if (itemKey === "draft-post" || itemKey.startsWith("post:")) return "Articles";
+    if (itemKey === "draft-song" || itemKey.startsWith("song:")) return "Songs of the Day";
+    if (itemKey === "draft-playlist" || itemKey.startsWith("playlist:")) return "Playlists";
+    if (itemKey.startsWith("listicle:")) return "Best Of";
+    return "Readers & Tools";
+  }
+
+  function selectKey(next: string, options?: { force?: boolean }) {
+    if (next !== key && dirty && !options?.force) {
+      const ok = window.confirm("You have unsaved changes. Leave without saving?");
+      if (!ok) return;
+    }
     setKey(next);
+    setDirty(false);
     setConfirmDeleteId("");
     setStatus("");
+    setDraftSlug("");
+    setSlugTouched(false);
+    const group = groupForKey(next);
+    setOpenGroups((prev) => ({ ...prev, [group]: true }));
+  }
+
+  function toggleGroup(label: string) {
+    setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
   }
 
   const groups = [
-    { label: "Site", items: [settings] },
-    { label: "Homepage", items: [lead, pinned, favorites] },
-    { label: "Reviews", items: posts },
-    { label: "Song of the Day", items: songs },
-    { label: "Listicles", items: listicles },
+    { label: "Site & Homepage", items: [lead, pinned, favorites, settings, about] },
+    { label: "Articles", items: posts },
+    { label: "Songs of the Day", items: songs },
     { label: "Playlists", items: playlists },
-    { label: "About", items: [about] },
+    { label: "Best Of", items: listicles },
   ];
   const current =
     settings.id === key
@@ -170,7 +200,7 @@ export function StudioEditor({
           playlists.find((item) => item.id === key) ??
           pinned;
 
-  function replace(next: Item) {
+  function replace(next: Item, markDirty = false) {
     if (next.id === "settings" || current.id === "settings") setSettings(next);
     else if (next.id === "lead" || current.id === "lead") setLead(next);
     else if (next.id === "pinned" || current.id === "pinned") setPinned(next.id ? next : { ...pinned, ...next });
@@ -185,10 +215,20 @@ export function StudioEditor({
       setListicles((items) => items.map((item) => (item.id === current.id ? next : item)));
     }
     if (next.id && next.id !== key) setKey(next.id);
+    if (markDirty) setDirty(true);
   }
 
   function update(field: string, value: string | string[]) {
-    replace({ ...current, body: { ...current.body, [field]: value } });
+    replace({ ...current, body: { ...current.body, [field]: value } }, true);
+    if (!slugTouched && typeof value === "string") {
+      if (current.id === "draft-post" && (field === "work" || field === "title")) {
+        const nextWork = field === "work" ? value : String(current.body.work ?? "");
+        const nextTitle = field === "title" ? value : String(current.body.title ?? "");
+        setDraftSlug(slugify(nextWork || nextTitle));
+      } else if (current.id === "draft-playlist" && field === "title") {
+        setDraftSlug(slugify(value));
+      }
+    }
   }
 
   function proseForSave(value: unknown, limit?: number) {
@@ -203,7 +243,7 @@ export function StudioEditor({
   function setVerdict(next: string) {
     const previous = String(current.body.verdict ?? "WORTH A SPIN");
     const prose = replaceVerdictInProse(lines(current.body.paragraphs), previous, next);
-    replace({ ...current, body: { ...current.body, verdict: next, paragraphs: prose } });
+    replace({ ...current, body: { ...current.body, verdict: next, paragraphs: prose } }, true);
   }
 
   function uniqueSlug(raw: string, fallback: string, existing: Set<string>) {
@@ -222,7 +262,8 @@ export function StudioEditor({
     let item = current;
     if (item.id.startsWith("draft-post")) {
       const taken = new Set([...posts.map((post) => post.slug), ...trash.filter((t) => t.kind === "post").map((t) => t.slug)]);
-      const slug = uniqueSlug(String(item.body.title || ""), "new-review", taken);
+      const preferred = draftSlug.trim() || String(item.body.work || item.body.title || "");
+      const slug = uniqueSlug(preferred, "new-review", taken);
       item = { ...item, id: `post:${slug}`, slug, href: `/reviews/${slug}` };
     }
     if (item.id.startsWith("draft-song")) {
@@ -235,7 +276,8 @@ export function StudioEditor({
         ...playlists.map((piece) => piece.slug),
         ...trash.filter((t) => t.kind === "playlist").map((t) => t.slug),
       ]);
-      const slug = uniqueSlug(String(item.body.title || ""), "new-playlist", taken);
+      const preferred = draftSlug.trim() || String(item.body.title || "");
+      const slug = uniqueSlug(preferred, "new-playlist", taken);
       item = { ...item, id: `playlist:${slug}`, slug, href: `/playlists/${slug}` };
     }
     const kind = item.id.includes(":") ? item.id.split(":")[0] : item.id;
@@ -253,14 +295,52 @@ export function StudioEditor({
       setStatus(body?.error ?? "Couldn’t save.");
       return;
     }
-    const nextBody =
-      (kind === "song" || kind === "post" || kind === "playlist") && body?.body && typeof body.body.cover === "string"
-        ? { ...payload, cover: body.body.cover }
-        : payload;
+    const nextBody: Record<string, unknown> = { ...payload };
+    if ((kind === "song" || kind === "post" || kind === "playlist") && body?.body && typeof body.body.cover === "string") {
+      nextBody.cover = body.body.cover;
+    }
+    if ((kind === "song" || kind === "post" || kind === "playlist" || kind === "listicle") && body?.body && typeof body.body.appleUrl === "string") {
+      nextBody.appleUrl = body.body.appleUrl;
+    }
+    if ((kind === "song" || kind === "post") && body?.body && typeof body.body.bandcampUrl === "string") {
+      nextBody.bandcampUrl = body.body.bandcampUrl;
+    }
+    if ((kind === "post" || kind === "playlist") && body?.body && (body.body.status === "draft" || body.body.status === "published")) {
+      nextBody.status = body.body.status;
+    }
     replace({ ...item, custom: true, body: nextBody });
+    setDirty(false);
+    setDraftSlug("");
+    setSlugTouched(false);
     setConfirmDeleteId("");
-    setStatus("Saved. The live page has it.");
+    setStatus(nextBody.status === "draft" ? "Saved as draft. Hidden from the live site." : "Saved. The live page has it.");
   }
+
+  const isFormView = !["trash", "favorites", "videos", "lyrics", "subscribers", "comments", "submissions"].includes(key);
+  const saveRef = useRef(save);
+  saveRef.current = save;
+
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [dirty]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+        if (!isFormView || pending) return;
+        event.preventDefault();
+        void saveRef.current();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isFormView, pending]);
 
   async function revert() {
     if (!current.seeded || current.id.startsWith("draft")) return;
@@ -276,6 +356,7 @@ export function StudioEditor({
       setStatus("Couldn’t revert.");
       return;
     }
+    setDirty(false);
     window.location.href = "/studio";
   }
 
@@ -283,19 +364,19 @@ export function StudioEditor({
     if (current.id === "draft-post") {
       const next = posts.filter((item) => item.id !== "draft-post");
       setPosts(next);
-      selectKey(next[0]?.id ?? "pinned");
+      selectKey(next[0]?.id ?? "pinned", { force: true });
       return;
     }
     if (current.id === "draft-song") {
       const next = songs.filter((item) => item.id !== "draft-song");
       setSongs(next);
-      selectKey(next[0]?.id ?? "pinned");
+      selectKey(next[0]?.id ?? "pinned", { force: true });
       return;
     }
     if (current.id === "draft-playlist") {
       const next = playlists.filter((item) => item.id !== "draft-playlist");
       setPlaylists(next);
-      selectKey(next[0]?.id ?? "pinned");
+      selectKey(next[0]?.id ?? "pinned", { force: true });
     }
   }
 
@@ -320,6 +401,7 @@ export function StudioEditor({
       return;
     }
     setConfirmDeleteId("");
+    setDirty(false);
     if (body?.restorable) {
       const title =
         itemKind === "song"
@@ -364,11 +446,13 @@ export function StudioEditor({
   }
 
   async function signOut() {
+    if (dirty && !window.confirm("You have unsaved changes. Sign out anyway?")) return;
     await fetch("/api/studio/logout", { method: "POST" });
     window.location.href = "/studio";
   }
 
   function addPost() {
+    if (dirty && !window.confirm("You have unsaved changes. Start a new review anyway?")) return;
     const draft: Item = {
       id: "draft-post",
       slug: "",
@@ -390,6 +474,9 @@ export function StudioEditor({
         category: "review",
         format: "song",
         spotifyUrl: "",
+        appleUrl: "",
+        bandcampUrl: "",
+        status: "published",
         cover: "",
         venue: "",
         city: "",
@@ -399,10 +486,11 @@ export function StudioEditor({
       },
     };
     setPosts((items) => [draft, ...items.filter((item) => item.id !== "draft-post")]);
-    setKey("draft-post");
+    selectKey("draft-post", { force: true });
   }
 
   function addSong() {
+    if (dirty && !window.confirm("You have unsaved changes. Start a new song anyway?")) return;
     const draft: Item = {
       id: "draft-song",
       slug: "",
@@ -417,16 +505,19 @@ export function StudioEditor({
         tags: "",
         commentary: "",
         spotifyUrl: "",
+        appleUrl: "",
+        bandcampUrl: "",
         cover: "",
         youtubeUrl: "",
         pinDate: new Date().toISOString().slice(0, 10),
       },
     };
     setSongs((items) => [...items.filter((item) => item.id !== "draft-song"), draft]);
-    selectKey("draft-song");
+    selectKey("draft-song", { force: true });
   }
 
   function addPlaylist() {
+    if (dirty && !window.confirm("You have unsaved changes. Start a new playlist anyway?")) return;
     const draft: Item = {
       id: "draft-playlist",
       slug: "",
@@ -441,13 +532,15 @@ export function StudioEditor({
         subtitle: "Melissa Shain",
         trackCount: "",
         spotifyUrl: "",
+        appleUrl: "",
+        status: "published",
         cover: "",
         pull: "",
         paragraphs: "",
       },
     };
     setPlaylists((items) => [draft, ...items.filter((item) => item.id !== "draft-playlist")]);
-    selectKey("draft-playlist");
+    selectKey("draft-playlist", { force: true });
   }
 
   const body = current.body;
@@ -461,59 +554,164 @@ export function StudioEditor({
           ? current.id.split(":")[0]
           : current.id;
 
+  const filterTerm = query.trim().toLowerCase();
+  const pendingMixes = mixes.filter((mix) => mix.status === "pending").length;
+  const deskLinks = [
+    { id: "videos", label: "Videos", badge: catalog.videos.custom ? "edited" : "" },
+    { id: "lyrics", label: "Lyric Bank", badge: bank.length ? String(bank.length) : "" },
+    { id: "comments", label: "Comments", badge: comments.length ? String(comments.length) : "" },
+    {
+      id: "submissions",
+      label: "Submissions",
+      badge: pendingMixes > 0 ? `${pendingMixes} pending` : nominations.length ? String(nominations.length) : "",
+    },
+    { id: "subscribers", label: "Subscribers", badge: subscribers.length ? String(subscribers.length) : "" },
+  ];
+  const filteredDesks = filterTerm
+    ? deskLinks.filter((desk) => desk.label.toLowerCase().includes(filterTerm))
+    : deskLinks;
+
+  const activeWordText =
+    kind === "song"
+      ? lines(body.commentary)
+      : kind === "post" || kind === "playlist" || kind === "listicle" || kind === "about"
+        ? lines(body.paragraphs)
+        : "";
+  const wordCount = activeWordText.trim() ? activeWordText.trim().split(/\s+/).length : 0;
+  const isSavedDraft = (kind === "post" || kind === "playlist") && body.status === "draft";
+
   return (
     <div className="studio">
-      <aside>
-        {groups.map((group) => (
-          <div key={group.label}>
-            <p className="kicker">{group.label}</p>
-            {group.items.map((item) => (
-              <button key={item.id} type="button" className={item.id === key ? "is-on" : ""} onClick={() => selectKey(item.id)}>
-                {String(item.body.title || item.body.note || group.label).slice(0, 48)}
-                {item.custom ? " · edited" : ""}
+      <aside aria-label="Studio navigation">
+        <div className="studio-create">
+          <button type="button" onClick={addPost}>
+            + New Review
+          </button>
+          <button type="button" onClick={addSong}>
+            + New Song of the Day
+          </button>
+          <button type="button" onClick={addPlaylist}>
+            + New Playlist
+          </button>
+        </div>
+        <input
+          className="studio-search"
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Filter articles, songs, mixes..."
+          aria-label="Filter Studio items"
+        />
+        {groups.map((group) => {
+          const matched = filterTerm
+            ? group.items.filter((item) => {
+                const hay = [
+                  item.body.title,
+                  item.body.artist,
+                  item.body.work,
+                  item.body.note,
+                  item.slug,
+                ]
+                  .map((v) => String(v ?? "").toLowerCase())
+                  .join(" ");
+                return hay.includes(filterTerm);
+              })
+            : group.items;
+          if (filterTerm && matched.length === 0) return null;
+          const isOpen = Boolean(filterTerm || openGroups[group.label]);
+          return (
+            <div key={group.label} className="studio-group">
+              <button
+                type="button"
+                className="studio-group-toggle"
+                aria-expanded={isOpen}
+                onClick={() => toggleGroup(group.label)}
+              >
+                <span>
+                  {group.label} ({matched.length})
+                </span>
+                <span aria-hidden="true">{isOpen ? "▾" : "▸"}</span>
               </button>
-            ))}
-          </div>
-        ))}
-        <p className="kicker">Videos</p>
-        <button type="button" className={key === "videos" ? "is-on" : ""} onClick={() => selectKey("videos")}>
-          Videos{catalog.videos.custom ? " · edited" : ""}
-        </button>
-        <p className="kicker">Lyrics</p>
-        <button type="button" className={key === "lyrics" ? "is-on" : ""} onClick={() => selectKey("lyrics")}>
-          Lyric Bank
-        </button>
-        <p className="kicker">Mail</p>
-        <button type="button" className={key === "subscribers" ? "is-on" : ""} onClick={() => selectKey("subscribers")}>
-          Subscribers
-        </button>
-        <p className="kicker">Readers</p>
-        <button type="button" className={key === "comments" ? "is-on" : ""} onClick={() => selectKey("comments")}>
-          Comments
-        </button>
-        <button type="button" className={key === "submissions" ? "is-on" : ""} onClick={() => selectKey("submissions")}>
-          Submissions
-        </button>
-        {trash.length > 0 ? (
-          <>
-            <p className="kicker">Trash</p>
-            <button type="button" className={key === "trash" ? "is-on" : ""} onClick={() => selectKey("trash")}>
-              Deleted ({trash.length})
+              {isOpen ? (
+                <div className="studio-group-items">
+                  {matched.map((item) => {
+                    const label = String(item.body.title || item.body.note || group.label).slice(0, 48);
+                    const draftFlag =
+                      item.id.startsWith("draft") || item.body.status === "draft";
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`studio-nav-item${item.id === key ? " is-on" : ""}`}
+                        onClick={() => selectKey(item.id)}
+                      >
+                        <span className="studio-nav-label">
+                          {label}
+                          {!draftFlag && item.custom ? " · edited" : ""}
+                        </span>
+                        {draftFlag ? <span className="studio-badge is-draft">Draft</span> : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+        {filteredDesks.length > 0 ? (
+          <div className="studio-group">
+            <button
+              type="button"
+              className="studio-group-toggle"
+              aria-expanded={Boolean(filterTerm || openGroups["Readers & Tools"] !== false)}
+              onClick={() =>
+                setOpenGroups((prev) => ({
+                  ...prev,
+                  "Readers & Tools": prev["Readers & Tools"] === false ? true : false,
+                }))
+              }
+            >
+              <span>Readers &amp; Tools</span>
+              <span aria-hidden="true">{filterTerm || openGroups["Readers & Tools"] !== false ? "▾" : "▸"}</span>
             </button>
-          </>
+            {filterTerm || openGroups["Readers & Tools"] !== false ? (
+              <div className="studio-group-items">
+                {filteredDesks.map((desk) => (
+                  <button
+                    key={desk.id}
+                    type="button"
+                    className={`studio-nav-item${key === desk.id ? " is-on" : ""}`}
+                    onClick={() => selectKey(desk.id)}
+                  >
+                    <span className="studio-nav-label">{desk.label}</span>
+                    {desk.badge ? (
+                      <span className={`studio-badge${desk.badge.includes("pending") ? " is-draft" : ""}`}>
+                        {desk.badge}
+                      </span>
+                    ) : null}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
         ) : null}
-        <button type="button" onClick={addPost}>
-          Add new Review
-        </button>
-        <button type="button" onClick={addSong}>
-          Add new Song of the Day
-        </button>
-        <button type="button" onClick={addPlaylist}>
-          Add new Playlist
-        </button>
-        <button type="button" onClick={signOut}>
-          Sign out
-        </button>
+        {trash.length > 0 ? (
+          <div className="studio-group">
+            <button
+              type="button"
+              className={`studio-nav-item${key === "trash" ? " is-on" : ""}`}
+              onClick={() => selectKey("trash")}
+            >
+              <span className="studio-nav-label">Trash</span>
+              <span className="studio-badge">Deleted ({trash.length})</span>
+            </button>
+          </div>
+        ) : null}
+        <div className="studio-signout">
+          <button type="button" onClick={signOut}>
+            Sign out
+          </button>
+        </div>
       </aside>
       {key === "trash" ? (
         <div className="video-desk">
@@ -574,7 +772,28 @@ export function StudioEditor({
           void save();
         }}
       >
-        <p className="kicker">{kind === "settings" ? "Site" : kind}</p>
+        <div className="studio-sticky-bar">
+          <div className="studio-sticky-meta">
+            <p className="kicker">{kind === "settings" ? "Site" : kind}</p>
+            {isSavedDraft ? <span className="studio-badge is-draft">Draft (hidden)</span> : null}
+            {dirty ? <span className="studio-badge is-dirty">Unsaved</span> : null}
+            {wordCount > 0 ? (
+              <span className="studio-wordcount">
+                {wordCount} {wordCount === 1 ? "word" : "words"}
+              </span>
+            ) : null}
+          </div>
+          <div className="studio-sticky-actions">
+            {current.href && !isSavedDraft && !current.id.startsWith("draft") ? (
+              <a href={current.href} target="_blank" rel="noreferrer">
+                View live
+              </a>
+            ) : null}
+            <button className="solid" type="submit" disabled={pending} title="Save (Cmd/Ctrl+S)">
+              {pending ? "Saving" : isSavedDraft ? "Save draft" : "Save"}
+            </button>
+          </div>
+        </div>
         <h1>{String(body.title || body.note || "Studio")}</h1>
         {kind === "settings" ? (
           <>
@@ -629,7 +848,7 @@ export function StudioEditor({
                 </optgroup>
                 <optgroup label="Posts">
                   {posts
-                    .filter((item) => !item.id.startsWith("draft"))
+                    .filter((item) => !item.id.startsWith("draft") && item.body.status !== "draft")
                     .map((item) => (
                       <option key={item.id} value={item.id}>
                         {String(item.body.title || item.slug)} · {String(item.body.date || "")}
@@ -651,7 +870,42 @@ export function StudioEditor({
         ) : null}
         {kind === "post" ? (
           <>
+            <div className="studio-field">
+              <label>Status</label>
+              <div className="studio-status-toggle" role="group" aria-label="Publish status">
+                <button
+                  type="button"
+                  aria-pressed={body.status !== "draft"}
+                  onClick={() => update("status", "published")}
+                >
+                  Published (live)
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={body.status === "draft"}
+                  onClick={() => update("status", "draft")}
+                >
+                  Draft (hidden)
+                </button>
+              </div>
+              <p className="hint">Drafts save in Studio and stay off the live site until you publish.</p>
+            </div>
             <Field label="Title" value={String(body.title ?? "")} onChange={(value) => update("title", value)} />
+            {current.id === "draft-post" ? (
+              <>
+                <Field
+                  label="URL slug"
+                  value={draftSlug}
+                  onChange={(value) => {
+                    setSlugTouched(true);
+                    setDraftSlug(value);
+                    setDirty(true);
+                  }}
+                  placeholder="auto-generated-from-title"
+                />
+                <p className="hint">Live link: noshuffle.net/reviews/{slugify(draftSlug || String(body.work || body.title || "")) || "new-review"}</p>
+              </>
+            ) : null}
             <Field label="Dek" value={String(body.dek ?? "")} onChange={(value) => update("dek", value)} area />
             <Field label="Artist" value={String(body.artist ?? "")} onChange={(value) => update("artist", value)} />
             <Field label="Track or record" value={String(body.work ?? "")} onChange={(value) => update("work", value)} />
@@ -747,6 +1001,18 @@ export function StudioEditor({
             )}
             <Field label="Tags" value={Array.isArray(body.tags) ? body.tags.join(", ") : String(body.tags ?? "")} onChange={(value) => update("tags", value)} />
             <Field label="Spotify link" value={String(body.spotifyUrl ?? "")} onChange={(value) => update("spotifyUrl", value)} />
+            <Field
+              label="Apple Music link (optional)"
+              value={String(body.appleUrl ?? "")}
+              onChange={(value) => update("appleUrl", value)}
+              placeholder="Auto-matched on save (or paste music.apple.com URL)"
+            />
+            <Field
+              label="Bandcamp link (optional)"
+              value={String(body.bandcampUrl ?? "")}
+              onChange={(value) => update("bandcampUrl", value)}
+              placeholder="https://artist.bandcamp.com/..."
+            />
             {String(body.category ?? "review") !== "live" ? (
               <>
                 <Field
@@ -755,7 +1021,7 @@ export function StudioEditor({
                   onChange={(value) => update("cover", value)}
                   placeholder="Auto-filled from Spotify on save"
                 />
-                <p className="hint">Leave blank to pull the cover art from Spotify when you save.</p>
+                <p className="hint">Leave Artwork or Apple Music blank to auto-fill when you save.</p>
                 {/^https:\/\//.test(String(body.cover ?? "").trim()) ? (
                   <img className="song-cover-preview" src={String(body.cover).trim()} alt="" />
                 ) : null}
@@ -779,12 +1045,24 @@ export function StudioEditor({
             <Field label="List label" value={String(body.list ?? "")} onChange={(value) => update("list", value)} />
             <Field label="Spotify link" value={String(body.spotifyUrl ?? "")} onChange={(value) => update("spotifyUrl", value)} />
             <Field
+              label="Apple Music link (optional)"
+              value={String(body.appleUrl ?? "")}
+              onChange={(value) => update("appleUrl", value)}
+              placeholder="Auto-matched on save (or paste music.apple.com URL)"
+            />
+            <Field
+              label="Bandcamp link (optional)"
+              value={String(body.bandcampUrl ?? "")}
+              onChange={(value) => update("bandcampUrl", value)}
+              placeholder="https://artist.bandcamp.com/..."
+            />
+            <Field
               label="Artwork URL (optional)"
               value={String(body.cover ?? "")}
               onChange={(value) => update("cover", value)}
               placeholder="Auto-filled from Spotify on save"
             />
-            <p className="hint">Leave blank to pull the cover art from Spotify when you save.</p>
+            <p className="hint">Leave Artwork or Apple Music blank to auto-fill when you save.</p>
             {/^https:\/\//.test(String(body.cover ?? "").trim()) ? (
               <img className="song-cover-preview" src={String(body.cover).trim()} alt="" />
             ) : null}
@@ -803,6 +1081,12 @@ export function StudioEditor({
             <Field label="Date" value={String(body.date ?? "")} onChange={(value) => update("date", value)} />
             <Field label="Title" value={String(body.title ?? "")} onChange={(value) => update("title", value)} />
             <Field label="Dek" value={String(body.dek ?? "")} onChange={(value) => update("dek", value)} area />
+            <Field
+              label="Apple Music playlist link (optional)"
+              value={String(body.appleUrl ?? "")}
+              onChange={(value) => update("appleUrl", value)}
+              placeholder="https://music.apple.com/us/playlist/..."
+            />
             <Field label="Pull quote" value={String(body.pull ?? "")} onChange={(value) => update("pull", value)} area />
             <Field
               label="Notes"
@@ -815,7 +1099,42 @@ export function StudioEditor({
         ) : null}
         {kind === "playlist" ? (
           <>
+            <div className="studio-field">
+              <label>Status</label>
+              <div className="studio-status-toggle" role="group" aria-label="Publish status">
+                <button
+                  type="button"
+                  aria-pressed={body.status !== "draft"}
+                  onClick={() => update("status", "published")}
+                >
+                  Published (live)
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={body.status === "draft"}
+                  onClick={() => update("status", "draft")}
+                >
+                  Draft (hidden)
+                </button>
+              </div>
+              <p className="hint">Drafts save in Studio and stay off the live site until you publish.</p>
+            </div>
             <Field label="Title" value={String(body.title ?? "")} onChange={(value) => update("title", value)} />
+            {current.id === "draft-playlist" ? (
+              <>
+                <Field
+                  label="URL slug"
+                  value={draftSlug}
+                  onChange={(value) => {
+                    setSlugTouched(true);
+                    setDraftSlug(value);
+                    setDirty(true);
+                  }}
+                  placeholder="auto-generated-from-title"
+                />
+                <p className="hint">Live link: noshuffle.net/playlists/{slugify(draftSlug || String(body.title || "")) || "new-playlist"}</p>
+              </>
+            ) : null}
             <Field label="Dek" value={String(body.dek ?? "")} onChange={(value) => update("dek", value)} area />
             <Field label="Date" value={String(body.date ?? "")} onChange={(value) => update("date", value)} placeholder="YYYY-MM-DD" />
             <Field label="Stamp" value={String(body.stamp ?? "")} onChange={(value) => update("stamp", value)} placeholder="MIX" />
@@ -831,6 +1150,12 @@ export function StudioEditor({
               value={String(body.spotifyUrl ?? "")}
               onChange={(value) => update("spotifyUrl", value)}
               placeholder="https://open.spotify.com/playlist/..."
+            />
+            <Field
+              label="Apple Music playlist link (optional)"
+              value={String(body.appleUrl ?? "")}
+              onChange={(value) => update("appleUrl", value)}
+              placeholder="https://music.apple.com/us/playlist/..."
             />
             <Field
               label="Artwork URL (optional)"
@@ -867,7 +1192,7 @@ export function StudioEditor({
         ) : null}
         <div className="studio-actions">
           <button className="solid" type="submit" disabled={pending}>
-            {pending ? "Saving" : "Save"}
+            {pending ? "Saving" : isSavedDraft ? "Save draft" : "Save"}
           </button>
           {current.id.startsWith("draft") ? (
             <button type="button" onClick={discardDraft} disabled={pending}>
@@ -895,7 +1220,7 @@ export function StudioEditor({
               </button>
             )
           ) : null}
-          {current.href ? (
+          {current.href && !isSavedDraft && !current.id.startsWith("draft") ? (
             <a href={current.href} target="_blank" rel="noreferrer">
               View live
             </a>
@@ -991,6 +1316,30 @@ function VerdictPreview({ verdict, skips, sideTags }: { verdict: Verdict; skips:
   );
 }
 
+function wrapSelection(value: string, start: number, end: number, marker: string, fallback: string) {
+  const selected = value.slice(start, end);
+  const len = marker.length;
+  // Unwrap if already wrapped right around selection
+  if (
+    selected &&
+    start >= len &&
+    value.slice(start - len, start) === marker &&
+    value.slice(end, end + len) === marker
+  ) {
+    const next = `${value.slice(0, start - len)}${selected}${value.slice(end + len)}`;
+    return { next, from: start - len, to: end - len };
+  }
+  // Unwrap if selection itself includes leading and trailing marker
+  if (selected.length > len * 2 && selected.startsWith(marker) && selected.endsWith(marker)) {
+    const inner = selected.slice(len, selected.length - len);
+    const next = `${value.slice(0, start)}${inner}${value.slice(end)}`;
+    return { next, from: start, to: start + inner.length };
+  }
+  const inner = selected || fallback;
+  const next = `${value.slice(0, start)}${marker}${inner}${marker}${value.slice(end)}`;
+  return { next, from: start + len, to: start + len + inner.length };
+}
+
 function placeLink(value: string, start: number, end: number) {
   const selected = value.slice(start, end);
   const label = selected || "link text";
@@ -1021,12 +1370,10 @@ function Field({
 }) {
   const id = useId();
   const areaRef = useRef<HTMLTextAreaElement>(null);
+  const [preview, setPreview] = useState(false);
 
-  function addLink() {
-    const node = areaRef.current;
-    const start = node?.selectionStart ?? value.length;
-    const end = node?.selectionEnd ?? start;
-    const placed = placeLink(value, start, end);
+  function applyEdit(placed: { next: string; from: number; to: number }) {
+    setPreview(false);
     onChange(placed.next);
     requestAnimationFrame(() => {
       const next = areaRef.current;
@@ -1036,26 +1383,91 @@ function Field({
     });
   }
 
+  function format(marker: string, fallback: string) {
+    const node = areaRef.current;
+    const start = node?.selectionStart ?? value.length;
+    const end = node?.selectionEnd ?? start;
+    applyEdit(wrapSelection(value, start, end, marker, fallback));
+  }
+
+  function addLink() {
+    const node = areaRef.current;
+    const start = node?.selectionStart ?? value.length;
+    const end = node?.selectionEnd ?? start;
+    applyEdit(placeLink(value, start, end));
+  }
+
+  function onAreaKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (!links || !(event.metaKey || event.ctrlKey)) return;
+    const key = event.key.toLowerCase();
+    if (key === "b") {
+      event.preventDefault();
+      format("**", "bold text");
+    } else if (key === "i") {
+      event.preventDefault();
+      format("*", "italic text");
+    } else if (key === "k") {
+      event.preventDefault();
+      addLink();
+    }
+  }
+
+  const previewParagraphs = splitLines(value);
+
   return (
     <div className="studio-field">
       <label htmlFor={id}>{label}</label>
       {links ? (
         <div className="link-tools">
-          <button type="button" className="link-add" onClick={addLink}>
-            Add Link
-          </button>
-          <p className="hint">Links: [label](https://url)</p>
+          <div className="fmt-toolbar" role="toolbar" aria-label={`Format ${label}`}>
+            <button type="button" className="fmt-btn" title="Bold (Cmd/Ctrl+B)" onClick={() => format("**", "bold text")}>
+              <strong>B</strong>
+            </button>
+            <button type="button" className="fmt-btn" title="Italic (Cmd/Ctrl+I)" onClick={() => format("*", "italic text")}>
+              <em>I</em>
+            </button>
+            <button type="button" className="fmt-btn" title="Strikethrough" onClick={() => format("~~", "struck text")}>
+              <del>S</del>
+            </button>
+            <button type="button" className="link-add" title="Add link (Cmd/Ctrl+K)" onClick={addLink}>
+              Link
+            </button>
+            <button
+              type="button"
+              className={`fmt-btn${preview ? " is-active" : ""}`}
+              aria-pressed={preview}
+              onClick={() => setPreview((on) => !on)}
+            >
+              {preview ? "Edit" : "Preview"}
+            </button>
+          </div>
+          <p className="hint">Highlight text for Bold, Italic, Strike, or Link.</p>
         </div>
       ) : null}
       {area ? (
-        <textarea
-          ref={areaRef}
-          id={id}
-          value={value}
-          placeholder={placeholder}
-          onChange={(event) => onChange(event.target.value)}
-          rows={label === "Sticker sheet artists" ? 12 : label === "Body" || label === "About" || label === "Notes" ? 10 : 3}
-        />
+        links && preview ? (
+          <div className="prose studio-preview">
+            {previewParagraphs.length ? (
+              previewParagraphs.map((paragraph, index) => (
+                <p key={`${index}-${paragraph.slice(0, 24)}`}>
+                  <RichText text={paragraph} />
+                </p>
+              ))
+            ) : (
+              <p className="hint">Nothing written yet.</p>
+            )}
+          </div>
+        ) : (
+          <textarea
+            ref={areaRef}
+            id={id}
+            value={value}
+            placeholder={placeholder}
+            onKeyDown={onAreaKeyDown}
+            onChange={(event) => onChange(event.target.value)}
+            rows={label === "Sticker sheet artists" ? 12 : label === "Body" || label === "About" || label === "Notes" ? 10 : 3}
+          />
+        )
       ) : (
         <input id={id} value={value} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} />
       )}

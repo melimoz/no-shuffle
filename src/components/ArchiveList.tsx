@@ -58,7 +58,7 @@ export function ArchiveList({ songs }: { songs: PresentedSong[] }) {
                     <li key={tag}>{tag}</li>
                   ))}
                 </ul>
-                <Player title={song.title} kind={song.kind ?? "track"} spotify={song.spotify} apple={song.apple} eager={index === 0} />
+                <Player title={song.title} kind={song.kind ?? "track"} spotify={song.spotify} apple={song.apple} bandcamp={song.bandcamp} eager={index === 0} />
               </div>
             ) : null}
           </li>

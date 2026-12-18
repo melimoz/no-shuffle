@@ -60,6 +60,32 @@ export function richParts(text: string): RichPart[] {
   return parts.length ? parts : [{ type: "text", text }];
 }
 
+export type InlineNode =
+  | { type: "text"; text: string }
+  | { type: "strong"; text: string }
+  | { type: "em"; text: string }
+  | { type: "strong-em"; text: string }
+  | { type: "del"; text: string };
+
+const INLINE_PATTERN =
+  /\*\*\*([^\s*](?:[^*\n]*?[^\s*])?)\*\*\*|\*\*([^\s*](?:[^*\n]*?[^\s*])?)\*\*|~~([^\s~](?:[^~\n]*?[^\s~])?)~~|\*([^\s*](?:[^*\n]*?[^\s*])?)\*/g;
+
+export function inlineNodes(text: string): InlineNode[] {
+  const nodes: InlineNode[] = [];
+  let cursor = 0;
+  for (const match of text.matchAll(INLINE_PATTERN)) {
+    const index = match.index ?? 0;
+    if (index > cursor) nodes.push({ type: "text", text: text.slice(cursor, index) });
+    if (match[1]) nodes.push({ type: "strong-em", text: match[1] });
+    else if (match[2]) nodes.push({ type: "strong", text: match[2] });
+    else if (match[3]) nodes.push({ type: "del", text: match[3] });
+    else if (match[4]) nodes.push({ type: "em", text: match[4] });
+    cursor = index + match[0].length;
+  }
+  if (cursor < text.length) nodes.push({ type: "text", text: text.slice(cursor) });
+  return nodes.length ? nodes : [{ type: "text", text }];
+}
+
 export function anchorsToMarkdown(text: string) {
   return richParts(text)
     .map((part) => (part.type === "text" ? part.text : `[${part.label}](${part.href})`))

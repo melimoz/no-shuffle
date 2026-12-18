@@ -56,7 +56,7 @@ export function SongFeature({
         </ul>
       </div>
       <div className="sotd-side">
-        <Player title={song.title} kind={song.kind ?? "track"} spotify={song.spotify} apple={song.apple} eager />
+        <Player title={song.title} kind={song.kind ?? "track"} spotify={song.spotify} apple={song.apple} bandcamp={song.bandcamp} eager />
         <aside className="sotd-recent" aria-labelledby="recent-songs-heading">
           <header>
             <p id="recent-songs-heading">{recentHeading}</p>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { publishedListicles, publishedSiteSettings } from "@/lib/published";
 import { coverFromUri } from "@/lib/artwork";
 import { PageIntro } from "@/components/PageIntro";
+import { Player } from "@/components/Player";
 import { Sleeve } from "@/components/Sleeve";
 import { SpotifyEmbed } from "@/components/SpotifyEmbed";
 
@@ -32,7 +33,18 @@ export default async function ListiclesPage() {
         </h2>
         <p>{lead.dek}</p>
         <p className="byline">{lead.subtitle}</p>
-        <SpotifyEmbed title={`${lead.title} on Spotify`} src={lead.embedUrl} eager height={380} />
+        {lead.apple ? (
+          <Player
+            title={lead.title}
+            kind="playlist"
+            spotify={{ embed: lead.embedUrl, open: lead.url, credit: "Spotify" }}
+            apple={lead.apple}
+            height={380}
+            eager
+          />
+        ) : (
+          <SpotifyEmbed title={`${lead.title} on Spotify`} src={lead.embedUrl} eager height={380} />
+        )}
         <div className="card-foot">
           <p className="year-mark">{lead.stamp}</p>
           <Link className="text-link" href={lead.path}>

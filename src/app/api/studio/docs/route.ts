@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { appleMusicFor, fetchAppleMusicUrl } from "@/lib/apple-music";
 import { coverFor, coverFromUri } from "@/lib/artwork";
 import { LISTICLES, PLAYLIST_PIECES } from "@/lib/catalog";
 import { POSTS, seedSongs } from "@/lib/content";
@@ -107,11 +108,24 @@ export async function PUT(request: Request) {
   }
   const seeded = isSeed(kind, slug);
   if (kind === "post") {
-    const raw = payload?.body as { cover?: unknown };
+    const raw = payload?.body as { cover?: unknown; appleUrl?: unknown; bandcampUrl?: unknown };
     if (typeof raw?.cover === "string" && raw.cover.trim() && !("cover" in body && body.cover)) {
       return NextResponse.json({ error: "The artwork link has to be an https URL." }, { status: 400 });
     }
-    const postBody = body as { spotifyUrl: string; cover: string };
+    if (typeof raw?.appleUrl === "string" && raw.appleUrl.trim() && !("appleUrl" in body && body.appleUrl)) {
+      return NextResponse.json({ error: "That Apple Music link has to be a music.apple.com song or album URL." }, { status: 400 });
+    }
+    if (typeof raw?.bandcampUrl === "string" && raw.bandcampUrl.trim() && !("bandcampUrl" in body && body.bandcampUrl)) {
+      return NextResponse.json({ error: "That Bandcamp link has to be an https://...bandcamp.com URL." }, { status: 400 });
+    }
+    const postBody = body as {
+      title: string;
+      artist: string;
+      work: string;
+      spotifyUrl: string;
+      appleUrl: string;
+      cover: string;
+    };
     const spotify = spotifyFrom(postBody.spotifyUrl);
     const existing = await getDoc(id).catch(() => null);
     const seedPost = seeded ? POSTS.find((post) => post.slug === slug) ?? null : null;
@@ -123,22 +137,55 @@ export async function PUT(request: Request) {
         : seedPost?.media?.spotifyId
           ? coverFor(seedPost.media.spotifyId) ?? ""
           : "";
+    const prevApple =
+      typeof existing?.body?.appleUrl === "string" && existing.body.appleUrl
+        ? existing.body.appleUrl
+        : seedPost?.media?.spotifyId
+          ? appleMusicFor(seedPost.media.spotifyId) ?? ""
+          : "";
     const spotifyChanged = Boolean(prevSpotify && spotify?.id && prevSpotify !== spotify.id);
     const keepingOldCover = Boolean(prevCover && postBody.cover === prevCover);
-    if (spotify?.id && (!postBody.cover || (spotifyChanged && keepingOldCover))) {
-      const resolved = await fetchSpotifyCover(spotify.kind, spotify.id);
-      postBody.cover = resolved ?? "";
+    const keepingOldApple = Boolean(prevApple && postBody.appleUrl === prevApple);
+    const needCover = Boolean(spotify?.id && (!postBody.cover || (spotifyChanged && keepingOldCover)));
+    const needApple = Boolean(spotify?.id && (!postBody.appleUrl || (spotifyChanged && keepingOldApple)));
+    if (spotify?.id && (needCover || needApple)) {
+      const [resolvedCover, resolvedApple] = await Promise.all([
+        needCover ? fetchSpotifyCover(spotify.kind, spotify.id) : Promise.resolve(null),
+        needApple
+          ? fetchAppleMusicUrl({
+              kind: spotify.kind,
+              artist: postBody.artist,
+              title: postBody.work || postBody.title,
+              spotifyId: spotify.id,
+            })
+          : Promise.resolve(null),
+      ]);
+      if (needCover) postBody.cover = resolvedCover ?? "";
+      if (needApple) postBody.appleUrl = resolvedApple ?? "";
     }
   }
   if (kind === "song") {
-    const raw = payload?.body as { cover?: unknown };
+    const raw = payload?.body as { cover?: unknown; appleUrl?: unknown; bandcampUrl?: unknown };
     if (typeof raw?.cover === "string" && raw.cover.trim() && !("cover" in body && body.cover)) {
       return NextResponse.json({ error: "The artwork link has to be an https URL." }, { status: 400 });
+    }
+    if (typeof raw?.appleUrl === "string" && raw.appleUrl.trim() && !("appleUrl" in body && body.appleUrl)) {
+      return NextResponse.json({ error: "That Apple Music link has to be a music.apple.com song or album URL." }, { status: 400 });
+    }
+    if (typeof raw?.bandcampUrl === "string" && raw.bandcampUrl.trim() && !("bandcampUrl" in body && body.bandcampUrl)) {
+      return NextResponse.json({ error: "That Bandcamp link has to be an https://...bandcamp.com URL." }, { status: 400 });
     }
     if (!seeded && !("spotifyId" in body && body.spotifyId)) {
       return NextResponse.json({ error: "A new song needs a Spotify track or album link." }, { status: 400 });
     }
-    const songBody = body as { spotifyId: string; kind: "track" | "album"; cover: string };
+    const songBody = body as {
+      title: string;
+      artist: string;
+      spotifyId: string;
+      kind: "track" | "album";
+      appleUrl: string;
+      cover: string;
+    };
     const existing = await getDoc(id).catch(() => null);
     const seedSong = seeded ? seedSongs().find((song) => song.spotifyId === slug) ?? null : null;
     const prevSpotifyId =
@@ -151,17 +198,46 @@ export async function PUT(request: Request) {
         : seedSong
           ? coverFor(seedSong.spotifyId) ?? ""
           : "";
+    const prevApple =
+      typeof existing?.body?.appleUrl === "string" && existing.body.appleUrl
+        ? existing.body.appleUrl
+        : seedSong
+          ? appleMusicFor(seedSong.spotifyId) ?? ""
+          : "";
     const spotifyChanged = Boolean(prevSpotifyId && songBody.spotifyId && prevSpotifyId !== songBody.spotifyId);
     const keepingOldCover = Boolean(prevCover && songBody.cover === prevCover);
-    if (songBody.spotifyId && (!songBody.cover || (spotifyChanged && keepingOldCover))) {
-      const resolved = await fetchSpotifyCover(songBody.kind, songBody.spotifyId);
-      songBody.cover = resolved ?? "";
+    const keepingOldApple = Boolean(prevApple && songBody.appleUrl === prevApple);
+    const needCover = Boolean(songBody.spotifyId && (!songBody.cover || (spotifyChanged && keepingOldCover)));
+    const needApple = Boolean(songBody.spotifyId && (!songBody.appleUrl || (spotifyChanged && keepingOldApple)));
+    if (songBody.spotifyId && (needCover || needApple)) {
+      const [resolvedCover, resolvedApple] = await Promise.all([
+        needCover ? fetchSpotifyCover(songBody.kind, songBody.spotifyId) : Promise.resolve(null),
+        needApple
+          ? fetchAppleMusicUrl({
+              kind: songBody.kind,
+              artist: songBody.artist,
+              title: songBody.title,
+              spotifyId: songBody.spotifyId,
+            })
+          : Promise.resolve(null),
+      ]);
+      if (needCover) songBody.cover = resolvedCover ?? "";
+      if (needApple) songBody.appleUrl = resolvedApple ?? "";
+    }
+  }
+  if (kind === "listicle") {
+    const raw = payload?.body as { appleUrl?: unknown };
+    if (typeof raw?.appleUrl === "string" && raw.appleUrl.trim() && !("appleUrl" in body && body.appleUrl)) {
+      return NextResponse.json({ error: "That Apple Music link has to be a music.apple.com playlist URL." }, { status: 400 });
     }
   }
   if (kind === "playlist") {
-    const raw = payload?.body as { cover?: unknown };
+    const raw = payload?.body as { cover?: unknown; appleUrl?: unknown };
     if (typeof raw?.cover === "string" && raw.cover.trim() && !("cover" in body && body.cover)) {
       return NextResponse.json({ error: "The artwork link has to be an https URL." }, { status: 400 });
+    }
+    if (typeof raw?.appleUrl === "string" && raw.appleUrl.trim() && !("appleUrl" in body && body.appleUrl)) {
+      return NextResponse.json({ error: "That Apple Music link has to be a music.apple.com playlist URL." }, { status: 400 });
     }
     const playlistBody = body as { spotifyId: string; spotifyUrl: string; cover: string };
     if (!seeded && !playlistBody.spotifyId) {

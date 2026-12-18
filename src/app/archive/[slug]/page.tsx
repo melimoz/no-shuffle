@@ -77,7 +77,7 @@ export default async function ArchivePostPage({ params }: { params: Promise<{ sl
             </figure>
           ) : (
             <p key={`${index}-${block.text.slice(0, 24)}`}>
-              <RichText text={block.text} />
+              <RichText text={block.text} linksOnly />
             </p>
           ),
         )}
