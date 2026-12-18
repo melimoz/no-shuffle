@@ -1690,13 +1690,20 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 .lyric-foot { margin-top: auto; }
 .lyric-credit {
   margin: 0;
-  color: #94b8a9;
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
+  color: #f7f9f8;
+  font-family: var(--black);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
   text-transform: none;
 }
-.lyric-listen { margin: 0.55rem 0 0; }
+.lyric-listen {
+  margin: 0.55rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+}
 .lyric-band a { color: #10b981; text-decoration: none; }
 .lyric-band a:hover { color: #34d399; }
 .lyric-empty {
