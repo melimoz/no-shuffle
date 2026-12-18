@@ -7,13 +7,12 @@ import { Player } from "@/components/Player";
 import { Rating } from "@/components/Rating";
 import { RichText } from "@/components/RichText";
 import { LiveFrame, Sleeve } from "@/components/Sleeve";
-import { PHOTOS, coverFor } from "@/lib/artwork";
+import { PHOTOS } from "@/lib/artwork";
 import { AUTHOR } from "@/lib/author";
-import { pieceMark, POSTS, readingMinutes, reviewFormat } from "@/lib/content";
+import { pieceMark, postCover, POSTS, readingMinutes, reviewFormat, visibleRating } from "@/lib/content";
 import { publishedNeighbors, publishedPost } from "@/lib/published";
 import { readerScale } from "@/lib/comment-types";
 import { mediaLinks } from "@/lib/embeds";
-import { visibleRating } from "@/lib/content";
 import { formatLiveLine, formatStamp } from "@/lib/format";
 import { PieceBadge } from "@/components/PieceBadge";
 
@@ -39,7 +38,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
   if (!post) notFound();
   const { newer, older } = await publishedNeighbors(slug);
   const media = post.media ? mediaLinks(post.media) : null;
-  const cover = coverFor(post.media?.spotifyId);
+  const cover = postCover(post);
 
   return (
     <article className="page">

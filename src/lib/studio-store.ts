@@ -106,7 +106,7 @@ function youtubeId(value: unknown) {
   return match?.[1] ?? "";
 }
 
-function spotifyFrom(value: unknown) {
+export function spotifyFrom(value: unknown) {
   const raw = text(value, 300);
   if (!raw) return null;
   const parsed = parseEmbed(raw);
@@ -122,6 +122,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
     const live = category === "live";
     const rawVerdict = text(body.verdict, 40);
     const rating = ratingFrom(rawVerdict, live ? "" : text(body.skips, 24), live ? [] : body.sideTags);
+    const spotify = spotifyFrom(body.spotifyUrl);
     return {
       title: text(body.title, 140) || "Untitled",
       dek: text(body.dek, 500),
@@ -135,13 +136,19 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       paragraphs: paragraphs(body.paragraphs, 12, 2500),
       quote: text(body.quote, 400),
       category,
-      format: body.format === "ep" || body.format === "album" || body.format === "song" ? body.format : text(body.spotifyUrl, 300).includes("/album/") ? "album" : "song",
+      format:
+        body.format === "ep" || body.format === "album" || body.format === "song"
+          ? body.format
+          : spotify?.kind === "album"
+            ? "album"
+            : "song",
       spotifyUrl: httpsUrl(body.spotifyUrl, 300),
       venue: text(body.venue, 80),
       city: text(body.city, 80),
       showDate: dateOk(body.showDate),
       opener: text(body.opener, 80),
       image: httpsUrl(body.image, 500),
+      cover: httpsUrl(body.cover, 500),
     };
   }
   if (kind === "song") {
@@ -159,6 +166,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       kind: spotify?.kind ?? "track",
       youtubeId: youtubeId(body.youtubeUrl || body.youtubeId),
       pinDate: dateOk(body.pinDate),
+      cover: httpsUrl(body.cover, 500),
     };
   }
   if (kind === "listicle") {
@@ -243,6 +251,15 @@ export async function listDocs() {
     "select id, kind, slug, body, seeded from studio_docs",
   );
   return rows.map((row) => ({ ...row, body: asBody(row.body) }));
+}
+
+export async function getDoc(id: string): Promise<StudioRow | null> {
+  const rows = await sql<{ id: string; kind: string; slug: string; body: unknown; seeded: boolean }>(
+    "select id, kind, slug, body, seeded from studio_docs where id = $1",
+    [id],
+  );
+  const row = rows[0];
+  return row ? { ...row, body: asBody(row.body) } : null;
 }
 
 export async function saveDoc(row: { id: string; kind: string; slug: string; body: Record<string, unknown>; seeded: boolean }) {

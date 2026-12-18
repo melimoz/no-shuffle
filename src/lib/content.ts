@@ -40,6 +40,7 @@ export type Post = {
   media?: Media;
   live?: LiveShow;
   format?: ReviewFormat;
+  cover?: string;
 };
 
 export type FeedEntry = {
@@ -67,6 +68,7 @@ export type Song = {
   spotifyId: string;
   kind?: "track" | "album";
   youtubeId?: string;
+  cover?: string;
 };
 
 type RawLists = {
@@ -111,9 +113,9 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   listicles: "Best Of",
 };
 
-export function postCover(post: Pick<Post, "category" | "live" | "media">) {
+export function postCover(post: Pick<Post, "category" | "live" | "media" | "cover">) {
   if (post.category === "live" && post.live?.image) return post.live.image;
-  return coverFor(post.media?.spotifyId);
+  return post.cover || coverFor(post.media?.spotifyId);
 }
 
 export function reviewFormat(post: {
@@ -748,7 +750,7 @@ for (const song of SONGS) {
   if (!ids.has(song.spotifyId)) throw new Error(`${song.title} is not on Best of ${song.year}`);
 }
 
-export type PresentedSong = Song & {
+export type PresentedSong = Omit<Song, "cover"> & {
   iso: string;
   spotify: ServiceLink;
   apple: ServiceLink | null;
@@ -770,7 +772,7 @@ export function presentSong(song: Song, day: number): PresentedSong {
     iso: isoFromDayNumber(day),
     spotify: links.spotify,
     apple: links.apple,
-    cover: coverFor(song.spotifyId),
+    cover: song.cover || coverFor(song.spotifyId),
   };
 }
 
