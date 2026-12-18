@@ -2597,3 +2597,197 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   .site-foot { margin: 1.8rem -0.7rem -1.1rem; }
   .site-foot-inner { padding: 0.9rem 0.7rem 0.75rem; }
 }
+
+.studio-create {
+  display: grid;
+  gap: 0.35rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--line);
+}
+.studio aside .studio-create button {
+  background: var(--moss);
+  color: #fff;
+  border: 1px solid var(--moss-deep);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.42rem 0.6rem;
+  text-align: center;
+}
+.studio aside .studio-create button:hover {
+  background: var(--moss-deep);
+}
+.studio-search {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  padding: 0.42rem 0.55rem;
+  margin: 0.15rem 0 0.25rem;
+}
+.studio-group {
+  border-top: 1px solid var(--line);
+  padding-top: 0.25rem;
+}
+.studio aside button.studio-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--moss-deep);
+  padding: 0.42rem 0.1rem;
+}
+.studio aside button.studio-group-toggle:hover {
+  color: var(--ink);
+}
+.studio-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  max-height: 22rem;
+  overflow-y: auto;
+  padding: 0.1rem 0 0.35rem 0.35rem;
+  border-left: 2px solid var(--moss-pale);
+}
+.studio aside button.studio-nav-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.28rem 0.2rem;
+  font-size: 0.94rem;
+}
+.studio aside button.studio-nav-item:hover {
+  color: var(--moss-deep);
+}
+.studio-nav-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.studio-badge {
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: var(--paper-2);
+}
+.studio-badge.is-draft {
+  color: var(--pine);
+  border-color: var(--pine);
+  background: var(--moss-pale);
+}
+.studio-badge.is-dirty {
+  color: var(--forest);
+  border-color: var(--moss);
+  background: var(--moss-pale);
+}
+.studio-signout {
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+.studio-sticky-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 0.9rem;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: 0.6rem 0;
+  margin-bottom: 0.25rem;
+}
+.studio-sticky-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.studio-sticky-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+.studio-wordcount {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.studio-status-toggle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.studio-status-toggle button {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.38rem 0.65rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--muted);
+  cursor: pointer;
+}
+.studio-status-toggle button[aria-pressed="true"] {
+  background: var(--moss-pale);
+  color: var(--moss-deep);
+  border-color: var(--moss);
+  font-weight: 600;
+}
+.fmt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.fmt-btn {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  padding: 0.24rem 0.55rem;
+  min-height: 32px;
+  cursor: pointer;
+}
+.fmt-btn:hover {
+  border-color: var(--moss);
+  color: var(--moss-deep);
+  background: var(--moss-pale);
+}
+.fmt-btn.is-active {
+  background: var(--moss);
+  color: #fff;
+  border-color: var(--moss-deep);
+}
+.studio-preview {
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  padding: 0.75rem 0.9rem;
+  min-height: 10rem;
+}
+.studio-preview p:first-child { margin-top: 0; }
+.studio-preview p:last-child { margin-bottom: 0; }
+

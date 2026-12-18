@@ -168,6 +168,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       spotifyUrl: httpsUrl(body.spotifyUrl, 300),
       appleUrl: appleUrlFrom(body.appleUrl, ["track", "album"]),
       bandcampUrl: bandcampUrlFrom(body.bandcampUrl),
+      status: body.status === "draft" ? "draft" : "published",
       venue: text(body.venue, 80),
       city: text(body.city, 80),
       showDate: dateOk(body.showDate),
@@ -219,6 +220,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       spotifyUrl: spotify?.url ?? httpsUrl(body.spotifyUrl, 300),
       spotifyId: spotify?.id ?? "",
       appleUrl: appleUrlFrom(body.appleUrl, ["playlist"]),
+      status: body.status === "draft" ? "draft" : "published",
       cover: httpsUrl(body.cover, 500),
       trackCount: trackCountValue(body.trackCount),
     };

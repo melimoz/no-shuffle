@@ -41,6 +41,7 @@ export type PostEdit = {
   spotifyUrl: string;
   appleUrl?: string;
   bandcampUrl?: string;
+  status?: "published" | "draft";
   venue: string;
   city: string;
   showDate: string;
@@ -86,6 +87,7 @@ export type PlaylistEdit = {
   spotifyUrl: string;
   spotifyId: string;
   appleUrl?: string;
+  status?: "published" | "draft";
   cover: string;
   trackCount: number;
 };
@@ -156,6 +158,7 @@ function coercePost(body: PostEdit): PostEdit {
     ...liveFields(body),
     appleUrl: body.appleUrl ?? "",
     bandcampUrl: body.bandcampUrl ?? "",
+    status: body.status === "draft" ? "draft" : "published",
     cover: body.cover ?? "",
     format: storedFormat(body),
     verdict,
@@ -187,6 +190,7 @@ export function postEdit(post: Post): PostEdit {
     spotifyUrl,
     appleUrl: post.media?.appleUrl ?? appleMusicFor(post.media?.spotifyId) ?? "",
     bandcampUrl: post.media?.bandcampUrl ?? "",
+    status: "published",
     ...liveFields({}),
     cover: post.cover ?? coverFor(post.media?.spotifyId) ?? "",
   };
@@ -344,18 +348,22 @@ function isDeleted(row: StudioRow | null | undefined) {
   return Boolean(row?.body && (row.body as { deleted?: unknown }).deleted === true);
 }
 
+function isDraft(row: StudioRow | null | undefined) {
+  return Boolean(row?.body && (row.body as { status?: unknown }).status === "draft");
+}
+
 export async function publishedPosts() {
   const map = byId(await docsOrEmpty());
   const seeds = new Map(POSTS.map((post) => [post.slug, post]));
   const entries: { post: Post; row: StudioRow | null }[] = [];
   for (const post of POSTS) {
     const row = map.get(`post:${post.slug}`) ?? null;
-    if (isDeleted(row)) continue;
+    if (isDeleted(row) || isDraft(row)) continue;
     if (!row) entries.push({ post, row: null });
     else entries.push({ post: postFromEdit(row.body as PostEdit, post, post.slug), row });
   }
   for (const row of map.values()) {
-    if (row.kind !== "post" || seeds.has(row.slug) || isDeleted(row)) continue;
+    if (row.kind !== "post" || seeds.has(row.slug) || isDeleted(row) || isDraft(row)) continue;
     entries.unshift({ post: postFromEdit(row.body as PostEdit, null, row.slug), row });
   }
   const resolved = await Promise.all(entries.map(({ post, row }) => resolvePostCover(post, row)));
@@ -498,6 +506,7 @@ function playlistEdit(piece: CatalogPiece): PlaylistEdit {
     spotifyUrl: piece.url,
     spotifyId: piece.id,
     appleUrl: piece.appleUrl ?? "",
+    status: "published",
     cover: piece.cover ?? (piece.tracks[0] ? coverFromUri(piece.tracks[0].uri) ?? "" : ""),
     trackCount: piece.trackCount,
   };
@@ -553,7 +562,7 @@ export async function publishedPlaylists() {
   const entries: { piece: CatalogPiece; row: StudioRow | null }[] = [];
   for (const seed of PLAYLIST_PIECES) {
     const row = map.get(`playlist:${seed.slug}`) ?? null;
-    if (isDeleted(row)) continue;
+    if (isDeleted(row) || isDraft(row)) continue;
     if (!row) {
       entries.push({ piece: seed, row: null });
     } else {
@@ -562,7 +571,7 @@ export async function publishedPlaylists() {
     }
   }
   for (const row of map.values()) {
-    if (row.kind !== "playlist" || seeds.has(row.slug) || isDeleted(row)) continue;
+    if (row.kind !== "playlist" || seeds.has(row.slug) || isDeleted(row) || isDraft(row)) continue;
     const piece = playlistFromEdit(row.body as PlaylistEdit, null, row.slug);
     if (piece) entries.unshift({ piece, row });
   }
@@ -850,6 +859,7 @@ export async function studioCatalog() {
           paragraphs: saved.paragraphs?.length ? saved.paragraphs : base.paragraphs,
           cover: saved.cover || base.cover,
           appleUrl: saved.appleUrl || "",
+          status: saved.status === "draft" ? "draft" : "published",
         }
       : base;
     playlists.push({
@@ -880,7 +890,13 @@ export async function studioCatalog() {
         seeded: false,
         href: `/playlists/${row.slug}`,
         custom: true,
-        body: { ...edit, spotifyId, cover, appleUrl: edit.appleUrl || "" },
+        body: {
+          ...edit,
+          spotifyId,
+          cover,
+          appleUrl: edit.appleUrl || "",
+          status: edit.status === "draft" ? ("draft" as const) : ("published" as const),
+        },
       };
     }),
   );
