@@ -38,12 +38,19 @@ export function ArchiveList({ songs }: { songs: PresentedSong[] }) {
                 {song.commentary.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
                 ))}
+                {song.youtubeId ? (
+                  <p>
+                    <a href={`https://www.youtube.com/watch?v=${song.youtubeId}`} target="_blank" rel="noopener noreferrer">
+                      Watch the video
+                    </a>
+                  </p>
+                ) : null}
                 <ul className="tags">
                   {song.tags.map((tag) => (
                     <li key={tag}>{tag}</li>
                   ))}
                 </ul>
-                <Player title={song.title} kind="track" spotify={song.spotify} apple={song.apple} eager={index === 0} />
+                <Player title={song.title} kind={song.kind ?? "track"} spotify={song.spotify} apple={song.apple} eager={index === 0} />
               </div>
             ) : null}
           </li>

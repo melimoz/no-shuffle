@@ -1,7 +1,7 @@
 import raw from "@/data/melissa-playlists.json";
 import { coverFor } from "./artwork";
 import { AUTHOR } from "./author";
-import { isoFromDayNumber, utcDayNumber } from "./format";
+import { isoFromDayNumber, pacificDayNumber, utcDayNumber } from "./format";
 import { mediaLinks, type Media, type ServiceLink } from "./embeds";
 
 export type Category = "review" | "opinion" | "essays" | "listicles";
@@ -49,6 +49,8 @@ export type Song = {
   tags: string[];
   commentary: [string, string];
   spotifyId: string;
+  kind?: "track" | "album";
+  youtubeId?: string;
 };
 
 type RawLists = {
@@ -69,6 +71,11 @@ function spotifyTrack(title: string, spotifyId: string, year: "2025" | "2026"): 
   const ids = year === "2026" ? IDS_2026 : IDS_2025;
   if (!ids.has(spotifyId)) throw new Error(`${title} is not on Best of ${year}`);
   return { kind: "track", title, spotifyId };
+}
+
+function songMedia(song: Song): Media {
+  if (song.kind === "album") return { kind: "album", title: song.title, spotifyId: song.spotifyId };
+  return spotifyTrack(song.title, song.spotifyId, song.year);
 }
 
 export const CATEGORIES: { id: "all" | Category; label: string }[] = [
@@ -502,6 +509,20 @@ const SONGS: Song[] = [
     spotifyId: "5CtlTs95X94cWRqbY1nLuM",
   },
   {
+    title: "speculations",
+    artist: "Chanpan",
+    year: "2026",
+    list: "EQT Recordings",
+    tags: ["2026", "Chanpan", "EQT Recordings"],
+    commentary: [
+      "Today is Chanpan, “speculations.” It opens on an acoustic guitar, and then Oscar Scheller snaps it into a four-on-the-floor. Grace Dumdaw and the twins, Lance and Matthew Tran. New York. The single came out October 21, 2026, on EQT Recordings.",
+      "They shot the video on VHS at Coney Island, which is the right amount of homemade for a song that already knows the dance floor. I’m not shuffling past the guitar. Press play and let it turn.",
+    ],
+    spotifyId: "6au7l5zjiOMZkoEZYjLqId",
+    kind: "album",
+    youtubeId: "c_tJtpXd6ew",
+  },
+  {
     title: "Light Night Mountains All That",
     artist: "Ratboys",
     year: "2026",
@@ -612,6 +633,7 @@ const SONGS: Song[] = [
 ];
 
 for (const song of SONGS) {
+  if (song.kind === "album") continue;
   const ids = song.year === "2026" ? IDS_2026 : IDS_2025;
   if (!ids.has(song.spotifyId)) throw new Error(`${song.title} is not on Best of ${song.year}`);
 }
@@ -623,12 +645,13 @@ export type PresentedSong = Song & {
   cover: string | null;
 };
 
-export function songOnDay(day = utcDayNumber()) {
+export function songOnDay(day = pacificDayNumber()) {
   const index = ((SONG_ANCHOR - day) % SONGS.length + SONGS.length) % SONGS.length;
   const song = SONGS[index];
-  const links = mediaLinks(spotifyTrack(song.title, song.spotifyId, song.year));
+  const links = mediaLinks(songMedia(song));
   const presented: PresentedSong = {
     ...song,
+    kind: song.kind ?? "track",
     iso: isoFromDayNumber(day),
     spotify: links.spotify,
     apple: links.apple,
@@ -637,7 +660,7 @@ export function songOnDay(day = utcDayNumber()) {
   return presented;
 }
 
-export function recentSongs(count = 10, day = utcDayNumber()) {
+export function recentSongs(count = 10, day = pacificDayNumber()) {
   return Array.from({ length: count }, (_, index) => songOnDay(day - index));
 }
 

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AUTHOR } from "@/lib/author";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -37,10 +36,6 @@ export function Header() {
           <span className="logo-shuffle">Shuffle</span>
         </Link>
       </Title>
-      <p className="subhead">
-        Hi, it’s {AUTHOR}. Same habit as The Shizz, except the songs are from this year and I’m still ranking them
-        while 2026 is open. Did I miss yours? I probably did. Sorry!
-      </p>
       <nav className="nav-scroll" aria-label="Sections">
         {LINKS.map((link) => (
           <Link

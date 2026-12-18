@@ -20,13 +20,20 @@ export function SongFeature({ song, level = "h2" }: { song: PresentedSong; level
         {song.commentary.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
+        {song.youtubeId ? (
+          <p>
+            <a href={`https://www.youtube.com/watch?v=${song.youtubeId}`} target="_blank" rel="noopener noreferrer">
+              Watch the video
+            </a>
+          </p>
+        ) : null}
         <ul className="tags">
           {song.tags.map((tag) => (
             <li key={tag}>{tag}</li>
           ))}
         </ul>
       </div>
-      <Player title={song.title} kind="track" spotify={song.spotify} apple={song.apple} eager />
+      <Player title={song.title} kind={song.kind ?? "track"} spotify={song.spotify} apple={song.apple} eager />
     </article>
   );
 }
