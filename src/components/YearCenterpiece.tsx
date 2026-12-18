@@ -14,13 +14,13 @@ export function YearCenterpiece({ piece }: { piece: CatalogPiece }) {
       <div className="centerpiece">
         <div className="centerpiece-grid">
           <div>
-            <p className="sticker">Listicle · {piece.trackCount} songs</p>
+            <p className="sticker">Best Of · {piece.trackCount} songs</p>
             <Sleeve src={coverFromUri(first.uri)} alt={`${first.artist} — ${first.title}`} />
             <h2 id="best-2026-title">{piece.title}</h2>
             <p className="lede">{piece.dek}</p>
             <p className="byline">{piece.subtitle}</p>
             <p>
-              <Link href={piece.path}>Read the listicle</Link>
+              <Link href={piece.path}>Read the Best Of</Link>
             </p>
             <p className="centerpiece-also">
               Also ranked:{" "}

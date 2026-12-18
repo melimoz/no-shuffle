@@ -57,7 +57,7 @@ const ABOUT_SEED: AboutEdit = {
     "No Shuffle is me doing it again in 2026. I pick the order. I don’t want the player skipping ahead of the song I put first. I like making the page look like a thing you could leave on a table, but the writing still has to say whether the song is any good. Did I miss your favorite? I probably did. Sorry!",
     "What I’m actually playing: Best of 2026 so far opens with Grace Ives, “Dance With Me.” 2025 opens with Wednesday, “Wound Up Here (By Holdin On).” 2024 opens with Charli xcx, “Sympathy is a knife.” Also in heavy rotation: Geese, Ratboys, Courtney Barnett, Aldous Harding, This Is Lorelei, Waxahatchee, Japanese Breakfast, Wet Leg. That’s what I’ve actually been playing, a playlist with opinions attached.",
     "Last.fm is the other paper trail, and it has a hole in the middle. I’ve been scrobbling as mmbizz since April 22, 2010: 115,455 plays across 5,120 artists. Then I lapsed for years, and I still forget to hit scrobble. The all-time chart is piled with the original blog era. Tegan and Sara’s 6,032 lives there, with Fiona Apple and Death Cab for Cutie just behind, because those were the years the logger was awake. Guster is in that top ten too. I still love those records. They are just not what 2026 sounds like over here.",
-    "There’s no custom domain yet. A blog can live in a browser. Start with today’s song, read the Dance With Me piece, or take the poll. I wrote a whole thing about ranking a year while it’s still happening, under Essays.",
+    "This is noshuffle.net. Start with today’s song, read the Dance With Me piece, or take the poll. I wrote a whole thing about ranking a year while it’s still happening, under Essays.",
   ],
 };
 

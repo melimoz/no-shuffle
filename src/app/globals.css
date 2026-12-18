@@ -106,7 +106,8 @@ button { cursor: pointer; }
 .issue-row {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
   align-items: center;
   border-bottom: 2px solid var(--ink);
   padding-bottom: 0.4rem;
@@ -119,6 +120,24 @@ button { cursor: pointer; }
   font-size: 0.72rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+.issue-row a {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.issue-row a:hover { color: var(--moss-deep); }
+.issue-row a[aria-current="page"] {
+  color: var(--moss);
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
+  text-decoration-thickness: 2px;
 }
 .barcode {
   width: 92px;
@@ -595,6 +614,20 @@ h1, h2, h3 { font-family: var(--black); letter-spacing: -0.02em; line-height: 1.
   padding-top: 0.9rem;
 }
 .colophon p { margin: 0.2rem 0 0; }
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.1rem;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  text-decoration: none;
+}
+.footer-links a:hover { text-decoration: underline; text-underline-offset: 0.22em; }
 .error-panel h1 { font-family: var(--display); text-transform: uppercase; font-weight: 400; font-size: clamp(2.6rem, 8vw, 4.5rem); margin: 0.3rem 0; }
 .more-row { margin-top: 1rem; }
 

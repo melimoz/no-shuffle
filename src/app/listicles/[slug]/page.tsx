@@ -27,5 +27,5 @@ export default async function ListiclePage({ params }: { params: Promise<{ slug:
   if (!piece) notFound();
   const { newer, older } = pieceNeighbors(listicles, slug);
 
-  return <CatalogArticle piece={piece} crumb={{ href: "/listicles", label: "Listicles" }} newer={newer} older={older} />;
+  return <CatalogArticle piece={piece} crumb={{ href: "/listicles", label: "Best Of" }} newer={newer} older={older} />;
 }

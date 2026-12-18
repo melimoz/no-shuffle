@@ -159,7 +159,7 @@ export default async function AboutPage() {
           </p>
           <blockquote className="pull">If I restart it, it counts. If I only think it would look good on a list, it doesn’t.</blockquote>
           <p>
-            There’s no custom domain yet. A blog can live in a browser. Start with{" "}
+            This is noshuffle.net. Start with{" "}
             <Link href="/song-of-the-day">today’s song</Link>, read the{" "}
             <Link href="/reviews/dance-with-me">Dance With Me piece</Link>, or <Link href="/polls">take the poll</Link>.
             I wrote a whole thing about ranking a year while it’s still happening, under{" "}

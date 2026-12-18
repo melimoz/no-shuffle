@@ -6,7 +6,7 @@ import { Sleeve } from "@/components/Sleeve";
 import { SpotifyEmbed } from "@/components/SpotifyEmbed";
 
 export const metadata: Metadata = {
-  title: "Listicles",
+  title: "Best Of",
   description: "Melissa Shain’s ranked year lists: Best of 2026 So Far, Best of 2025, and Best of 2024.",
 };
 
@@ -19,7 +19,7 @@ export default async function ListiclesPage() {
   return (
     <div className="page">
       <p className="kicker">Ranked, on purpose</p>
-      <h1 className="page-title">Listicles</h1>
+      <h1 className="page-title">Best Of</h1>
       <p className="lede">
         Year lists, counted all the way down. The order is mine. The players are the Spotify playlists.
       </p>

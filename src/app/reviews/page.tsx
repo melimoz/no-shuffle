@@ -6,7 +6,7 @@ import { publishedListicles, publishedPosts } from "@/lib/published";
 
 export const metadata: Metadata = {
   title: "Reviews",
-  description: "2026 track reviews, opinions, essays, and listicles from No Shuffle.",
+  description: "2026 track reviews, opinions, essays, and the Best Ofs from No Shuffle.",
 };
 
 export const dynamic = "force-dynamic";

@@ -83,14 +83,14 @@ export const CATEGORIES: { id: "all" | Category; label: string }[] = [
   { id: "review", label: "Reviews" },
   { id: "opinion", label: "Opinion" },
   { id: "essays", label: "Essays" },
-  { id: "listicles", label: "Listicles" },
+  { id: "listicles", label: "Best Of" },
 ];
 
 export const CATEGORY_LABEL: Record<Category, string> = {
   review: "Review",
   opinion: "Opinion",
   essays: "Essay",
-  listicles: "Listicle",
+  listicles: "Best Of",
 };
 
 export const POSTS: Post[] = [

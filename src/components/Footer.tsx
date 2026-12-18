@@ -6,17 +6,18 @@ export function Footer() {
     <footer className="colophon">
       <div>
         <p className="kicker">Colophon</p>
-        <p>No Shuffle. {AUTHOR}, still. No custom domain yet, which is very on-brand for me.</p>
+        <p>No Shuffle. {AUTHOR}, still. noshuffle.net.</p>
       </div>
       <div>
         <p className="kicker">What’s here</p>
-        <p>Song of the day, 2026 reviews, the Best Ofs, two playlists, the videos, polls, and the old blog in the archive.</p>
+        <p>Reviews, the Best Ofs, what’s on rotation, playlists, videos, and the old blog in the archive.</p>
       </div>
       <div>
-        <p className="kicker">If you’re lost</p>
-        <p>
-          The 2026 list is what I’m playing now. Last.fm remembers 2011 louder.{" "}
-          <Link href="/about">I explain it here.</Link> <Link href="/studio">Studio</Link>
+        <p className="kicker">Also</p>
+        <p className="footer-links">
+          <Link href="/about">About</Link>
+          <Link href="/polls">Polls</Link>
+          <Link href="/studio">Studio</Link>
         </p>
       </div>
     </footer>
