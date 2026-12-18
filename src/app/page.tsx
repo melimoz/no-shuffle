@@ -7,9 +7,10 @@ import { SongFeature } from "@/components/SongFeature";
 import { coverFor, coverFromUri } from "@/lib/artwork";
 import { PLAYLIST_PIECES, type CatalogPiece } from "@/lib/catalog";
 import { VIDEOS, videoThumb } from "@/lib/videos";
-import { CATEGORY_LABEL, YEAR_SO_FAR, type Post, type Rating as RatingValue } from "@/lib/content";
+import { CATEGORY_LABEL, postCover, visibleRating, YEAR_SO_FAR, type LiveShow, type Post, type Rating as RatingValue } from "@/lib/content";
+import { LiveMark } from "@/components/LiveMark";
 import { LyricStrip } from "@/components/LyricStrip";
-import { albumSkips, formatStamp, pacificDayNumber } from "@/lib/format";
+import { formatStamp, pacificDayNumber } from "@/lib/format";
 import { lyricForDay } from "@/lib/lyric-types";
 import { listLyrics } from "@/lib/lyrics";
 import { byNewest } from "@/lib/order";
@@ -34,6 +35,7 @@ type HomeCard = {
   cover: string | null;
   alt: string;
   rating: RatingValue | null;
+  live: LiveShow | null;
 };
 
 function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
@@ -49,12 +51,10 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
         byline: `${post.artist} - ${post.work}`,
         dek: post.dek,
         feature: leadExcerpt(post),
-        cover: coverFor(post.media?.spotifyId),
+        cover: postCover(post),
         alt: `${post.artist} - ${post.work}`,
-        rating:
-          post.category === "review"
-            ? { ...post.rating, skips: albumSkips(post.media?.kind, post.rating.skips) }
-            : null,
+        rating: visibleRating(post),
+        live: post.category === "live" ? post.live ?? null : null,
       } satisfies HomeCard,
     })),
     ...listicles.map((piece) => ({
@@ -71,6 +71,7 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
         cover: coverFromUri(piece.tracks[0].uri),
         alt: `${piece.tracks[0].artist} - ${piece.tracks[0].title}`,
         rating: null,
+        live: null,
       } satisfies HomeCard,
     })),
   ];
@@ -125,7 +126,7 @@ export default async function HomePage() {
           <article className="card lately-feature">
             {lead.cover ? <Sleeve src={lead.cover} alt={lead.alt} /> : null}
             <div className="lately-copy">
-              <p className="kicker">{lead.kicker}</p>
+              {lead.live ? <LiveMark show={lead.live} /> : <p className="kicker">{lead.kicker}</p>}
               <h3>
                 <Link href={lead.href}>{lead.title}</Link>
               </h3>
@@ -144,7 +145,7 @@ export default async function HomePage() {
           {rest.map((item) => (
             <article key={item.key} className="card">
               {item.cover ? <Sleeve src={item.cover} alt={item.alt} /> : null}
-              <p className="kicker">{item.kicker}</p>
+              {item.live ? <LiveMark show={item.live} /> : <p className="kicker">{item.kicker}</p>}
               <h3>
                 <Link href={item.href}>{item.title}</Link>
               </h3>

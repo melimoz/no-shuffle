@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Player } from "./Player";
+import { RichText } from "./RichText";
 import { Sleeve } from "./Sleeve";
 import { AUTHOR } from "@/lib/author";
 import { formatStamp } from "@/lib/format";
@@ -32,8 +33,10 @@ export function SongFeature({
           {song.artist} · {song.year} · {song.list}
         </p>
         <Title>{song.title}</Title>
-        {song.commentary.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
+        {song.commentary.map((paragraph, index) => (
+          <p key={`${index}-${paragraph.slice(0, 24)}`}>
+            <RichText text={paragraph} />
+          </p>
         ))}
         {song.youtubeId ? (
           <p>

@@ -1,7 +1,8 @@
 import "server-only";
 import { parseEmbed } from "./embeds";
 import { sql } from "./db";
-import { ratingFrom } from "./verdicts";
+import { anchorsToMarkdown } from "./rich-text";
+import { isVerdict, ratingFrom } from "./verdicts";
 
 export type StudioRow = {
   id: string;
@@ -11,7 +12,7 @@ export type StudioRow = {
   seeded: boolean;
 };
 
-const CATEGORIES = new Set(["review", "opinion", "essays"]);
+const CATEGORIES = new Set(["review", "live", "opinion", "essays"]);
 
 function text(value: unknown, max: number) {
   if (typeof value !== "string") return "";
@@ -37,7 +38,7 @@ function paragraphs(value: unknown, maxItems: number, maxLen: number) {
     : typeof value === "string"
       ? value.split(/\n+/)
       : [];
-  return source.map((item) => text(item, maxLen)).filter(Boolean).slice(0, maxItems);
+  return source.map((item) => text(anchorsToMarkdown(String(item)), maxLen)).filter(Boolean).slice(0, maxItems);
 }
 
 function tags(value: unknown) {
@@ -75,7 +76,10 @@ function spotifyFrom(value: unknown) {
 export function normalizeDoc(kind: string, slug: string, input: unknown) {
   const body = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
   if (kind === "post") {
-    const rating = ratingFrom(text(body.verdict, 40), text(body.skips, 24), body.sideTags);
+    const category = CATEGORIES.has(text(body.category, 20)) ? text(body.category, 20) : "review";
+    const live = category === "live";
+    const rawVerdict = text(body.verdict, 40);
+    const rating = ratingFrom(rawVerdict, live ? "" : text(body.skips, 24), live ? [] : body.sideTags);
     return {
       title: text(body.title, 140) || "Untitled",
       dek: text(body.dek, 500),
@@ -83,13 +87,18 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       artist: text(body.artist, 80),
       work: text(body.work, 120),
       tags: tags(body.tags),
-      verdict: rating.verdict,
-      skips: rating.skips ?? "",
-      sideTags: rating.sideTags,
+      verdict: live ? (isVerdict(rawVerdict) ? rawVerdict : "") : rating.verdict,
+      skips: live ? "" : (rating.skips ?? ""),
+      sideTags: live ? [] : rating.sideTags,
       paragraphs: paragraphs(body.paragraphs, 12, 2500),
       quote: text(body.quote, 400),
-      category: CATEGORIES.has(text(body.category, 20)) ? text(body.category, 20) : "review",
+      category,
       spotifyUrl: httpsUrl(body.spotifyUrl, 300),
+      venue: text(body.venue, 80),
+      city: text(body.city, 80),
+      showDate: dateOk(body.showDate),
+      opener: text(body.opener, 80),
+      image: httpsUrl(body.image, 500),
     };
   }
   if (kind === "song") {

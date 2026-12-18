@@ -1,19 +1,27 @@
 import raw from "@/data/melissa-playlists.json";
 import { coverFor } from "./artwork";
 import { AUTHOR } from "./author";
-import { isoFromDayNumber, pacificDayNumber, utcDayNumber } from "./format";
+import { albumSkips, isoFromDayNumber, pacificDayNumber, utcDayNumber } from "./format";
 import { mediaLinks, type Media, type ServiceLink } from "./embeds";
 import type { Verdict } from "./verdicts";
 
 export type { Verdict };
 
-export type Category = "review" | "opinion" | "essays" | "listicles";
+export type Category = "review" | "live" | "opinion" | "essays" | "listicles";
+
+export type LiveShow = {
+  venue: string;
+  city: string;
+  showDate: string;
+  opener: string;
+  image: string;
+};
 
 export type Block =
   | { type: "p"; text: string }
   | { type: "quote"; text: string };
 
-export type Rating = { verdict: Verdict; skips: string | null; sideTags?: string[] };
+export type Rating = { verdict: Verdict | null; skips: string | null; sideTags?: string[] };
 
 export type Post = {
   slug: string;
@@ -27,6 +35,7 @@ export type Post = {
   rating: Rating;
   blocks: Block[];
   media?: Media;
+  live?: LiveShow;
 };
 
 export type FeedEntry = {
@@ -40,6 +49,7 @@ export type FeedEntry = {
   work: string;
   rating: Rating;
   cover?: string | null;
+  live?: LiveShow;
 };
 
 export type Song = {
@@ -82,6 +92,7 @@ function songMedia(song: Song): Media {
 export const CATEGORIES: { id: "all" | Category; label: string }[] = [
   { id: "all", label: "Everything" },
   { id: "review", label: "Reviews" },
+  { id: "live", label: "Live" },
   { id: "opinion", label: "Opinion" },
   { id: "essays", label: "Essays" },
   { id: "listicles", label: "Best Of" },
@@ -89,10 +100,24 @@ export const CATEGORIES: { id: "all" | Category; label: string }[] = [
 
 export const CATEGORY_LABEL: Record<Category, string> = {
   review: "Review",
+  live: "Live",
   opinion: "Opinion",
   essays: "Essay",
   listicles: "Best Of",
 };
+
+export function postCover(post: Pick<Post, "category" | "live" | "media">) {
+  if (post.category === "live" && post.live?.image) return post.live.image;
+  return coverFor(post.media?.spotifyId);
+}
+
+export function visibleRating(post: Pick<Post, "category" | "rating" | "media">): Rating | null {
+  if (post.category === "live") {
+    return post.rating.verdict ? { verdict: post.rating.verdict, skips: null, sideTags: [] } : null;
+  }
+  if (post.category !== "review") return null;
+  return { ...post.rating, skips: albumSkips(post.media?.kind, post.rating.skips) };
+}
 
 export const POSTS: Post[] = [
   {

@@ -7,11 +7,12 @@ import {
   rotationSong,
   seedSongs,
   type Category,
+  type LiveShow,
   type Post,
   type Song,
   type Verdict,
 } from "./content";
-import { legacyVerdictProse, ratingFrom } from "./verdicts";
+import { isVerdict, legacyVerdictProse, ratingFrom } from "./verdicts";
 import { mediaLinks, type Media } from "./embeds";
 import { isoFromDayNumber, pacificDayNumber } from "./format";
 import { byNewest } from "./order";
@@ -24,13 +25,18 @@ export type PostEdit = {
   artist: string;
   work: string;
   tags: string[];
-  verdict: Verdict;
+  verdict: Verdict | "";
   skips: string;
   sideTags: string[];
   paragraphs: string[];
   quote: string;
   category: Category;
   spotifyUrl: string;
+  venue: string;
+  city: string;
+  showDate: string;
+  opener: string;
+  image: string;
 };
 
 export type SongEdit = {
@@ -62,11 +68,11 @@ const ABOUT_SEED: AboutEdit = {
     "Melissa Shain on No Shuffle. The Best Of lists are the current rotation. Last.fm is the long archive, scrobbling since April 22, 2010.",
   pull: "If I restart it, it counts. If I only think it would look good on a list, it doesn’t.",
   paragraphs: [
-    "Hey, it’s Melissa Shain. From 2009 to 2013 I kept a music blog called The Shizz w/ MMbizz. Song of the day, reviews, year-end lists, the occasional essay, and a poll if I wanted to be told I was wrong. The old posts are in the archive, dates and all. Some of them say “roflkopter.” I am leaving that alone.",
+    "Hey, it’s Melissa Shain. From 2009 to 2013 I kept a music blog called The Shizz w/ MMbizz. Song of the day, reviews, [year-end lists](/listicles), the occasional essay, and a poll if I wanted to be told I was wrong. The old posts are in the [archive](/archive), dates and all. Some of them say “roflkopter.” I am leaving that alone.",
     "No Shuffle is me doing it again in 2026. I pick the order. I don’t want the player skipping ahead of the song I put first. I like making the page look like a thing you could leave on a table, but the writing still has to say whether the song is any good. Did I miss your favorite? I probably did. Sorry!",
     "What I’m actually playing: Best of 2026 so far opens with Grace Ives, “Dance With Me.” 2025 opens with Wednesday, “Wound Up Here (By Holdin On).” 2024 opens with Charli xcx, “Sympathy is a knife.” Also in heavy rotation: Geese, Ratboys, Courtney Barnett, Aldous Harding, This Is Lorelei, Waxahatchee, Japanese Breakfast, Wet Leg. That’s what I’ve actually been playing, a playlist with opinions attached.",
-    "Last.fm is the other paper trail, and it has a hole in the middle. I’ve been scrobbling as mmbizz since April 22, 2010: 115,455 plays across 5,120 artists. Then I lapsed for years, and I still forget to hit scrobble. The all-time chart is piled with the original blog era. Tegan and Sara’s 6,032 lives there, with Fiona Apple and Death Cab for Cutie just behind, because those were the years the logger was awake. Guster is in that top ten too. I still love those records. They are just not what 2026 sounds like over here.",
-    "This is noshuffle.net. Start with today’s song, read the Dance With Me piece, or nominate a song. I wrote a whole thing about ranking a year while it’s still happening, under Essays.",
+    "[Last.fm](https://www.last.fm/user/mmbizz) is the other paper trail, and it has a hole in the middle. I’ve been scrobbling as [mmbizz](https://www.last.fm/user/mmbizz) since April 22, 2010: 115,455 plays across 5,120 artists. Then I lapsed for years, and I still forget to hit scrobble. The all-time chart is piled with the original blog era. Tegan and Sara’s 6,032 lives there, with Fiona Apple and Death Cab for Cutie just behind, because those were the years the logger was awake. Guster is in that top ten too. I still love those records. They are just not what 2026 sounds like over here.",
+    "This is noshuffle.net. Start with [today’s song](/song-of-the-day), read the [Dance With Me piece](/reviews/dance-with-me), or [nominate a song](/submit). I wrote a whole thing about ranking a year while it’s still happening, under [Essays](/reviews/ranking-while-its-still-2026).",
   ],
 };
 
@@ -91,13 +97,26 @@ function byId(rows: StudioRow[]) {
   return new Map(rows.map((row) => [row.id, row]));
 }
 
+function liveFields(body: Partial<PostEdit>): Pick<PostEdit, "venue" | "city" | "showDate" | "opener" | "image"> {
+  return {
+    venue: body.venue ?? "",
+    city: body.city ?? "",
+    showDate: body.showDate ?? "",
+    opener: body.opener ?? "",
+    image: body.image ?? "",
+  };
+}
+
 function coercePost(body: PostEdit): PostEdit {
-  const rating = ratingFrom(String(body.verdict ?? ""), body.skips, body.sideTags);
+  const live = body.category === "live";
+  const rating = ratingFrom(String(body.verdict ?? ""), live ? "" : body.skips, live ? [] : body.sideTags);
+  const verdict = live ? (isVerdict(String(body.verdict ?? "")) ? body.verdict : "") : rating.verdict;
   return {
     ...body,
-    verdict: rating.verdict,
-    skips: body.skips ?? "",
-    sideTags: rating.sideTags,
+    ...liveFields(body),
+    verdict,
+    skips: live ? "" : (body.skips ?? ""),
+    sideTags: live ? [] : rating.sideTags,
     paragraphs: legacyVerdictProse(String(body.verdict ?? ""), body.paragraphs ?? []),
   };
 }
@@ -106,7 +125,7 @@ export function postEdit(post: Post): PostEdit {
   const paragraphs = post.blocks.filter((block) => block.type === "p").map((block) => block.text);
   const quote = post.blocks.find((block) => block.type === "quote")?.text ?? "";
   const spotifyUrl = post.media ? `https://open.spotify.com/${post.media.kind}/${post.media.spotifyId}` : "";
-  const rating = ratingFrom(post.rating.verdict, post.rating.skips, post.rating.sideTags);
+  const rating = ratingFrom(post.rating.verdict ?? "", post.rating.skips, post.rating.sideTags);
   return {
     title: post.title,
     dek: post.dek,
@@ -121,6 +140,7 @@ export function postEdit(post: Post): PostEdit {
     quote,
     category: post.category,
     spotifyUrl,
+    ...liveFields({}),
   };
 }
 
@@ -142,7 +162,11 @@ export function postFromEdit(edit: PostEdit, seed: Post | null, slug: string): P
     blocks.push({ type: "p", text: paragraph });
     if (index === 0 && edit.quote) blocks.push({ type: "quote", text: edit.quote });
   });
-  const rating = ratingFrom(edit.verdict, edit.skips, edit.sideTags);
+  const live = edit.category === "live";
+  const rating = live
+    ? { verdict: isVerdict(edit.verdict) ? edit.verdict : null, skips: null, sideTags: [] }
+    : ratingFrom(edit.verdict, edit.skips, edit.sideTags);
+  const show: LiveShow = liveFields(edit);
   return {
     slug,
     title: edit.title,
@@ -155,6 +179,7 @@ export function postFromEdit(edit: PostEdit, seed: Post | null, slug: string): P
     rating,
     blocks,
     media: mediaFrom(edit.spotifyUrl, seed?.media),
+    live: live ? show : undefined,
   };
 }
 

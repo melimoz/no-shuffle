@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AuthorByline } from "@/components/AuthorByline";
+import { RichText } from "@/components/RichText";
 import { CommentThread } from "@/components/CommentThread";
 import { AUTHOR } from "@/lib/author";
 import { ARCHIVE, getArchivePost } from "@/lib/archive";
@@ -50,7 +51,9 @@ export default async function ArchivePostPage({ params }: { params: Promise<{ sl
               <img src={block.src} alt={block.alt || ""} />
             </figure>
           ) : (
-            <p key={`${index}-${block.text.slice(0, 24)}`}>{block.text}</p>
+            <p key={`${index}-${block.text.slice(0, 24)}`}>
+              <RichText text={block.text} />
+            </p>
           ),
         )}
       </div>

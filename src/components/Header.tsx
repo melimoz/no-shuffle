@@ -26,7 +26,7 @@ export function Header() {
   return (
     <header className={home ? "mast mast-home" : "mast"}>
       <div className="issue-row">
-        <p>Vol. II · No. 1 · Est. 2009 · Reshuffled for 2027</p>
+        <p>Your algorithm didn't find this.</p>
       </div>
       <Title className="logo">
         <Link href="/" aria-label="No Shuffle">

@@ -99,7 +99,11 @@ export function RankedTracks({
           onChange={(event) => setQuery(event.target.value)}
         />
         <p className="hint" aria-live="polite">
-          {searching ? `${matched.length} of ${tracks.length}` : open ? `All ${tracks.length}` : `Top ${Math.min(preview, tracks.length)}`}
+          {searching
+            ? `${matched.length} of ${tracks.length}`
+            : open
+              ? `All ${tracks.length}`
+              : `${mode === "playlist" ? "First" : "Top"} ${Math.min(preview, tracks.length)}`}
         </p>
       </div>
       {shown.length === 0 ? (

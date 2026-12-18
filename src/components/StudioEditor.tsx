@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { CommentModeration } from "@/components/CommentModeration";
 import { LyricBank } from "@/components/LyricBank";
 import { Rating } from "@/components/Rating";
@@ -10,6 +10,7 @@ import type { ReaderComment } from "@/lib/comment-types";
 import type { Lyric } from "@/lib/lyric-types";
 import type { GuestMix, Nomination } from "@/lib/submission-types";
 import type { Subscriber } from "@/lib/subscriber-types";
+import { anchorsToMarkdown } from "@/lib/rich-text";
 import { isVerdict, replaceVerdictInProse, SIDE_TAG_PRESETS, VERDICT_NOTES, VERDICTS, type Verdict } from "@/lib/verdicts";
 
 type Item = {
@@ -39,8 +40,8 @@ function slugify(value: string) {
 }
 
 function lines(value: unknown) {
-  if (Array.isArray(value)) return value.map(String).join("\n\n");
-  return typeof value === "string" ? value : "";
+  if (Array.isArray(value)) return value.map((part) => anchorsToMarkdown(String(part))).join("\n\n");
+  return typeof value === "string" ? anchorsToMarkdown(value) : "";
 }
 
 function splitLines(value: string) {
@@ -154,7 +155,11 @@ export function StudioEditor({
   }
 
   function proseForSave(value: unknown, limit?: number) {
-    const parts = Array.isArray(value) ? value.map(String) : typeof value === "string" ? splitLines(value) : [];
+    const parts = Array.isArray(value)
+      ? value.map((part) => anchorsToMarkdown(String(part)))
+      : typeof value === "string"
+        ? splitLines(value).map((part) => anchorsToMarkdown(part))
+        : [];
     return typeof limit === "number" ? parts.slice(0, limit) : parts;
   }
 
@@ -254,6 +259,11 @@ export function StudioEditor({
         quote: "",
         category: "review",
         spotifyUrl: "",
+        venue: "",
+        city: "",
+        showDate: "",
+        opener: "",
+        image: "",
       },
     };
     setPosts((items) => [draft, ...items.filter((item) => item.id !== "draft-post")]);
@@ -393,12 +403,47 @@ export function StudioEditor({
             <label>
               Category
               <select value={String(body.category ?? "review")} onChange={(event) => update("category", event.target.value)}>
-                <option value="review">review</option>
-                <option value="opinion">opinion</option>
-                <option value="essays">essays</option>
+                <option value="review">Review</option>
+                <option value="live">Live</option>
+                <option value="opinion">Opinion</option>
+                <option value="essays">Essay</option>
               </select>
             </label>
-            {String(body.category ?? "review") === "review" ? (
+            {String(body.category ?? "review") === "live" ? (
+              <>
+                <Field label="Venue" value={String(body.venue ?? "")} onChange={(value) => update("venue", value)} placeholder="Neumos" />
+                <Field label="City" value={String(body.city ?? "")} onChange={(value) => update("city", value)} placeholder="Seattle, WA" />
+                <Field
+                  label="Show date"
+                  value={String(body.showDate ?? "")}
+                  onChange={(value) => update("showDate", value)}
+                  placeholder="YYYY-MM-DD"
+                />
+                <Field label="Opener" value={String(body.opener ?? "")} onChange={(value) => update("opener", value)} placeholder="Support act" />
+                <Field label="Photo" value={String(body.image ?? "")} onChange={(value) => update("image", value)} placeholder="https://" />
+                <label>
+                  Verdict
+                  <select
+                    value={isVerdict(String(body.verdict ?? "")) ? String(body.verdict) : ""}
+                    onChange={(event) => {
+                      const next = event.target.value;
+                      if (!next) update("verdict", "");
+                      else setVerdict(next);
+                    }}
+                  >
+                    <option value="">No stamp</option>
+                    {VERDICTS.map((verdict) => (
+                      <option key={verdict}>{verdict}</option>
+                    ))}
+                  </select>
+                </label>
+                {isVerdict(String(body.verdict ?? "")) ? (
+                  <VerdictPreview verdict={String(body.verdict) as Verdict} skips="" sideTags={[]} />
+                ) : (
+                  <p className="hint">A stamp is optional on a live review.</p>
+                )}
+              </>
+            ) : String(body.category ?? "review") === "review" ? (
               <>
                 <label>
                   Verdict
@@ -435,6 +480,7 @@ export function StudioEditor({
               value={lines(body.paragraphs)}
               onChange={(value) => update("paragraphs", value)}
               area
+              links
             />
           </>
         ) : null}
@@ -451,6 +497,7 @@ export function StudioEditor({
               value={lines(body.commentary)}
               onChange={(value) => update("commentary", value)}
               area
+              links
             />
           </>
         ) : null}
@@ -465,6 +512,7 @@ export function StudioEditor({
               value={lines(body.paragraphs)}
               onChange={(value) => update("paragraphs", value)}
               area
+              links
             />
           </>
         ) : null}
@@ -477,6 +525,7 @@ export function StudioEditor({
               value={lines(body.paragraphs)}
               onChange={(value) => update("paragraphs", value)}
               area
+              links
             />
           </>
         ) : null}
@@ -589,25 +638,70 @@ function VerdictPreview({ verdict, skips, sideTags }: { verdict: Verdict; skips:
   );
 }
 
+function placeLink(value: string, start: number, end: number) {
+  const selected = value.slice(start, end);
+  const label = selected || "link text";
+  const next = `${value.slice(0, start)}[${label}](https://...)${value.slice(end)}`;
+  const urlFrom = start + label.length + 3;
+  const labelFrom = start + 1;
+  return {
+    next,
+    from: selected ? urlFrom : labelFrom,
+    to: selected ? urlFrom + "https://...".length : labelFrom + label.length,
+  };
+}
+
 function Field({
   label,
   value,
   onChange,
   area = false,
+  links = false,
   placeholder,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   area?: boolean;
+  links?: boolean;
   placeholder?: string;
 }) {
   const id = useId();
+  const areaRef = useRef<HTMLTextAreaElement>(null);
+
+  function addLink() {
+    const node = areaRef.current;
+    const start = node?.selectionStart ?? value.length;
+    const end = node?.selectionEnd ?? start;
+    const placed = placeLink(value, start, end);
+    onChange(placed.next);
+    requestAnimationFrame(() => {
+      const next = areaRef.current;
+      if (!next) return;
+      next.focus();
+      next.setSelectionRange(placed.from, placed.to);
+    });
+  }
+
   return (
     <div className="studio-field">
       <label htmlFor={id}>{label}</label>
+      {links ? (
+        <div className="link-tools">
+          <button type="button" className="link-add" onClick={addLink}>
+            Add Link
+          </button>
+          <p className="hint">Links: [label](https://url)</p>
+        </div>
+      ) : null}
       {area ? (
-        <textarea id={id} value={value} onChange={(event) => onChange(event.target.value)} rows={label === "Body" || label === "About" ? 10 : 3} />
+        <textarea
+          ref={areaRef}
+          id={id}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          rows={label === "Body" || label === "About" || label === "Notes" ? 10 : 3}
+        />
       ) : (
         <input id={id} value={value} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} />
       )}

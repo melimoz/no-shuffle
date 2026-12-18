@@ -19,6 +19,7 @@ export function Rating({
   compact?: boolean;
   detail?: boolean;
 }) {
+  if (!rating.verdict) return null;
   const tags = rating.sideTags ?? [];
   const skips = formatKeepers(rating.skips, detail);
   return (

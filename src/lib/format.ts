@@ -5,6 +5,13 @@ export function formatStamp(iso: string) {
   return `${MONTHS[(month ?? 1) - 1]} ${day}, ${year}`;
 }
 
+export function formatLiveLine(show: { venue?: string; city?: string; showDate?: string; opener?: string }) {
+  const when = show.showDate && /^\d{4}-\d{2}-\d{2}$/.test(show.showDate) ? formatStamp(show.showDate) : "";
+  const place = [show.venue?.trim(), show.city?.trim(), when].filter(Boolean).join(" · ");
+  const opener = show.opener?.trim() ? `w/ ${show.opener.trim()}` : "";
+  return [place, opener].filter(Boolean).join(" · ");
+}
+
 export function formatKeepers(value: string | null | undefined, detail = false) {
   const raw = value?.trim() ?? "";
   if (!raw) return null;

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Player } from "./Player";
+import { RichText } from "./RichText";
 import { Sleeve } from "./Sleeve";
 import { formatStamp } from "@/lib/format";
 import type { PresentedSong } from "@/lib/content";
@@ -40,8 +41,10 @@ export function ArchiveList({ songs }: { songs: PresentedSong[] }) {
             </button>
             {expanded ? (
               <div className="archive-body">
-                {song.commentary.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
+                {song.commentary.map((paragraph, index) => (
+                  <p key={`${index}-${paragraph.slice(0, 24)}`}>
+                    <RichText text={paragraph} />
+                  </p>
                 ))}
                 {song.youtubeId ? (
                   <p>

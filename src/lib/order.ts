@@ -2,9 +2,10 @@ import type { Category } from "./content";
 
 const RANK: Record<Category, number> = {
   review: 0,
-  opinion: 1,
-  essays: 2,
-  listicles: 3,
+  live: 1,
+  opinion: 2,
+  essays: 3,
+  listicles: 4,
 };
 
 export function byNewest<T extends { date: string; category: Category }>(items: T[]) {

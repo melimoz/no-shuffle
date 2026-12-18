@@ -4,6 +4,7 @@ import { coverFromUri } from "@/lib/artwork";
 import type { CatalogPiece } from "@/lib/catalog";
 import { formatStamp } from "@/lib/format";
 import { CommentThread } from "./CommentThread";
+import { RichText } from "./RichText";
 import { RankedTracks } from "./RankedTracks";
 import { Sleeve } from "./Sleeve";
 import { SpotifyEmbed } from "./SpotifyEmbed";
@@ -34,10 +35,16 @@ export function CatalogArticle({
           <AuthorByline />
           <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager height={420} />
           <div className="prose">
-            <p>{piece.paragraphs[0]}</p>
-            <blockquote className="pull">{piece.pull}</blockquote>
-            {piece.paragraphs.slice(1).map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+            <p>
+              <RichText text={piece.paragraphs[0] ?? ""} />
+            </p>
+            <blockquote className="pull">
+              <RichText text={piece.pull} />
+            </blockquote>
+            {piece.paragraphs.slice(1).map((paragraph, index) => (
+              <p key={`${index}-${paragraph.slice(0, 24)}`}>
+                <RichText text={paragraph} />
+              </p>
             ))}
           </div>
         </div>
@@ -46,7 +53,7 @@ export function CatalogArticle({
           <p className="rating-caption">{caption}</p>
           <p className="year-mark">{piece.stamp}</p>
           <Sleeve src={coverFromUri(first.uri)} alt={`${first.artist} - ${first.title}`} />
-          <p className="kicker">Number one</p>
+          <p className="kicker">{piece.kind === "playlist" ? "Opener" : "Number one"}</p>
           <p>
             <a href={first.href} target="_blank" rel="noopener noreferrer">
               {first.title}
@@ -63,7 +70,7 @@ export function CatalogArticle({
       <RankedTracks
         tracks={piece.tracks}
         name={piece.title}
-        heading="The full ranking"
+        heading={piece.kind === "playlist" ? "The tracklist" : "The full ranking"}
         mode={piece.kind === "playlist" ? "playlist" : "listicle"}
       />
       <div className="more-row">

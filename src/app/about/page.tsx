@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LiveFrame } from "@/components/Sleeve";
-import { PHOTOS } from "@/lib/artwork";
+import { RichText } from "@/components/RichText";
 import { AUTHOR } from "@/lib/author";
 import { publishedAbout } from "@/lib/published";
 
@@ -115,74 +114,37 @@ export default async function AboutPage() {
     <div className="page">
       <p className="kicker">{AUTHOR}</p>
       <h1 className="page-title">About</h1>
-      <div className="about-grid">
-        <div className="prose about-prose">
-          <figure className="author-frame">
-            <img src="/images/melissa-shain.jpg" alt={AUTHOR} width={864} height={1152} />
-          </figure>
-          {about.custom ? (
-            <>
-              {about.paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-              <blockquote className="pull">
-                <p>{about.pull}</p>
-              </blockquote>
-            </>
-          ) : (
-            <>
-          <p>
-            Hey, it’s Melissa Shain. From 2009 to 2013 I kept a music blog called The Shizz w/ MMbizz. Song of the day,
-            reviews, <Link href="/listicles">year-end lists</Link>, the occasional essay, and a poll if I wanted to be told I was wrong.
-            The old posts are in the <Link href="/archive">archive</Link>, dates and all. Some of them say “roflkopter.” I am leaving that alone.
-          </p>
-          <p>
-            No Shuffle is me doing it again in 2026. I pick the order. I don’t want the player skipping ahead of the
-            song I put first. I like making the page look like a thing you could leave on a table, but the writing
-            still has to say whether the song is any good. Did I miss your favorite? I probably did. Sorry!
-          </p>
-          <p>
-            What I’m actually playing: Best of 2026 so far opens with Grace Ives, “Dance With Me.” 2025 opens with
-            Wednesday, “Wound Up Here (By Holdin On).” 2024 opens with Charli xcx, “Sympathy is a knife.” Also in
-            heavy rotation: Geese, Ratboys, Courtney Barnett, Aldous Harding, This Is Lorelei, Waxahatchee, Japanese
-            Breakfast, Wet Leg. That’s what I’ve actually been playing, a playlist with opinions attached.
-          </p>
-          <p>
-            <a href={LASTFM} target="_blank" rel="noopener noreferrer">
-              Last.fm
-            </a>{" "}
-            is the other paper trail, and it has a hole in the middle. I’ve been scrobbling as{" "}
-            <a href={LASTFM} target="_blank" rel="noopener noreferrer">
-              mmbizz
-            </a>{" "}
-            since April 22, 2010: 115,455 plays across 5,120 artists. Then I lapsed for years, and I still forget to
-            hit scrobble. The all-time chart is piled with the original blog era. Tegan and Sara’s 6,032 lives there,
-            with Fiona Apple and Death Cab for Cutie just behind, because those were the years the logger was awake.
-            Guster is in that top ten too. I still love those records. They are just not what 2026 sounds like over here.
-          </p>
-          <blockquote className="pull">If I restart it, it counts. If I only think it would look good on a list, it doesn’t.</blockquote>
-          <p>
-            This is noshuffle.net. Start with{" "}
-            <Link href="/song-of-the-day">today’s song</Link>, read the{" "}
-            <Link href="/reviews/dance-with-me">Dance With Me piece</Link>, or <Link href="/submit">nominate a song</Link>.
-            I wrote a whole thing about ranking a year while it’s still happening, under{" "}
-            <Link href="/reviews/ranking-while-its-still-2026">Essays</Link>.
-          </p>
-            </>
-          )}
+      <div className="about-intro">
+        <div className="prose">
+          {about.paragraphs.map((paragraph, index) => (
+            <p key={`${index}-${paragraph.slice(0, 24)}`}>
+              <RichText text={paragraph} />
+            </p>
+          ))}
+          <blockquote className="pull">
+            <RichText text={about.pull} />
+          </blockquote>
         </div>
-        <aside>
-          <LiveFrame photo={PHOTOS.about} />
-          <div className="scrap">
-            <p className="kicker">Sticker sheet</p>
-            <ul className="stickers">
-              {STICKERS.map((band) => (
-                <li key={band}>{band}</li>
-              ))}
-            </ul>
-          </div>
-        </aside>
+        <figure className="about-photo">
+          <img
+            src="/images/melissa-bk-bridge.jpg"
+            alt="Melissa Shain walking across the Brooklyn Bridge at night"
+            width={1400}
+            height={1050}
+          />
+          <figcaption>
+            Walking across the Brooklyn Bridge in my favorite Waxahatchee shirt after seeing Sylvan Esso at Brooklyn Paramount, October 2026.
+          </figcaption>
+        </figure>
       </div>
+      <section className="sticker-band" aria-label="Sticker sheet">
+        <p className="kicker">Sticker sheet</p>
+        <ul className="stickers">
+          {STICKERS.map((band) => (
+            <li key={band}>{band}</li>
+          ))}
+        </ul>
+      </section>
       <section className="now-board" aria-labelledby="now-title">
         <div className="section-head">
           <h2 id="now-title">Right now</h2>
