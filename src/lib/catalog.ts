@@ -2,6 +2,7 @@ import raw from "@/data/melissa-playlists.json";
 import { coverFromUri } from "./artwork";
 import { AUTHOR } from "./author";
 import type { FeedEntry } from "./content";
+import type { ServiceLink } from "./embeds";
 import { trackHref, type CatalogTrack } from "./tracks";
 
 type RawTrack = { rank: number; title: string; artist: string; uri: string };
@@ -34,6 +35,8 @@ export type CatalogPiece = {
   trackCount: number;
   tracks: CatalogTrack[];
   cover?: string;
+  appleUrl?: string;
+  apple?: ServiceLink | null;
 };
 
 type Lock = {

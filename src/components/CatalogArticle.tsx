@@ -4,6 +4,7 @@ import { coverFromUri } from "@/lib/artwork";
 import type { CatalogPiece } from "@/lib/catalog";
 import { formatStamp } from "@/lib/format";
 import { CommentThread } from "./CommentThread";
+import { Player } from "./Player";
 import { RichText } from "./RichText";
 import { RankedTracks } from "./RankedTracks";
 import { Sleeve } from "./Sleeve";
@@ -23,6 +24,7 @@ export function CatalogArticle({
   const first = piece.tracks[0];
   const cover = piece.cover || (first ? coverFromUri(first.uri) : null);
   const caption = piece.kind === "listicle" ? "tracks, ranked" : "tracks, her order";
+  const spotify = { embed: piece.embedUrl, open: piece.url, credit: "Spotify" };
 
   return (
     <article className="page" data-playlist-id={piece.id}>
@@ -35,7 +37,11 @@ export function CatalogArticle({
           <h1 className="page-title">{piece.title}</h1>
           <p className="lede">{piece.dek}</p>
           <AuthorByline />
-          <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager height={420} />
+          {piece.apple ? (
+            <Player title={piece.title} kind="playlist" spotify={spotify} apple={piece.apple} height={420} eager />
+          ) : (
+            <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager height={420} />
+          )}
           <div className="prose">
             {piece.paragraphs[0] ? (
               <p>
@@ -81,6 +87,13 @@ export function CatalogArticle({
               Open in Spotify
             </a>
           </p>
+          {piece.apple ? (
+            <p>
+              <a href={piece.apple.open} target="_blank" rel="noopener noreferrer">
+                Open in Apple Music
+              </a>
+            </p>
+          ) : null}
         </aside>
       </div>
       {piece.tracks.length > 0 ? (

@@ -1109,6 +1109,36 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 }
 .service-toggle a, .solid { background: var(--moss); color: #fff; border-color: var(--moss-deep); }
 .service-toggle a:hover, .solid:hover { background: var(--moss-deep); color: #fff; }
+.service-toggle a.bandcamp-link {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.service-toggle a.bandcamp-link:hover {
+  background: var(--moss-pale);
+  color: var(--moss-deep);
+  border-color: var(--moss-deep);
+}
+.centerpiece .service-toggle button {
+  background: rgba(12, 26, 22, 0.28);
+  color: var(--paper);
+  border-color: rgba(247, 249, 248, 0.45);
+}
+.centerpiece .service-toggle button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--forest);
+  border-color: var(--paper);
+}
+.centerpiece .service-toggle a.bandcamp-link {
+  background: rgba(12, 26, 22, 0.28);
+  color: var(--paper);
+  border-color: rgba(247, 249, 248, 0.6);
+}
+.centerpiece .service-toggle a.bandcamp-link:hover {
+  background: var(--paper);
+  color: var(--forest);
+  border-color: var(--paper);
+}
 .bezel { border-width: 1px; box-shadow: none; background: var(--forest); padding: 0.35rem; }
 .tape { background: rgba(16, 185, 129, 0.38); }
 .sticker, .year-mark, .stamp {

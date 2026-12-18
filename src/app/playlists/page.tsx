@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EmbedLab } from "@/components/EmbedLab";
 import { GuestMixes } from "@/components/GuestMixes";
 import { PageIntro } from "@/components/PageIntro";
+import { Player } from "@/components/Player";
 import { RankedTracks } from "@/components/RankedTracks";
 import { SpotifyEmbed } from "@/components/SpotifyEmbed";
 import { publishedPlaylists, publishedSiteSettings } from "@/lib/published";
@@ -53,9 +54,28 @@ export default async function PlaylistsPage() {
                 <a href={piece.url} target="_blank" rel="noopener noreferrer">
                   Open in Spotify
                 </a>
+                {piece.apple ? (
+                  <>
+                    {" · "}
+                    <a href={piece.apple.open} target="_blank" rel="noopener noreferrer">
+                      Open in Apple Music
+                    </a>
+                  </>
+                ) : null}
               </p>
             </div>
-            <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager={index === 0} height={420} />
+            {piece.apple ? (
+              <Player
+                title={piece.title}
+                kind="playlist"
+                spotify={{ embed: piece.embedUrl, open: piece.url, credit: "Spotify" }}
+                apple={piece.apple}
+                height={420}
+                eager={index === 0}
+              />
+            ) : (
+              <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager={index === 0} height={420} />
+            )}
           </div>
           {piece.tracks.length > 0 ? (
             <RankedTracks tracks={piece.tracks} name={piece.title} heading="The tracklist" level={3} mode="playlist" />

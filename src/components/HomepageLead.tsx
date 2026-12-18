@@ -49,7 +49,7 @@ export function HomepageLead({
               </Link>
             </div>
           </div>
-          {media ? <Player title={media.title} kind={media.kind} spotify={media.spotify} apple={media.apple} eager /> : null}
+          {media ? <Player title={media.title} kind={media.kind} spotify={media.spotify} apple={media.apple} bandcamp={media.bandcamp} eager /> : null}
         </div>
       </div>
     </section>

@@ -1,5 +1,5 @@
 import "server-only";
-import { parseEmbed } from "./embeds";
+import { appleLinkFrom, parseBandcampUrl, parseEmbed, type EmbedKind } from "./embeds";
 import { sql } from "./db";
 import { anchorsToMarkdown } from "./rich-text";
 import { COPY_DEFAULTS, COPY_LIMITS, isSiteImageSrc, ledgerShown, stickerList, type CopyKey } from "./site-settings";
@@ -45,6 +45,15 @@ function httpsUrl(value: unknown, max = 500) {
   }
   if (url.protocol !== "https:" || url.username || url.password) return "";
   return url.toString();
+}
+
+function appleUrlFrom(value: unknown, allowKinds?: EmbedKind[]) {
+  const link = appleLinkFrom(value, allowKinds);
+  return link ? link.open : "";
+}
+
+function bandcampUrlFrom(value: unknown) {
+  return parseBandcampUrl(value) ?? "";
 }
 
 function paragraphs(value: unknown, maxItems: number, maxLen: number) {
@@ -157,6 +166,8 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
             ? "album"
             : "song",
       spotifyUrl: httpsUrl(body.spotifyUrl, 300),
+      appleUrl: appleUrlFrom(body.appleUrl, ["track", "album"]),
+      bandcampUrl: bandcampUrlFrom(body.bandcampUrl),
       venue: text(body.venue, 80),
       city: text(body.city, 80),
       showDate: dateOk(body.showDate),
@@ -178,6 +189,8 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       spotifyUrl: httpsUrl(body.spotifyUrl, 300),
       spotifyId: spotify?.id ?? "",
       kind: spotify?.kind ?? "track",
+      appleUrl: appleUrlFrom(body.appleUrl, ["track", "album"]),
+      bandcampUrl: bandcampUrlFrom(body.bandcampUrl),
       youtubeId: youtubeId(body.youtubeUrl || body.youtubeId),
       pinDate: dateOk(body.pinDate),
       cover: httpsUrl(body.cover, 500),
@@ -190,6 +203,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       pull: text(body.pull, 300),
       paragraphs: paragraphs(body.paragraphs, 6, 2500),
       date: dateOk(body.date),
+      appleUrl: appleUrlFrom(body.appleUrl, ["playlist"]),
     };
   }
   if (kind === "playlist") {
@@ -204,6 +218,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       paragraphs: paragraphs(body.paragraphs, 12, 2500),
       spotifyUrl: spotify?.url ?? httpsUrl(body.spotifyUrl, 300),
       spotifyId: spotify?.id ?? "",
+      appleUrl: appleUrlFrom(body.appleUrl, ["playlist"]),
       cover: httpsUrl(body.cover, 500),
       trackCount: trackCountValue(body.trackCount),
     };

@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { appleMusicFor, fetchAppleMusicUrl } from "./apple-music";
 import { coverFor, coverFromUri, PHOTOS } from "./artwork";
 import { LISTICLES, PLAYLIST_PIECES, type CatalogPiece } from "./catalog";
 import {
@@ -14,7 +15,7 @@ import {
   type Verdict,
 } from "./content";
 import { isVerdict, legacyVerdictProse, ratingFrom } from "./verdicts";
-import { mediaLinks, parseEmbed, spotifyEmbed, spotifyOpen, type Media } from "./embeds";
+import { appleLinkFrom, mediaLinks, parseEmbed, spotifyEmbed, spotifyOpen, type Media } from "./embeds";
 import { isoFromDayNumber, pacificDayNumber } from "./format";
 import { byNewest } from "./order";
 import { resolveSiteSettings, settingsForm, type SiteSettingsInput } from "./site-settings";
@@ -38,6 +39,8 @@ export type PostEdit = {
   category: Category;
   format: "album" | "ep" | "song";
   spotifyUrl: string;
+  appleUrl?: string;
+  bandcampUrl?: string;
   venue: string;
   city: string;
   showDate: string;
@@ -56,12 +59,21 @@ export type SongEdit = {
   spotifyUrl: string;
   spotifyId: string;
   kind: "track" | "album";
+  appleUrl?: string;
+  bandcampUrl?: string;
   youtubeId: string;
   pinDate: string;
   cover?: string;
 };
 
-export type ListicleEdit = { title: string; dek: string; pull: string; paragraphs: string[]; date?: string };
+export type ListicleEdit = {
+  title: string;
+  dek: string;
+  pull: string;
+  paragraphs: string[];
+  date?: string;
+  appleUrl?: string;
+};
 
 export type PlaylistEdit = {
   title: string;
@@ -73,6 +85,7 @@ export type PlaylistEdit = {
   paragraphs: string[];
   spotifyUrl: string;
   spotifyId: string;
+  appleUrl?: string;
   cover: string;
   trackCount: number;
 };
@@ -141,6 +154,8 @@ function coercePost(body: PostEdit): PostEdit {
   return {
     ...body,
     ...liveFields(body),
+    appleUrl: body.appleUrl ?? "",
+    bandcampUrl: body.bandcampUrl ?? "",
     cover: body.cover ?? "",
     format: storedFormat(body),
     verdict,
@@ -170,19 +185,30 @@ export function postEdit(post: Post): PostEdit {
     category: post.category,
     format: post.format ?? (post.media?.kind === "album" ? "album" : "song"),
     spotifyUrl,
+    appleUrl: post.media?.appleUrl ?? appleMusicFor(post.media?.spotifyId) ?? "",
+    bandcampUrl: post.media?.bandcampUrl ?? "",
     ...liveFields({}),
     cover: post.cover ?? coverFor(post.media?.spotifyId) ?? "",
   };
 }
 
-function mediaFrom(url: string, fallback?: Media): Media | undefined {
-  if (!url) return fallback;
-  const parsed = parseEmbed(url);
-  if (!("error" in parsed) && parsed.service === "spotify" && (parsed.kind === "track" || parsed.kind === "album")) {
-    const id = parsed.open.split("/").pop() ?? "";
-    if (/^[A-Za-z0-9]{10,40}$/.test(id)) return { kind: parsed.kind, title: "", spotifyId: id };
+function mediaFrom(
+  url: string,
+  fallback?: Media,
+  extra?: { appleUrl?: string; bandcampUrl?: string },
+): Media | undefined {
+  let base: Media | undefined = fallback ? { ...fallback } : undefined;
+  if (url) {
+    const parsed = parseEmbed(url);
+    if (!("error" in parsed) && parsed.service === "spotify" && (parsed.kind === "track" || parsed.kind === "album")) {
+      const id = parsed.open.split("/").pop() ?? "";
+      if (/^[A-Za-z0-9]{10,40}$/.test(id)) base = { kind: parsed.kind, title: fallback?.title ?? "", spotifyId: id };
+    }
   }
-  return fallback;
+  if (!base) return undefined;
+  const appleUrl = extra?.appleUrl || base.appleUrl || appleMusicFor(base.spotifyId) || undefined;
+  const bandcampUrl = extra?.bandcampUrl || base.bandcampUrl || undefined;
+  return { ...base, appleUrl, bandcampUrl };
 }
 
 export function postFromEdit(edit: PostEdit, seed: Post | null, slug: string): Post {
@@ -212,7 +238,10 @@ export function postFromEdit(edit: PostEdit, seed: Post | null, slug: string): P
     tags: edit.tags,
     rating,
     blocks,
-    media: mediaFrom(edit.spotifyUrl, seed?.media),
+    media: mediaFrom(edit.spotifyUrl, seed?.media, {
+      appleUrl: edit.appleUrl,
+      bandcampUrl: edit.bandcampUrl,
+    }),
     live: live ? show : undefined,
     cover: edit.cover || seed?.cover || undefined,
   };
@@ -230,6 +259,8 @@ function songEdit(song: Song, pinDate = ""): SongEdit {
     spotifyUrl: `https://open.spotify.com/${kind}/${song.spotifyId}`,
     spotifyId: song.spotifyId,
     kind,
+    appleUrl: song.appleUrl ?? appleMusicFor(song.spotifyId) ?? "",
+    bandcampUrl: song.bandcampUrl ?? "",
     youtubeId: song.youtubeId ?? "",
     pinDate,
     cover: song.cover ?? coverFor(song.spotifyId) ?? "",
@@ -247,23 +278,66 @@ function songFromEdit(edit: SongEdit, seed: Song | null): Song {
     commentary: [edit.commentary[0] || seed?.commentary[0] || "", edit.commentary[1] || seed?.commentary[1] || ""],
     spotifyId,
     kind: edit.kind || seed?.kind || "track",
+    appleUrl: edit.appleUrl || seed?.appleUrl || appleMusicFor(spotifyId) || undefined,
+    bandcampUrl: edit.bandcampUrl || seed?.bandcampUrl || undefined,
     youtubeId: edit.youtubeId || undefined,
     cover: edit.cover || seed?.cover || undefined,
   };
 }
 
 async function resolvePostCover(post: Post, row: StudioRow | null): Promise<Post> {
-  if (post.cover || (post.category === "live" && post.live?.image)) return post;
-  const media = post.media;
-  if (!media?.spotifyId || (media.kind !== "track" && media.kind !== "album")) return post;
-  if (coverFor(media.spotifyId)) return post;
-  const cover = await fetchSpotifyCover(media.kind, media.spotifyId);
-  if (!cover) return post;
-  if (row) {
-    row.body = { ...row.body, cover };
+  let next = post;
+  const media = next.media;
+  const needCover =
+    !next.cover &&
+    !(next.category === "live" && next.live?.image) &&
+    Boolean(media?.spotifyId && (media.kind === "track" || media.kind === "album") && !coverFor(media.spotifyId));
+  const bakedApple = media?.spotifyId ? appleMusicFor(media.spotifyId) : null;
+  if (media && !media.appleUrl && bakedApple) {
+    next = { ...next, media: { ...media, appleUrl: bakedApple } };
+  }
+  const needApple = Boolean(
+    row &&
+      next.media?.spotifyId &&
+      (next.media.kind === "track" || next.media.kind === "album") &&
+      !next.media.appleUrl &&
+      next.artist,
+  );
+  if (!needCover && !needApple) return next;
+
+  const [cover, appleUrl] = await Promise.all([
+    needCover && media && (media.kind === "track" || media.kind === "album")
+      ? fetchSpotifyCover(media.kind, media.spotifyId)
+      : Promise.resolve(null),
+    needApple && next.media && (next.media.kind === "track" || next.media.kind === "album")
+      ? fetchAppleMusicUrl({
+          kind: next.media.kind,
+          artist: next.artist,
+          title: next.work || next.title,
+          spotifyId: next.media.spotifyId,
+        })
+      : Promise.resolve(null),
+  ]);
+
+  let changed = false;
+  if (cover) {
+    next = { ...next, cover };
+    if (row) {
+      row.body = { ...row.body, cover };
+      changed = true;
+    }
+  }
+  if (appleUrl && next.media) {
+    next = { ...next, media: { ...next.media, appleUrl } };
+    if (row) {
+      row.body = { ...row.body, appleUrl };
+      changed = true;
+    }
+  }
+  if (row && changed) {
     await saveDoc({ ...row, body: row.body }).catch(() => undefined);
   }
-  return { ...post, cover };
+  return next;
 }
 
 function isDeleted(row: StudioRow | null | undefined) {
@@ -339,14 +413,38 @@ async function resolvePresentedSong(pools: ReturnType<typeof songPools>, day: nu
       : pools.pins[0]?.entry ?? { song: seedSongs()[0], row: null });
   const { song, row } = entry;
   let presented = presentSong(song, day);
-  if (!presented.cover && song.spotifyId) {
-    const cover = await fetchSpotifyCover(song.kind ?? "track", song.spotifyId);
+  const needCover = Boolean(!presented.cover && song.spotifyId);
+  const needApple = Boolean(!presented.apple && song.spotifyId && row && song.artist && song.title);
+  if (needCover || needApple) {
+    const [cover, appleUrl] = await Promise.all([
+      needCover ? fetchSpotifyCover(song.kind ?? "track", song.spotifyId) : Promise.resolve(null),
+      needApple
+        ? fetchAppleMusicUrl({
+            kind: song.kind ?? "track",
+            artist: song.artist,
+            title: song.title,
+            spotifyId: song.spotifyId,
+          })
+        : Promise.resolve(null),
+    ]);
+    let changed = false;
     if (cover) {
       presented = { ...presented, cover };
       if (row) {
         row.body = { ...row.body, cover };
-        await saveDoc({ ...row, body: row.body }).catch(() => undefined);
+        changed = true;
       }
+    }
+    if (appleUrl) {
+      const apple = appleLinkFrom(appleUrl, ["track", "album"]);
+      if (apple) presented = { ...presented, appleUrl, apple };
+      if (row) {
+        row.body = { ...row.body, appleUrl };
+        changed = true;
+      }
+    }
+    if (row && changed) {
+      await saveDoc({ ...row, body: row.body }).catch(() => undefined);
     }
   }
   if (presented.spotify.embed.includes("undefined") || !song.spotifyId) {
@@ -373,6 +471,7 @@ export async function publishedListicles() {
     const row = map.get(`listicle:${piece.slug}`);
     if (!row) return piece;
     const edit = row.body as ListicleEdit;
+    const apple = appleLinkFrom(edit.appleUrl, ["playlist"]);
     return {
       ...piece,
       title: edit.title || piece.title,
@@ -380,6 +479,8 @@ export async function publishedListicles() {
       pull: edit.pull || piece.pull,
       paragraphs: edit.paragraphs?.length ? edit.paragraphs : piece.paragraphs,
       date: cleanDate(edit.date, piece.date),
+      appleUrl: apple ? apple.open : undefined,
+      apple,
     } satisfies CatalogPiece;
   });
   return [...pieces].sort((left, right) => (left.date === right.date ? 0 : left.date < right.date ? 1 : -1));
@@ -396,6 +497,7 @@ function playlistEdit(piece: CatalogPiece): PlaylistEdit {
     paragraphs: piece.paragraphs,
     spotifyUrl: piece.url,
     spotifyId: piece.id,
+    appleUrl: piece.appleUrl ?? "",
     cover: piece.cover ?? (piece.tracks[0] ? coverFromUri(piece.tracks[0].uri) ?? "" : ""),
     trackCount: piece.trackCount,
   };
@@ -410,6 +512,7 @@ function playlistFromEdit(edit: PlaylistEdit, seed: CatalogPiece | null, slug: s
   const rawCount = typeof edit.trackCount === "number" ? edit.trackCount : Number(edit.trackCount || 0);
   const trackCount =
     Number.isFinite(rawCount) && rawCount > 0 ? Math.round(rawCount) : tracks.length;
+  const apple = appleLinkFrom(edit.appleUrl, ["playlist"]);
   return {
     key: seed?.key ?? `playlist:${slug}`,
     slug,
@@ -428,6 +531,8 @@ function playlistFromEdit(edit: PlaylistEdit, seed: CatalogPiece | null, slug: s
     trackCount,
     tracks,
     cover: edit.cover || (tracks[0] ? coverFromUri(tracks[0].uri) ?? undefined : undefined),
+    appleUrl: apple ? apple.open : undefined,
+    apple,
   };
 }
 
@@ -559,7 +664,12 @@ export async function studioCatalog() {
     const saved = row ? coercePost(row.body as PostEdit) : null;
     const media = saved ? mediaFrom(saved.spotifyUrl, post.media) : post.media;
     const body = saved
-      ? { ...saved, cover: saved.cover || coverFor(media?.spotifyId) || "" }
+      ? {
+          ...saved,
+          cover: saved.cover || coverFor(media?.spotifyId) || "",
+          appleUrl: saved.appleUrl || appleMusicFor(media?.spotifyId) || "",
+          bandcampUrl: saved.bandcampUrl || "",
+        }
       : postEdit(post);
     posts.push({
       id,
@@ -576,10 +686,35 @@ export async function studioCatalog() {
       const edit = coercePost(row.body as PostEdit);
       const media = mediaFrom(edit.spotifyUrl);
       let cover = edit.cover || coverFor(media?.spotifyId) || "";
-      if (!cover && media?.spotifyId && (media.kind === "track" || media.kind === "album")) {
-        cover = (await fetchSpotifyCover(media.kind, media.spotifyId)) ?? "";
-        if (cover) {
+      let appleUrl = edit.appleUrl || appleMusicFor(media?.spotifyId) || "";
+      const needCover = Boolean(!cover && media?.spotifyId && (media.kind === "track" || media.kind === "album"));
+      const needApple = Boolean(!appleUrl && media?.spotifyId && (media.kind === "track" || media.kind === "album") && edit.artist);
+      if (needCover || needApple) {
+        const [resolvedCover, resolvedApple] = await Promise.all([
+          needCover && media && (media.kind === "track" || media.kind === "album")
+            ? fetchSpotifyCover(media.kind, media.spotifyId)
+            : Promise.resolve(null),
+          needApple && media && (media.kind === "track" || media.kind === "album")
+            ? fetchAppleMusicUrl({
+                kind: media.kind,
+                artist: edit.artist,
+                title: edit.work || edit.title,
+                spotifyId: media.spotifyId,
+              })
+            : Promise.resolve(null),
+        ]);
+        let changed = false;
+        if (resolvedCover) {
+          cover = resolvedCover;
           row.body = { ...row.body, cover };
+          changed = true;
+        }
+        if (resolvedApple) {
+          appleUrl = resolvedApple;
+          row.body = { ...row.body, appleUrl };
+          changed = true;
+        }
+        if (changed) {
           await saveDoc({ ...row, body: row.body }).catch(() => undefined);
         }
       }
@@ -589,7 +724,7 @@ export async function studioCatalog() {
         seeded: false,
         href: `/reviews/${row.slug}`,
         custom: true,
-        body: { ...edit, cover },
+        body: { ...edit, cover, appleUrl, bandcampUrl: edit.bandcampUrl || "" },
       };
     }),
   );
@@ -610,7 +745,14 @@ export async function studioCatalog() {
       continue;
     }
     const saved = row?.body as SongEdit | undefined;
-    const body = saved ? { ...saved, cover: saved.cover || coverFor(saved.spotifyId || song.spotifyId) || "" } : songEdit(song);
+    const body = saved
+      ? {
+          ...saved,
+          cover: saved.cover || coverFor(saved.spotifyId || song.spotifyId) || "",
+          appleUrl: saved.appleUrl || appleMusicFor(saved.spotifyId || song.spotifyId) || "",
+          bandcampUrl: saved.bandcampUrl || "",
+        }
+      : songEdit(song);
     songs.push({
       id,
       slug: song.spotifyId,
@@ -625,10 +767,33 @@ export async function studioCatalog() {
     customSongRows.map(async (row) => {
       const edit = row.body as SongEdit;
       let cover = edit.cover || coverFor(edit.spotifyId) || "";
-      if (!cover && edit.spotifyId) {
-        cover = (await fetchSpotifyCover(edit.kind || "track", edit.spotifyId)) ?? "";
-        if (cover) {
+      let appleUrl = edit.appleUrl || appleMusicFor(edit.spotifyId) || "";
+      const needCover = Boolean(!cover && edit.spotifyId);
+      const needApple = Boolean(!appleUrl && edit.spotifyId && edit.artist && edit.title);
+      if (needCover || needApple) {
+        const [resolvedCover, resolvedApple] = await Promise.all([
+          needCover ? fetchSpotifyCover(edit.kind || "track", edit.spotifyId) : Promise.resolve(null),
+          needApple
+            ? fetchAppleMusicUrl({
+                kind: edit.kind || "track",
+                artist: edit.artist,
+                title: edit.title,
+                spotifyId: edit.spotifyId,
+              })
+            : Promise.resolve(null),
+        ]);
+        let changed = false;
+        if (resolvedCover) {
+          cover = resolvedCover;
           row.body = { ...row.body, cover };
+          changed = true;
+        }
+        if (resolvedApple) {
+          appleUrl = resolvedApple;
+          row.body = { ...row.body, appleUrl };
+          changed = true;
+        }
+        if (changed) {
           await saveDoc({ ...row, body: row.body }).catch(() => undefined);
         }
       }
@@ -638,7 +803,7 @@ export async function studioCatalog() {
         seeded: false,
         href: "/song-of-the-day",
         custom: true,
-        body: { ...edit, cover },
+        body: { ...edit, cover, appleUrl, bandcampUrl: edit.bandcampUrl || "" },
       };
     }),
   );
@@ -657,6 +822,7 @@ export async function studioCatalog() {
         pull: saved?.pull || piece.pull,
         paragraphs: saved?.paragraphs?.length ? saved.paragraphs : piece.paragraphs,
         date: cleanDate(saved?.date, piece.date),
+        appleUrl: saved?.appleUrl || "",
       },
     };
   });
@@ -683,6 +849,7 @@ export async function studioCatalog() {
           ...saved,
           paragraphs: saved.paragraphs?.length ? saved.paragraphs : base.paragraphs,
           cover: saved.cover || base.cover,
+          appleUrl: saved.appleUrl || "",
         }
       : base;
     playlists.push({
@@ -713,7 +880,7 @@ export async function studioCatalog() {
         seeded: false,
         href: `/playlists/${row.slug}`,
         custom: true,
-        body: { ...edit, spotifyId, cover },
+        body: { ...edit, spotifyId, cover, appleUrl: edit.appleUrl || "" },
       };
     }),
   );

@@ -105,7 +105,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
               <AuthorByline />
             </div>
           </div>
-          {media ? <Player title={media.title} kind={media.kind} spotify={media.spotify} apple={media.apple} eager /> : null}
+          {media ? <Player title={media.title} kind={media.kind} spotify={media.spotify} apple={media.apple} bandcamp={media.bandcamp} eager /> : null}
           <div className="prose">
             {post.blocks.map((block, index) =>
               block.type === "quote" ? (

@@ -1,11 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { EmbedKind, ServiceLink } from "@/lib/embeds";
 
-export function frameHeight(kind: EmbedKind, service: "spotify" | "apple") {
+const SERVICE_STORAGE_KEY = "noshuffle:service";
+const SERVICE_EVENT = "noshuffle:service-change";
+
+export function frameHeight(kind: EmbedKind, service: "spotify" | "apple", customHeight?: number) {
+  if (typeof customHeight === "number" && customHeight > 0) return customHeight;
   if (kind === "track") return service === "apple" ? 175 : 152;
   return service === "apple" ? 450 : 380;
+}
+
+function readStoredService(): "spotify" | "apple" {
+  try {
+    return window.localStorage.getItem(SERVICE_STORAGE_KEY) === "apple" ? "apple" : "spotify";
+  } catch {
+    return "spotify";
+  }
 }
 
 export function Player({
@@ -13,38 +25,76 @@ export function Player({
   kind,
   spotify,
   apple = null,
+  bandcamp = null,
+  height,
   eager = false,
 }: {
   title: string;
   kind: EmbedKind;
   spotify: ServiceLink;
   apple?: ServiceLink | null;
+  bandcamp?: string | null;
+  height?: number;
   eager?: boolean;
 }) {
   const [service, setService] = useState<"spotify" | "apple">("spotify");
+
+  useEffect(() => {
+    setService(readStoredService());
+    const onServiceChange = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      if (detail === "spotify" || detail === "apple") setService(detail);
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === SERVICE_STORAGE_KEY) setService(readStoredService());
+    };
+    window.addEventListener(SERVICE_EVENT, onServiceChange);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(SERVICE_EVENT, onServiceChange);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
+  function choose(next: "spotify" | "apple") {
+    setService(next);
+    try {
+      window.localStorage.setItem(SERVICE_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors in private browsing
+    }
+    window.dispatchEvent(new CustomEvent(SERVICE_EVENT, { detail: next }));
+  }
+
   const active = service === "apple" && apple ? apple : spotify;
+  const activeService: "spotify" | "apple" = active === apple ? "apple" : "spotify";
 
   return (
     <div className="player">
       <div className="service-toggle" role="group" aria-label={`Listen to ${title}`}>
-        <button type="button" aria-pressed={active === spotify} onClick={() => setService("spotify")}>
+        <button type="button" aria-pressed={active === spotify} onClick={() => choose("spotify")}>
           Spotify
         </button>
         {apple ? (
-          <button type="button" aria-pressed={active === apple} onClick={() => setService("apple")}>
+          <button type="button" aria-pressed={active === apple} onClick={() => choose("apple")}>
             Apple Music
           </button>
         ) : null}
         <a href={active.open} target="_blank" rel="noopener noreferrer">
           Open
         </a>
+        {bandcamp ? (
+          <a className="bandcamp-link" href={bandcamp} target="_blank" rel="noopener noreferrer">
+            Bandcamp
+          </a>
+        ) : null}
       </div>
       <div className="bezel">
         <iframe
           key={active.embed}
           src={active.embed}
           title={`${title} on ${active.credit}`}
-          height={frameHeight(kind, service)}
+          height={frameHeight(kind, activeService, height)}
           loading={eager ? "eager" : "lazy"}
           allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
           referrerPolicy="strict-origin-when-cross-origin"

@@ -32,7 +32,7 @@ function appleSlug(segment: string | undefined) {
 }
 
 function appleIdOk(kind: string, id: string) {
-  if (kind === "playlist") return /^pl\.[A-Za-z0-9]{6,80}$/.test(id);
+  if (kind === "playlist") return /^pl\.[A-Za-z0-9._-]{6,80}$/.test(id);
   return /^\d{4,18}$/.test(id);
 }
 
@@ -54,6 +54,30 @@ export function appleOpen(kind: "song" | "album" | "playlist", slug: string, id:
 
 export type ServiceLink = { embed: string; open: string; credit: string };
 
+export function parseBandcampUrl(input: unknown): string | null {
+  if (typeof input !== "string") return null;
+  const raw = input.trim();
+  if (!raw || raw.length > 500) return null;
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || url.username || url.password) return null;
+  const host = url.hostname.toLowerCase().replace(/^www\./, "");
+  if (host !== "bandcamp.com" && !host.endsWith(".bandcamp.com")) return null;
+  return url.toString();
+}
+
+export function appleLinkFrom(input: unknown, allowKinds?: EmbedKind[]): ServiceLink | null {
+  if (typeof input !== "string" || !input.trim()) return null;
+  const parsed = parseEmbed(input);
+  if ("error" in parsed || parsed.service !== "apple") return null;
+  if (allowKinds && !allowKinds.includes(parsed.kind)) return null;
+  return { embed: parsed.src, open: parsed.open, credit: "Apple Music" };
+}
+
 export type Media = {
   kind: EmbedKind;
   title: string;
@@ -61,6 +85,8 @@ export type Media = {
   appleKind?: "song" | "album" | "playlist";
   appleId?: string;
   appleSlug?: string;
+  appleUrl?: string;
+  bandcampUrl?: string;
 };
 
 export function mediaLinks(media: Media) {
@@ -72,16 +98,18 @@ export function mediaLinks(media: Media) {
     open: spotifyOpen(media.kind, media.spotifyId),
     credit: "Spotify",
   };
+  const bandcamp = parseBandcampUrl(media.bandcampUrl);
   const appleBits = [media.appleKind, media.appleId, media.appleSlug].filter(Boolean);
   if (appleBits.length === 0) {
-    return { kind: media.kind, title: media.title, spotify, apple: null as ServiceLink | null };
+    const parsedApple = appleLinkFrom(media.appleUrl);
+    return { kind: media.kind, title: media.title, spotify, apple: parsedApple, bandcamp };
   }
   if (!media.appleKind || !media.appleId || !media.appleSlug) {
     throw new Error("Catalog Apple Music link is incomplete");
   }
   const appleOk =
     media.appleKind === "playlist"
-      ? /^pl\.[A-Za-z0-9]{6,80}$/.test(media.appleId)
+      ? /^pl\.[A-Za-z0-9._-]{6,80}$/.test(media.appleId)
       : /^\d{4,18}$/.test(media.appleId);
   if (!appleOk || !/^[a-z0-9-]{1,80}$/.test(media.appleSlug)) {
     throw new Error("Catalog Apple Music id is not usable");
@@ -91,7 +119,7 @@ export function mediaLinks(media: Media) {
     open: appleOpen(media.appleKind, media.appleSlug, media.appleId),
     credit: "Apple Music",
   };
-  return { kind: media.kind, title: media.title, spotify, apple };
+  return { kind: media.kind, title: media.title, spotify, apple, bandcamp };
 }
 
 export function parseEmbed(input: string): ParsedEmbed | { error: string } {

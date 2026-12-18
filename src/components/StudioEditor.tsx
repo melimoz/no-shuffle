@@ -253,10 +253,16 @@ export function StudioEditor({
       setStatus(body?.error ?? "Couldn’t save.");
       return;
     }
-    const nextBody =
-      (kind === "song" || kind === "post" || kind === "playlist") && body?.body && typeof body.body.cover === "string"
-        ? { ...payload, cover: body.body.cover }
-        : payload;
+    const nextBody: Record<string, unknown> = { ...payload };
+    if ((kind === "song" || kind === "post" || kind === "playlist") && body?.body && typeof body.body.cover === "string") {
+      nextBody.cover = body.body.cover;
+    }
+    if ((kind === "song" || kind === "post" || kind === "playlist" || kind === "listicle") && body?.body && typeof body.body.appleUrl === "string") {
+      nextBody.appleUrl = body.body.appleUrl;
+    }
+    if ((kind === "song" || kind === "post") && body?.body && typeof body.body.bandcampUrl === "string") {
+      nextBody.bandcampUrl = body.body.bandcampUrl;
+    }
     replace({ ...item, custom: true, body: nextBody });
     setConfirmDeleteId("");
     setStatus("Saved. The live page has it.");
@@ -390,6 +396,8 @@ export function StudioEditor({
         category: "review",
         format: "song",
         spotifyUrl: "",
+        appleUrl: "",
+        bandcampUrl: "",
         cover: "",
         venue: "",
         city: "",
@@ -417,6 +425,8 @@ export function StudioEditor({
         tags: "",
         commentary: "",
         spotifyUrl: "",
+        appleUrl: "",
+        bandcampUrl: "",
         cover: "",
         youtubeUrl: "",
         pinDate: new Date().toISOString().slice(0, 10),
@@ -441,6 +451,7 @@ export function StudioEditor({
         subtitle: "Melissa Shain",
         trackCount: "",
         spotifyUrl: "",
+        appleUrl: "",
         cover: "",
         pull: "",
         paragraphs: "",
@@ -747,6 +758,18 @@ export function StudioEditor({
             )}
             <Field label="Tags" value={Array.isArray(body.tags) ? body.tags.join(", ") : String(body.tags ?? "")} onChange={(value) => update("tags", value)} />
             <Field label="Spotify link" value={String(body.spotifyUrl ?? "")} onChange={(value) => update("spotifyUrl", value)} />
+            <Field
+              label="Apple Music link (optional)"
+              value={String(body.appleUrl ?? "")}
+              onChange={(value) => update("appleUrl", value)}
+              placeholder="Auto-matched on save (or paste music.apple.com URL)"
+            />
+            <Field
+              label="Bandcamp link (optional)"
+              value={String(body.bandcampUrl ?? "")}
+              onChange={(value) => update("bandcampUrl", value)}
+              placeholder="https://artist.bandcamp.com/..."
+            />
             {String(body.category ?? "review") !== "live" ? (
               <>
                 <Field
@@ -755,7 +778,7 @@ export function StudioEditor({
                   onChange={(value) => update("cover", value)}
                   placeholder="Auto-filled from Spotify on save"
                 />
-                <p className="hint">Leave blank to pull the cover art from Spotify when you save.</p>
+                <p className="hint">Leave Artwork or Apple Music blank to auto-fill when you save.</p>
                 {/^https:\/\//.test(String(body.cover ?? "").trim()) ? (
                   <img className="song-cover-preview" src={String(body.cover).trim()} alt="" />
                 ) : null}
@@ -779,12 +802,24 @@ export function StudioEditor({
             <Field label="List label" value={String(body.list ?? "")} onChange={(value) => update("list", value)} />
             <Field label="Spotify link" value={String(body.spotifyUrl ?? "")} onChange={(value) => update("spotifyUrl", value)} />
             <Field
+              label="Apple Music link (optional)"
+              value={String(body.appleUrl ?? "")}
+              onChange={(value) => update("appleUrl", value)}
+              placeholder="Auto-matched on save (or paste music.apple.com URL)"
+            />
+            <Field
+              label="Bandcamp link (optional)"
+              value={String(body.bandcampUrl ?? "")}
+              onChange={(value) => update("bandcampUrl", value)}
+              placeholder="https://artist.bandcamp.com/..."
+            />
+            <Field
               label="Artwork URL (optional)"
               value={String(body.cover ?? "")}
               onChange={(value) => update("cover", value)}
               placeholder="Auto-filled from Spotify on save"
             />
-            <p className="hint">Leave blank to pull the cover art from Spotify when you save.</p>
+            <p className="hint">Leave Artwork or Apple Music blank to auto-fill when you save.</p>
             {/^https:\/\//.test(String(body.cover ?? "").trim()) ? (
               <img className="song-cover-preview" src={String(body.cover).trim()} alt="" />
             ) : null}
@@ -803,6 +838,12 @@ export function StudioEditor({
             <Field label="Date" value={String(body.date ?? "")} onChange={(value) => update("date", value)} />
             <Field label="Title" value={String(body.title ?? "")} onChange={(value) => update("title", value)} />
             <Field label="Dek" value={String(body.dek ?? "")} onChange={(value) => update("dek", value)} area />
+            <Field
+              label="Apple Music playlist link (optional)"
+              value={String(body.appleUrl ?? "")}
+              onChange={(value) => update("appleUrl", value)}
+              placeholder="https://music.apple.com/us/playlist/..."
+            />
             <Field label="Pull quote" value={String(body.pull ?? "")} onChange={(value) => update("pull", value)} area />
             <Field
               label="Notes"
@@ -831,6 +872,12 @@ export function StudioEditor({
               value={String(body.spotifyUrl ?? "")}
               onChange={(value) => update("spotifyUrl", value)}
               placeholder="https://open.spotify.com/playlist/..."
+            />
+            <Field
+              label="Apple Music playlist link (optional)"
+              value={String(body.appleUrl ?? "")}
+              onChange={(value) => update("appleUrl", value)}
+              placeholder="https://music.apple.com/us/playlist/..."
             />
             <Field
               label="Artwork URL (optional)"
