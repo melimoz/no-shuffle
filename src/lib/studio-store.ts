@@ -115,6 +115,20 @@ export function spotifyFrom(value: unknown) {
   return { kind: parsed.kind, id: parsed.open.split("/").pop() ?? "" };
 }
 
+export function spotifyPlaylistFrom(value: unknown) {
+  const raw = text(value, 300);
+  if (!raw) return null;
+  const parsed = parseEmbed(raw);
+  if ("error" in parsed || parsed.service !== "spotify" || parsed.kind !== "playlist") return null;
+  return { kind: "playlist" as const, id: parsed.open.split("/").pop() ?? "", url: parsed.open };
+}
+
+function trackCountValue(value: unknown) {
+  const num = typeof value === "number" ? value : Number(String(value ?? "").trim());
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  return Math.min(1000, Math.round(num));
+}
+
 export function normalizeDoc(kind: string, slug: string, input: unknown) {
   const body = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
   if (kind === "post") {
@@ -178,6 +192,22 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       date: dateOk(body.date),
     };
   }
+  if (kind === "playlist") {
+    const spotify = spotifyPlaylistFrom(body.spotifyUrl);
+    return {
+      title: text(body.title, 140) || "Untitled",
+      dek: text(body.dek, 600),
+      date: dateOk(body.date) || new Date().toISOString().slice(0, 10),
+      stamp: plain(body.stamp, 16).toUpperCase() || "MIX",
+      subtitle: plain(body.subtitle, 120) || "Melissa Shain",
+      pull: text(body.pull, 300),
+      paragraphs: paragraphs(body.paragraphs, 12, 2500),
+      spotifyUrl: spotify?.url ?? httpsUrl(body.spotifyUrl, 300),
+      spotifyId: spotify?.id ?? "",
+      cover: httpsUrl(body.cover, 500),
+      trackCount: trackCountValue(body.trackCount),
+    };
+  }
   if (kind === "lead") {
     const target = text(body.target, 100);
     return {
@@ -226,7 +256,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
 }
 
 export function docIdOk(id: string) {
-  return /^(post|song|listicle):[A-Za-z0-9-]{1,80}$|^about$|^pinned$|^lead$|^settings$|^videos$|^favorites$/.test(id);
+  return /^(post|song|listicle|playlist):[A-Za-z0-9-]{1,80}$|^about$|^pinned$|^lead$|^settings$|^videos$|^favorites$/.test(id);
 }
 
 export function slugOk(slug: string) {

@@ -5,8 +5,7 @@ import { GuestMixes } from "@/components/GuestMixes";
 import { PageIntro } from "@/components/PageIntro";
 import { RankedTracks } from "@/components/RankedTracks";
 import { SpotifyEmbed } from "@/components/SpotifyEmbed";
-import { PLAYLIST_PIECES } from "@/lib/catalog";
-import { publishedSiteSettings } from "@/lib/published";
+import { publishedPlaylists, publishedSiteSettings } from "@/lib/published";
 import { listMixes } from "@/lib/submissions";
 
 export const dynamic = "force-dynamic";
@@ -18,23 +17,27 @@ export const metadata: Metadata = {
 };
 
 export default async function PlaylistsPage() {
-  const [settings, guestMixes] = await Promise.all([publishedSiteSettings(), listMixes(false)]);
+  const [settings, playlists, guestMixes] = await Promise.all([
+    publishedSiteSettings(),
+    publishedPlaylists(),
+    listMixes(false),
+  ]);
   return (
     <div className="page">
       <PageIntro kicker={settings.playlistsKicker} title={settings.playlistsTitle} lede={settings.playlistsIntro} />
       <div className="jump-row">
-        {PLAYLIST_PIECES.map((piece) => (
+        {playlists.map((piece) => (
           <a key={piece.slug} href={`#${piece.slug}`}>
             {piece.title}
           </a>
         ))}
       </div>
-      {PLAYLIST_PIECES.map((piece, index) => (
+      {playlists.map((piece, index) => (
         <article key={piece.slug} id={piece.slug} className="feature-block" data-playlist-id={piece.id}>
           <div className="playlist-card">
             <div className="playlist-copy">
               <p className="kicker">
-                Melissa Shain’s playlist · {piece.trackCount} tracks
+                Melissa Shain’s playlist{piece.trackCount > 0 ? ` · ${piece.trackCount} tracks` : ""}
               </p>
               <h2>
                 <Link href={piece.path}>{piece.title}</Link>
@@ -54,7 +57,9 @@ export default async function PlaylistsPage() {
             </div>
             <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager={index === 0} height={420} />
           </div>
-          <RankedTracks tracks={piece.tracks} name={piece.title} heading="The tracklist" level={3} mode="playlist" />
+          {piece.tracks.length > 0 ? (
+            <RankedTracks tracks={piece.tracks} name={piece.title} heading="The tracklist" level={3} mode="playlist" />
+          ) : null}
         </article>
       ))}
       <GuestMixes mixes={guestMixes} heading={settings.guestMixesHeading} invite={settings.guestMixesInvite} />

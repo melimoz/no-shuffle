@@ -30,7 +30,7 @@ type Item = {
 
 type TrashItem = {
   id: string;
-  kind: "post" | "song";
+  kind: "post" | "song" | "playlist";
   slug: string;
   title: string;
 };
@@ -39,6 +39,7 @@ type Catalog = {
   posts: Item[];
   songs: Item[];
   listicles: Item[];
+  playlists: Item[];
   about: Item;
   pinned: Item;
   lead: Item;
@@ -126,6 +127,7 @@ export function StudioEditor({
   const [posts, setPosts] = useState(catalog.posts);
   const [songs, setSongs] = useState(catalog.songs);
   const [listicles, setListicles] = useState(catalog.listicles);
+  const [playlists, setPlaylists] = useState(catalog.playlists);
   const [about, setAbout] = useState(catalog.about);
   const [pinned, setPinned] = useState(catalog.pinned);
   const [lead, setLead] = useState(catalog.lead);
@@ -150,6 +152,7 @@ export function StudioEditor({
     { label: "Reviews", items: posts },
     { label: "Song of the Day", items: songs },
     { label: "Listicles", items: listicles },
+    { label: "Playlists", items: playlists },
     { label: "About", items: [about] },
   ];
   const current =
@@ -164,6 +167,7 @@ export function StudioEditor({
         : posts.find((item) => item.id === key) ??
           songs.find((item) => item.id === key) ??
           listicles.find((item) => item.id === key) ??
+          playlists.find((item) => item.id === key) ??
           pinned;
 
   function replace(next: Item) {
@@ -175,6 +179,8 @@ export function StudioEditor({
       setPosts((items) => items.map((item) => (item.id === current.id ? next : item)));
     } else if (songs.some((item) => item.id === current.id) || current.id.startsWith("draft-song")) {
       setSongs((items) => items.map((item) => (item.id === current.id ? next : item)));
+    } else if (playlists.some((item) => item.id === current.id) || current.id.startsWith("draft-playlist")) {
+      setPlaylists((items) => items.map((item) => (item.id === current.id ? next : item)));
     } else {
       setListicles((items) => items.map((item) => (item.id === current.id ? next : item)));
     }
@@ -224,6 +230,14 @@ export function StudioEditor({
       const slug = uniqueSlug(String(item.body.title || ""), "new-song", taken);
       item = { ...item, id: `song:${slug}`, slug, href: "/song-of-the-day" };
     }
+    if (item.id.startsWith("draft-playlist")) {
+      const taken = new Set([
+        ...playlists.map((piece) => piece.slug),
+        ...trash.filter((t) => t.kind === "playlist").map((t) => t.slug),
+      ]);
+      const slug = uniqueSlug(String(item.body.title || ""), "new-playlist", taken);
+      item = { ...item, id: `playlist:${slug}`, slug, href: `/playlists/${slug}` };
+    }
     const kind = item.id.includes(":") ? item.id.split(":")[0] : item.id;
     const payload = { ...item.body };
     if ("paragraphs" in payload) payload.paragraphs = proseForSave(payload.paragraphs);
@@ -240,7 +254,7 @@ export function StudioEditor({
       return;
     }
     const nextBody =
-      (kind === "song" || kind === "post") && body?.body && typeof body.body.cover === "string"
+      (kind === "song" || kind === "post" || kind === "playlist") && body?.body && typeof body.body.cover === "string"
         ? { ...payload, cover: body.body.cover }
         : payload;
     replace({ ...item, custom: true, body: nextBody });
@@ -276,6 +290,12 @@ export function StudioEditor({
       const next = songs.filter((item) => item.id !== "draft-song");
       setSongs(next);
       selectKey(next[0]?.id ?? "pinned");
+      return;
+    }
+    if (current.id === "draft-playlist") {
+      const next = playlists.filter((item) => item.id !== "draft-playlist");
+      setPlaylists(next);
+      selectKey(next[0]?.id ?? "pinned");
     }
   }
 
@@ -285,7 +305,7 @@ export function StudioEditor({
       return;
     }
     const itemKind = current.id.split(":")[0];
-    if (itemKind !== "post" && itemKind !== "song") return;
+    if (itemKind !== "post" && itemKind !== "song" && itemKind !== "playlist") return;
     setPending(true);
     setStatus("");
     const response = await fetch("/api/studio/docs", {
@@ -310,6 +330,13 @@ export function StudioEditor({
     if (itemKind === "post") {
       const next = posts.filter((item) => item.id !== current.id);
       setPosts(next);
+      setKey(next[0]?.id ?? "pinned");
+      setStatus("Deleted. It is off the live site.");
+      return;
+    }
+    if (itemKind === "playlist") {
+      const next = playlists.filter((item) => item.id !== current.id);
+      setPlaylists(next);
       setKey(next[0]?.id ?? "pinned");
       setStatus("Deleted. It is off the live site.");
       return;
@@ -396,7 +423,31 @@ export function StudioEditor({
       },
     };
     setSongs((items) => [...items.filter((item) => item.id !== "draft-song"), draft]);
-    setKey("draft-song");
+    selectKey("draft-song");
+  }
+
+  function addPlaylist() {
+    const draft: Item = {
+      id: "draft-playlist",
+      slug: "",
+      seeded: false,
+      href: "",
+      custom: false,
+      body: {
+        title: "",
+        dek: "",
+        date: new Date().toISOString().slice(0, 10),
+        stamp: "MIX",
+        subtitle: "Melissa Shain",
+        trackCount: "",
+        spotifyUrl: "",
+        cover: "",
+        pull: "",
+        paragraphs: "",
+      },
+    };
+    setPlaylists((items) => [draft, ...items.filter((item) => item.id !== "draft-playlist")]);
+    selectKey("draft-playlist");
   }
 
   const body = current.body;
@@ -404,9 +455,11 @@ export function StudioEditor({
     ? "post"
     : current.id.startsWith("draft-song")
       ? "song"
-      : current.id.includes(":")
-        ? current.id.split(":")[0]
-        : current.id;
+      : current.id.startsWith("draft-playlist")
+        ? "playlist"
+        : current.id.includes(":")
+          ? current.id.split(":")[0]
+          : current.id;
 
   return (
     <div className="studio">
@@ -455,6 +508,9 @@ export function StudioEditor({
         <button type="button" onClick={addSong}>
           Add new Song of the Day
         </button>
+        <button type="button" onClick={addPlaylist}>
+          Add new Playlist
+        </button>
         <button type="button" onClick={signOut}>
           Sign out
         </button>
@@ -464,7 +520,7 @@ export function StudioEditor({
           <p className="kicker">Trash</p>
           <h1>Deleted built-in items</h1>
           <p className="hint">
-            Deleted articles and songs are off the live site. Restore any built-in item below to bring it back.
+            Deleted articles, playlists, and songs are off the live site. Restore any built-in item below to bring it back.
           </p>
           {trash.length === 0 ? (
             <p className="hint">Trash is empty.</p>
@@ -473,7 +529,8 @@ export function StudioEditor({
               {trash.map((item) => (
                 <li key={item.id} className="studio-actions">
                   <span>
-                    <strong>{item.title}</strong> ({item.kind === "post" ? "Article" : "Song of the Day"})
+                    <strong>{item.title}</strong> (
+                    {item.kind === "post" ? "Article" : item.kind === "playlist" ? "Playlist" : "Song of the Day"})
                   </span>
                   <button type="button" disabled={pending} onClick={() => void restoreFromTrash(item.id)}>
                     Restore
@@ -756,6 +813,45 @@ export function StudioEditor({
             />
           </>
         ) : null}
+        {kind === "playlist" ? (
+          <>
+            <Field label="Title" value={String(body.title ?? "")} onChange={(value) => update("title", value)} />
+            <Field label="Dek" value={String(body.dek ?? "")} onChange={(value) => update("dek", value)} area />
+            <Field label="Date" value={String(body.date ?? "")} onChange={(value) => update("date", value)} placeholder="YYYY-MM-DD" />
+            <Field label="Stamp" value={String(body.stamp ?? "")} onChange={(value) => update("stamp", value)} placeholder="MIX" />
+            <Field label="Subtitle" value={String(body.subtitle ?? "")} onChange={(value) => update("subtitle", value)} placeholder="Melissa Shain" />
+            <Field
+              label="Track count (optional)"
+              value={body.trackCount ? String(body.trackCount) : ""}
+              onChange={(value) => update("trackCount", value)}
+              placeholder="Leave blank if you do not want a track count"
+            />
+            <Field
+              label="Spotify playlist link"
+              value={String(body.spotifyUrl ?? "")}
+              onChange={(value) => update("spotifyUrl", value)}
+              placeholder="https://open.spotify.com/playlist/..."
+            />
+            <Field
+              label="Artwork URL (optional)"
+              value={String(body.cover ?? "")}
+              onChange={(value) => update("cover", value)}
+              placeholder="Auto-filled from Spotify on save"
+            />
+            <p className="hint">Leave blank to pull the playlist cover from Spotify when you save.</p>
+            {/^https:\/\//.test(String(body.cover ?? "").trim()) ? (
+              <img className="song-cover-preview" src={String(body.cover).trim()} alt="" />
+            ) : null}
+            <Field label="Pull quote (optional)" value={String(body.pull ?? "")} onChange={(value) => update("pull", value)} area />
+            <Field
+              label="Notes"
+              value={lines(body.paragraphs)}
+              onChange={(value) => update("paragraphs", value)}
+              area
+              links
+            />
+          </>
+        ) : null}
         {kind === "about" ? (
           <>
             <p className="hint">This is the bio. The photo, caption, pull quote, sticker sheet, Right now, and the old ledger are in Site Settings.</p>
@@ -783,7 +879,7 @@ export function StudioEditor({
               Revert to default
             </button>
           ) : null}
-          {(kind === "post" || kind === "song") && !current.id.startsWith("draft") ? (
+          {(kind === "post" || kind === "song" || kind === "playlist") && !current.id.startsWith("draft") ? (
             confirmDeleteId === current.id ? (
               <>
                 <button type="button" className="solid" onClick={() => void remove()} disabled={pending}>

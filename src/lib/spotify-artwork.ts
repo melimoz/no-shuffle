@@ -43,11 +43,14 @@ function remember(key: string, url: string) {
 }
 
 /**
- * Resolves cover artwork for a Spotify track or album using the static
+ * Resolves cover artwork for a Spotify track, album, or playlist using the static
  * artwork table first and Spotify's public oEmbed endpoint as a fallback.
  */
-export async function fetchSpotifyCover(kind: "track" | "album", spotifyId: string): Promise<string | null> {
-  if ((kind !== "track" && kind !== "album") || !SPOTIFY_ID.test(spotifyId)) return null;
+export async function fetchSpotifyCover(
+  kind: "track" | "album" | "playlist",
+  spotifyId: string,
+): Promise<string | null> {
+  if ((kind !== "track" && kind !== "album" && kind !== "playlist") || !SPOTIFY_ID.test(spotifyId)) return null;
 
   const baked = coverFor(spotifyId);
   if (baked) return baked;
