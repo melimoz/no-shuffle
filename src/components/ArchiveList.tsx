@@ -26,7 +26,7 @@ export function ArchiveList({ songs }: { songs: PresentedSong[] }) {
                   {song.title}
                 </strong>
                 <em>
-                  {song.artist} · {song.album}
+                  {song.artist} · {song.list}
                 </em>
               </span>
               <span className="archive-action">{expanded ? "Close" : "Play"}</span>

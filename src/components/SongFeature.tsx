@@ -10,7 +10,7 @@ export function SongFeature({ song, level = "h2" }: { song: PresentedSong; level
         <div className="tape" aria-hidden="true" />
         <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
         <p className="kicker">
-          {song.artist} · {song.album} · {song.year}
+          {song.artist} · {song.year} · {song.list}
         </p>
         <Title>{song.title}</Title>
         {song.commentary.map((paragraph) => (

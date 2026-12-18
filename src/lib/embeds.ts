@@ -58,14 +58,26 @@ export type Media = {
   kind: EmbedKind;
   title: string;
   spotifyId: string;
-  appleKind: "song" | "album" | "playlist";
-  appleId: string;
-  appleSlug: string;
+  appleKind?: "song" | "album" | "playlist";
+  appleId?: string;
+  appleSlug?: string;
 };
 
 export function mediaLinks(media: Media) {
   if (!/^[A-Za-z0-9]{10,40}$/.test(media.spotifyId)) {
     throw new Error("Catalog Spotify id is not usable");
+  }
+  const spotify: ServiceLink = {
+    embed: spotifyEmbed(media.kind, media.spotifyId),
+    open: spotifyOpen(media.kind, media.spotifyId),
+    credit: "Spotify",
+  };
+  const appleBits = [media.appleKind, media.appleId, media.appleSlug].filter(Boolean);
+  if (appleBits.length === 0) {
+    return { kind: media.kind, title: media.title, spotify, apple: null as ServiceLink | null };
+  }
+  if (!media.appleKind || !media.appleId || !media.appleSlug) {
+    throw new Error("Catalog Apple Music link is incomplete");
   }
   const appleOk =
     media.appleKind === "playlist"
@@ -74,11 +86,6 @@ export function mediaLinks(media: Media) {
   if (!appleOk || !/^[a-z0-9-]{1,80}$/.test(media.appleSlug)) {
     throw new Error("Catalog Apple Music id is not usable");
   }
-  const spotify: ServiceLink = {
-    embed: spotifyEmbed(media.kind, media.spotifyId),
-    open: spotifyOpen(media.kind, media.spotifyId),
-    credit: "Spotify",
-  };
   const apple: ServiceLink = {
     embed: appleEmbed(media.appleKind, media.appleSlug, media.appleId),
     open: appleOpen(media.appleKind, media.appleSlug, media.appleId),

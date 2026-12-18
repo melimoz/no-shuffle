@@ -71,7 +71,7 @@ export default async function HomePage() {
         <Link href="/polls">All three polls</Link>
       </div>
       <div className="split">
-        <PollBoard polls={polls} featured="sleaze-throwback" />
+        <PollBoard polls={polls} featured="top-five-2026" />
         <aside className="playlist-tease">
           <p className="sticker">Playlists</p>
           <h2>

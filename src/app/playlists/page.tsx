@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmbedLab } from "@/components/EmbedLab";
-import { PlaylistStack } from "@/components/PlaylistStack";
 import { RankedTracks } from "@/components/RankedTracks";
 import { SpotifyEmbed } from "@/components/SpotifyEmbed";
 import { PLAYLIST_PIECES } from "@/lib/catalog";
-import { PLAYLISTS } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Playlists",
@@ -18,8 +16,8 @@ export default function PlaylistsPage() {
       <p className="kicker">Her stacks</p>
       <h1 className="page-title">Playlists</h1>
       <p className="lede">
-        Indie Remix and Turn Up are the playlists. Full track lists, her order, live Spotify players. The older
-        drawers under them are other records I still want in the room.
+        Indie Remix and Turn Up. Full track lists, her order, live Spotify players. The night edit and the loud
+        room. Your own link still has a box at the bottom.
       </p>
       <div className="jump-row">
         {PLAYLIST_PIECES.map((piece) => (
@@ -56,14 +54,6 @@ export default function PlaylistsPage() {
           <RankedTracks tracks={piece.tracks} name={piece.title} heading="The track list" level={3} />
         </article>
       ))}
-      <div className="section-head">
-        <h2>Also in the drawer</h2>
-      </div>
-      <p className="lede">
-        Dig Me Out, a public indie-sleaze pile, and a guitar bulletin board. Spotify and Apple Music, with notes on
-        which player is which.
-      </p>
-      <PlaylistStack playlists={PLAYLISTS} />
       <div className="section-head">
         <h2>Your link</h2>
       </div>

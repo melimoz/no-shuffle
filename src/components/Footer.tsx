@@ -9,12 +9,12 @@ export function Footer() {
       </div>
       <div>
         <p className="kicker">The beat</p>
-        <p>Song of the Day, reviews, listicles, playlists, polls, and essays. Indie, alt, classic, and whoever is loud this year.</p>
+        <p>Song of the Day, 2026 reviews, listicles, playlists, polls, and essays. The current ear is the year still open.</p>
       </div>
       <div>
         <p className="kicker">Corrections</p>
         <p>
-          Guster is not a guilty pleasure. That phrase is retired.{" "}
+          The 2026 list is the current ear. The Last.fm chart is the old ledger.{" "}
           <Link href="/about">The longer note is here.</Link>
         </p>
       </div>

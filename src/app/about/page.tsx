@@ -1,6 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BANDS } from "@/lib/content";
+
+const STICKERS = [
+  "Grace Ives",
+  "Westside Cowboy",
+  "Ratboys",
+  "Courtney Barnett",
+  "Aldous Harding",
+  "Charli xcx",
+  "Sylvan Esso",
+  "feeble little horse",
+  "Man/Woman/Chainsaw",
+  "This Is Lorelei",
+  "Mitski",
+  "Friko",
+];
 
 const LASTFM = "https://www.last.fm/user/mmbizz";
 
@@ -130,16 +144,16 @@ export default function AboutPage() {
           <p>
             There’s no custom domain yet. That’s fine. A blog can live in a browser before it lives on a vanity URL.
             Start with <Link href="/song-of-the-day">today’s song</Link>, read the{" "}
-            <Link href="/reviews/dig-me-out">Dig Me Out piece</Link>, or go argue in the{" "}
-            <Link href="/polls">polls</Link>. The longer “why I’m back” piece is also a post, filed under{" "}
-            <Link href="/reviews/why-the-blog-came-back">Essays</Link>.
+            <Link href="/reviews/dance-with-me">Dance With Me piece</Link>, or go argue in the{" "}
+            <Link href="/polls">polls</Link>. The note on ranking a year while it is still open is filed under{" "}
+            <Link href="/reviews/ranking-while-its-still-2026">Essays</Link>.
           </p>
         </div>
         <aside>
           <div className="scrap">
             <p className="kicker">Sticker sheet</p>
             <ul className="stickers">
-              {BANDS.map((band) => (
+              {STICKERS.map((band) => (
                 <li key={band}>{band}</li>
               ))}
             </ul>
@@ -151,7 +165,7 @@ export default function AboutPage() {
                 <strong>Say if it’s good.</strong> A vibe is not a review.
               </li>
               <li>
-                <strong>No guilty pleasures.</strong> If you love it, own it. Guster included.
+                <strong>No guilty pleasures.</strong> If it’s on the 2026 list, own it.
               </li>
               <li>
                 <strong>Specific beats impressive.</strong> Name the song. Name the feeling.

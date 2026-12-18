@@ -12,27 +12,29 @@ export function Player({
   title,
   kind,
   spotify,
-  apple,
+  apple = null,
   eager = false,
 }: {
   title: string;
   kind: EmbedKind;
   spotify: ServiceLink;
-  apple: ServiceLink;
+  apple?: ServiceLink | null;
   eager?: boolean;
 }) {
   const [service, setService] = useState<"spotify" | "apple">("spotify");
-  const active = service === "spotify" ? spotify : apple;
+  const active = service === "apple" && apple ? apple : spotify;
 
   return (
     <div className="player">
       <div className="service-toggle" role="group" aria-label={`Listen to ${title}`}>
-        <button type="button" aria-pressed={service === "spotify"} onClick={() => setService("spotify")}>
+        <button type="button" aria-pressed={active === spotify} onClick={() => setService("spotify")}>
           Spotify
         </button>
-        <button type="button" aria-pressed={service === "apple"} onClick={() => setService("apple")}>
-          Apple Music
-        </button>
+        {apple ? (
+          <button type="button" aria-pressed={active === apple} onClick={() => setService("apple")}>
+            Apple Music
+          </button>
+        ) : null}
         <a href={active.open} target="_blank" rel="noopener noreferrer">
           Open
         </a>

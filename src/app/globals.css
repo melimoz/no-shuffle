@@ -441,7 +441,8 @@ h1, h2, h3 { font-family: var(--black); letter-spacing: -0.03em; line-height: 0.
 .choice.is-mine { background: var(--yellow); box-shadow: 4px 4px 0 var(--blue); }
 .choice:disabled { cursor: progress; }
 .choice-top, .choice-meta { display: flex; justify-content: space-between; gap: 0.8rem; align-items: flex-start; }
-.choice strong { display: block; font-family: var(--black); font-size: 1.02rem; line-height: 1.1; }
+.choice-top > span:first-child { min-width: 0; }
+.choice strong { display: block; font-family: var(--black); font-size: 1.02rem; line-height: 1.1; overflow-wrap: anywhere; }
 .choice em { display: block; margin-top: 0.15rem; font-style: normal; font-size: 0.75rem; }
 .pct { font-family: var(--display); font-size: 1.8rem; line-height: 0.8; }
 .meter {
