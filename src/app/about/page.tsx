@@ -2,22 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { AUTHOR } from "@/lib/author";
-import { publishedAbout } from "@/lib/published";
-
-const STICKERS = [
-  "Grace Ives",
-  "Westside Cowboy",
-  "Ratboys",
-  "Courtney Barnett",
-  "Aldous Harding",
-  "Charli xcx",
-  "Sylvan Esso",
-  "feeble little horse",
-  "Man/Woman/Chainsaw",
-  "This Is Lorelei",
-  "Mitski",
-  "Friko",
-];
+import { publishedAbout, publishedSiteSettings } from "@/lib/published";
 
 const LASTFM = "https://www.last.fm/user/mmbizz";
 
@@ -109,7 +94,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
-  const about = await publishedAbout();
+  const [about, settings] = await Promise.all([publishedAbout(), publishedSiteSettings()]);
   return (
     <div className="page">
       <p className="kicker">{AUTHOR}</p>
@@ -122,25 +107,18 @@ export default async function AboutPage() {
             </p>
           ))}
           <blockquote className="pull">
-            <RichText text={about.pull} />
+            <RichText text={settings.pull} />
           </blockquote>
         </div>
         <figure className="about-photo">
-          <img
-            src="/images/melissa-bk-bridge.jpg"
-            alt="Melissa Shain walking across the Brooklyn Bridge at night"
-            width={1400}
-            height={1050}
-          />
-          <figcaption>
-            Walking across the Brooklyn Bridge in my favorite Waxahatchee shirt after seeing Sylvan Esso at Brooklyn Paramount, October 2026.
-          </figcaption>
+          <img src={settings.aboutPhoto} alt={settings.aboutPhotoAlt} width={1400} height={1050} />
+          <figcaption>{settings.aboutCaption}</figcaption>
         </figure>
       </div>
       <section className="sticker-band" aria-label="Sticker sheet">
         <p className="kicker">Sticker sheet</p>
         <ul className="stickers">
-          {STICKERS.map((band) => (
+          {settings.stickers.map((band) => (
             <li key={band}>{band}</li>
           ))}
         </ul>

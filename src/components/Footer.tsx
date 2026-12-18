@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { FollowBox } from "@/components/FollowBox";
-import { AUTHOR } from "@/lib/author";
 
 const LINKS = [
   { href: "/reviews", label: "Reviews" },
@@ -12,11 +11,19 @@ const LINKS = [
   { href: "/studio", label: "Studio" },
 ];
 
-export function Footer() {
+export function Footer({
+  tagline,
+  signoff,
+  followBlurb,
+}: {
+  tagline: string;
+  signoff: string;
+  followBlurb: string;
+}) {
   return (
     <footer className="site-foot">
       <div className="site-foot-inner">
-        <FollowBox />
+        <FollowBox blurb={followBlurb} />
         <div className="foot-sign">
           <div>
             <p className="foot-logo">
@@ -24,7 +31,7 @@ export function Footer() {
                 <span className="logo-no">No</span> <span className="logo-shuffle">Shuffle</span>
               </Link>
             </p>
-            <p className="foot-tag">Songs, in the order I put them.</p>
+            <p className="foot-tag">{tagline}</p>
           </div>
           <nav className="foot-nav" aria-label="Footer">
             {LINKS.map((link) => (
@@ -35,9 +42,7 @@ export function Footer() {
           </nav>
         </div>
         <div className="foot-bar">
-          <p>
-            {AUTHOR} · © 2026 No Shuffle
-          </p>
+          <p>{signoff}</p>
           <p>noshuffle.net</p>
         </div>
       </div>

@@ -1548,7 +1548,35 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 .studio aside button.is-on { color: var(--moss); font-weight: 600; }
 .studio form, .studio-login { display: grid; gap: 0.7rem; }
 .studio-field { display: grid; gap: 0.25rem; }
+.site-upload { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.75rem; }
+.site-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+.site-photo-preview,
+.site-avatar-preview {
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+}
+.site-photo-preview { width: min(100%, 280px); aspect-ratio: 4 / 3; }
+.site-avatar-preview { width: 64px; height: 64px; }
 .studio label, .studio-login label, .studio-field label { display: grid; gap: 0.25rem; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--moss); }
+.site-upload label.link-add {
+  display: inline-flex;
+  width: fit-content;
+  text-transform: none;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
 .verdict-preview { display: grid; gap: 0.45rem; justify-items: start; }
 .verdict-preview .hint { margin: 0; }
 .studio input, .studio textarea, .studio select, .studio-login input {

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { PHOTOS } from "./artwork";
 import { LISTICLES, type CatalogPiece } from "./catalog";
 import {
@@ -16,6 +17,7 @@ import { isVerdict, legacyVerdictProse, ratingFrom } from "./verdicts";
 import { mediaLinks, type Media } from "./embeds";
 import { isoFromDayNumber, pacificDayNumber } from "./format";
 import { byNewest } from "./order";
+import { resolveSiteSettings, settingsForm, type SiteSettingsInput } from "./site-settings";
 import { listDocs, type StudioRow } from "./studio-store";
 
 export type PostEdit = {
@@ -311,6 +313,13 @@ export async function publishedLead() {
   return { kind: "listicle" as const, piece };
 }
 
+export const publishedSiteSettings = cache(async function publishedSiteSettings() {
+  const map = byId(await docsOrEmpty());
+  const saved = map.get("settings");
+  const about = map.get("about")?.body as AboutEdit | undefined;
+  return resolveSiteSettings(saved ? (saved.body as SiteSettingsInput) : null, about?.pull);
+});
+
 export async function publishedAbout() {
   const map = byId(await docsOrEmpty());
   const row = map.get("about");
@@ -403,6 +412,18 @@ export async function studioCatalog() {
       },
     };
   });
+  const savedSettings = map.get("settings");
+  const aboutPull = (map.get("about")?.body as AboutEdit | undefined)?.pull;
+  const settings = {
+    id: "settings",
+    slug: "settings",
+    seeded: true,
+    href: "/",
+    custom: map.has("settings"),
+    body: settingsForm(
+      resolveSiteSettings(savedSettings ? (savedSettings.body as SiteSettingsInput) : null, aboutPull),
+    ),
+  };
   const about = {
     id: "about",
     slug: "about",
@@ -432,5 +453,5 @@ export async function studioCatalog() {
         typeof savedLead === "string" && /^(post|listicle):[a-z0-9-]{1,80}$/.test(savedLead) ? savedLead : DEFAULT_LEAD,
     },
   };
-  return { posts, songs, listicles, about, pinned, lead };
+  return { posts, songs, listicles, about, pinned, lead, settings };
 }

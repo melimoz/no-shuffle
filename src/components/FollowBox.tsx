@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import Link from "next/link";
 
-export function FollowBox() {
+export function FollowBox({ blurb }: { blurb: string }) {
   const emailId = useId();
   const [email, setEmail] = useState("");
   const [note, setNote] = useState("");
@@ -38,7 +38,7 @@ export function FollowBox() {
       <p className="follow-rss">
         <Link href="/rss.xml">RSS</Link>
       </p>
-      <p>Get an email when a new review or roundup drops. Low frequency, no spam.</p>
+      <p>{blurb}</p>
       <form onSubmit={(event) => void submit(event)}>
         <div className="follow-field">
           <label htmlFor={emailId}>Email</label>

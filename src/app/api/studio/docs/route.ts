@@ -3,6 +3,7 @@ import { LISTICLES } from "@/lib/catalog";
 import { POSTS, seedSongs } from "@/lib/content";
 import { rejectCrossSite } from "@/lib/http";
 import { readStudioCookie, sessionValid, studioPassword } from "@/lib/studio-auth";
+import { isSiteImageSrc } from "@/lib/site-settings";
 import { deleteDoc, docIdOk, normalizeDoc, saveDoc, slugOk } from "@/lib/studio-store";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +21,7 @@ async function gate(request: Request) {
 }
 
 function isSeed(kind: string, slug: string) {
-  if (kind === "about" || kind === "pinned" || kind === "lead") return true;
+  if (kind === "about" || kind === "pinned" || kind === "lead" || kind === "settings") return true;
   if (kind === "post") return POSTS.some((post) => post.slug === slug);
   if (kind === "song") return seedSongs().some((song) => song.spotifyId === slug);
   if (kind === "listicle") return LISTICLES.some((piece) => piece.slug === slug);
@@ -39,13 +40,22 @@ export async function PUT(request: Request) {
   const kind = typeof payload?.kind === "string" ? payload.kind : "";
   const slug = typeof payload?.slug === "string" ? payload.slug : "";
   const id = typeof payload?.id === "string" ? payload.id : "";
-  if (!docIdOk(id) || !["post", "song", "listicle", "about", "pinned", "lead"].includes(kind)) {
+  if (!docIdOk(id) || !["post", "song", "listicle", "about", "pinned", "lead", "settings"].includes(kind)) {
     return NextResponse.json({ error: "That piece isn’t something Studio can save." }, { status: 400 });
   }
-  if ((kind === "about" || kind === "pinned" || kind === "lead") && (id !== kind || slug !== kind)) {
+  if ((kind === "about" || kind === "pinned" || kind === "lead" || kind === "settings") && (id !== kind || slug !== kind)) {
     return NextResponse.json({ error: "That piece isn’t something Studio can save." }, { status: 400 });
   }
-  if (kind !== "about" && kind !== "pinned" && kind !== "lead") {
+  if (kind === "settings") {
+    const raw = payload?.body as { aboutPhoto?: unknown; authorAvatar?: unknown } | null;
+    for (const field of [raw?.aboutPhoto, raw?.authorAvatar]) {
+      const value = typeof field === "string" ? field.trim() : "";
+      if (value && !isSiteImageSrc(value)) {
+        return NextResponse.json({ error: "Use an https link or upload a photo." }, { status: 400 });
+      }
+    }
+  }
+  if (kind !== "about" && kind !== "pinned" && kind !== "lead" && kind !== "settings") {
     if (!slugOk(slug) && !(kind === "song" && /^[A-Za-z0-9]{10,40}$/.test(slug))) {
       return NextResponse.json({ error: "Use a short lowercase slug." }, { status: 400 });
     }

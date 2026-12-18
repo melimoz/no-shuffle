@@ -29,6 +29,7 @@ type Catalog = {
   about: Item;
   pinned: Item;
   lead: Item;
+  settings: Item;
 };
 
 function slugify(value: string) {
@@ -112,12 +113,14 @@ export function StudioEditor({
   const [about, setAbout] = useState(catalog.about);
   const [pinned, setPinned] = useState(catalog.pinned);
   const [lead, setLead] = useState(catalog.lead);
+  const [settings, setSettings] = useState(catalog.settings);
   const leadFieldId = useId();
   const [key, setKey] = useState("pinned");
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
 
   const groups = [
+    { label: "Site", items: [settings] },
     { label: "Homepage", items: [lead, pinned] },
     { label: "Reviews", items: posts },
     { label: "Song of the Day", items: songs },
@@ -125,7 +128,9 @@ export function StudioEditor({
     { label: "About", items: [about] },
   ];
   const current =
-    lead.id === key
+    settings.id === key
+      ? settings
+      : lead.id === key
       ? lead
       : pinned.id === key
         ? pinned
@@ -137,7 +142,8 @@ export function StudioEditor({
           pinned;
 
   function replace(next: Item) {
-    if (next.id === "lead" || current.id === "lead") setLead(next);
+    if (next.id === "settings" || current.id === "settings") setSettings(next);
+    else if (next.id === "lead" || current.id === "lead") setLead(next);
     else if (next.id === "pinned" || current.id === "pinned") setPinned(next.id ? next : { ...pinned, ...next });
     else if (next.id === "about" || current.id === "about") setAbout(next);
     else if (posts.some((item) => item.id === current.id) || current.id.startsWith("draft-post")) {
@@ -356,8 +362,43 @@ export function StudioEditor({
           void save();
         }}
       >
-        <p className="kicker">{kind}</p>
+        <p className="kicker">{kind === "settings" ? "Site" : kind}</p>
         <h1>{String(body.title || body.note || "Studio")}</h1>
+        {kind === "settings" ? (
+          <>
+            <p className="hint">
+              These lines and photos show up across the site. The About bio stays in About. Clear a field and save to bring the original back.
+            </p>
+            <Field label="Masthead slogan" value={String(body.slogan ?? "")} onChange={(value) => update("slogan", value)} placeholder="Your algorithm didn't find this." />
+            <Field label="Footer tagline" value={String(body.footerTagline ?? "")} onChange={(value) => update("footerTagline", value)} placeholder="Songs, in the order I put them." />
+            <Field label="Footer sign-off" value={String(body.footerSignoff ?? "")} onChange={(value) => update("footerSignoff", value)} placeholder="Melissa Shain · © 2026 No Shuffle" />
+            <ImageField
+              label="About page photo"
+              value={String(body.aboutPhoto ?? "")}
+              onChange={(value) => update("aboutPhoto", value)}
+              slot="about-photo"
+              preview="wide"
+            />
+            <Field label="About photo alt text" value={String(body.aboutPhotoAlt ?? "")} onChange={(value) => update("aboutPhotoAlt", value)} />
+            <Field label="About photo caption" value={String(body.aboutCaption ?? "")} onChange={(value) => update("aboutCaption", value)} area />
+            <ImageField
+              label="Author byline avatar"
+              value={String(body.authorAvatar ?? "")}
+              onChange={(value) => update("authorAvatar", value)}
+              slot="author-avatar"
+              preview="avatar"
+            />
+            <Field label="About page pull quote" value={String(body.pull ?? "")} onChange={(value) => update("pull", value)} area />
+            <Field
+              label="Sticker sheet artists"
+              value={String(body.stickers ?? "")}
+              onChange={(value) => update("stickers", value)}
+              area
+              placeholder="One per line, or separated by commas"
+            />
+            <Field label="Follow signup line" value={String(body.followBlurb ?? "")} onChange={(value) => update("followBlurb", value)} area />
+          </>
+        ) : null}
         {kind === "lead" ? (
           <>
             <p className="hint">This stays in the dark box at the top of the homepage. Changing a date does not move it.</p>
@@ -518,8 +559,8 @@ export function StudioEditor({
         ) : null}
         {kind === "about" ? (
           <>
+            <p className="hint">This is the bio. The photo, caption, pull quote, and sticker sheet are in Site Settings.</p>
             <Field label="Description" value={String(body.description ?? "")} onChange={(value) => update("description", value)} area />
-            <Field label="Pull quote" value={String(body.pull ?? "")} onChange={(value) => update("pull", value)} area />
             <Field
               label="About"
               value={lines(body.paragraphs)}
@@ -699,12 +740,83 @@ function Field({
           ref={areaRef}
           id={id}
           value={value}
+          placeholder={placeholder}
           onChange={(event) => onChange(event.target.value)}
-          rows={label === "Body" || label === "About" || label === "Notes" ? 10 : 3}
+          rows={label === "Sticker sheet artists" ? 12 : label === "Body" || label === "About" || label === "Notes" ? 10 : 3}
         />
       ) : (
         <input id={id} value={value} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} />
       )}
+    </div>
+  );
+}
+
+function ImageField({
+  label,
+  value,
+  onChange,
+  slot,
+  preview,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  slot: "about-photo" | "author-avatar";
+  preview: "wide" | "avatar";
+}) {
+  const id = useId();
+  const fileId = useId();
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [stamp, setStamp] = useState(0);
+  const previewSrc = value && stamp ? `${value}${value.includes("?") ? "&" : "?"}v=${stamp}` : value;
+
+  async function upload(file: File | undefined) {
+    if (!file) return;
+    if (file.size > 8_000_000) {
+      setNote("That file is too big. Use one under 8 MB.");
+      return;
+    }
+    setBusy(true);
+    setNote("");
+    const data = new FormData();
+    data.set("slot", slot);
+    data.set("file", file);
+    const response = await fetch("/api/studio/media", { method: "POST", body: data });
+    const body = (await response.json().catch(() => null)) as { error?: string; src?: string } | null;
+    setBusy(false);
+    if (!response.ok || !body?.src) {
+      setNote(body?.error ?? "Couldn’t store that photo.");
+      return;
+    }
+    onChange(body.src);
+    setStamp(Date.now());
+    setNote("Photo stored. Save to put it on the site.");
+  }
+
+  return (
+    <div className="studio-field">
+      <label htmlFor={id}>{label}</label>
+      <input id={id} value={value} placeholder="https:// or /images/..." onChange={(event) => onChange(event.target.value)} />
+      <div className="site-upload">
+        <label className="link-add" htmlFor={fileId}>
+          {busy ? "Uploading" : "Upload a photo"}
+        </label>
+        <input
+          id={fileId}
+          className="site-file"
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            void upload(file);
+          }}
+        />
+      </div>
+      <p className="hint">Paste an https link, or upload a photo from your computer.</p>
+      {previewSrc ? <img className={preview === "wide" ? "site-photo-preview" : "site-avatar-preview"} src={previewSrc} alt="" /> : null}
+      {note ? <p className="hint">{note}</p> : null}
     </div>
   );
 }

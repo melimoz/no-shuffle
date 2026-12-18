@@ -1,9 +1,11 @@
 import { AUTHOR } from "@/lib/author";
+import { publishedSiteSettings } from "@/lib/published";
 
-export function AuthorByline() {
+export async function AuthorByline() {
+  const settings = await publishedSiteSettings();
   return (
     <p className="author-byline">
-      <img src="/images/melissa-shain.jpg" alt={AUTHOR} width={40} height={40} />
+      <img src={settings.authorAvatar} alt={AUTHOR} width={40} height={40} />
       <span>By {AUTHOR}</span>
     </p>
   );

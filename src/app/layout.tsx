@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Anton, IBM_Plex_Mono, Instrument_Sans, Newsreader } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { publishedSiteSettings } from "@/lib/published";
 import "./globals.css";
 
 const display = Anton({ subsets: ["latin"], weight: "400", variable: "--font-display" });
@@ -28,13 +29,16 @@ export const metadata: Metadata = {
     "No Shuffle. Melissa Shain’s 2026 revival of The Shizz w/ MMbizz. Songs she actually replays, the videos, plus the 2009–2011 archive.",
 };
 
+export const dynamic = "force-dynamic";
+
 export const viewport: Viewport = {
   themeColor: "#f7f9f8",
   width: "device-width",
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const settings = await publishedSiteSettings();
   return (
     <html lang="en" className={`${display.variable} ${black.variable} ${mono.variable} ${serif.variable}`}>
       <head>
@@ -47,9 +51,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <div className="sheet">
           <div className="grain" aria-hidden="true" />
           <div className="sheet-inner">
-            <Header />
+            <Header slogan={settings.slogan} />
             <main id="content">{children}</main>
-            <Footer />
+            <Footer tagline={settings.footerTagline} signoff={settings.footerSignoff} followBlurb={settings.followBlurb} />
           </div>
         </div>
       </body>

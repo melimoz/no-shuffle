@@ -2,6 +2,7 @@ import "server-only";
 import { parseEmbed } from "./embeds";
 import { sql } from "./db";
 import { anchorsToMarkdown } from "./rich-text";
+import { isSiteImageSrc, stickerList } from "./site-settings";
 import { isVerdict, ratingFrom } from "./verdicts";
 
 export type StudioRow = {
@@ -17,6 +18,20 @@ const CATEGORIES = new Set(["review", "live", "opinion", "essays"]);
 function text(value: unknown, max: number) {
   if (typeof value !== "string") return "";
   return value.replace(/\u0000/g, "").trim().slice(0, max);
+}
+
+function plain(value: unknown, max: number) {
+  if (typeof value !== "string") return "";
+  return value
+    .replace(/\u0000/g, "")
+    .replace(/<[^>]*>/g, "")
+    .trim()
+    .slice(0, max);
+}
+
+function imageOrBlank(value: unknown) {
+  const raw = plain(value, 500);
+  return raw && isSiteImageSrc(raw) ? raw : "";
 }
 
 function httpsUrl(value: unknown, max = 500) {
@@ -140,6 +155,20 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       paragraphs: paragraphs(body.paragraphs, 8, 2000),
     };
   }
+  if (kind === "settings") {
+    return {
+      slogan: plain(body.slogan, 140),
+      footerTagline: plain(body.footerTagline, 160),
+      footerSignoff: plain(body.footerSignoff, 120),
+      aboutPhoto: imageOrBlank(body.aboutPhoto),
+      aboutPhotoAlt: plain(body.aboutPhotoAlt, 180),
+      aboutCaption: plain(body.aboutCaption, 280),
+      authorAvatar: imageOrBlank(body.authorAvatar),
+      pull: plain(body.pull, 300),
+      stickers: stickerList(body.stickers),
+      followBlurb: plain(body.followBlurb, 240),
+    };
+  }
   if (kind === "pinned") {
     return {
       src: httpsUrl(body.src, 500),
@@ -153,7 +182,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
 }
 
 export function docIdOk(id: string) {
-  return /^(post|song|listicle):[A-Za-z0-9-]{1,80}$|^about$|^pinned$|^lead$/.test(id);
+  return /^(post|song|listicle):[A-Za-z0-9-]{1,80}$|^about$|^pinned$|^lead$|^settings$/.test(id);
 }
 
 export function slugOk(slug: string) {

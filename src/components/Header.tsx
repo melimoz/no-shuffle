@@ -18,7 +18,7 @@ function current(path: string, href: string) {
   return path === href || path.startsWith(`${href}/`);
 }
 
-export function Header() {
+export function Header({ slogan }: { slogan: string }) {
   const path = usePathname();
   const home = path === "/";
   const Title = home ? "h1" : "p";
@@ -26,7 +26,7 @@ export function Header() {
   return (
     <header className={home ? "mast mast-home" : "mast"}>
       <div className="issue-row">
-        <p>Your algorithm didn't find this.</p>
+        <p>{slogan}</p>
       </div>
       <Title className="logo">
         <Link href="/" aria-label="No Shuffle">
