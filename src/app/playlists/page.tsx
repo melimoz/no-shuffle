@@ -51,7 +51,7 @@ export default function PlaylistsPage() {
             </div>
             <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager={index === 0} height={420} />
           </div>
-          <RankedTracks tracks={piece.tracks} name={piece.title} heading="The track list" level={3} />
+          <RankedTracks tracks={piece.tracks} name={piece.title} heading="The track list" level={3} mode="playlist" />
         </article>
       ))}
       <div className="section-head">

@@ -1239,6 +1239,93 @@ h1, h2, h3 { font-family: var(--black); letter-spacing: -0.03em; line-height: 0.
 .rank-hero .sleeve.is-row,
 .rank-ten .sleeve.is-row,
 .rank-rest .sleeve.is-row { width: 100%; }
+
+.rank-picks, .liner-notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0 1.6rem;
+}
+.rank-picks { grid-template-columns: 1fr 1fr; }
+.liner-notes { grid-template-columns: 1fr 1fr 1fr; }
+.rank-picks a, .liner-notes a {
+  display: grid;
+  align-items: center;
+  min-height: 0;
+  padding: 0.32rem 0;
+  border: 0;
+  border-bottom: 1px solid rgba(28, 27, 24, 0.14);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+.rank-picks a {
+  grid-template-columns: 32px 1.7rem minmax(0, 1fr);
+  gap: 0.4rem;
+}
+.liner-notes a {
+  grid-template-columns: 1.7rem minmax(0, 1fr);
+  gap: 0.45rem;
+}
+.rank-picks a:hover, .liner-notes a:hover { background: transparent; color: var(--blue-deep); }
+.rank-picks .sleeve.is-row {
+  width: 32px;
+  padding: 1px;
+  margin: 0;
+  box-shadow: none;
+}
+.pick-gap { width: 32px; height: 32px; }
+.pick-no, .liner-notes a > span:first-child {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--blue-deep);
+}
+.pick-name, .liner-notes a > span:last-child {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rank-picks strong {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+.rank-picks em, .liner-notes em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.95rem;
+  color: inherit;
+}
+.liner-toggle {
+  margin-top: 0.65rem;
+  min-height: 44px;
+  padding: 0.2rem 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--blue-deep);
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+@media (max-width: 900px) {
+  .liner-notes { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .rank-picks, .liner-notes { grid-template-columns: 1fr; }
+}
 @media (max-width: 860px) {
   .archive-item button { grid-template-columns: 3.4rem minmax(0, 1fr) auto; }
   .archive-date { grid-column: 1 / -1; }

@@ -58,7 +58,12 @@ export function CatalogArticle({
           </p>
         </aside>
       </div>
-      <RankedTracks tracks={piece.tracks} name={piece.title} heading="The full ranking" />
+      <RankedTracks
+        tracks={piece.tracks}
+        name={piece.title}
+        heading="The full ranking"
+        mode={piece.kind === "playlist" ? "playlist" : "listicle"}
+      />
       <div className="more-row">
         {newer ? <Link href={newer.path}>Newer · {newer.title}</Link> : <Link href={crumb.href}>Back to {crumb.label}</Link>}
         {older ? <Link href={older.path}>Older · {older.title}</Link> : <span />}
