@@ -5,8 +5,8 @@ import { Sleeve } from "@/components/Sleeve";
 import { HomepageLead } from "@/components/HomepageLead";
 import { SongFeature } from "@/components/SongFeature";
 import { coverFor, coverFromUri } from "@/lib/artwork";
-import { PLAYLIST_PIECES, type CatalogPiece } from "@/lib/catalog";
-import { VIDEOS, videoThumb } from "@/lib/videos";
+import type { CatalogPiece } from "@/lib/catalog";
+import { videoThumb } from "@/lib/videos";
 import { pieceMark, postCover, visibleRating, YEAR_SO_FAR, type LiveShow, type PieceMark, type Post, type Rating as RatingValue } from "@/lib/content";
 import { PieceBadge } from "@/components/PieceBadge";
 import { LyricStrip } from "@/components/LyricStrip";
@@ -14,7 +14,8 @@ import { formatLiveLine, formatStamp, pacificDayNumber } from "@/lib/format";
 import { lyricForDay } from "@/lib/lyric-types";
 import { listLyrics } from "@/lib/lyrics";
 import { byNewest } from "@/lib/order";
-import { publishedLead, publishedListicles, publishedPinned, publishedPosts, publishedRecentSongs, publishedSongOnDay } from "@/lib/published";
+import { publishedLead, publishedListicles, publishedPinned, publishedPosts, publishedRecentSongs, publishedSiteSettings, publishedSongOnDay, publishedVideos } from "@/lib/published";
+import { RichText } from "@/components/RichText";
 export const dynamic = "force-dynamic";
 
 function leadExcerpt(post: Post) {
@@ -92,37 +93,42 @@ export default async function HomePage() {
   const pinned = await publishedPinned();
   const lyric = lyricForDay(await listLyrics(), pacificDayNumber());
   const listicles = await publishedListicles();
-  const homepageLead = await publishedLead();
+  const [homepageLead, settings, shelf] = await Promise.all([publishedLead(), publishedSiteSettings(), publishedVideos()]);
   const skip = homepageLead.kind === "post" ? `post:${homepageLead.post.slug}` : `listicle:${homepageLead.piece.slug}`;
   const [lead, ...rest] = latelyCards(posts, listicles, skip);
-  const watching = VIDEOS[0];
-  const [indie, turn] = PLAYLIST_PIECES;
+  const watching = shelf.find((video) => video.shelf !== "favorites") ?? shelf[0];
 
   return (
     <div className="page">
-      <HomepageLead lead={homepageLead} />
-      <SongFeature song={song} recent={recentSongs} />
+      <HomepageLead lead={homepageLead} heading={settings.leadSubhead} />
+      <SongFeature
+        song={song}
+        recent={recentSongs}
+        recentHeading={settings.homeRecentHeading}
+        recentLink={settings.homeRecentLink}
+      />
       <div className="desk-pair">
         <PinnedPhoto photo={pinned} />
         <LyricStrip entry={lyric} />
       </div>
-      <Link className="now-watching" href="/videos">
-        <img src={videoThumb(watching.id)} alt="" />
-        <div>
-          <p className="kicker">Now watching</p>
-          <h2>
-            {watching.artist} - {watching.title}
-          </h2>
-          <p>
-            Fifteen videos from the 2026 Best New Music playlist. I start with this one. The rest are one click away,
-            and I probably missed yours. Sorry!
-          </p>
-          <span>Watch the pile</span>
-        </div>
-      </Link>
+      {watching ? (
+        <Link className="now-watching" href="/videos">
+          {videoThumb(watching) ? <img src={videoThumb(watching)} alt="" /> : <div className="video-fallback">Video</div>}
+          <div>
+            <p className="kicker">{settings.nowWatchingKicker}</p>
+            <h2>
+              {watching.artist} - {watching.title}
+            </h2>
+            <p>
+              <RichText text={settings.nowWatchingBlurb} />
+            </p>
+            <span>{settings.nowWatchingCta}</span>
+          </div>
+        </Link>
+      ) : null}
       <div className="section-head">
-        <h2>Lately</h2>
-        <Link href="/reviews">All the writing</Link>
+        <h2>{settings.latelyHeading}</h2>
+        <Link href="/reviews">{settings.latelyLink}</Link>
       </div>
       <div className="lately">
         {lead ? (
@@ -173,9 +179,14 @@ export default async function HomePage() {
         </div>
       </div>
       <div className="section-head">
-        <h2>House favorites</h2>
-        <Link href="/song-of-the-day">Daily archive</Link>
+        <h2>{settings.houseFavorites}</h2>
+        <Link href="/song-of-the-day">{settings.houseLink}</Link>
       </div>
+      {settings.houseFavoritesCopy ? (
+        <p className="lede">
+          <RichText text={settings.houseFavoritesCopy} />
+        </p>
+      ) : null}
       <ol className="tally">
         {YEAR_SO_FAR.map((item, index) => (
           <li key={item.title}>
@@ -190,19 +201,16 @@ export default async function HomePage() {
         ))}
       </ol>
       <aside className="playlist-tease">
-        <p className="sticker">Playlists</p>
-        <h2>
-          {indie.title}. {turn.title}.
-        </h2>
+        <p className="sticker">{settings.playlistTeaseKicker}</p>
+        <h2>{settings.playlistTeaseHeading}</h2>
         <p>
-          {indie.trackCount} tracks in {indie.title}, {turn.trackCount} in {turn.title}. My order, Spotify players,
-          the whole list. There’s still a box for your own link.
+          <RichText text={settings.playlistTeaseCopy} />
         </p>
         <p>
-          <Link href="/playlists">Open the drawer</Link>
+          <Link href="/playlists">{settings.playlistTeaseLink}</Link>
         </p>
         <p>
-          <Link href="/submit">Nominate a song</Link> if I missed one.
+          <RichText text={settings.playlistTeaseNominate} />
         </p>
       </aside>
     </div>

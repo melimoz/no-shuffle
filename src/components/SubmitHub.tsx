@@ -1,16 +1,27 @@
 "use client";
 
 import { useId, useState } from "react";
+import { RichText } from "@/components/RichText";
 import type { Nomination, NominationTarget } from "@/lib/submission-types";
 
 export function SubmitHub({
   initialTab,
   nominations: initialNominations,
   targets,
+  nominateHeading,
+  nominateBlurb,
+  mixHeading,
+  mixBlurb,
+  boardHeading,
 }: {
   initialTab: "song" | "mix";
   nominations: Nomination[];
   targets: NominationTarget[];
+  nominateHeading: string;
+  nominateBlurb: string;
+  mixHeading: string;
+  mixBlurb: string;
+  boardHeading: string;
 }) {
   const [tab, setTab] = useState(initialTab);
   const [nominations, setNominations] = useState(initialNominations);
@@ -118,15 +129,20 @@ export function SubmitHub({
     <div className="submit-hub">
       <div className="service-toggle" role="tablist" aria-label="What to send">
         <button type="button" role="tab" aria-selected={tab === "song"} aria-pressed={tab === "song"} onClick={() => select("song")}>
-          Nominate a Song
+          {nominateHeading}
         </button>
         <button type="button" role="tab" aria-selected={tab === "mix"} aria-pressed={tab === "mix"} onClick={() => select("mix")}>
-          Submit a Full Mix
+          {mixHeading}
         </button>
       </div>
 
       {tab === "song" ? (
-        <div role="tabpanel" aria-label="Nominate a Song">
+        <div role="tabpanel" aria-label={nominateHeading}>
+          {nominateBlurb ? (
+            <p className="lede">
+              <RichText text={nominateBlurb} />
+            </p>
+          ) : null}
           <form className="comment-form" onSubmit={(event) => void sendSong(event)}>
             <div className="comment-field">
               <label htmlFor={playlistId}>Playlist</label>
@@ -172,7 +188,7 @@ export function SubmitHub({
 
           <section className="nom-board" aria-labelledby="nomination-board">
             <div className="section-head">
-              <h2 id="nomination-board">Community Nomination Board</h2>
+              <h2 id="nomination-board">{boardHeading}</h2>
             </div>
             <div className="comment-field nom-filter">
               <label htmlFor={filterId}>Show</label>
@@ -223,7 +239,12 @@ export function SubmitHub({
           </section>
         </div>
       ) : (
-        <div role="tabpanel" aria-label="Submit a Full Mix">
+        <div role="tabpanel" aria-label={mixHeading}>
+          {mixBlurb ? (
+            <p className="lede">
+              <RichText text={mixBlurb} />
+            </p>
+          ) : null}
           <form className="comment-form" onSubmit={(event) => void sendMix(event)}>
             <div className="comment-field">
               <label htmlFor={mixTitleId}>Playlist title</label>

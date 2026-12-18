@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { publishedListicles } from "@/lib/published";
+import { publishedListicles, publishedSiteSettings } from "@/lib/published";
 import { coverFromUri } from "@/lib/artwork";
+import { PageIntro } from "@/components/PageIntro";
 import { Sleeve } from "@/components/Sleeve";
 import { SpotifyEmbed } from "@/components/SpotifyEmbed";
 
@@ -13,16 +14,13 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function ListiclesPage() {
-  const [lead, ...rest] = await publishedListicles();
+  const [settings, listicles] = await Promise.all([publishedSiteSettings(), publishedListicles()]);
+  const [lead, ...rest] = listicles;
   const first = lead.tracks[0];
 
   return (
     <div className="page">
-      <p className="kicker">Ranked, on purpose</p>
-      <h1 className="page-title">Best Of</h1>
-      <p className="lede">
-        Year lists, counted all the way down. The order is mine. The players are the Spotify playlists.
-      </p>
+      <PageIntro kicker={settings.listiclesKicker} title={settings.listiclesTitle} lede={settings.listiclesIntro} />
       <article className="card lead listicle-lead">
         <Sleeve src={coverFromUri(first.uri)} alt={`${first.artist} - ${first.title}`} />
         <p className="kicker">

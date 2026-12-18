@@ -1,10 +1,11 @@
 import { VERDICTS, VERDICT_NOTES } from "@/lib/verdicts";
 import { VERDICT_CLASS } from "./Rating";
+import { RichText } from "./RichText";
 
-export function VerdictKey() {
+export function VerdictKey({ kicker, note }: { kicker: string; note: string }) {
   return (
     <section className="verdict-key" aria-label="Verdict scale">
-      <p className="kicker">The scale</p>
+      <p className="kicker">{kicker}</p>
       <ol>
         {VERDICTS.map((verdict) => (
           <li key={verdict}>
@@ -14,8 +15,7 @@ export function VerdictKey() {
         ))}
       </ol>
       <p className="verdict-key-note">
-        A tag such as Crank It or Headphones can sit beside any verdict. It is not a rank. On a full album or EP, the
-        line under the stamp is the keeper count, like 7 of 11 keepers.
+        <RichText text={note} />
       </p>
     </section>
   );

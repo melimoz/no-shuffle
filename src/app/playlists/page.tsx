@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EmbedLab } from "@/components/EmbedLab";
 import { GuestMixes } from "@/components/GuestMixes";
+import { PageIntro } from "@/components/PageIntro";
 import { RankedTracks } from "@/components/RankedTracks";
 import { SpotifyEmbed } from "@/components/SpotifyEmbed";
 import { PLAYLIST_PIECES } from "@/lib/catalog";
+import { publishedSiteSettings } from "@/lib/published";
 import { listMixes } from "@/lib/submissions";
 
 export const dynamic = "force-dynamic";
@@ -15,16 +17,10 @@ export const metadata: Metadata = {
 };
 
 export default async function PlaylistsPage() {
-  const guestMixes = await listMixes(false);
+  const [settings, guestMixes] = await Promise.all([publishedSiteSettings(), listMixes(false)]);
   return (
     <div className="page">
-      <p className="kicker">My mixes</p>
-      <h1 className="page-title">Playlists</h1>
-      <p className="lede">
-        Indie Remix, Turn Up, and Vintage BIRP. Indie Remix is for when I want a song I already know, except someone
-        else got their hands on it. Turn Up is for when talking should be optional. Vintage BIRP is the late-2000s
-        playlist, after Blalock’s monthly list. Your own link still has a box at the bottom.
-      </p>
+      <PageIntro kicker={settings.playlistsKicker} title={settings.playlistsTitle} lede={settings.playlistsIntro} />
       <div className="jump-row">
         {PLAYLIST_PIECES.map((piece) => (
           <a key={piece.slug} href={`#${piece.slug}`}>
@@ -60,11 +56,11 @@ export default async function PlaylistsPage() {
           <RankedTracks tracks={piece.tracks} name={piece.title} heading="The tracklist" level={3} mode="playlist" />
         </article>
       ))}
-      <GuestMixes mixes={guestMixes} />
+      <GuestMixes mixes={guestMixes} heading={settings.guestMixesHeading} invite={settings.guestMixesInvite} />
       <div className="section-head">
-        <h2>Your link</h2>
+        <h2>{settings.playlistsLinkHeading}</h2>
       </div>
-      <EmbedLab />
+      <EmbedLab kicker={settings.playlistsPasteKicker} heading={settings.playlistsPasteHeading} copy={settings.playlistsPasteCopy} />
     </div>
   );
 }

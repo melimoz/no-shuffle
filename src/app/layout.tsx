@@ -53,7 +53,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <div className="sheet-inner">
             <Header slogan={settings.slogan} />
             <main id="content">{children}</main>
-            <Footer tagline={settings.footerTagline} signoff={settings.footerSignoff} followBlurb={settings.followBlurb} />
+            <Footer
+              tagline={settings.footerTagline}
+              signoff={settings.footerSignoff}
+              followKicker={settings.followKicker}
+              followHeading={settings.followHeading}
+              followBlurb={settings.followBlurb}
+            />
           </div>
         </div>
       </body>

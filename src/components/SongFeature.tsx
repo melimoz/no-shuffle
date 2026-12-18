@@ -14,10 +14,14 @@ export function SongFeature({
   song,
   recent = [],
   level = "h2",
+  recentHeading = "Recent songs of the day",
+  recentLink = "Archive \u2197",
 }: {
   song: PresentedSong;
   recent?: PresentedSong[];
   level?: "h1" | "h2";
+  recentHeading?: string;
+  recentLink?: string;
 }) {
   const Title = level;
   return (
@@ -55,8 +59,8 @@ export function SongFeature({
         <Player title={song.title} kind={song.kind ?? "track"} spotify={song.spotify} apple={song.apple} eager />
         <aside className="sotd-recent" aria-labelledby="recent-songs-heading">
           <header>
-            <p id="recent-songs-heading">Recent songs of the day</p>
-            <Link href="/song-of-the-day">Archive ↗</Link>
+            <p id="recent-songs-heading">{recentHeading}</p>
+            <Link href="/song-of-the-day">{recentLink}</Link>
           </header>
           <ol>
             {recent.map((item) => (

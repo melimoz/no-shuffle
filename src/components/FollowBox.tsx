@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import Link from "next/link";
 
-export function FollowBox({ blurb }: { blurb: string }) {
+export function FollowBox({ kicker, heading, blurb }: { kicker: string; heading: string; blurb: string }) {
   const emailId = useId();
   const [email, setEmail] = useState("");
   const [note, setNote] = useState("");
@@ -33,8 +33,8 @@ export function FollowBox({ blurb }: { blurb: string }) {
 
   return (
     <section className="follow" aria-labelledby="follow-heading">
-      <p className="kicker">Keep up</p>
-      <h2 id="follow-heading">Follow No Shuffle</h2>
+      <p className="kicker">{kicker}</p>
+      <h2 id="follow-heading">{heading}</h2>
       <p className="follow-rss">
         <Link href="/rss.xml">RSS</Link>
       </p>

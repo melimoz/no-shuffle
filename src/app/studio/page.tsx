@@ -31,7 +31,7 @@ export default async function StudioPage() {
       <div className="page studio-locked">
         <p className="kicker">Studio</p>
         <h1 className="page-title">Studio</h1>
-        <p className="lede">This is the desk. Site settings, reviews, today’s song, the lists, About, the pinned photo, the lyric bank, the mailing list, reader comments, and submissions.</p>
+        <p className="lede">This is the desk. Site settings and page copy, reviews, today’s song, the lists, videos, About, the pinned photo, the lyric bank, the mailing list, reader comments, and submissions.</p>
         <StudioLogin />
       </div>
     );

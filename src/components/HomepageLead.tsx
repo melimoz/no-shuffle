@@ -10,8 +10,14 @@ import { formatStamp } from "@/lib/format";
 import { LiveMark } from "./LiveMark";
 import type { publishedLead } from "@/lib/published";
 
-export function HomepageLead({ lead }: { lead: Awaited<ReturnType<typeof publishedLead>> }) {
-  if (lead.kind === "listicle") return <YearCenterpiece piece={lead.piece} />;
+export function HomepageLead({
+  lead,
+  heading,
+}: {
+  lead: Awaited<ReturnType<typeof publishedLead>>;
+  heading: string;
+}) {
+  if (lead.kind === "listicle") return <YearCenterpiece piece={lead.piece} heading={heading} />;
   const post = lead.post;
   const media = post.media ? mediaLinks(post.media) : null;
   const cover = coverFor(post.media?.spotifyId);

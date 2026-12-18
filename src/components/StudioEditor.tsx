@@ -5,7 +5,10 @@ import { CommentModeration } from "@/components/CommentModeration";
 import { LyricBank } from "@/components/LyricBank";
 import { Rating } from "@/components/Rating";
 import { SubmissionDesk } from "@/components/SubmissionDesk";
+import { SiteCopyFields } from "@/components/SiteCopyFields";
 import { SubscriberList } from "@/components/SubscriberList";
+import { VideoDesk } from "@/components/VideoDesk";
+import type { ShelfVideo } from "@/lib/videos";
 import type { ReaderComment } from "@/lib/comment-types";
 import type { Lyric } from "@/lib/lyric-types";
 import type { GuestMix, Nomination } from "@/lib/submission-types";
@@ -30,6 +33,7 @@ type Catalog = {
   pinned: Item;
   lead: Item;
   settings: Item;
+  videos: Item;
 };
 
 function slugify(value: string) {
@@ -323,6 +327,10 @@ export function StudioEditor({
             ))}
           </div>
         ))}
+        <p className="kicker">Videos</p>
+        <button type="button" className={key === "videos" ? "is-on" : ""} onClick={() => setKey("videos")}>
+          Videos{catalog.videos.custom ? " · edited" : ""}
+        </button>
         <p className="kicker">Lyrics</p>
         <button type="button" className={key === "lyrics" ? "is-on" : ""} onClick={() => setKey("lyrics")}>
           Lyric Bank
@@ -348,7 +356,9 @@ export function StudioEditor({
           Sign out
         </button>
       </aside>
-      {key === "lyrics" ? (
+      {key === "videos" ? (
+        <VideoDesk initial={(catalog.videos.body.items as ShelfVideo[]) ?? []} custom={catalog.videos.custom} />
+      ) : key === "lyrics" ? (
         <LyricBank lyrics={bank} onChange={setBank} />
       ) : key === "subscribers" ? (
         <SubscriberList subscribers={subscribers} onChange={setSubscribers} />
@@ -397,7 +407,10 @@ export function StudioEditor({
               area
               placeholder="One per line, or separated by commas"
             />
+            <Field label="Follow label" value={String(body.followKicker ?? "")} onChange={(value) => update("followKicker", value)} />
+            <Field label="Follow heading" value={String(body.followHeading ?? "")} onChange={(value) => update("followHeading", value)} />
             <Field label="Follow signup line" value={String(body.followBlurb ?? "")} onChange={(value) => update("followBlurb", value)} area />
+            <SiteCopyFields body={body} update={update} />
           </>
         ) : null}
         {kind === "lead" ? (
@@ -577,7 +590,7 @@ export function StudioEditor({
         ) : null}
         {kind === "about" ? (
           <>
-            <p className="hint">This is the bio. The photo, caption, pull quote, and sticker sheet are in Site Settings.</p>
+            <p className="hint">This is the bio. The photo, caption, pull quote, sticker sheet, Right now, and the old ledger are in Site Settings.</p>
             <Field label="Description" value={String(body.description ?? "")} onChange={(value) => update("description", value)} area />
             <Field
               label="About"

@@ -1649,6 +1649,62 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   min-height: 44px;
 }
 .studio-actions .solid:hover, .studio-login .solid:hover { background: var(--moss-deep); color: #fff; }
+.studio-fold {
+  border-top: 1px solid var(--line);
+  margin-top: 0.35rem;
+}
+.studio-fold summary {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  color: var(--moss-deep);
+  padding: 0.55rem 0;
+}
+.studio-fold[open] > summary { color: var(--ink); }
+.studio-copy .studio-fold .studio-fold { margin-left: 0.2rem; }
+.studio-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0.6rem 0;
+}
+.studio-check input { width: 1rem; height: 1rem; accent-color: var(--moss-deep); }
+.video-desk-layout {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.video-desk-list { list-style: none; margin: 0 0 0.5rem; padding: 0; }
+.video-desk-list button, .video-desk-form label {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.video-desk-form { display: grid; gap: 0.55rem; }
+.video-desk-form input, .video-desk-form select, .video-desk-form textarea { width: 100%; }
+.video-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--forest);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.now-watching .video-fallback { aspect-ratio: 16 / 9; height: auto; }
+@media (max-width: 800px) {
+  .video-desk-layout { grid-template-columns: 1fr; }
+}
 .studio-error, .studio-status { margin: 0; font-family: var(--serif); }
 .studio-locked { max-width: 36rem; }
 .side-tag-field { border: 1px solid var(--line); margin: 0; padding: 0.55rem 0.7rem 0.7rem; position: relative; z-index: 1; }

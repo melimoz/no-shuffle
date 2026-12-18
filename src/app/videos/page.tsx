@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
-import { AUTHOR } from "@/lib/author";
+import { PageIntro } from "@/components/PageIntro";
 import { VideoBrowser } from "@/components/VideoBrowser";
-import { FAVORITE_VIDEOS, VIDEO_PLAYLIST_URL, VIDEOS } from "@/lib/videos";
+import { publishedSiteSettings, publishedVideos } from "@/lib/published";
+import { VIDEO_PLAYLIST_URL } from "@/lib/videos";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Videos",
@@ -9,22 +12,27 @@ export const metadata: Metadata = {
     "Fifteen videos from Melissa Shain’s 2026 list, plus eleven favorites: live sessions, archive-era clips, and two covers.",
 };
 
-export default function VideosPage() {
+export default async function VideosPage() {
+  const [settings, videos] = await Promise.all([publishedSiteSettings(), publishedVideos()]);
+  const year = videos.filter((video) => video.shelf !== "favorites");
+  const favorites = videos.filter((video) => video.shelf === "favorites");
   return (
     <div className="page">
-      <p className="kicker">2026 Best New Music · {AUTHOR}</p>
-      <h1 className="page-title">Videos</h1>
-      <p className="lede">
-        Fifteen videos from the 2026 playlist, in the order I saved them, then eleven from the favorites list. Click
-        one and it plays up top. I’m not loading all of them at once. The notes are mine. Did I miss yours? I probably
-        did. Sorry!
-      </p>
+      <PageIntro kicker={settings.videosKicker} title={settings.videosTitle} lede={settings.videosIntro} />
       <p className="video-out">
         <a href={VIDEO_PLAYLIST_URL} target="_blank" rel="noopener noreferrer">
-          Open the full playlist on YouTube
+          {settings.videosPlaylistLabel}
         </a>
       </p>
-      <VideoBrowser videos={VIDEOS} favorites={FAVORITE_VIDEOS} />
+      <VideoBrowser
+        videos={year}
+        favorites={favorites}
+        yearKicker={settings.videosYearKicker}
+        yearTitle={settings.videosYearTitle}
+        favKicker={settings.videosFavKicker}
+        favTitle={settings.videosFavTitle}
+        favIntro={settings.videosFavIntro}
+      />
     </div>
   );
 }

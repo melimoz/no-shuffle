@@ -5,7 +5,7 @@ import { RankedTracks } from "./RankedTracks";
 import { Sleeve } from "./Sleeve";
 import { SpotifyEmbed } from "./SpotifyEmbed";
 
-export function YearCenterpiece({ piece }: { piece: CatalogPiece }) {
+export function YearCenterpiece({ piece, heading }: { piece: CatalogPiece; heading: string }) {
   const others = LISTICLES.filter((item) => item.slug !== piece.slug);
   const first = piece.tracks[0];
 
@@ -36,7 +36,7 @@ export function YearCenterpiece({ piece }: { piece: CatalogPiece }) {
         </div>
       </div>
       <div className="rank-sheet">
-        <RankedTracks tracks={piece.tracks} name={piece.title} heading="Every song, in my order" level={3} />
+        <RankedTracks tracks={piece.tracks} name={piece.title} heading={heading} level={3} />
       </div>
     </section>
   );

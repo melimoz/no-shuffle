@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { PageIntro } from "@/components/PageIntro";
 import { SubmitHub } from "@/components/SubmitHub";
+import { publishedSiteSettings } from "@/lib/published";
 import { listNominations } from "@/lib/submissions";
 import { nominationTargets } from "@/lib/submission-types";
 import { isVoterId, VOTER_COOKIE } from "@/lib/voter";
@@ -16,13 +18,23 @@ export default async function SubmitPage({ searchParams }: { searchParams: Promi
   const params = await searchParams;
   const jar = await cookies();
   const voter = jar.get(VOTER_COOKIE)?.value ?? null;
-  const nominations = await listNominations(isVoterId(voter) ? voter : null);
+  const [settings, nominations] = await Promise.all([
+    publishedSiteSettings(),
+    listNominations(isVoterId(voter) ? voter : null),
+  ]);
   return (
     <div className="page">
-      <p className="kicker">Send it in</p>
-      <h1 className="page-title">Submit</h1>
-      <p className="lede">Nominate a song for a mix, or send a whole playlist. I read every mix before it goes up.</p>
-      <SubmitHub initialTab={params.tab === "mix" ? "mix" : "song"} nominations={nominations} targets={nominationTargets()} />
+      <PageIntro kicker={settings.submitKicker} title={settings.submitTitle} lede={settings.submitIntro} />
+      <SubmitHub
+        initialTab={params.tab === "mix" ? "mix" : "song"}
+        nominations={nominations}
+        targets={nominationTargets()}
+        nominateHeading={settings.nominateHeading}
+        nominateBlurb={settings.nominateBlurb}
+        mixHeading={settings.mixHeading}
+        mixBlurb={settings.mixBlurb}
+        boardHeading={settings.nominationBoard}
+      />
     </div>
   );
 }

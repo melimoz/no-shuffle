@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { PageIntro } from "@/components/PageIntro";
 import { ReviewFeed } from "@/components/ReviewFeed";
 import { VerdictKey } from "@/components/VerdictKey";
 import { coverFromUri } from "@/lib/artwork";
 import { postCover, reviewFormat, visibleRating, type FeedEntry } from "@/lib/content";
 import { byNewest } from "@/lib/order";
-import { publishedListicles, publishedPosts } from "@/lib/published";
+import { publishedListicles, publishedPosts, publishedSiteSettings } from "@/lib/published";
 
 export const metadata: Metadata = {
   title: "Reviews",
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function ReviewsPage() {
+  const settings = await publishedSiteSettings();
   const written = await publishedPosts();
   const listicles = await publishedListicles();
   const fromPost = (post: (typeof written)[number]): FeedEntry => ({
@@ -49,15 +51,9 @@ export default async function ReviewsPage() {
 
   return (
     <div className="page">
-      <p className="kicker">2026, still open</p>
-      <h1 className="page-title">Reviews and opinions</h1>
-      <p className="lede">
-        Albums and EPs, songs, live shows, and the essays. The Best Ofs stay in All, and on their own page. A stamp
-        shows on a song, album, or EP. The keeper line is only for an album or EP. Did I miss your favorite? I
-        probably did. Sorry!
-      </p>
+      <PageIntro kicker={settings.reviewsKicker} title={settings.reviewsTitle} lede={settings.reviewsIntro} />
       <ReviewFeed posts={posts} />
-      <VerdictKey />
+      <VerdictKey kicker={settings.scaleKicker} note={settings.scaleNote} />
     </div>
   );
 }

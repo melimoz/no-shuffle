@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { ArchiveList } from "@/components/ArchiveList";
 import { CommentThread } from "@/components/CommentThread";
-import { publishedRecentSongs } from "@/lib/published";
+import { PageIntro } from "@/components/PageIntro";
+import { publishedRecentSongs, publishedSiteSettings } from "@/lib/published";
 
 export const metadata: Metadata = {
   title: "Song of the Day",
@@ -11,15 +12,10 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function SongPage() {
-  const songs = await publishedRecentSongs(10);
+  const [settings, songs] = await Promise.all([publishedSiteSettings(), publishedRecentSongs(10)]);
   return (
     <div className="page">
-      <p className="kicker">One a day, on purpose</p>
-      <h1 className="page-title">Song of the Day</h1>
-      <p className="lede">
-        Today is a 2026 song I want on. The days under it are other songs I actually play.
-        Open a day when you want the player. Ten embeds at once is how a laptop starts to sigh.
-      </p>
+      <PageIntro kicker={settings.rotationKicker} title={settings.rotationTitle} lede={settings.rotationIntro} />
       <ArchiveList songs={songs} />
       <CommentThread target="sotd:page" />
     </div>

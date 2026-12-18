@@ -18,6 +18,7 @@ import { mediaLinks, type Media } from "./embeds";
 import { isoFromDayNumber, pacificDayNumber } from "./format";
 import { byNewest } from "./order";
 import { resolveSiteSettings, settingsForm, type SiteSettingsInput } from "./site-settings";
+import { seedVideos, type ShelfVideo } from "./videos";
 import { listDocs, type StudioRow } from "./studio-store";
 
 export type PostEdit = {
@@ -322,6 +323,13 @@ export async function publishedLead() {
   return { kind: "listicle" as const, piece };
 }
 
+export async function publishedVideos() {
+  const row = byId(await docsOrEmpty()).get("videos");
+  const items = row?.body.items;
+  if (!Array.isArray(items) || items.length === 0) return seedVideos();
+  return items as ShelfVideo[];
+}
+
 export const publishedSiteSettings = cache(async function publishedSiteSettings() {
   const map = byId(await docsOrEmpty());
   const saved = map.get("settings");
@@ -462,5 +470,17 @@ export async function studioCatalog() {
         typeof savedLead === "string" && /^(post|listicle):[a-z0-9-]{1,80}$/.test(savedLead) ? savedLead : DEFAULT_LEAD,
     },
   };
-  return { posts, songs, listicles, about, pinned, lead, settings };
+  const storedVideos = map.get("videos")?.body.items;
+  const videos = {
+    id: "videos",
+    slug: "videos",
+    seeded: true,
+    href: "/videos",
+    custom: map.has("videos"),
+    body: {
+      title: "Videos",
+      items: Array.isArray(storedVideos) && storedVideos.length ? storedVideos : seedVideos(),
+    },
+  };
+  return { posts, songs, listicles, about, pinned, lead, settings, videos };
 }

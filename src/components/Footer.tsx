@@ -14,16 +14,20 @@ const LINKS = [
 export function Footer({
   tagline,
   signoff,
+  followKicker,
+  followHeading,
   followBlurb,
 }: {
   tagline: string;
   signoff: string;
+  followKicker: string;
+  followHeading: string;
   followBlurb: string;
 }) {
   return (
     <footer className="site-foot">
       <div className="site-foot-inner">
-        <FollowBox blurb={followBlurb} />
+        <FollowBox kicker={followKicker} heading={followHeading} blurb={followBlurb} />
         <div className="foot-sign">
           <div>
             <p className="foot-logo">

@@ -3,10 +3,11 @@
 import { useState, type FormEvent } from "react";
 import { parseEmbed, type ParsedEmbed } from "@/lib/embeds";
 import { frameHeight } from "./Player";
+import { RichText } from "./RichText";
 
 const SAMPLE = "https://open.spotify.com/playlist/5W7FBFZhnPPD6V8PSS79Lh";
 
-export function EmbedLab() {
+export function EmbedLab({ kicker, heading, copy }: { kicker: string; heading: string; copy: string }) {
   const [value, setValue] = useState(SAMPLE);
   const [result, setResult] = useState<ParsedEmbed | null>(null);
   const [error, setError] = useState("");
@@ -25,11 +26,12 @@ export function EmbedLab() {
 
   return (
     <section className="lab scrap" aria-labelledby="embed-lab-title">
-      <p className="sticker">Test an embed</p>
-      <h2 id="embed-lab-title">Paste a link. See it in the zine.</h2>
+      <p className="sticker">{kicker}</p>
+      <h2 id="embed-lab-title">
+        <RichText text={heading} />
+      </h2>
       <p>
-        Spotify or Apple Music. Tracks, albums, and playlists. The player is built in the browser from the link.
-        Nothing gets fetched by the server, and a random website will not sneak into the frame.
+        <RichText text={copy} />
       </p>
       <form onSubmit={onSubmit}>
         <label htmlFor="embed-url">Spotify or Apple Music URL</label>

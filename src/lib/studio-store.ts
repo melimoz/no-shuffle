@@ -2,7 +2,7 @@ import "server-only";
 import { parseEmbed } from "./embeds";
 import { sql } from "./db";
 import { anchorsToMarkdown } from "./rich-text";
-import { isSiteImageSrc, stickerList } from "./site-settings";
+import { COPY_DEFAULTS, COPY_LIMITS, isSiteImageSrc, ledgerShown, stickerList, type CopyKey } from "./site-settings";
 import { isVerdict, ratingFrom } from "./verdicts";
 
 export type StudioRow = {
@@ -63,6 +63,33 @@ function tags(value: unknown) {
     .map((tag) => tag.trim().slice(0, 32))
     .filter(Boolean)
     .slice(0, 8);
+}
+
+function linesOf(value: unknown) {
+  if (Array.isArray(value)) return value.map((item) => text(item, 64)).filter(Boolean).slice(0, 40);
+  return text(value, 4000);
+}
+
+function chartLines(value: unknown) {
+  if (!Array.isArray(value)) return "";
+  return value
+    .map((row) => {
+      if (!row || typeof row !== "object") return "";
+      const record = row as { name?: unknown; scrobbles?: unknown };
+      const name = text(record.name, 80);
+      const count = text(record.scrobbles, 16);
+      return name ? `${name} | ${count}` : "";
+    })
+    .filter(Boolean)
+    .join("\n");
+}
+
+function copyBody(body: Record<string, unknown>) {
+  const copy = {} as Record<CopyKey, string>;
+  for (const key of Object.keys(COPY_DEFAULTS) as CopyKey[]) {
+    copy[key] = text(anchorsToMarkdown(typeof body[key] === "string" ? body[key] : ""), COPY_LIMITS[key]);
+  }
+  return copy;
 }
 
 function dateOk(value: unknown) {
@@ -168,7 +195,15 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       pull: plain(body.pull, 300),
       stickers: stickerList(body.stickers),
       followBlurb: plain(body.followBlurb, 240),
+      ledgerVisible: ledgerShown(body.ledgerVisible),
+      nowAlso: linesOf(body.nowAlso),
+      ledgerAlso: linesOf(body.ledgerAlso),
+      ledgerChart: text(typeof body.ledgerChart === "string" ? body.ledgerChart : chartLines(body.ledgerChart), 2000),
+      ...copyBody(body),
     };
+  }
+  if (kind === "videos") {
+    return { items: Array.isArray(body.items) ? body.items : [] };
   }
   if (kind === "pinned") {
     return {
@@ -183,7 +218,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
 }
 
 export function docIdOk(id: string) {
-  return /^(post|song|listicle):[A-Za-z0-9-]{1,80}$|^about$|^pinned$|^lead$|^settings$/.test(id);
+  return /^(post|song|listicle):[A-Za-z0-9-]{1,80}$|^about$|^pinned$|^lead$|^settings$|^videos$/.test(id);
 }
 
 export function slugOk(slug: string) {

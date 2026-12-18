@@ -1,3 +1,5 @@
+import { anchorsToMarkdown } from "./rich-text";
+
 export const VIDEO_PLAYLIST_URL = "https://www.youtube.com/playlist?list=PLEx4q7SrmQ9U";
 
 export type MusicVideo = {
@@ -181,10 +183,122 @@ export const FAVORITE_VIDEOS: MusicVideo[] = [
   },
 ];
 
-export function videoThumb(id: string) {
-  return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+export type VideoShelf = "year" | "favorites";
+
+export type ShelfVideo = {
+  provider: "youtube" | "vimeo";
+  id: string;
+  artist: string;
+  title: string;
+  note: string;
+  tag: string;
+  shelf: VideoShelf;
+  date: string;
+  source: string;
+};
+
+export function videoSource(video: { provider: string; id: string }) {
+  return video.provider === "vimeo" ? `https://vimeo.com/${video.id}` : `https://www.youtube.com/watch?v=${video.id}`;
 }
 
-export function videoEmbed(id: string) {
-  return `https://www.youtube.com/embed/${id}?autoplay=1`;
+export function seedVideos(): ShelfVideo[] {
+  const year = VIDEOS.map((video) => ({
+    provider: "youtube" as const,
+    id: video.id,
+    artist: video.artist,
+    title: video.title,
+    note: video.note,
+    tag: video.tag ?? "",
+    shelf: "year" as const,
+    date: "",
+    source: `https://www.youtube.com/watch?v=${video.id}`,
+  }));
+  const favorites = FAVORITE_VIDEOS.map((video) => ({
+    provider: "youtube" as const,
+    id: video.id,
+    artist: video.artist,
+    title: video.title,
+    note: video.note,
+    tag: video.tag ?? "",
+    shelf: "favorites" as const,
+    date: "",
+    source: `https://www.youtube.com/watch?v=${video.id}`,
+  }));
+  return [...year, ...favorites];
+}
+
+export function parseVideoSource(raw: string): { provider: "youtube" | "vimeo"; id: string } | null {
+  const value = raw.trim();
+  if (!value) return null;
+  if (/^[A-Za-z0-9_-]{11}$/.test(value)) return { provider: "youtube", id: value };
+  if (/^\d{6,12}$/.test(value)) return { provider: "vimeo", id: value };
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || url.username || url.password) return null;
+  const host = url.hostname.replace(/^www\./, "");
+  if (host === "youtu.be") {
+    const id = url.pathname.split("/").filter(Boolean)[0] ?? "";
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? { provider: "youtube", id } : null;
+  }
+  if (host === "youtube.com" || host === "m.youtube.com" || host === "music.youtube.com") {
+    const query = url.searchParams.get("v") ?? "";
+    if (/^[A-Za-z0-9_-]{11}$/.test(query)) return { provider: "youtube", id: query };
+    const parts = url.pathname.split("/").filter(Boolean);
+    const embedded = parts[0] === "embed" || parts[0] === "shorts" || parts[0] === "live" ? (parts[1] ?? "") : "";
+    return /^[A-Za-z0-9_-]{11}$/.test(embedded) ? { provider: "youtube", id: embedded } : null;
+  }
+  if (host === "vimeo.com" || host === "player.vimeo.com") {
+    const parts = url.pathname.split("/").filter(Boolean);
+    const id = parts[0] === "video" ? (parts[1] ?? "") : (parts[0] ?? "");
+    return /^\d{6,12}$/.test(id) ? { provider: "vimeo", id } : null;
+  }
+  return null;
+}
+
+function clip(value: unknown, max: number) {
+  return typeof value === "string" ? value.replace(/\u0000/g, "").trim().slice(0, max) : "";
+}
+
+export function normalizeVideoItems(value: unknown): { items: ShelfVideo[] } | { error: string } {
+  if (!Array.isArray(value)) return { error: "The video list did not come through." };
+  const items: ShelfVideo[] = [];
+  for (const row of value.slice(0, 80)) {
+    if (!row || typeof row !== "object") continue;
+    const body = row as Record<string, unknown>;
+    const source = clip(body.source ?? body.url, 300);
+    const title = clip(body.title, 140);
+    const artist = clip(body.artist, 80);
+    const note = anchorsToMarkdown(clip(body.note, 600));
+    const tag = clip(body.tag, 40);
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(clip(body.date, 10)) ? clip(body.date, 10) : "";
+    if (!source && !title && !artist && !note && !tag) continue;
+    const parsed = parseVideoSource(source || clip(body.id, 40));
+    if (!parsed) return { error: "Each video needs a YouTube or Vimeo link." };
+    items.push({
+      provider: parsed.provider,
+      id: parsed.id,
+      artist: artist || "Untitled",
+      title: title || "Untitled",
+      note,
+      tag,
+      shelf: body.shelf === "favorites" ? "favorites" : "year",
+      date,
+      source: videoSource(parsed),
+    });
+  }
+  return { items };
+}
+
+export function videoThumb(video: { provider?: string; id: string }) {
+  if (video.provider === "vimeo") return "";
+  return `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
+}
+
+export function videoEmbed(video: { provider?: string; id: string }) {
+  if (video.provider === "vimeo") return `https://player.vimeo.com/video/${video.id}?autoplay=1`;
+  return `https://www.youtube.com/embed/${video.id}?autoplay=1`;
 }

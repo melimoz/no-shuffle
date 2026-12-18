@@ -1,12 +1,12 @@
-import Link from "next/link";
+import { RichText } from "@/components/RichText";
 import { SpotifyEmbed } from "@/components/SpotifyEmbed";
 import type { GuestMix } from "@/lib/submission-types";
 
-export function GuestMixes({ mixes }: { mixes: GuestMix[] }) {
+export function GuestMixes({ mixes, heading, invite }: { mixes: GuestMix[]; heading: string; invite: string }) {
   return (
     <section className="guest-mixes" aria-labelledby="guest-mixes-title">
       <div className="section-head">
-        <h2 id="guest-mixes-title">Guest Mixes</h2>
+        <h2 id="guest-mixes-title">{heading}</h2>
       </div>
       {mixes.length ? (
         <div className="guest-list">
@@ -24,7 +24,7 @@ export function GuestMixes({ mixes }: { mixes: GuestMix[] }) {
       ) : (
         <div className="guest-invite scrap">
           <p>
-            Have a playlist worth sharing? <Link href="/submit?tab=mix">Submit a full mix</Link> for Melissa to review.
+            <RichText text={invite} />
           </p>
         </div>
       )}
