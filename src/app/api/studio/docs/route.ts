@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { coverFor } from "@/lib/artwork";
 import { LISTICLES } from "@/lib/catalog";
 import { POSTS, seedSongs } from "@/lib/content";
+import { normalizeFavoriteItems } from "@/lib/favorites";
 import { rejectCrossSite } from "@/lib/http";
 import { fetchSpotifyCover } from "@/lib/spotify-artwork";
 import { readStudioCookie, sessionValid, studioPassword } from "@/lib/studio-auth";
@@ -24,7 +25,7 @@ async function gate(request: Request) {
 }
 
 function isSeed(kind: string, slug: string) {
-  if (kind === "about" || kind === "pinned" || kind === "lead" || kind === "settings" || kind === "videos") return true;
+  if (kind === "about" || kind === "pinned" || kind === "lead" || kind === "settings" || kind === "videos" || kind === "favorites") return true;
   if (kind === "post") return POSTS.some((post) => post.slug === slug);
   if (kind === "song") return seedSongs().some((song) => song.spotifyId === slug);
   if (kind === "listicle") return LISTICLES.some((piece) => piece.slug === slug);
@@ -43,10 +44,10 @@ export async function PUT(request: Request) {
   const kind = typeof payload?.kind === "string" ? payload.kind : "";
   const slug = typeof payload?.slug === "string" ? payload.slug : "";
   const id = typeof payload?.id === "string" ? payload.id : "";
-  if (!docIdOk(id) || !["post", "song", "listicle", "about", "pinned", "lead", "settings", "videos"].includes(kind)) {
+  if (!docIdOk(id) || !["post", "song", "listicle", "about", "pinned", "lead", "settings", "videos", "favorites"].includes(kind)) {
     return NextResponse.json({ error: "That piece isn’t something Studio can save." }, { status: 400 });
   }
-  if ((kind === "about" || kind === "pinned" || kind === "lead" || kind === "settings" || kind === "videos") && (id !== kind || slug !== kind)) {
+  if ((kind === "about" || kind === "pinned" || kind === "lead" || kind === "settings" || kind === "videos" || kind === "favorites") && (id !== kind || slug !== kind)) {
     return NextResponse.json({ error: "That piece isn’t something Studio can save." }, { status: 400 });
   }
   if (kind === "videos") {
@@ -58,6 +59,25 @@ export async function PUT(request: Request) {
     }
     await saveDoc({ id, kind, slug, body: { items: checked.items }, seeded: true });
     return NextResponse.json({ ok: true, items: checked.items });
+  }
+  if (kind === "favorites") {
+    const checked = normalizeFavoriteItems((payload?.body as { items?: unknown } | null)?.items);
+    if ("error" in checked) return NextResponse.json({ error: checked.error }, { status: 400 });
+    if (!checked.items.length) {
+      await deleteDoc(id);
+      return NextResponse.json({ ok: true, restored: true });
+    }
+    const items = await Promise.all(
+      checked.items.map(async (item) => {
+        if (item.cover) return item;
+        const spotify = spotifyFrom(item.spotifyUrl) ?? spotifyFrom(item.href);
+        if (!spotify) return item;
+        const resolved = await fetchSpotifyCover(spotify.kind, spotify.id);
+        return resolved ? { ...item, cover: resolved } : item;
+      }),
+    );
+    await saveDoc({ id, kind, slug, body: { items }, seeded: true });
+    return NextResponse.json({ ok: true, items });
   }
   if (kind === "settings") {
     const raw = payload?.body as { aboutPhoto?: unknown; authorAvatar?: unknown } | null;

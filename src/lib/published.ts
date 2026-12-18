@@ -19,6 +19,7 @@ import { isoFromDayNumber, pacificDayNumber } from "./format";
 import { byNewest } from "./order";
 import { resolveSiteSettings, settingsForm, type SiteSettingsInput } from "./site-settings";
 import { fetchSpotifyCover } from "./spotify-artwork";
+import { seedFavorites, type HouseFavorite } from "./favorites";
 import { seedVideos, type ShelfVideo } from "./videos";
 import { listDocs, saveDoc, type StudioRow } from "./studio-store";
 
@@ -386,6 +387,13 @@ export async function publishedVideos() {
   return items as ShelfVideo[];
 }
 
+export async function publishedFavorites() {
+  const row = byId(await docsOrEmpty()).get("favorites");
+  const items = row?.body.items;
+  if (!Array.isArray(items) || items.length === 0) return seedFavorites();
+  return items as HouseFavorite[];
+}
+
 export const publishedSiteSettings = cache(async function publishedSiteSettings() {
   const map = byId(await docsOrEmpty());
   const saved = map.get("settings");
@@ -570,5 +578,17 @@ export async function studioCatalog() {
       items: Array.isArray(storedVideos) && storedVideos.length ? storedVideos : seedVideos(),
     },
   };
-  return { posts, songs, listicles, about, pinned, lead, settings, videos };
+  const storedFavorites = map.get("favorites")?.body.items;
+  const favorites = {
+    id: "favorites",
+    slug: "favorites",
+    seeded: true,
+    href: "/",
+    custom: map.has("favorites"),
+    body: {
+      title: "House favorites",
+      items: Array.isArray(storedFavorites) && storedFavorites.length ? storedFavorites : seedFavorites(),
+    },
+  };
+  return { posts, songs, listicles, about, pinned, lead, settings, videos, favorites };
 }

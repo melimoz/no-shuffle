@@ -3,12 +3,14 @@
 import { useId, useRef, useState } from "react";
 import { BackupDesk } from "@/components/BackupDesk";
 import { CommentModeration } from "@/components/CommentModeration";
+import { FavoritesDesk } from "@/components/FavoritesDesk";
 import { LyricBank } from "@/components/LyricBank";
 import { Rating } from "@/components/Rating";
 import { SubmissionDesk } from "@/components/SubmissionDesk";
 import { SiteCopyFields } from "@/components/SiteCopyFields";
 import { SubscriberList } from "@/components/SubscriberList";
 import { VideoDesk } from "@/components/VideoDesk";
+import type { HouseFavorite } from "@/lib/favorites";
 import type { ShelfVideo } from "@/lib/videos";
 import type { ReaderComment } from "@/lib/comment-types";
 import type { Lyric } from "@/lib/lyric-types";
@@ -35,6 +37,7 @@ type Catalog = {
   lead: Item;
   settings: Item;
   videos: Item;
+  favorites: Item;
 };
 
 function slugify(value: string) {
@@ -118,6 +121,7 @@ export function StudioEditor({
   const [about, setAbout] = useState(catalog.about);
   const [pinned, setPinned] = useState(catalog.pinned);
   const [lead, setLead] = useState(catalog.lead);
+  const [favorites, setFavorites] = useState(catalog.favorites);
   const [settings, setSettings] = useState(catalog.settings);
   const leadFieldId = useId();
   const [key, setKey] = useState("pinned");
@@ -126,7 +130,7 @@ export function StudioEditor({
 
   const groups = [
     { label: "Site", items: [settings] },
-    { label: "Homepage", items: [lead, pinned] },
+    { label: "Homepage", items: [lead, pinned, favorites] },
     { label: "Reviews", items: posts },
     { label: "Song of the Day", items: songs },
     { label: "Listicles", items: listicles },
@@ -363,7 +367,23 @@ export function StudioEditor({
           Sign out
         </button>
       </aside>
-      {key === "videos" ? (
+      {key === "favorites" ? (
+        <FavoritesDesk
+          initial={(favorites.body.items as HouseFavorite[]) ?? []}
+          custom={favorites.custom}
+          reviews={posts
+            .filter((item) => !item.id.startsWith("draft"))
+            .map((item) => ({
+              slug: item.slug,
+              title: String(item.body.title ?? item.slug),
+              artist: String(item.body.artist ?? ""),
+              work: String(item.body.work ?? ""),
+              spotifyUrl: String(item.body.spotifyUrl ?? ""),
+              cover: String(item.body.cover ?? ""),
+            }))}
+          onSaved={(items, custom) => setFavorites({ ...favorites, custom, body: { ...favorites.body, items } })}
+        />
+      ) : key === "videos" ? (
         <VideoDesk initial={(catalog.videos.body.items as ShelfVideo[]) ?? []} custom={catalog.videos.custom} />
       ) : key === "lyrics" ? (
         <LyricBank lyrics={bank} onChange={setBank} />
