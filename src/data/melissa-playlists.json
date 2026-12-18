@@ -2491,9 +2491,9 @@
     "tracks": [
       {
         "rank": 1,
-        "title": "Hush",
-        "artist": "The Marías",
-        "uri": "spotify:track:4zXZ5Mq2L6jnsOsTssgRh8"
+        "title": "Chaise Longue",
+        "artist": "Wet Leg",
+        "uri": "spotify:track:7iqAuZe5yS0suLQcFfVK39"
       },
       {
         "rank": 2,
@@ -2503,21 +2503,21 @@
       },
       {
         "rank": 3,
+        "title": "Control",
+        "artist": "Mannequin Pussy",
+        "uri": "spotify:track:1BrI8GZkG9Rd8Gvx4nBf9Y"
+      },
+      {
+        "rank": 4,
         "title": "Savage Good Boy",
         "artist": "Japanese Breakfast",
         "uri": "spotify:track:6mH7lvaAr2Q87Yz6JIeejx"
       },
       {
-        "rank": 4,
+        "rank": 5,
         "title": "Trophy",
         "artist": "Crumb",
         "uri": "spotify:track:1fBTrMX8YB3WOcAjX4Rrb0"
-      },
-      {
-        "rank": 5,
-        "title": "Pay Your Way In Pain",
-        "artist": "St. Vincent",
-        "uri": "spotify:track:0kiuMdZ9G8X9Odc8oifwX9"
       },
       {
         "rank": 6,
@@ -2527,195 +2527,195 @@
       },
       {
         "rank": 7,
-        "title": "Control",
-        "artist": "Mannequin Pussy",
-        "uri": "spotify:track:1BrI8GZkG9Rd8Gvx4nBf9Y"
-      },
-      {
-        "rank": 8,
         "title": "Favor",
         "artist": "Julien Baker",
         "uri": "spotify:track:3alP0rX4ErhOszTpx6sFN2"
       },
       {
-        "rank": 9,
+        "rank": 8,
         "title": "Thirstier",
         "artist": "TORRES",
         "uri": "spotify:track:7qcFJsBZqOVNlsOZEoBJij"
       },
       {
-        "rank": 10,
-        "title": "Renegade",
-        "artist": "Big Red Machine, Taylor Swift",
-        "uri": "spotify:track:73W5aXorr5vxrySFcoZqIN"
-      },
-      {
-        "rank": 11,
-        "title": "Sick of Spiraling",
-        "artist": "Bachelor, Jay Som, Palehound",
-        "uri": "spotify:track:7yyaroygMtptC0P8MLAb2Q"
-      },
-      {
-        "rank": 12,
-        "title": "Chaise Longue",
-        "artist": "Wet Leg",
-        "uri": "spotify:track:7iqAuZe5yS0suLQcFfVK39"
-      },
-      {
-        "rank": 13,
-        "title": "Old Peel",
-        "artist": "Aldous Harding",
-        "uri": "spotify:track:0vuZebTvcwkstUpoo82lpG"
-      },
-      {
-        "rank": 14,
-        "title": "Way Out",
-        "artist": "Indigo De Souza",
-        "uri": "spotify:track:6dkCcUhIXXozh2eznpqqbV"
-      },
-      {
-        "rank": 15,
-        "title": "Jour 3",
-        "artist": "Hildegard, Helena Deland, Ouri",
-        "uri": "spotify:track:0uV87Zea2zf6ZufAnjdx2V"
-      },
-      {
-        "rank": 16,
-        "title": "Madonna",
-        "artist": "Snail Mail",
-        "uri": "spotify:track:0ocqOdnVSxojdhFEodwjl0"
-      },
-      {
-        "rank": 17,
-        "title": "Easy Love",
-        "artist": "Goldensuns",
-        "uri": "spotify:track:166nVMXjMAuUo282lXZRMc"
-      },
-      {
-        "rank": 18,
-        "title": "Okay",
-        "artist": "Porches",
-        "uri": "spotify:track:1mQiuzRZ1UEqLHGpShJzpv"
-      },
-      {
-        "rank": 19,
-        "title": "jealousy, jealousy",
-        "artist": "Olivia Rodrigo",
-        "uri": "spotify:track:2dzydxg33Wh5jEtHxhAc60"
-      },
-      {
-        "rank": 20,
-        "title": "Impostor",
-        "artist": "Miss Grit",
-        "uri": "spotify:track:75RFwKV6wjJiCQmuoUY69f"
-      },
-      {
-        "rank": 21,
-        "title": "Woof",
-        "artist": "Still Woozy",
-        "uri": "spotify:track:1tSk19qnOAVTCjxzTS0Jwv"
-      },
-      {
-        "rank": 22,
-        "title": "Cologne",
-        "artist": "beabadoobee",
-        "uri": "spotify:track:1NaDK3atogQEn9glK5fYuy"
-      },
-      {
-        "rank": 23,
-        "title": "Days Like Lost Dogs",
-        "artist": "Christian Leave",
-        "uri": "spotify:track:6oSEQDTq66SDlyNTrwvzbN"
-      },
-      {
-        "rank": 24,
+        "rank": 9,
         "title": "Like A Lady",
         "artist": "Pom Poko",
         "uri": "spotify:track:1YfdZkKYJKGSyzJ5LMtEcW"
       },
       {
-        "rank": 25,
+        "rank": 10,
+        "title": "Sick of Spiraling",
+        "artist": "Bachelor, Jay Som, Palehound",
+        "uri": "spotify:track:7yyaroygMtptC0P8MLAb2Q"
+      },
+      {
+        "rank": 11,
+        "title": "Old Peel",
+        "artist": "Aldous Harding",
+        "uri": "spotify:track:0vuZebTvcwkstUpoo82lpG"
+      },
+      {
+        "rank": 12,
+        "title": "Way Out",
+        "artist": "Indigo De Souza",
+        "uri": "spotify:track:6dkCcUhIXXozh2eznpqqbV"
+      },
+      {
+        "rank": 13,
+        "title": "Jour 3",
+        "artist": "Hildegard, Helena Deland, Ouri",
+        "uri": "spotify:track:0uV87Zea2zf6ZufAnjdx2V"
+      },
+      {
+        "rank": 14,
+        "title": "Madonna",
+        "artist": "Snail Mail",
+        "uri": "spotify:track:0ocqOdnVSxojdhFEodwjl0"
+      },
+      {
+        "rank": 15,
+        "title": "Okay",
+        "artist": "Porches",
+        "uri": "spotify:track:1mQiuzRZ1UEqLHGpShJzpv"
+      },
+      {
+        "rank": 16,
+        "title": "Renegade",
+        "artist": "Big Red Machine, Taylor Swift",
+        "uri": "spotify:track:73W5aXorr5vxrySFcoZqIN"
+      },
+      {
+        "rank": 17,
+        "title": "jealousy, jealousy",
+        "artist": "Olivia Rodrigo",
+        "uri": "spotify:track:2dzydxg33Wh5jEtHxhAc60"
+      },
+      {
+        "rank": 18,
+        "title": "Impostor",
+        "artist": "Miss Grit",
+        "uri": "spotify:track:75RFwKV6wjJiCQmuoUY69f"
+      },
+      {
+        "rank": 19,
+        "title": "Woof",
+        "artist": "Still Woozy",
+        "uri": "spotify:track:1tSk19qnOAVTCjxzTS0Jwv"
+      },
+      {
+        "rank": 20,
+        "title": "Cologne",
+        "artist": "beabadoobee",
+        "uri": "spotify:track:1NaDK3atogQEn9glK5fYuy"
+      },
+      {
+        "rank": 21,
+        "title": "Days Like Lost Dogs",
+        "artist": "Christian Leave",
+        "uri": "spotify:track:6oSEQDTq66SDlyNTrwvzbN"
+      },
+      {
+        "rank": 22,
+        "title": "Hush",
+        "artist": "The Marías",
+        "uri": "spotify:track:4zXZ5Mq2L6jnsOsTssgRh8"
+      },
+      {
+        "rank": 23,
         "title": "homewrecker",
         "artist": "Tune-Yards",
         "uri": "spotify:track:16bxuZZt2JptgPsRMsWgI4"
       },
       {
-        "rank": 26,
+        "rank": 24,
         "title": "First Time",
         "artist": "Lucy Dacus",
         "uri": "spotify:track:5OLVjtDBzeHtqGTn5Pwo1B"
       },
       {
-        "rank": 27,
+        "rank": 25,
+        "title": "Pay Your Way In Pain",
+        "artist": "St. Vincent",
+        "uri": "spotify:track:0kiuMdZ9G8X9Odc8oifwX9"
+      },
+      {
+        "rank": 26,
         "title": "Change My Mind",
         "artist": "Anna Shoemaker",
         "uri": "spotify:track:7y1kGRMsoBW5IL0rOBp5qn"
       },
       {
-        "rank": 28,
+        "rank": 27,
         "title": "Soft Spot",
         "artist": "Claud",
         "uri": "spotify:track:30bqNfOgcJOw2EWJJl1w5J"
       },
       {
-        "rank": 29,
+        "rank": 28,
         "title": "High",
         "artist": "1010benja",
         "uri": "spotify:track:6ZQUvbyiTVNy66ghsYb1Tg"
       },
       {
-        "rank": 30,
+        "rank": 29,
         "title": "Beach Coma - Spotify Singles",
         "artist": "TOLEDO",
         "uri": "spotify:track:38xxi0A7cpJIGzbCT2fXlm"
       },
       {
-        "rank": 31,
+        "rank": 30,
         "title": "Yards / Gardens",
         "artist": "Kate Bollinger",
         "uri": "spotify:track:6suniHkw9kWbCWMta68RxR"
       },
       {
-        "rank": 32,
+        "rank": 31,
         "title": "Exploding House",
         "artist": "Geese",
         "uri": "spotify:track:5pynE1WnRqLPCTlLbrpDyi"
       },
       {
-        "rank": 33,
+        "rank": 32,
         "title": "Knead",
         "artist": "illuminati hotties",
         "uri": "spotify:track:6mktwIZsZj2jnzorhM0HPc"
       },
       {
-        "rank": 34,
+        "rank": 33,
         "title": "Winnebago",
         "artist": "Sam Plecker, Steve Stout",
         "uri": "spotify:track:5Ut9pSdRrwAx53jqc7TpXT"
       },
       {
-        "rank": 35,
+        "rank": 34,
         "title": "This Fractured Mind",
         "artist": "Nation of Language",
         "uri": "spotify:track:6kzOcTc6tPdVrc5SaHD0PS"
       },
       {
-        "rank": 36,
+        "rank": 35,
         "title": "Blame",
         "artist": "Gabriels",
         "uri": "spotify:track:5j5bTgdWPU5h3MDhhaMbDX"
       },
       {
-        "rank": 37,
+        "rank": 36,
         "title": "Games",
         "artist": "Sans Soucis, Cécile Kyenge",
         "uri": "spotify:track:4y0fXfoK3zXm0HnhnLTlcz"
       },
       {
-        "rank": 38,
+        "rank": 37,
         "title": "Little Things",
         "artist": "Big Thief",
         "uri": "spotify:track:41YZXlOIGKmaa3RJpBn2Qy"
+      },
+      {
+        "rank": 38,
+        "title": "Easy Love",
+        "artist": "Goldensuns",
+        "uri": "spotify:track:166nVMXjMAuUo282lXZRMc"
       },
       {
         "rank": 39,

@@ -97,7 +97,7 @@ const LOCK: Record<string, Lock> = {
     title: "Best of 2021",
     embed: "https://open.spotify.com/embed/playlist/4qQ8jRTuGoMks93ZzAWgxj",
     url: "https://open.spotify.com/playlist/4qQ8jRTuGoMks93ZzAWgxj",
-    first: { title: "Hush", artist: "The Marías" },
+    first: { title: "Chaise Longue", artist: "Wet Leg" },
     last: { title: "Many Times", artist: "Dijon" },
   },
   best_of_2020: {
@@ -280,10 +280,10 @@ function bestOf2021(): CatalogPiece {
   const last = at(piece.tracks, piece.trackCount);
   return {
     ...piece,
-    dek: `${piece.trackCount} songs. Number one is ${titled(one)}, which stays quiet and still wins.`,
-    pull: "The year starts quiet. It does not stay that way.",
+    dek: `${piece.trackCount} songs. Number one is ${titled(one)}, which was everywhere that summer and stayed sharp.`,
+    pull: "Chaise Longue first. Then the rest of what I played.",
     paragraphs: [
-      `${titled(one)} is number one. Fake Fruit is next, then Japanese Breakfast. The top ten from there: ${artists(piece.tracks, 4, 10)}.`,
+      `${titled(one)} is number one. Fake Fruit is next, then Mannequin Pussy, Japanese Breakfast, and Crumb. The rest of the top ten: ${artists(piece.tracks, 6, 10)}. The Marías are down at twenty-two.`,
       `${piece.trackCount} tracks, my order. Number ${piece.trackCount} is ${titled(last)}.`,
     ],
   };
