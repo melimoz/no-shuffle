@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { BackupDesk } from "@/components/BackupDesk";
 import { CommentModeration } from "@/components/CommentModeration";
 import { LyricBank } from "@/components/LyricBank";
 import { Rating } from "@/components/Rating";
@@ -622,6 +623,7 @@ export function StudioEditor({
           ) : null}
         </div>
         {status ? <p className="studio-status">{status}</p> : null}
+        {kind === "settings" ? <BackupDesk /> : null}
       </form>
       )}
     </div>

@@ -1722,6 +1722,45 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   .video-desk-layout { grid-template-columns: 1fr; }
 }
 .studio-error, .studio-status { margin: 0; font-family: var(--serif); }
+.studio-backup {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 0.8rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+}
+.studio-backup h2 {
+  margin: 0;
+  font-family: var(--black);
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+.studio-backup .hint { margin: 0; }
+.studio-backup-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; }
+.studio-backup .solid {
+  text-align: center;
+  background: var(--moss);
+  color: #fff;
+  border: 1px solid var(--moss-deep);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  padding: 0.55rem 0.9rem;
+  min-height: 44px;
+}
+.studio-backup .solid:hover { background: var(--moss-deep); color: #fff; }
+.studio-backup .solid:disabled { opacity: 0.55; cursor: not-allowed; }
+.studio-backup input[type="file"] {
+  width: auto;
+  max-width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
 .studio-locked { max-width: 36rem; }
 .side-tag-field { border: 1px solid var(--line); margin: 0; padding: 0.55rem 0.7rem 0.7rem; position: relative; z-index: 1; }
 .side-tag-field legend { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--moss); padding: 0 0.3rem; }
