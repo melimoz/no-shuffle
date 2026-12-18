@@ -5,6 +5,7 @@ import { Rating } from "@/components/Rating";
 import { SongFeature } from "@/components/SongFeature";
 import { YearCenterpiece } from "@/components/YearCenterpiece";
 import { BEST_OF_2026, PLAYLIST_PIECES } from "@/lib/catalog";
+import { VIDEOS, videoThumb } from "@/lib/videos";
 import { CATEGORY_LABEL, POSTS, YEAR_SO_FAR, songOnDay } from "@/lib/content";
 import { formatStamp } from "@/lib/format";
 import { pollViews } from "@/lib/polls";
@@ -18,12 +19,27 @@ export default async function HomePage() {
   const polls = await pollViews(isVoterId(voter) ? voter : null);
   const song = songOnDay();
   const latest = POSTS.slice(0, 3);
+  const watching = VIDEOS[0];
   const [indie, turn] = PLAYLIST_PIECES;
 
   return (
     <div className="page">
       <YearCenterpiece piece={BEST_OF_2026} />
       <SongFeature song={song} />
+      <Link className="now-watching" href="/videos">
+        <img src={videoThumb(watching.id)} alt="" />
+        <div>
+          <p className="kicker">Now watching</p>
+          <h2>
+            {watching.artist} — {watching.title}
+          </h2>
+          <p>
+            Fifteen videos from the 2026 Best New Music playlist. I start with this one. The rest are one click away,
+            and I probably missed yours. Sorry!
+          </p>
+          <span>Watch the pile</span>
+        </div>
+      </Link>
       <div className="section-head">
         <h2>Lately</h2>
         <Link href="/reviews">All the writing</Link>

@@ -10,7 +10,7 @@ export function Footer() {
       </div>
       <div>
         <p className="kicker">What’s here</p>
-        <p>Song of the day, 2026 reviews, the Best Ofs, two playlists, polls, and the old blog in the archive.</p>
+        <p>Song of the day, 2026 reviews, the Best Ofs, two playlists, the videos, polls, and the old blog in the archive.</p>
       </div>
       <div>
         <p className="kicker">If you’re lost</p>

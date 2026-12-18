@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/listicles", label: "Listicles" },
   { href: "/song-of-the-day", label: "Song of the Day" },
   { href: "/playlists", label: "Playlists" },
+  { href: "/videos", label: "Videos" },
   { href: "/polls", label: "Polls" },
   { href: "/archive", label: "Archive" },
   { href: "/about", label: "About" },

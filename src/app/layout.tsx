@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s · Words and Guitar",
   },
   description:
-    "Melissa Shain’s 2026 revival of The Shizz w/ MMbizz. Songs she actually replays, plus the 2009–2011 archive.",
+    "Melissa Shain’s 2026 revival of The Shizz w/ MMbizz. Songs she actually replays, the videos, plus the 2009–2011 archive.",
 };
 
 export const viewport: Viewport = {
