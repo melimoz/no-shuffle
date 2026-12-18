@@ -27,15 +27,29 @@ async function sessionKey() {
   return again[0]?.value ?? value;
 }
 
+function passwordVersion(secret: string) {
+  return createHash("sha256").update(`ns-studio-password:${secret}`).digest("base64url");
+}
+
+function sameText(left: string, right: string) {
+  const a = Buffer.from(left);
+  const b = Buffer.from(right);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 export async function signSession() {
+  const secret = studioPassword();
   const key = await sessionKey();
-  const payload = Buffer.from(JSON.stringify({ exp: Date.now() + WEEK * 1000 })).toString("base64url");
+  const payload = Buffer.from(
+    JSON.stringify({ exp: Date.now() + WEEK * 1000, v: passwordVersion(secret) }),
+  ).toString("base64url");
   const sig = createHmac("sha256", key).update(payload).digest("base64url");
   return `${payload}.${sig}`;
 }
 
 export async function sessionValid(token: string | undefined) {
-  if (!token || !studioPassword()) return false;
+  const secret = studioPassword();
+  if (!token || !secret) return false;
   const [payload, sig] = token.split(".");
   if (!payload || !sig) return false;
   const key = await sessionKey();
@@ -44,8 +58,13 @@ export async function sessionValid(token: string | undefined) {
   const right = Buffer.from(expected);
   if (left.length !== right.length || !timingSafeEqual(left, right)) return false;
   try {
-    const body = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { exp?: number };
-    return typeof body.exp === "number" && body.exp > Date.now();
+    const body = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { exp?: number; v?: unknown };
+    return (
+      typeof body.exp === "number" &&
+      body.exp > Date.now() &&
+      typeof body.v === "string" &&
+      sameText(body.v, passwordVersion(secret))
+    );
   } catch {
     return false;
   }

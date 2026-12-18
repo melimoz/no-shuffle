@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AuthorByline } from "@/components/AuthorByline";
 import { CommentThread } from "@/components/CommentThread";
 import { Player } from "@/components/Player";
 import { Rating } from "@/components/Rating";
@@ -54,6 +55,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
               <p className="byline">
                 {post.artist} - {post.work}
               </p>
+              <AuthorByline />
             </div>
           </div>
           {media ? <Player title={media.title} kind={media.kind} spotify={media.spotify} apple={media.apple} eager /> : null}

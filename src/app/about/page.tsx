@@ -116,7 +116,10 @@ export default async function AboutPage() {
       <p className="kicker">{AUTHOR}</p>
       <h1 className="page-title">About</h1>
       <div className="about-grid">
-        <div className="prose">
+        <div className="prose about-prose">
+          <figure className="author-frame">
+            <img src="/images/melissa-shain.jpg" alt={AUTHOR} width={864} height={1152} />
+          </figure>
           {about.custom ? (
             <>
               {about.paragraphs.map((paragraph) => (
@@ -176,23 +179,6 @@ export default async function AboutPage() {
               {STICKERS.map((band) => (
                 <li key={band}>{band}</li>
               ))}
-            </ul>
-          </div>
-          <div className="scrap gap-top">
-            <p className="kicker">House rules</p>
-            <ul className="rules">
-              <li>
-                <strong>Say if it’s good.</strong> Don’t just tell me it has a mood.
-              </li>
-              <li>
-                <strong>No guilty pleasures.</strong> If I love it, I put it on the list. Including the pop songs.
-              </li>
-              <li>
-                <strong>Name the song.</strong> A riff, a chorus, a drum fill. Something I could point at.
-              </li>
-              <li>
-                <strong>Second play or it doesn’t count.</strong> The stamp is the call. On a full album or EP, the extra line is how many tracks are keepers.
-              </li>
             </ul>
           </div>
         </aside>

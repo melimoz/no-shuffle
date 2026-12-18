@@ -25,11 +25,23 @@ export function rejectCrossSite(request: Request) {
   return null;
 }
 
-export function rateLimited(key: string, max: number) {
+export function rateLimited(key: string, max: number, windowMs = 60_000) {
   const now = Date.now();
   const map = (buckets.voteBuckets ??= new Map<string, number[]>());
-  if (map.size > 2000) map.clear();
-  const recent = (map.get(key) ?? []).filter((stamp) => now - stamp < 60_000);
+  if (map.size > 2000) {
+    for (const [name, stamps] of map) {
+      const fresh = stamps.filter((stamp) => now - stamp < windowMs);
+      if (!fresh.length && !name.startsWith("global:")) map.delete(name);
+      else if (fresh.length !== stamps.length) map.set(name, fresh);
+    }
+    if (map.size > 2000) {
+      for (const name of [...map.keys()]) {
+        if (map.size <= 1500) break;
+        if (!name.startsWith("global:")) map.delete(name);
+      }
+    }
+  }
+  const recent = (map.get(key) ?? []).filter((stamp) => now - stamp < windowMs);
   if (recent.length >= max) {
     map.set(key, recent);
     return true;
@@ -44,9 +56,16 @@ export function clientKey(request: Request) {
   return forwarded.slice(0, 80);
 }
 
+export function trustedAddress(request: Request) {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",").map((part) => part.trim()).filter(Boolean) ?? [];
+  const rightmost = forwarded.at(-1);
+  if (rightmost) return rightmost.slice(0, 80);
+  const real = request.headers.get("x-real-ip")?.split(",")[0]?.trim();
+  return (real || "local").slice(0, 80);
+}
+
 export function clientAddress(request: Request) {
-  const parts = request.headers.get("x-forwarded-for")?.split(",").map((part) => part.trim()).filter(Boolean) ?? [];
-  return (parts.at(-1) || "local").slice(0, 80);
+  return trustedAddress(request);
 }
 
 export function voterFrom(request: Request) {

@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
-import { clientKey, rateLimited, rejectCrossSite } from "@/lib/http";
+import { rateLimited, rejectCrossSite, trustedAddress } from "@/lib/http";
 import { normalizeEmail } from "@/lib/subscriber-types";
 import { addSubscriber } from "@/lib/subscribers";
 
@@ -34,12 +35,16 @@ export async function POST(request: Request) {
   if (rejectCrossSite(request)) {
     return NextResponse.json({ error: "That signup came from outside the zine." }, { status: 403 });
   }
-  if (rateLimited(`subscribe:${clientKey(request)}`, 5)) {
+  if (rateLimited(`subscribe:${trustedAddress(request)}`, 5) || rateLimited("global:subscribe", 20)) {
     return NextResponse.json({ error: "Too many signups from here. Try again in a minute." }, { status: 429 });
   }
   const payload = (await readJson(request)) as { email?: unknown } | null;
   const email = normalizeEmail(payload?.email);
   if (!email) return NextResponse.json({ error: "That doesn’t look like an email." }, { status: 400 });
+  const emailKey = createHash("sha256").update(email).digest("hex").slice(0, 24);
+  if (rateLimited(`subscribe-email:${emailKey}`, 3)) {
+    return NextResponse.json({ error: "Too many signups for that address. Try again in a minute." }, { status: 429 });
+  }
   try {
     const status = await addSubscriber(email);
     if (status === "full") return NextResponse.json({ error: "The list is full right now." }, { status: 503 });

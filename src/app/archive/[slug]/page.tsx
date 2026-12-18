@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AuthorByline } from "@/components/AuthorByline";
 import { CommentThread } from "@/components/CommentThread";
 import { AUTHOR } from "@/lib/author";
 import { ARCHIVE, getArchivePost } from "@/lib/archive";
@@ -33,6 +34,7 @@ export default async function ArchivePostPage({ params }: { params: Promise<{ sl
         <Link href="/archive">Archive</Link> · {AUTHOR} · {formatStamp(post.date)} · The Shizz w/ MMbizz
       </p>
       <h1 className="page-title">{post.title}</h1>
+      <AuthorByline />
       {post.categories.length > 0 ? (
         <ul className="tags">
           {post.categories.map((category) => (

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AuthorByline } from "@/components/AuthorByline";
 import { coverFromUri } from "@/lib/artwork";
 import type { CatalogPiece } from "@/lib/catalog";
 import { formatStamp } from "@/lib/format";
@@ -30,7 +31,7 @@ export function CatalogArticle({
         <div>
           <h1 className="page-title">{piece.title}</h1>
           <p className="lede">{piece.dek}</p>
-          <p className="byline">{piece.subtitle}</p>
+          <AuthorByline />
           <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager height={420} />
           <div className="prose">
             <p>{piece.paragraphs[0]}</p>
