@@ -1,0 +1,173 @@
+import "server-only";
+import { parseEmbed } from "./embeds";
+import { sql } from "./db";
+
+export type StudioRow = {
+  id: string;
+  kind: string;
+  slug: string;
+  body: Record<string, unknown>;
+  seeded: boolean;
+};
+
+const VERDICTS = new Set(["ON REPEAT", "NO SKIPS", "WORTH A SPIN", "GROWER", "PASS"]);
+const CATEGORIES = new Set(["review", "opinion", "essays"]);
+
+function text(value: unknown, max: number) {
+  if (typeof value !== "string") return "";
+  return value.replace(/\u0000/g, "").trim().slice(0, max);
+}
+
+function httpsUrl(value: unknown, max = 500) {
+  const raw = text(value, max);
+  if (!raw) return "";
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return "";
+  }
+  if (url.protocol !== "https:" || url.username || url.password) return "";
+  return url.toString();
+}
+
+function paragraphs(value: unknown, maxItems: number, maxLen: number) {
+  if (!Array.isArray(value)) return [];
+  return value.map((item) => text(item, maxLen)).filter(Boolean).slice(0, maxItems);
+}
+
+function tags(value: unknown) {
+  const source = Array.isArray(value) ? value.join(",") : text(value, 240);
+  return source
+    .split(",")
+    .map((tag) => tag.trim().slice(0, 32))
+    .filter(Boolean)
+    .slice(0, 8);
+}
+
+function dateOk(value: unknown) {
+  const raw = text(value, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return "";
+  return raw;
+}
+
+function youtubeId(value: unknown) {
+  const raw = text(value, 200);
+  if (!raw) return "";
+  if (/^[A-Za-z0-9_-]{11}$/.test(raw)) return raw;
+  const match = raw.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+  return match?.[1] ?? "";
+}
+
+function spotifyFrom(value: unknown) {
+  const raw = text(value, 300);
+  if (!raw) return null;
+  const parsed = parseEmbed(raw);
+  if ("error" in parsed || parsed.service !== "spotify") return null;
+  if (parsed.kind !== "track" && parsed.kind !== "album") return null;
+  return { kind: parsed.kind, id: parsed.open.split("/").pop() ?? "" };
+}
+
+export function normalizeDoc(kind: string, slug: string, input: unknown) {
+  const body = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
+  if (kind === "post") {
+    const verdict = text(body.verdict, 20);
+    return {
+      title: text(body.title, 140) || "Untitled",
+      dek: text(body.dek, 500),
+      date: dateOk(body.date) || new Date().toISOString().slice(0, 10),
+      artist: text(body.artist, 80),
+      work: text(body.work, 120),
+      tags: tags(body.tags),
+      verdict: VERDICTS.has(verdict) ? verdict : "WORTH A SPIN",
+      skips: text(body.skips, 24),
+      paragraphs: paragraphs(body.paragraphs, 12, 2500),
+      quote: text(body.quote, 400),
+      category: CATEGORIES.has(text(body.category, 20)) ? text(body.category, 20) : "review",
+      spotifyUrl: httpsUrl(body.spotifyUrl, 300),
+    };
+  }
+  if (kind === "song") {
+    const notes = Array.isArray(body.commentary) ? body.commentary.map((item) => text(item, 800)).slice(0, 2) : [];
+    const spotify = spotifyFrom(body.spotifyUrl);
+    return {
+      title: text(body.title, 140) || "Untitled",
+      artist: text(body.artist, 80),
+      year: text(body.year, 4) === "2025" ? "2025" : "2026",
+      list: text(body.list, 80) || "Song of the day",
+      tags: tags(body.tags),
+      commentary: [notes[0] ?? "", notes[1] ?? ""] as [string, string],
+      spotifyUrl: httpsUrl(body.spotifyUrl, 300),
+      spotifyId: spotify?.id ?? "",
+      kind: spotify?.kind ?? "track",
+      youtubeId: youtubeId(body.youtubeUrl || body.youtubeId),
+      pinDate: dateOk(body.pinDate),
+    };
+  }
+  if (kind === "listicle") {
+    return {
+      title: text(body.title, 140),
+      dek: text(body.dek, 600),
+      pull: text(body.pull, 300),
+      paragraphs: paragraphs(body.paragraphs, 6, 2500),
+    };
+  }
+  if (kind === "about") {
+    return {
+      description: text(body.description, 240),
+      pull: text(body.pull, 300),
+      paragraphs: paragraphs(body.paragraphs, 8, 2000),
+    };
+  }
+  if (kind === "pinned") {
+    return {
+      src: httpsUrl(body.src, 500),
+      alt: text(body.alt, 180),
+      note: text(body.note, 280),
+      credit: text(body.credit, 240),
+      creditUrl: httpsUrl(body.creditUrl, 400),
+    };
+  }
+  return null;
+}
+
+export function docIdOk(id: string) {
+  return /^(post|song|listicle):[A-Za-z0-9-]{1,80}$|^about$|^pinned$/.test(id);
+}
+
+export function slugOk(slug: string) {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && slug.length <= 80;
+}
+
+function asBody(value: unknown): Record<string, unknown> {
+  if (value && typeof value === "object") return value as Record<string, unknown>;
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value) as unknown;
+      if (parsed && typeof parsed === "object") return parsed as Record<string, unknown>;
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+
+export async function listDocs() {
+  const rows = await sql<{ id: string; kind: string; slug: string; body: unknown; seeded: boolean }>(
+    "select id, kind, slug, body, seeded from studio_docs",
+  );
+  return rows.map((row) => ({ ...row, body: asBody(row.body) }));
+}
+
+export async function saveDoc(row: { id: string; kind: string; slug: string; body: Record<string, unknown>; seeded: boolean }) {
+  await sql(
+    `insert into studio_docs (id, kind, slug, body, seeded, updated_at)
+     values ($1, $2, $3, $4::jsonb, $5, now())
+     on conflict (id) do update set kind = $2, slug = $3, body = $4::jsonb, seeded = $5, updated_at = now()`,
+    [row.id, row.kind, row.slug, JSON.stringify(row.body), row.seeded],
+  );
+}
+
+export async function deleteDoc(id: string) {
+  await sql("delete from studio_docs where id = $1", [id]);
+}

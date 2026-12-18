@@ -12,7 +12,7 @@ export function Rating({ rating, compact = false }: { rating: RatingValue; compa
   return (
     <div className={compact ? "verdict-lock is-compact" : "verdict-lock"}>
       <p className={`verdict ${INK[rating.verdict]}`}>{rating.verdict}</p>
-      {rating.skips ? <p className="skip-count">{rating.skips}</p> : null}
+      {rating.skips?.trim() ? <p className="skip-count">{rating.skips.trim()}</p> : null}
     </div>
   );
 }

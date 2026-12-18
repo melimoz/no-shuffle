@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LISTICLES } from "@/lib/catalog";
+import { publishedListicles } from "@/lib/published";
 import { coverFromUri } from "@/lib/artwork";
 import { Sleeve } from "@/components/Sleeve";
 import { SpotifyEmbed } from "@/components/SpotifyEmbed";
@@ -10,8 +10,10 @@ export const metadata: Metadata = {
   description: "Melissa Shain’s ranked year lists: Best of 2026 So Far, Best of 2025, and Best of 2024.",
 };
 
-export default function ListiclesPage() {
-  const [lead, ...rest] = LISTICLES;
+export const dynamic = "force-dynamic";
+
+export default async function ListiclesPage() {
+  const [lead, ...rest] = await publishedListicles();
   const first = lead.tracks[0];
 
   return (

@@ -1,18 +1,33 @@
 import type { Metadata } from "next";
 import { ReviewFeed } from "@/components/ReviewFeed";
-import { coverFor } from "@/lib/artwork";
-import { LISTICLE_FEED } from "@/lib/catalog";
-import { POSTS, type FeedEntry } from "@/lib/content";
+import { coverFor, coverFromUri } from "@/lib/artwork";
+import { type FeedEntry } from "@/lib/content";
+import { publishedListicles, publishedPosts } from "@/lib/published";
 
 export const metadata: Metadata = {
   title: "Reviews",
   description: "2026 track reviews, opinions, essays, and listicles from No Shuffle.",
 };
 
-export default function ReviewsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function ReviewsPage() {
+  const written = await publishedPosts();
+  const listicles = await publishedListicles();
   const posts: FeedEntry[] = [
-    ...LISTICLE_FEED,
-    ...POSTS.map((post) => ({
+    ...listicles.map((piece) => ({
+      slug: piece.slug,
+      href: piece.path,
+      title: piece.title,
+      dek: piece.dek,
+      category: "listicles" as const,
+      date: piece.date,
+      artist: piece.tracks[0].artist,
+      work: piece.tracks[0].title,
+      rating: { verdict: "ON REPEAT" as const, skips: null },
+      cover: coverFromUri(piece.tracks[0].uri),
+    })),
+    ...written.map((post) => ({
       slug: post.slug,
       title: post.title,
       dek: post.dek,
@@ -30,10 +45,9 @@ export default function ReviewsPage() {
       <p className="kicker">2026, still open</p>
       <h1 className="page-title">Reviews and opinions</h1>
       <p className="lede">
-        These are 2026 songs from Best of 2026 So Far. The player is the actual track. The stamp is just me being
-        decisive, and the skip count is how many times I bailed. On a single song that number is usually zero, because
-        I already put it on the list. Opinions and the year lists are in the other trays. Did I miss your favorite?
-        I probably did. Sorry!
+        These are 2026 songs from Best of 2026 So Far. The player is the actual track, and the stamp is the verdict.
+        A skip count only shows up when I’m writing about a whole album or EP. Opinions and the year lists are in the
+        other trays. Did I miss your favorite? I probably did. Sorry!
       </p>
       <ReviewFeed posts={posts} />
     </div>

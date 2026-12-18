@@ -1,0 +1,409 @@
+"use client";
+
+import { useState } from "react";
+
+type Item = {
+  id: string;
+  slug: string;
+  seeded: boolean;
+  href: string;
+  custom: boolean;
+  body: Record<string, unknown>;
+};
+
+type Catalog = {
+  posts: Item[];
+  songs: Item[];
+  listicles: Item[];
+  about: Item;
+  pinned: Item;
+};
+
+const VERDICTS = ["ON REPEAT", "NO SKIPS", "WORTH A SPIN", "GROWER", "PASS"];
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 80);
+}
+
+function lines(value: unknown) {
+  if (Array.isArray(value)) return value.map(String).join("\n\n");
+  return typeof value === "string" ? value : "";
+}
+
+function splitLines(value: string) {
+  return value
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+export function StudioLogin() {
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPending(true);
+    setError("");
+    const password = String(new FormData(event.currentTarget).get("password") ?? "");
+    const response = await fetch("/api/studio/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ password }),
+    });
+    setPending(false);
+    if (!response.ok) {
+      const body = (await response.json().catch(() => null)) as { error?: string } | null;
+      setError(body?.error ?? "Couldn’t sign in.");
+      return;
+    }
+    window.location.href = "/studio";
+  }
+
+  return (
+    <form className="studio-login" onSubmit={submit}>
+      <label>
+        Password
+        <input name="password" type="password" autoComplete="current-password" required />
+      </label>
+      <button className="solid" type="submit" disabled={pending}>
+        {pending ? "Checking" : "Open studio"}
+      </button>
+      {error ? <p className="studio-error">{error}</p> : null}
+    </form>
+  );
+}
+
+export function StudioEditor({ catalog }: { catalog: Catalog }) {
+  const [posts, setPosts] = useState(catalog.posts);
+  const [songs, setSongs] = useState(catalog.songs);
+  const [listicles, setListicles] = useState(catalog.listicles);
+  const [about, setAbout] = useState(catalog.about);
+  const [pinned, setPinned] = useState(catalog.pinned);
+  const [key, setKey] = useState("pinned");
+  const [status, setStatus] = useState("");
+  const [pending, setPending] = useState(false);
+
+  const groups = [
+    { label: "Pinned", items: [pinned] },
+    { label: "Reviews", items: posts },
+    { label: "Song of the Day", items: songs },
+    { label: "Listicles", items: listicles },
+    { label: "About", items: [about] },
+  ];
+  const current =
+    pinned.id === key
+      ? pinned
+      : about.id === key
+        ? about
+        : posts.find((item) => item.id === key) ??
+          songs.find((item) => item.id === key) ??
+          listicles.find((item) => item.id === key) ??
+          pinned;
+
+  function replace(next: Item) {
+    if (next.id === "pinned" || current.id === "pinned") setPinned(next.id ? next : { ...pinned, ...next });
+    else if (next.id === "about" || current.id === "about") setAbout(next);
+    else if (posts.some((item) => item.id === current.id) || current.id.startsWith("draft-post")) {
+      setPosts((items) => items.map((item) => (item.id === current.id ? next : item)));
+    } else if (songs.some((item) => item.id === current.id) || current.id.startsWith("draft-song")) {
+      setSongs((items) => items.map((item) => (item.id === current.id ? next : item)));
+    } else {
+      setListicles((items) => items.map((item) => (item.id === current.id ? next : item)));
+    }
+    if (next.id && next.id !== key) setKey(next.id);
+  }
+
+  function update(field: string, value: string | string[]) {
+    replace({ ...current, body: { ...current.body, [field]: value } });
+  }
+
+  async function save() {
+    setPending(true);
+    setStatus("");
+    let item = current;
+    if (item.id.startsWith("draft-post")) {
+      const slug = slugify(String(item.body.title || "new-review"));
+      item = { ...item, id: `post:${slug}`, slug, href: `/reviews/${slug}` };
+    }
+    if (item.id.startsWith("draft-song")) {
+      const slug = slugify(String(item.body.title || "new-song"));
+      item = { ...item, id: `song:${slug}`, slug, href: "/song-of-the-day" };
+    }
+    const kind = item.id.includes(":") ? item.id.split(":")[0] : item.id;
+    const response = await fetch("/api/studio/docs", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id: item.id, kind, slug: item.slug, body: item.body }),
+    });
+    setPending(false);
+    const body = (await response.json().catch(() => null)) as { error?: string } | null;
+    if (!response.ok) {
+      setStatus(body?.error ?? "Couldn’t save.");
+      return;
+    }
+    replace({ ...item, custom: true });
+    setStatus("Saved. The live page has it.");
+  }
+
+  async function revert() {
+    if (!current.seeded || current.id.startsWith("draft")) return;
+    setPending(true);
+    setStatus("");
+    const response = await fetch("/api/studio/docs", {
+      method: "DELETE",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id: current.id }),
+    });
+    setPending(false);
+    if (!response.ok) {
+      setStatus("Couldn’t revert.");
+      return;
+    }
+    window.location.href = "/studio";
+  }
+
+  async function remove() {
+    if (current.seeded) return;
+    setPending(true);
+    const response = await fetch("/api/studio/docs", {
+      method: "DELETE",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id: current.id }),
+    });
+    setPending(false);
+    if (!response.ok) {
+      setStatus("Couldn’t delete.");
+      return;
+    }
+    window.location.href = "/studio";
+  }
+
+  async function signOut() {
+    await fetch("/api/studio/logout", { method: "POST" });
+    window.location.href = "/studio";
+  }
+
+  function addPost() {
+    const draft: Item = {
+      id: "draft-post",
+      slug: "",
+      seeded: false,
+      href: "",
+      custom: false,
+      body: {
+        title: "",
+        dek: "",
+        date: new Date().toISOString().slice(0, 10),
+        artist: "",
+        work: "",
+        tags: "",
+        verdict: "WORTH A SPIN",
+        skips: "",
+        paragraphs: "",
+        quote: "",
+        category: "review",
+        spotifyUrl: "",
+      },
+    };
+    setPosts((items) => [draft, ...items.filter((item) => item.id !== "draft-post")]);
+    setKey("draft-post");
+  }
+
+  function addSong() {
+    const draft: Item = {
+      id: "draft-song",
+      slug: "",
+      seeded: false,
+      href: "/song-of-the-day",
+      custom: false,
+      body: {
+        title: "",
+        artist: "",
+        year: "2026",
+        list: "Song of the day",
+        tags: "",
+        commentary: "",
+        spotifyUrl: "",
+        youtubeUrl: "",
+        pinDate: new Date().toISOString().slice(0, 10),
+      },
+    };
+    setSongs((items) => [...items.filter((item) => item.id !== "draft-song"), draft]);
+    setKey("draft-song");
+  }
+
+  const body = current.body;
+  const kind = current.id.startsWith("draft-post")
+    ? "post"
+    : current.id.startsWith("draft-song")
+      ? "song"
+      : current.id.includes(":")
+        ? current.id.split(":")[0]
+        : current.id;
+
+  return (
+    <div className="studio">
+      <aside>
+        {groups.map((group) => (
+          <div key={group.label}>
+            <p className="kicker">{group.label}</p>
+            {group.items.map((item) => (
+              <button key={item.id} type="button" className={item.id === key ? "is-on" : ""} onClick={() => setKey(item.id)}>
+                {String(item.body.title || item.body.note || group.label).slice(0, 48)}
+                {item.custom ? " · edited" : ""}
+              </button>
+            ))}
+          </div>
+        ))}
+        <button type="button" onClick={addPost}>
+          Add new Review
+        </button>
+        <button type="button" onClick={addSong}>
+          Add new Song of the Day
+        </button>
+        <button type="button" onClick={signOut}>
+          Sign out
+        </button>
+      </aside>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save();
+        }}
+      >
+        <p className="kicker">{kind}</p>
+        <h1>{String(body.title || body.note || "Studio")}</h1>
+        {kind === "pinned" ? (
+          <>
+            <Field label="Image URL" value={String(body.src ?? "")} onChange={(value) => update("src", value)} />
+            <Field label="Caption" value={String(body.note ?? "")} onChange={(value) => update("note", value)} area />
+            <Field label="Photo credit" value={String(body.credit ?? "")} onChange={(value) => update("credit", value)} />
+            <Field label="Credit link" value={String(body.creditUrl ?? "")} onChange={(value) => update("creditUrl", value)} />
+            <Field label="Alt text" value={String(body.alt ?? "")} onChange={(value) => update("alt", value)} />
+          </>
+        ) : null}
+        {kind === "post" ? (
+          <>
+            <Field label="Title" value={String(body.title ?? "")} onChange={(value) => update("title", value)} />
+            <Field label="Dek" value={String(body.dek ?? "")} onChange={(value) => update("dek", value)} area />
+            <Field label="Artist" value={String(body.artist ?? "")} onChange={(value) => update("artist", value)} />
+            <Field label="Track or record" value={String(body.work ?? "")} onChange={(value) => update("work", value)} />
+            <Field label="Date" value={String(body.date ?? "")} onChange={(value) => update("date", value)} />
+            <label>
+              Category
+              <select value={String(body.category ?? "review")} onChange={(event) => update("category", event.target.value)}>
+                <option value="review">review</option>
+                <option value="opinion">opinion</option>
+                <option value="essays">essays</option>
+              </select>
+            </label>
+            <label>
+              Verdict
+              <select value={String(body.verdict ?? "WORTH A SPIN")} onChange={(event) => update("verdict", event.target.value)}>
+                {VERDICTS.map((verdict) => (
+                  <option key={verdict}>{verdict}</option>
+                ))}
+              </select>
+            </label>
+            <Field label="Skip count (albums & EPs only)" value={String(body.skips ?? "")} onChange={(value) => update("skips", value)} />
+            <Field label="Tags" value={Array.isArray(body.tags) ? body.tags.join(", ") : String(body.tags ?? "")} onChange={(value) => update("tags", value)} />
+            <Field label="Spotify link" value={String(body.spotifyUrl ?? "")} onChange={(value) => update("spotifyUrl", value)} />
+            <Field label="Pull quote" value={String(body.quote ?? "")} onChange={(value) => update("quote", value)} area />
+            <Field
+              label="Body"
+              value={lines(body.paragraphs)}
+              onChange={(value) => update("paragraphs", splitLines(value))}
+              area
+            />
+          </>
+        ) : null}
+        {kind === "song" ? (
+          <>
+            <Field label="Title" value={String(body.title ?? "")} onChange={(value) => update("title", value)} />
+            <Field label="Artist" value={String(body.artist ?? "")} onChange={(value) => update("artist", value)} />
+            <Field label="Date to pin" value={String(body.pinDate ?? "")} onChange={(value) => update("pinDate", value)} />
+            <Field label="List label" value={String(body.list ?? "")} onChange={(value) => update("list", value)} />
+            <Field label="Spotify link" value={String(body.spotifyUrl ?? "")} onChange={(value) => update("spotifyUrl", value)} />
+            <Field label="YouTube link" value={String(body.youtubeUrl || body.youtubeId || "")} onChange={(value) => update("youtubeUrl", value)} />
+            <Field
+              label="Note"
+              value={lines(body.commentary)}
+              onChange={(value) => update("commentary", splitLines(value).slice(0, 2))}
+              area
+            />
+          </>
+        ) : null}
+        {kind === "listicle" ? (
+          <>
+            <Field label="Title" value={String(body.title ?? "")} onChange={(value) => update("title", value)} />
+            <Field label="Dek" value={String(body.dek ?? "")} onChange={(value) => update("dek", value)} area />
+            <Field label="Pull quote" value={String(body.pull ?? "")} onChange={(value) => update("pull", value)} area />
+            <Field
+              label="Notes"
+              value={lines(body.paragraphs)}
+              onChange={(value) => update("paragraphs", splitLines(value))}
+              area
+            />
+          </>
+        ) : null}
+        {kind === "about" ? (
+          <>
+            <Field label="Description" value={String(body.description ?? "")} onChange={(value) => update("description", value)} area />
+            <Field label="Pull quote" value={String(body.pull ?? "")} onChange={(value) => update("pull", value)} area />
+            <Field
+              label="About"
+              value={lines(body.paragraphs)}
+              onChange={(value) => update("paragraphs", splitLines(value))}
+              area
+            />
+          </>
+        ) : null}
+        <div className="studio-actions">
+          <button className="solid" type="submit" disabled={pending}>
+            {pending ? "Saving" : "Save"}
+          </button>
+          {current.seeded && current.custom ? (
+            <button type="button" onClick={() => void revert()} disabled={pending}>
+              Revert to default
+            </button>
+          ) : null}
+          {!current.seeded && current.custom ? (
+            <button type="button" onClick={() => void remove()} disabled={pending}>
+              Delete
+            </button>
+          ) : null}
+          {current.href ? (
+            <a href={current.href} target="_blank" rel="noreferrer">
+              View live
+            </a>
+          ) : null}
+        </div>
+        {status ? <p className="studio-status">{status}</p> : null}
+      </form>
+    </div>
+  );
+}
+
+function Field({
+  label,
+  value,
+  onChange,
+  area = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  area?: boolean;
+}) {
+  return (
+    <label>
+      {label}
+      {area ? <textarea value={value} onChange={(event) => onChange(event.target.value)} rows={label === "Body" || label === "About" ? 10 : 3} /> : <input value={value} onChange={(event) => onChange(event.target.value)} />}
+    </label>
+  );
+}

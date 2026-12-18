@@ -2,13 +2,15 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { PollBoard } from "@/components/PollBoard";
 import { Rating } from "@/components/Rating";
-import { LiveFrame, Sleeve } from "@/components/Sleeve";
+import { PinnedPhoto } from "@/components/PinnedPhoto";
+import { Sleeve } from "@/components/Sleeve";
 import { SongFeature } from "@/components/SongFeature";
 import { YearCenterpiece } from "@/components/YearCenterpiece";
-import { PHOTOS, coverFor } from "@/lib/artwork";
+import { coverFor } from "@/lib/artwork";
 import { BEST_OF_2026, PLAYLIST_PIECES } from "@/lib/catalog";
 import { VIDEOS, videoThumb } from "@/lib/videos";
-import { CATEGORY_LABEL, POSTS, YEAR_SO_FAR, songOnDay, type Post } from "@/lib/content";
+import { CATEGORY_LABEL, YEAR_SO_FAR, type Post } from "@/lib/content";
+import { publishedListicles, publishedPinned, publishedPosts, publishedSongOnDay } from "@/lib/published";
 import { formatStamp } from "@/lib/format";
 import { pollViews } from "@/lib/polls";
 import { isVoterId, VOTER_COOKIE } from "@/lib/voter";
@@ -26,16 +28,20 @@ export default async function HomePage() {
   const jar = await cookies();
   const voter = jar.get(VOTER_COOKIE)?.value ?? null;
   const polls = await pollViews(isVoterId(voter) ? voter : null);
-  const song = songOnDay();
-  const [lead, ...rest] = POSTS.slice(0, 3);
+  const song = await publishedSongOnDay();
+  const posts = await publishedPosts();
+  const pinned = await publishedPinned();
+  const listicles = await publishedListicles();
+  const year = listicles.find((piece) => piece.slug === BEST_OF_2026.slug) ?? BEST_OF_2026;
+  const [lead, ...rest] = posts.slice(0, 3);
   const watching = VIDEOS[0];
   const [indie, turn] = PLAYLIST_PIECES;
 
   return (
     <div className="page">
-      <YearCenterpiece piece={BEST_OF_2026} />
+      <YearCenterpiece piece={year} />
       <SongFeature song={song} />
-      <LiveFrame photo={PHOTOS.home} />
+      <PinnedPhoto photo={pinned} />
       <Link className="now-watching" href="/videos">
         <img src={videoThumb(watching.id)} alt="" />
         <div>
@@ -108,7 +114,7 @@ export default async function HomePage() {
         {YEAR_SO_FAR.map((item, index) => (
           <li key={item.title}>
             <Link href={item.href}>
-              <Sleeve kind="row" src={coverFor(POSTS.find((post) => post.slug === item.href.split("/").pop())?.media?.spotifyId)} alt="" />
+              <Sleeve kind="row" src={coverFor(posts.find((post) => post.slug === item.href.split("/").pop())?.media?.spotifyId)} alt="" />
               <em>0{index + 1}</em>
               <strong>{item.title}</strong>
               <span>{item.artist}</span>

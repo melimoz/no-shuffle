@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LiveFrame } from "@/components/Sleeve";
 import { PHOTOS } from "@/lib/artwork";
 import { AUTHOR } from "@/lib/author";
+import { publishedAbout } from "@/lib/published";
 
 const STICKERS = [
   "Grace Ives",
@@ -101,19 +102,32 @@ const ALSO_LOVED = [
   "Momma",
 ];
 
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "Melissa Shain on No Shuffle. The Best Of lists are the current rotation. Last.fm is the long archive, scrobbling since April 22, 2010.",
-};
+export const dynamic = "force-dynamic";
 
-export default function AboutPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const about = await publishedAbout();
+  return { title: "About", description: about.description };
+}
+
+export default async function AboutPage() {
+  const about = await publishedAbout();
   return (
     <div className="page">
       <p className="kicker">{AUTHOR}</p>
       <h1 className="page-title">About</h1>
       <div className="about-grid">
         <div className="prose">
+          {about.custom ? (
+            <>
+              {about.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+              <blockquote className="pull">
+                <p>{about.pull}</p>
+              </blockquote>
+            </>
+          ) : (
+            <>
           <p>
             Hey, it’s Melissa Shain. From 2009 to 2013 I kept a music blog called The Shizz w/ MMbizz. Song of the day,
             reviews, <Link href="/listicles">year-end lists</Link>, the occasional essay, and a poll if I wanted to be told I was wrong.
@@ -128,7 +142,7 @@ export default function AboutPage() {
             What I’m actually playing: Best of 2026 so far opens with Grace Ives, “Dance With Me.” 2025 opens with
             Wednesday, “Wound Up Here (By Holdin On).” 2024 opens with Charli xcx, “Sympathy is a knife.” Also in
             heavy rotation: Geese, Ratboys, Courtney Barnett, Aldous Harding, This Is Lorelei, Waxahatchee, Japanese
-            Breakfast, Wet Leg. That’s the current ear. Not a manifesto. A playlist with opinions.
+            Breakfast, Wet Leg. That’s what I’ve actually been playing, a playlist with opinions attached.
           </p>
           <p>
             <a href={LASTFM} target="_blank" rel="noopener noreferrer">
@@ -151,6 +165,8 @@ export default function AboutPage() {
             I wrote a whole thing about ranking a year while it’s still happening, under{" "}
             <Link href="/reviews/ranking-while-its-still-2026">Essays</Link>.
           </p>
+            </>
+          )}
         </div>
         <aside>
           <LiveFrame photo={PHOTOS.about} />
@@ -166,7 +182,7 @@ export default function AboutPage() {
             <p className="kicker">House rules</p>
             <ul className="rules">
               <li>
-                <strong>Say if it’s good.</strong> “A vibe” is not a review and you know it.
+                <strong>Say if it’s good.</strong> Don’t just tell me it has a mood.
               </li>
               <li>
                 <strong>No guilty pleasures.</strong> If I love it, I put it on the list. Including the pop songs.
@@ -175,7 +191,7 @@ export default function AboutPage() {
                 <strong>Name the song.</strong> A riff, a chorus, a drum fill. Something I could point at.
               </li>
               <li>
-                <strong>Second play or it doesn’t count.</strong> The stamp is the call. The skip count is me being literal.
+                <strong>Second play or it doesn’t count.</strong> The stamp is the call. A skip count is for a whole album or EP.
               </li>
             </ul>
           </div>

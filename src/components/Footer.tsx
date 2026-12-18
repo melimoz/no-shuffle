@@ -16,7 +16,7 @@ export function Footer() {
         <p className="kicker">If you’re lost</p>
         <p>
           The 2026 list is what I’m playing now. Last.fm remembers 2011 louder.{" "}
-          <Link href="/about">I explain it here.</Link>
+          <Link href="/about">I explain it here.</Link> <Link href="/studio">Studio</Link>
         </p>
       </div>
     </footer>

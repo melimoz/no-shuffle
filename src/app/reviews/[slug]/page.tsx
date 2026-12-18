@@ -6,7 +6,8 @@ import { Rating } from "@/components/Rating";
 import { LiveFrame, Sleeve } from "@/components/Sleeve";
 import { PHOTOS, coverFor } from "@/lib/artwork";
 import { AUTHOR } from "@/lib/author";
-import { CATEGORY_LABEL, POSTS, getPost, neighbors, readingMinutes } from "@/lib/content";
+import { CATEGORY_LABEL, POSTS, readingMinutes } from "@/lib/content";
+import { publishedNeighbors, publishedPost } from "@/lib/published";
 import { mediaLinks } from "@/lib/embeds";
 import { formatStamp } from "@/lib/format";
 
@@ -14,11 +15,12 @@ export function generateStaticParams() {
   return POSTS.map((post) => ({ slug: post.slug }));
 }
 
-export const dynamicParams = false;
+export const dynamic = "force-dynamic";
+export const dynamicParams = true;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await publishedPost(slug);
   return {
     title: post?.title ?? "That one isn’t here",
     description: post?.dek,
@@ -27,9 +29,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ReviewPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await publishedPost(slug);
   if (!post) notFound();
-  const { newer, older } = neighbors(slug);
+  const { newer, older } = await publishedNeighbors(slug);
   const media = post.media ? mediaLinks(post.media) : null;
   const cover = coverFor(post.media?.spotifyId);
 

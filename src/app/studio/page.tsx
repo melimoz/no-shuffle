@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { StudioEditor, StudioLogin } from "@/components/StudioEditor";
+import { STUDIO_COOKIE, sessionValid, studioPassword } from "@/lib/studio-auth";
+import { studioCatalog } from "@/lib/published";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Studio", robots: { index: false, follow: false } };
+
+export default async function StudioPage() {
+  if (!studioPassword()) {
+    return (
+      <div className="page studio-locked">
+        <p className="kicker">Studio</p>
+        <h1 className="page-title">Locked</h1>
+        <p className="lede">
+          Set STUDIO_PASSWORD in App Secrets before anything here can be edited. The public pages keep the writing
+          that’s already on the site.
+        </p>
+      </div>
+    );
+  }
+  const jar = await cookies();
+  const signedIn = await sessionValid(jar.get(STUDIO_COOKIE)?.value);
+  if (!signedIn) {
+    return (
+      <div className="page studio-locked">
+        <p className="kicker">Studio</p>
+        <h1 className="page-title">Studio</h1>
+        <p className="lede">This is the desk. Reviews, today’s song, the lists, About, and the pinned photo.</p>
+        <StudioLogin />
+      </div>
+    );
+  }
+  const catalog = await studioCatalog();
+  const editor = JSON.parse(JSON.stringify(catalog)) as typeof catalog;
+  return (
+    <div className="page">
+      <p className="kicker">Studio</p>
+      <h1 className="page-title">The desk</h1>
+      <StudioEditor catalog={editor} />
+    </div>
+  );
+}

@@ -96,19 +96,19 @@ export const CATEGORY_LABEL: Record<Category, string> = {
 export const POSTS: Post[] = [
   {
     slug: "dance-with-me",
-    title: "Dance With Me Is the Whole Top of the List",
-    dek: "Grace Ives, number one on Best of 2026 So Far. The year can keep going. I already hit play again.",
+    title: "Dance With Me Is the Song I Restart",
+    dek: "Grace Ives, number one on Best of 2026 So Far. I hit play again before I got through the other forty-five.",
     category: "review",
     date: "2026-12-18",
     artist: "Grace Ives",
     work: "Dance With Me",
     tags: ["2026", "No. 1", "Grace Ives", "Girlfriend"],
-    rating: { verdict: "ON REPEAT", skips: "0 SKIPS" },
+    rating: { verdict: "ON REPEAT", skips: null },
     media: spotifyTrack("Dance With Me", "5CtlTs95X94cWRqbY1nLuM", "2026"),
     blocks: [
       {
         type: "p",
-        text: "Best of 2026 So Far opens on Grace Ives, “Dance With Me,” because I restart it. That’s the whole criteria, honestly. It also lives on Girlfriend, which came out March 20, 2026, but I’m writing about the song. The chorus is just her asking you to come outside. Very nice. Not cheesy nice, you know?",
+        text: "Best of 2026 So Far opens on Grace Ives, “Dance With Me,” because I restart it. That’s really the only rule I used. It also lives on Girlfriend, which came out March 20, 2026, but I’m writing about the song. The chorus is just her asking you to come outside. Very nice. Not cheesy nice, you know?",
       },
       {
         type: "quote",
@@ -116,7 +116,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "That is the chorus, and it is a plain ask, which is harder than a clever one. Piano, synths, pump organ, guitars, a vocal that stays in the room. Dave Fridmann mixed it. Emily Lazar mastered it. I am telling you the credits so you know the song is a real object, not a mood board. Westside Cowboy is parked at number two with “Can't See,” a different kind of motion. Dance With Me gets the top line because I play it again before I go negotiate with the other forty-five.",
+        text: "That’s the chorus, and it’s a plain ask, which is harder to pull off than a clever one. You can hear piano, synths, pump organ, and guitars, and her voice stays close, like she’s in the room. Dave Fridmann mixed it and Emily Lazar mastered it. I’m mentioning the credits because the song sounds finished, not like a demo that wandered onto a playlist. Westside Cowboy sits at number two with “Can't See,” which moves in a different way. Dance With Me gets the top line because I play it again before I start arguing with the rest of the list.",
       },
       {
         type: "p",
@@ -126,19 +126,19 @@ export const POSTS: Post[] = [
   },
   {
     slug: "cant-see",
-    title: "Can't See Is a Short Song With a Full Tank",
-    dek: "Westside Cowboy at number two. They called it a runner. The list agreed.",
+    title: "Can't See, the Short Song at Number Two",
+    dek: "Westside Cowboy called “Can't See” a runner. I put it under Grace Ives because I keep playing it.",
     category: "review",
     date: "2026-12-17",
     artist: "Westside Cowboy",
     work: "Can't See",
     tags: ["2026", "No. 2", "Westside Cowboy", "Guitar"],
-    rating: { verdict: "ON REPEAT", skips: "0 SKIPS" },
+    rating: { verdict: "ON REPEAT", skips: null },
     media: spotifyTrack("Can't See", "1dI95ZNJzyCa3CMOkTjsSx", "2026"),
     blocks: [
       {
         type: "p",
-        text: "Number two. Westside Cowboy, “Can't See.” They described it as day one in the studio: ripped apart, put back together, a riff, some verses, some choruses, a conga breakdown, and a song that feels like it is going somewhere. Their word was runner. Whether it runs toward you or with you, they left that part to the listener. I ranked it directly under Grace Ives. That is not a courtesy placement.",
+        text: "Westside Cowboy’s “Can't See” is number two. They described day one in the studio as ripped apart and put back together: a riff, some verses, some choruses, a conga breakdown, and a song that feels like it is going somewhere. Their word was runner. They left it open whether it runs toward you or with you. I ranked it directly under Grace Ives because I reach for it, not because the number two slot needed a guitar song sitting there.",
       },
       {
         type: "quote",
@@ -146,33 +146,33 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "The EP is So Much Country ‘Till We Get There, out January 16, 2026. “Don't Throw Rocks” already made the 2025 list. “Can't See” is the one that made the 2026 top two. A peppy guitar jam with a slacker lean and a post-punk spine, short enough to feel like a complete thought. Two minutes can be the whole argument. This one is.",
+        text: "The EP is So Much Country ‘Till We Get There, out January 16, 2026. “Don't Throw Rocks” already made the 2025 list, and “Can't See” is the one that made the 2026 top two. It’s a peppy guitar song with a slacker lean and a post-punk spine, short enough that the thought actually finishes. Two minutes is plenty when the riff and the conga breakdown are both doing their jobs.",
       },
       {
         type: "p",
-        text: "The stamp is ON REPEAT. Skip count is zero, because I play the whole thing and then the year has to deal with what comes after it.",
+        text: "The stamp is ON REPEAT. I play it through, and then the next song has to earn the rest of the afternoon.",
       },
     ],
   },
   {
     slug: "light-night-mountains-all-that",
-    title: "Light Night Mountains All That, the Wormhole Jam",
-    dek: "Ratboys, number six. Julia Steiner’s name for it was wormhole jam. Six minutes, and the door stays open.",
+    title: "Light Night Mountains All That Takes Its Time",
+    dek: "Ratboys, number six. Julia Steiner called it their wormhole jam, and it really does take almost six minutes.",
     category: "review",
     date: "2026-12-16",
     artist: "Ratboys",
     work: "Light Night Mountains All That",
     tags: ["2026", "No. 6", "Ratboys", "Chicago"],
-    rating: { verdict: "ON REPEAT", skips: "0 SKIPS" },
+    rating: { verdict: "ON REPEAT", skips: null },
     media: spotifyTrack("Light Night Mountains All That", "7uuisfl3OQhIIL7uT9jr65", "2026"),
     blocks: [
       {
         type: "p",
-        text: "Julia Steiner called “Light Night Mountains All That” the band’s wormhole jam, and then Ratboys put it third on Singin’ to an Empty Chair, out February 6, 2026. Chris Walla plays piano on this one. Almost six minutes. Chicago. I ranked it number six on Best of 2026 So Far, which is high for a song that refuses to shrink into a story you can tell in a sentence.",
+        text: "Julia Steiner called “Light Night Mountains All That” the band’s wormhole jam, and Ratboys put it third on Singin’ to an Empty Chair, out February 6, 2026. Chris Walla plays piano on it. It’s almost six minutes, from Chicago, and I ranked it number six on Best of 2026 So Far. That’s high for a song I still can’t summarize without leaving half of it out.",
       },
       {
         type: "quote",
-        text: "The wormhole jam.",
+        text: "Almost six minutes, and I still don’t want the shorter version.",
       },
       {
         type: "p",
@@ -180,7 +180,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "ON REPEAT. Come back when you have six minutes, not when you have a gap between errands. The gap will lose.",
+        text: "The stamp is ON REPEAT. Come back when you have six minutes. A gap between errands is not going to be enough.",
       },
     ],
   },
@@ -193,7 +193,7 @@ export const POSTS: Post[] = [
     artist: "Courtney Barnett",
     work: "One Thing At A Time",
     tags: ["2026", "No. 8", "Courtney Barnett"],
-    rating: { verdict: "WORTH A SPIN", skips: "0 SKIPS" },
+    rating: { verdict: "WORTH A SPIN", skips: null },
     media: spotifyTrack("One Thing At A Time", "0De0E4C9D2wU46wW8D38kx", "2026"),
     blocks: [
       {
@@ -202,11 +202,11 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "Top ten on a year-so-far list is not a lifetime award. It means I played it again this year on purpose. The louder 2026 guitar argument is also on this stack: Westside Cowboy at two, Ratboys at six, feeble little horse a little further down. Barnett is the one that keeps the temperature human and still wins the room. WORTH A SPIN is the stamp. Spin it, then leave it on.",
+        text: "A spot in the top ten of a year-so-far list isn’t a lifetime award. It means I played it again this year on purpose. The louder guitar songs are on this same list: Westside Cowboy at two, Ratboys at six, feeble little horse a little further down. Barnett is the one that stays conversational and still holds the room. The stamp is WORTH A SPIN. I put it on, and then I leave it on.",
       },
       {
         type: "p",
-        text: "One song. Zero skips. The player under the headline is the actual track, not a stand-in I found later.",
+        text: "The player under the headline is the actual track, not a substitute I found later.",
       },
     ],
   },
@@ -219,7 +219,7 @@ export const POSTS: Post[] = [
     artist: "Aldous Harding",
     work: "Coats",
     tags: ["2026", "No. 9", "Aldous Harding"],
-    rating: { verdict: "GROWER", skips: "0 SKIPS" },
+    rating: { verdict: "GROWER", skips: null },
     media: spotifyTrack("Coats", "2ck5LysJdg1BbMqaLzr0XT", "2026"),
     blocks: [
       {
@@ -238,19 +238,19 @@ export const POSTS: Post[] = [
   },
   {
     slug: "persona",
-    title: "Persona Is Two Minutes and a Raised Eyebrow",
+    title: "Persona Doesn’t Hang Around",
     dek: "Charli xcx, number thirteen. A short one from Music, Fashion, Film, parked under a pile of guitar songs on purpose.",
     category: "review",
     date: "2026-12-13",
     artist: "Charli xcx",
     work: "Persona",
     tags: ["2026", "No. 13", "Charli xcx"],
-    rating: { verdict: "ON REPEAT", skips: "0 SKIPS" },
+    rating: { verdict: "ON REPEAT", skips: null },
     media: spotifyTrack("Persona", "4HQMNDSYtXgZvsCHIsuWTS", "2026"),
     blocks: [
       {
         type: "p",
-        text: "Charli xcx, “Persona,” track nine on Music, Fashion, Film, out July 24, 2026. Two minutes and thirty-seven seconds, which is rude in a way I respect. I ranked it thirteen, under a run of guitar songs. A list that is only guitars is just me pretending I don’t also want this.",
+        text: "Charli xcx, “Persona,” is track nine on Music, Fashion, Film, out July 24, 2026. It’s two minutes and thirty-seven seconds, and she doesn’t stick around to explain the title. I ranked it thirteen, under a run of guitar songs, because a list that is only guitars would be me pretending I don’t also want this.",
       },
       {
         type: "p",
@@ -268,14 +268,14 @@ export const POSTS: Post[] = [
   },
   {
     slug: "sledge",
-    title: "Sledge, Swung at the Year",
+    title: "Sledge, After the Weather",
     dek: "Sylvan Esso, number fourteen. A dance song that knows what the weather did.",
     category: "review",
     date: "2026-12-12",
     artist: "Sylvan Esso",
     work: "Sledge",
     tags: ["2026", "No. 14", "Sylvan Esso"],
-    rating: { verdict: "WORTH A SPIN", skips: "0 SKIPS" },
+    rating: { verdict: "WORTH A SPIN", skips: null },
     media: spotifyTrack("Sledge", "4fhHaH8D7lebSr9rBBxthF", "2026"),
     blocks: [
       {
@@ -284,11 +284,11 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "Best of 2026 So Far is not a genre folder. Grace Ives is at one. This is at fourteen. Both stay. If you only press play on the top ten, you miss the sledge, and you miss the point of keeping a list that runs past the obvious.",
+        text: "Best of 2026 So Far isn’t sorted by genre. Grace Ives is at one and this is at fourteen, and both stay. If you only press play on the top ten, you miss this one, which is why the list runs past ten.",
       },
       {
         type: "p",
-        text: "WORTH A SPIN. Zero skips. The song is the whole card.",
+        text: "The stamp is WORTH A SPIN. I play the song all the way through.",
       },
     ],
   },
@@ -301,7 +301,7 @@ export const POSTS: Post[] = [
     artist: "feeble little horse",
     work: "Dior",
     tags: ["2026", "No. 15", "feeble little horse", "bitknot"],
-    rating: { verdict: "NO SKIPS", skips: "0 SKIPS" },
+    rating: { verdict: "NO SKIPS", skips: null },
     media: spotifyTrack("Dior", "3qvJiQOb5Qa0jO7MdLoBp3", "2026"),
     blocks: [
       {
@@ -327,7 +327,7 @@ export const POSTS: Post[] = [
     artist: "Man/Woman/Chainsaw",
     work: "Nosedive",
     tags: ["2026", "No. 18", "Man/Woman/Chainsaw"],
-    rating: { verdict: "WORTH A SPIN", skips: "0 SKIPS" },
+    rating: { verdict: "WORTH A SPIN", skips: null },
     media: spotifyTrack("Nosedive", "0TbUriU2INQ0wqNubRpFTX", "2026"),
     blocks: [
       {
@@ -344,7 +344,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "WORTH A SPIN. Zero skips. I have this song, and I kept it.",
+        text: "The stamp is WORTH A SPIN. I kept this one, and I play it through.",
       },
     ],
   },
@@ -357,12 +357,12 @@ export const POSTS: Post[] = [
     artist: "This Is Lorelei",
     work: "The Kid With the Crown",
     tags: ["2026", "No. 22", "This Is Lorelei", "Matador"],
-    rating: { verdict: "ON REPEAT", skips: "0 SKIPS" },
+    rating: { verdict: "ON REPEAT", skips: null },
     media: spotifyTrack("The Kid With the Crown", "67mmg6cNrlhAzJVQpP7NYc", "2026"),
     blocks: [
       {
         type: "p",
-        text: "This Is Lorelei, “The Kid With the Crown,” number twenty-two. Nate Amos called it the untied shoelace the album needed, the opposite of a song he fussed over, plucked early and kept. The album is The Singer in My Band, out September 11, 2026, on Matador. The video is a demolition derby. The song is the sprightly one. I love a list that can hold a derby and a Ratboys wormhole in the same year.",
+        text: "This Is Lorelei, “The Kid With the Crown,” is number twenty-two. Nate Amos called it the untied shoelace the album needed, the opposite of a song he fussed over. He plucked it early and kept it. The album is The Singer in My Band, out September 11, 2026, on Matador. The video is a demolition derby, and the song itself is the light one. I like that the same year can hold that derby and a Ratboys song that takes six minutes.",
       },
       {
         type: "quote",
@@ -374,7 +374,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "ON REPEAT. One song, stamp only. The shoelace is the point.",
+        text: "The stamp is ON REPEAT. Nate kept the early take, and you can hear that he didn’t sand it down.",
       },
     ],
   },
@@ -387,12 +387,12 @@ export const POSTS: Post[] = [
     artist: "Mitski",
     work: "I'll Change for You",
     tags: ["2026", "No. 29", "Mitski"],
-    rating: { verdict: "GROWER", skips: "0 SKIPS" },
+    rating: { verdict: "GROWER", skips: null },
     media: spotifyTrack("I'll Change for You", "1VVlFu2NkLFMRBznBITlho", "2026"),
     blocks: [
       {
         type: "p",
-        text: "Mitski, “I'll Change for You,” number twenty-nine. The single arrived February 3, 2026, ahead of Nothing’s About to Happen to Me on February 27. The line is not subtle, which is the point. Strings, drums, piano, flute, vibraphone. The label called it nostalgic and mid-tempo. I believe the arrangement note, and I believe the sentence more.",
+        text: "Mitski, “I'll Change for You,” is number twenty-nine. The single arrived February 3, 2026, ahead of Nothing’s About to Happen to Me on February 27. The line is not subtle, and I don’t think she wanted it to be. You can hear strings, drums, piano, flute, and vibraphone. The label called it nostalgic and mid-tempo. I believe the arrangement note, and I believe the sentence more.",
       },
       {
         type: "quote",
@@ -406,7 +406,7 @@ export const POSTS: Post[] = [
   },
   {
     slug: "the-guitars-came-back",
-    title: "The Guitars Did Not Get the Memo",
+    title: "The Guitars Are Still on the List",
     dek: "Best of 2026 So Far is crowded with bands who still think a riff is an argument.",
     category: "opinion",
     date: "2026-12-07",
@@ -417,19 +417,19 @@ export const POSTS: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "Somebody keeps announcing that the guitar year is over. Best of 2026 So Far did not get the email. Number two is Westside Cowboy, “Can't See,” a short runner with a riff and a conga breakdown. Number six is Ratboys, “Light Night Mountains All That,” the wormhole jam. Number eight is Courtney Barnett, “One Thing At A Time.” Number fifteen is feeble little horse, “Dior,” loud on purpose. Man/Woman/Chainsaw show up twice, “Nosedive” and “Only Girl.” Friko’s “Necessary” is sitting at forty. That is not a nostalgia corner. That is the spine of the list.",
+        text: "Somebody keeps saying the guitar year is over. Best of 2026 So Far doesn’t look like that to me. Number two is Westside Cowboy, “Can't See,” short, with a riff and a conga breakdown. Number six is Ratboys, “Light Night Mountains All That,” the long one Julia Steiner calls their wormhole jam. Number eight is Courtney Barnett, “One Thing At A Time.” Number fifteen is feeble little horse, “Dior,” loud on purpose. Man/Woman/Chainsaw show up twice, with “Nosedive” and “Only Girl.” Friko’s “Necessary” is sitting at forty. That isn’t a nostalgia shelf. Those songs are holding a lot of the list up.",
       },
       {
         type: "quote",
-        text: "A riff is an argument. The list is the minutes.",
+        text: "A riff can be the argument, as long as I can point at the actual song.",
       },
       {
         type: "p",
-        text: "Please don’t make me call it a scene. Westside Cowboy are a Manchester band who put an EP out in January. Ratboys are a Chicago band on their sixth album, with Chris Walla back on piano. feeble little horse called their own songs catchy and loud and meant both, which is the correct review. It’s just a lot of guitar songs I wanted to hear again. The reviews are here. The ranking is the playlist. If you hate the order, bring a song.",
+        text: "Please don’t make me call it a scene. Westside Cowboy are a Manchester band who put an EP out in January. Ratboys are a Chicago band on their sixth album, with Chris Walla back on piano. feeble little horse called their own songs catchy and loud and meant both, and I think that’s fair. It’s a lot of guitar songs I wanted to hear again. The reviews are here, and the ranking is the playlist. If you hate the order, bring a song.",
       },
       {
         type: "p",
-        text: "Grace Ives is still number one, and she is not a guitar-band press release. Charli xcx is at thirteen. The guitars did not take the year hostage. They just refused to leave, which is ruder, and better.",
+        text: "Grace Ives is still number one, and she isn’t a guitar band. Charli xcx is at thirteen. The guitars didn’t take the year over. They just didn’t leave.",
       },
     ],
   },
@@ -479,7 +479,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "Best of 2026 So Far is forty-six tracks. Number one is Grace Ives, “Dance With Me.” Number two is Westside Cowboy, “Can't See.” The top five also holds Fine, “Sometimes I rush,” @, “I Know You Are (But What Am I Thinking),” and Tinashe, “Cloud 9.” That spread is the point. A live ranking is allowed to love a guitar jam and a pop song in the same breath. The 2025 list is closed: Wednesday, “Wound Up Here (By Holdin On),” then Geese, Japanese Breakfast, This Is Lorelei. The 2024 list is closed on Charli xcx, “Sympathy is a knife.” 2026 is the one I am still editing.",
+        text: "Best of 2026 So Far is forty-six tracks. Number one is Grace Ives, “Dance With Me,” and number two is Westside Cowboy, “Can't See.” The top five also holds Fine, “Sometimes I rush,” @, “I Know You Are (But What Am I Thinking),” and Tinashe, “Cloud 9.” I like that a list I’m still editing can hold a guitar song and a pop song without making me pick a lane. The 2025 list is closed: Wednesday, “Wound Up Here (By Holdin On),” then Geese, Japanese Breakfast, and This Is Lorelei. The 2024 list is closed on Charli xcx, “Sympathy is a knife.” 2026 is the one I am still changing.",
       },
       {
         type: "quote",
@@ -487,7 +487,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "The reviews are the songs, not albums I made up so the page would look official. The stamp is the verdict. The skip count is me being literal, and on these singles it is zero, because I already decided to keep them. If you were here for the old blog, the opinions did not calm down. They just got a playlist with a rank on every line, and a poll where you can try to unseat number one before the year closes.",
+        text: "The reviews are the songs, not albums I made up so the page would look official. The stamp is the verdict. I only write a skip count when the piece is a whole album or EP, because that’s when leaving a song off means something. If you were here for the old blog, the opinions did not calm down. They just got a playlist with a rank on every line, and a poll where you can try to unseat number one before the year closes.",
       },
     ],
   },
@@ -516,7 +516,7 @@ const SONGS: Song[] = [
     tags: ["2026", "Chanpan", "EQT Recordings"],
     commentary: [
       "Today is Chanpan, “speculations.” It opens on an acoustic guitar, and then Oscar Scheller snaps it into a four-on-the-floor. Grace Dumdaw and the twins, Lance and Matthew Tran. New York. The single came out October 21, 2026, on EQT Recordings.",
-      "They shot the video on VHS at Coney Island, which is the right amount of homemade for a song that already knows the dance floor. I’m not shuffling past the guitar. Press play and let it turn.",
+      "They shot the video on VHS at Coney Island. The guitar is the first thing you hear, and then the beat takes over. I leave it on.",
     ],
     spotifyId: "6au7l5zjiOMZkoEZYjLqId",
     kind: "album",
@@ -530,7 +530,7 @@ const SONGS: Song[] = [
     tags: ["2026", "No. 6", "Ratboys"],
     commentary: [
       "Number six on the 2026 list, and the one that needs six minutes. Julia Steiner called “Light Night Mountains All That” the wormhole jam. It is track three on Singin’ to an Empty Chair, out February 2026, with Chris Walla on piano.",
-      "A daily song is usually a tight one. This is the exception I keep, because a year of short pop still needs a side door. Give it the whole runtime. The title already told you the room is bigger than the single.",
+      "A daily song is usually a short one. I keep this exception because a year of tight pop still needs one track that takes its time. Chris Walla’s piano has room in there, so give it the six minutes.",
     ],
     spotifyId: "7uuisfl3OQhIIL7uT9jr65",
   },
@@ -590,7 +590,7 @@ const SONGS: Song[] = [
     tags: ["2026", "No. 8", "Courtney Barnett"],
     commentary: [
       "Number eight on Best of 2026 So Far. Courtney Barnett, “One Thing At A Time,” from Creature of Habit. The title is the instruction and the joke.",
-      "There’s a longer review if you want it. Today you only have to press play and do, famously, one thing.",
+      "There’s a longer review if you want the ranking and the rest of the record. Today you can just press play.",
     ],
     spotifyId: "0De0E4C9D2wU46wW8D38kx",
   },
@@ -645,11 +645,16 @@ export type PresentedSong = Song & {
   cover: string | null;
 };
 
-export function songOnDay(day = pacificDayNumber()) {
-  const index = ((SONG_ANCHOR - day) % SONGS.length + SONGS.length) % SONGS.length;
-  const song = SONGS[index];
-  const links = mediaLinks(songMedia(song));
-  const presented: PresentedSong = {
+function looseMedia(song: Song): Media {
+  if (song.kind === "album") return { kind: "album", title: song.title, spotifyId: song.spotifyId };
+  const ids = song.year === "2026" ? IDS_2026 : IDS_2025;
+  if (!ids.has(song.spotifyId)) return { kind: "track", title: song.title, spotifyId: song.spotifyId };
+  return spotifyTrack(song.title, song.spotifyId, song.year);
+}
+
+export function presentSong(song: Song, day: number): PresentedSong {
+  const links = mediaLinks(looseMedia(song));
+  return {
     ...song,
     kind: song.kind ?? "track",
     iso: isoFromDayNumber(day),
@@ -657,7 +662,23 @@ export function songOnDay(day = pacificDayNumber()) {
     apple: links.apple,
     cover: coverFor(song.spotifyId),
   };
-  return presented;
+}
+
+export function seedSongs(): Song[] {
+  return SONGS.map((song) => ({
+    ...song,
+    tags: [...song.tags],
+    commentary: [song.commentary[0], song.commentary[1]],
+  }));
+}
+
+export function rotationSong(songs: Song[], day: number) {
+  const index = ((SONG_ANCHOR - day) % songs.length + songs.length) % songs.length;
+  return songs[index];
+}
+
+export function songOnDay(day = pacificDayNumber()) {
+  return presentSong(rotationSong(SONGS, day), day);
 }
 
 export function recentSongs(count = 10, day = pacificDayNumber()) {
@@ -703,11 +724,11 @@ export const POLLS: PollDef[] = [
     question: "Which of these is the 2026 song so far?",
     dek: "The actual top five on Best of 2026 So Far, in list order. One vote per browser. You can move it.",
     options: [
-      { id: "grace", label: "Grace Ives — “Dance With Me”", detail: "Number one. The song the list starts over for." },
+      { id: "grace", label: "Grace Ives — “Dance With Me”", detail: "Number one, because I restart it." },
       { id: "westside", label: "Westside Cowboy — “Can't See”", detail: "Number two. The short one they called a runner." },
       { id: "fine", label: "Fine — “Sometimes I rush”", detail: "Number three. On the list under that exact title." },
       { id: "at", label: "@ — “I Know You Are (But What Am I Thinking)”", detail: "Number four. The punctuation is the artist." },
-      { id: "tinashe", label: "Tinashe — “Cloud 9”", detail: "Number five. Pop is allowed in the top five." },
+      { id: "tinashe", label: "Tinashe — “Cloud 9”", detail: "Number five. I wanted a pop song up here too." },
     ],
   },
   {
@@ -738,9 +759,9 @@ export const POLLS: PollDef[] = [
 
 export const YEAR_SO_FAR: { artist: string; title: string; note: string; href: string }[] = [
   { artist: "Grace Ives", title: "Dance With Me", note: "Number one, 2026.", href: "/reviews/dance-with-me" },
-  { artist: "Westside Cowboy", title: "Can't See", note: "Number two. The runner.", href: "/reviews/cant-see" },
-  { artist: "Ratboys", title: "Light Night Mountains All That", note: "The wormhole jam.", href: "/reviews/light-night-mountains-all-that" },
+  { artist: "Westside Cowboy", title: "Can't See", note: "Number two. The short one.", href: "/reviews/cant-see" },
+  { artist: "Ratboys", title: "Light Night Mountains All That", note: "Almost six minutes.", href: "/reviews/light-night-mountains-all-that" },
   { artist: "Courtney Barnett", title: "One Thing At A Time", note: "Number eight.", href: "/reviews/one-thing-at-a-time" },
   { artist: "Charli xcx", title: "Persona", note: "Two minutes, number thirteen.", href: "/reviews/persona" },
-  { artist: "This Is Lorelei", title: "The Kid With the Crown", note: "The untied shoelace.", href: "/reviews/the-kid-with-the-crown" },
+  { artist: "This Is Lorelei", title: "The Kid With the Crown", note: "The early take he kept.", href: "/reviews/the-kid-with-the-crown" },
 ];

@@ -1,0 +1,80 @@
+import { NextResponse } from "next/server";
+import { LISTICLES } from "@/lib/catalog";
+import { POSTS, seedSongs } from "@/lib/content";
+import { rejectCrossSite } from "@/lib/http";
+import { readStudioCookie, sessionValid, studioPassword } from "@/lib/studio-auth";
+import { deleteDoc, docIdOk, normalizeDoc, saveDoc, slugOk } from "@/lib/studio-store";
+
+export const dynamic = "force-dynamic";
+
+async function gate(request: Request) {
+  if (!studioPassword()) {
+    return NextResponse.json({ error: "Set STUDIO_PASSWORD in App Secrets before editing." }, { status: 503 });
+  }
+  if (rejectCrossSite(request)) {
+    return NextResponse.json({ error: "Cross-site request refused." }, { status: 403 });
+  }
+  const ok = await sessionValid(readStudioCookie(request.headers.get("cookie")));
+  if (!ok) return NextResponse.json({ error: "Sign in again." }, { status: 401 });
+  return null;
+}
+
+function isSeed(kind: string, slug: string) {
+  if (kind === "about" || kind === "pinned") return true;
+  if (kind === "post") return POSTS.some((post) => post.slug === slug);
+  if (kind === "song") return seedSongs().some((song) => song.spotifyId === slug);
+  if (kind === "listicle") return LISTICLES.some((piece) => piece.slug === slug);
+  return false;
+}
+
+export async function PUT(request: Request) {
+  const denied = await gate(request);
+  if (denied) return denied;
+  const payload = (await request.json().catch(() => null)) as {
+    id?: unknown;
+    kind?: unknown;
+    slug?: unknown;
+    body?: unknown;
+  } | null;
+  const kind = typeof payload?.kind === "string" ? payload.kind : "";
+  const slug = typeof payload?.slug === "string" ? payload.slug : "";
+  const id = typeof payload?.id === "string" ? payload.id : "";
+  if (!docIdOk(id) || !["post", "song", "listicle", "about", "pinned"].includes(kind)) {
+    return NextResponse.json({ error: "That piece isn’t something Studio can save." }, { status: 400 });
+  }
+  if ((kind === "about" || kind === "pinned") && (id !== kind || slug !== kind)) {
+    return NextResponse.json({ error: "That piece isn’t something Studio can save." }, { status: 400 });
+  }
+  if (kind !== "about" && kind !== "pinned") {
+    if (!slugOk(slug) && !(kind === "song" && /^[A-Za-z0-9]{10,40}$/.test(slug))) {
+      return NextResponse.json({ error: "Use a short lowercase slug." }, { status: 400 });
+    }
+    if (id !== `${kind}:${slug}`) {
+      return NextResponse.json({ error: "That piece isn’t something Studio can save." }, { status: 400 });
+    }
+  }
+  const body = normalizeDoc(kind, slug, payload?.body);
+  if (!body) return NextResponse.json({ error: "Nothing to save." }, { status: 400 });
+  if (kind === "pinned") {
+    const raw = payload?.body as { src?: unknown };
+    if (typeof raw?.src === "string" && raw.src.trim() && !body.src) {
+      return NextResponse.json({ error: "The image has to be an https link." }, { status: 400 });
+    }
+  }
+  if (kind === "song" && !isSeed(kind, slug) && !("spotifyId" in body && body.spotifyId)) {
+    return NextResponse.json({ error: "A new song needs a Spotify track or album link." }, { status: 400 });
+  }
+  const seeded = isSeed(kind, slug);
+  await saveDoc({ id, kind, slug, body, seeded });
+  return NextResponse.json({ ok: true, id });
+}
+
+export async function DELETE(request: Request) {
+  const denied = await gate(request);
+  if (denied) return denied;
+  const payload = (await request.json().catch(() => null)) as { id?: unknown } | null;
+  const id = typeof payload?.id === "string" ? payload.id : "";
+  if (!docIdOk(id)) return NextResponse.json({ error: "Nothing to revert." }, { status: 400 });
+  await deleteDoc(id);
+  return NextResponse.json({ ok: true });
+}

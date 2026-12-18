@@ -153,9 +153,9 @@ function bestOf2026(): CatalogPiece {
   return {
     ...piece,
     dek: `${piece.trackCount} songs, and the year isn’t even done. Number one is ${titled(one)}, because I restart it. Did I miss yours? I probably did. Sorry!`,
-    pull: "If I don’t restart it, it doesn’t get number one. That’s the whole system.",
+    pull: "If I don’t restart it, it doesn’t get number one.",
     paragraphs: [
-      `Ok so this is a ranking, not a vibe. ${titled(one)} is number one because I hit play again before the next song even has a chance. The rest of the top ten, in the order I actually put them: ${artists(piece.tracks, 2, 10)}. Some of those are guitar songs. Some are pop songs. I am not going to pretend they belong in one sentence.`,
+      `This is a ranking. ${titled(one)} is number one because I hit play again before the next song even has a chance. The rest of the top ten, in the order I actually put them: ${artists(piece.tracks, 2, 10)}. Some of those are guitar songs and some are pop songs, and I’m not going to pretend they belong in one sentence.`,
       `Then there are ${piece.trackCount - 10} more, because I kept going. Eleven still counts. ${piece.trackCount} still counts. The player is the playlist. The list under it is the same order, every track, and you can click them. If your favorite is at 40, that doesn’t mean I forgot it. It means 39 other songs happened to me first. Take the poll if you disagree, ok?`,
     ],
   };
@@ -167,9 +167,9 @@ function bestOf2025(): CatalogPiece {
   return {
     ...piece,
     dek: `${piece.trackCount} songs from a year I can finally stop editing. Number one is ${titled(one)}.`,
-    pull: "A closed list is just an open list that I promised to leave alone.",
+    pull: "This one is closed. I promised to leave it alone.",
     paragraphs: [
-      `${titled(one)} is number one. I kept coming back to how hard it leans in, like the room already decided the volume. Right behind it: ${artists(piece.tracks, 2, 10)}. That’s a lot of different songs to love in one year, which is kind of the point.`,
+      `${titled(one)} is number one. I kept coming back to how hard it leans in. Right behind it: ${artists(piece.tracks, 2, 10)}. That’s a lot of different songs to love in one year, which is what I wanted the list to do.`,
       `${piece.trackCount} tracks, one through ${piece.trackCount}, my order. Scroll it, search it, or just press play. If something at the bottom should have been number four, tell me the song title. “You forgot a band” is not a note I can use.`,
     ],
   };
@@ -181,7 +181,7 @@ function bestOf2024(): CatalogPiece {
   return {
     ...piece,
     dek: `${piece.trackCount} songs from 2024. Number one is ${titled(one)}, which I kept putting back on.`,
-    pull: "I ranked the ones I played again. That’s it. That’s the method.",
+    pull: "I ranked the songs I played again. That’s the method.",
     paragraphs: [
       `${titled(one)} is number one. 2024 had a lot of shiny objects and I liked plenty of them, but this is the one that survived the car. The rest of the top ten: ${artists(piece.tracks, 2, 10)}. A chorus here, a grudge there. You know how a year actually sounds.`,
       `It runs to ${piece.trackCount} because I didn’t get bored at 15. Same order as the Spotify playlist. Number ${piece.trackCount} made it on purpose.`,
@@ -212,7 +212,7 @@ function turnUp(): CatalogPiece {
   const floor = at(piece.tracks, 6);
   return {
     ...piece,
-    dek: `${piece.trackCount} songs for when the room should be louder. Number one is ${titled(one)}, obviously.`,
+    dek: `${piece.trackCount} songs for when the room should be louder. Number one is ${titled(one)}.`,
     pull: "Turn Up is for the part of the night when talking is optional.",
     paragraphs: [
       `Some playlists are for staring out a bus window. Turn Up is not that. It starts where it should: ${titled(one)}. Then ${artists(piece.tracks, 2, 4)}. Hot Chip shows up twice, because ${titled(over)} and ${titled(floor)} are two different sentences and I wanted both.`,

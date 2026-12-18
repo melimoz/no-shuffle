@@ -12,7 +12,7 @@ export const VIDEOS: MusicVideo[] = [
     id: "VVgG5ODNjrY",
     artist: "Grace Ives",
     title: "Stupid Bitches",
-    note: "Grace Ives, first, because of course. Dance With Me is still the song I restart. This is the other one, the title that dares you. I wanted the face that goes with it.",
+    note: "Grace Ives is first because Dance With Me is the song I restart. This is the other one, with the title that dares you. I wanted the face that goes with it.",
   },
   {
     id: "4725lHevbBQ",
@@ -42,7 +42,7 @@ export const VIDEOS: MusicVideo[] = [
     id: "pzf2JWCMYes",
     artist: "@",
     title: "I Know You Are (But What Am I Thinking)",
-    note: "The artist is a punctuation mark and the title is a whole argument. Number four on the 2026 list. I still think that’s funny, and I still play it. The parentheses are doing the most.",
+    note: "The artist is a punctuation mark, and the title is a whole argument. It’s number four on the 2026 list. I still think that’s funny, and I still play it. The parentheses are carrying a lot of the joke.",
   },
   {
     id: "RUkIRiSQtK8",
@@ -54,13 +54,13 @@ export const VIDEOS: MusicVideo[] = [
     id: "Zh4t2TaeA38",
     artist: "Tinashe",
     title: "Melatonin",
-    note: "Cloud 9 is the Tinashe at number five. This one is Melatonin. The title is very honest about the assignment. Sleep, or the opposite of sleep. You’ll hear which.",
+    note: "Cloud 9 is the Tinashe at number five. This one is Melatonin. The title tells you what the song is for, sleep or the opposite of sleep, and you can hear which one she meant.",
   },
   {
     id: "TZCE6PfaUWA",
     artist: "Slayyyter",
     title: "CRANK",
-    note: "All caps, three y’s, no apology. CRANK. I put it here because the title is a volume knob and I wanted to see if the video agreed with it.",
+    note: "The title is in all caps, with three y’s. I put CRANK here because I wanted to see if the video is as loud as the name.",
   },
   {
     id: "rPgaP3SJZKU",
@@ -72,7 +72,7 @@ export const VIDEOS: MusicVideo[] = [
     id: "g1DiJEEpulE",
     artist: "Aldous Harding",
     title: "Venus in the Zinnia",
-    note: "Not Coats, which is the grower I already wrote about. Venus in the Zinnia sounds like a planet and a flower got assigned the same song. I wanted to see which one she meant.",
+    note: "This isn’t Coats, which is the grower I already wrote about. Venus in the Zinnia sounds like a planet and a flower sharing a title. I wanted to see which one she meant.",
   },
   {
     id: "vyKaSM1FJ8w",
@@ -84,7 +84,7 @@ export const VIDEOS: MusicVideo[] = [
     id: "SgF8ugvCbr0",
     artist: "Ratboys",
     title: "Light Night Mountains All That",
-    note: "Julia Steiner called it the wormhole jam. Almost six minutes, Chris Walla on piano, and then they made a video for the whole room. Give it the runtime. The title already told you it doesn’t shrink.",
+    note: "Julia Steiner called it the wormhole jam. It’s almost six minutes, with Chris Walla on piano, and they made a video that uses the whole length. The long title fits.",
   },
   {
     id: "KYUMoL9FrIA",
