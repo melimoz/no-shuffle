@@ -1091,8 +1091,20 @@ h1, h2, h3 { font-family: var(--black); letter-spacing: -0.02em; line-height: 1.
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.02em;
-  font-size: clamp(2rem, 5vw, 3.4rem);
-  line-height: 0.9;
+  font-size: clamp(1.7rem, 4vw, 2.8rem);
+  line-height: 1.08;
+}
+.video-shelf { margin: 0.2rem 0 1.8rem; }
+.video-shelf .section-head { margin-bottom: 0.35rem; }
+.video-shelf .lede { margin-top: 0; max-width: 40rem; }
+.video-tag {
+  display: inline-block;
+  margin: 0.15rem 0 0.2rem;
+  color: var(--moss);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .video-stage > p:not(.kicker):not(.byline) { max-width: 42rem; margin: 0.2rem 0 0.55rem; }
 .video-frame {

@@ -5,6 +5,7 @@ export type MusicVideo = {
   artist: string;
   title: string;
   note: string;
+  tag?: string;
 };
 
 export const VIDEOS: MusicVideo[] = [
@@ -97,6 +98,86 @@ export const VIDEOS: MusicVideo[] = [
     artist: "Swapmeet",
     title: "I Know!",
     note: "Last on the video list, exclamation point included, because the song insists. Did I miss the video you wanted? I probably did. Sorry!",
+  },
+];
+
+export const FAVORITE_VIDEOS: MusicVideo[] = [
+  {
+    id: "RKcnMxdMYI4",
+    artist: "Courtney Barnett",
+    title: "Avant Gardener",
+    tag: "Live Session",
+    note: "Pitchfork filmed her playing Avant Gardener with just the guitar. The garden story is still the lyric I come back to, and this take leaves the words sitting right there.",
+  },
+  {
+    id: "xKdp5uI8AC0",
+    artist: "Alt-J",
+    title: "NPR Music Tiny Desk Concert",
+    tag: "Live Session",
+    note: "Alt-J at the NPR Tiny Desk, the whole band squeezed in behind it. I like hearing the harmonies this close, without the album wrapped around them.",
+  },
+  {
+    id: "BiC7fg1O_jc",
+    artist: "Lorde",
+    title: "The Love Club",
+    tag: "Live Session",
+    note: "The Love Club, live on KCRW, from before the bigger rooms. She sounds young, and the chorus is already the part I wait for.",
+  },
+  {
+    id: "4EEnpd57Z9E",
+    artist: "The xx",
+    title: "Crystalised",
+    tag: "Live Session",
+    note: "Crystalised, live on KEXP. The xx leave a lot of air between the guitar and the vocal, and this room doesn’t fill it in.",
+  },
+  {
+    id: "mTQl1QGKToI",
+    artist: "tUnE-yArDs",
+    title: "Bizness",
+    tag: "Live Session",
+    note: "Bizness, live on KEXP. Merrill Garbus builds the loop while you watch, which is why I keep the video and not just the song.",
+  },
+  {
+    id: "i6S__IpVpSQ",
+    artist: "Bon Iver",
+    title: "For Emma",
+    tag: "Live Session",
+    note: "For Emma, from the Myspace Transmissions session. Justin Vernon, the falsetto, and almost nothing else in the room. I still put this on when I want it quiet.",
+  },
+  {
+    id: "0v6wsU6R1pM",
+    artist: "Tegan & Sara",
+    title: "Living Room",
+    tag: "Live Session",
+    note: "Living Room at the Moog Sound Lab. Tegan and Sara, two voices, a small setup. This is from the years they sat at the top of my Last.fm.",
+  },
+  {
+    id: "PElhV8z7I60",
+    artist: "The xx",
+    title: "Islands",
+    tag: "Archive Era",
+    note: "Islands, the official video, shot in black and white. I file this one with the old blog, not with the 2026 list.",
+  },
+  {
+    id: "uQ9iPPfOMvM",
+    artist: "Uh Huh Her",
+    title: "Not A Love Song",
+    tag: "Archive Era",
+    note: "Not a Love Song, the official video. Uh Huh Her. I was writing about this band when the blog was The Shizz, so the video stays on this shelf.",
+  },
+  {
+    id: "ETDDGAkXbI8",
+    artist: "Courtney Barnett",
+    title: "Cannonball",
+    tag: "Cover",
+    note: "Cannonball, the Breeders song, recorded for The A.V. Club. Courtney Barnett plays the riff a little loose and doesn’t dress it up.",
+  },
+  {
+    id: "YBfHMa37F3Y",
+    artist: "St. Vincent",
+    title: "Dig a Pony",
+    tag: "Cover",
+    note: "Dig a Pony, the Beatles song, live at the Great American Music Hall. St. Vincent sings the odd lines like she picked them on purpose. I wanted the guitar in the room.",
   },
 ];
 
