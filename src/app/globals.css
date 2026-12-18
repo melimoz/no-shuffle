@@ -133,32 +133,37 @@ button { cursor: pointer; }
     transparent 15px 18px
   );
 }
-.logo { margin: 0.35rem 0 0.2rem; }
+.logo { margin: 0.15rem 0 0.35rem; }
 .logo a {
   color: var(--ink);
   text-decoration: none;
   display: flex;
-  flex-wrap: wrap;
-  column-gap: 0.16em;
   align-items: baseline;
+  gap: 0.14em;
+  width: max-content;
+  max-width: 100%;
+  line-height: 0.78;
+}
+.logo a:hover { color: var(--ink); }
+.logo-no {
   font-family: var(--display);
   font-weight: 400;
-  letter-spacing: 0.01em;
-  line-height: 0.82;
+  letter-spacing: -0.025em;
   text-transform: uppercase;
-  font-size: clamp(3.1rem, 11vw, 7.4rem);
+  font-size: clamp(4.6rem, 14.5vw, 10.4rem);
+  line-height: 0.76;
 }
-.mast-home .logo a { font-size: clamp(3.4rem, 12vw, 8.4rem); }
-.logo-and {
-  color: var(--blue);
+.logo-shuffle {
   font-family: var(--serif);
   font-style: italic;
-  font-weight: 700;
-  text-transform: lowercase;
-  letter-spacing: 0;
-  font-size: 0.42em;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: var(--blue-deep);
+  font-size: clamp(2.55rem, 7.2vw, 5.35rem);
+  line-height: 0.82;
 }
-.logo-guitar { color: var(--ink); }
+.mast-home .logo-no { font-size: clamp(5rem, 16vw, 11.2rem); }
+.mast-home .logo-shuffle { font-size: clamp(2.75rem, 7.8vw, 5.85rem); }
 .subhead {
   margin: 0.2rem 0 0.85rem;
   max-width: 46rem;
@@ -864,7 +869,8 @@ h1, h2, h3 { font-family: var(--black); letter-spacing: -0.03em; line-height: 0.
   .rank-hero a { grid-template-columns: 1fr; }
   .sheet-inner { padding: 0.8rem 0.7rem 1.1rem; }
   .lab-row { flex-direction: column; }
-  .logo a, .mast-home .logo a { font-size: clamp(3.15rem, 16vw, 4.4rem); }
+  .logo-no, .mast-home .logo-no { font-size: clamp(3.5rem, 20vw, 4.8rem); }
+  .logo-shuffle, .mast-home .logo-shuffle { font-size: clamp(1.85rem, 9.2vw, 2.45rem); }
   .pull { box-shadow: 4px 4px 0 var(--blue); }
 }
 

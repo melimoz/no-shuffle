@@ -6,7 +6,7 @@ export function Footer() {
     <footer className="colophon">
       <div>
         <p className="kicker">Colophon</p>
-        <p>Words and Guitar. {AUTHOR}, still. No custom domain yet, which is very on-brand for me.</p>
+        <p>No Shuffle. {AUTHOR}, still. No custom domain yet, which is very on-brand for me.</p>
       </div>
       <div>
         <p className="kicker">What’s here</p>

@@ -6,7 +6,7 @@ import { POSTS, type FeedEntry } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Reviews",
-  description: "2026 track reviews, opinions, essays, and listicles from Words and Guitar.",
+  description: "2026 track reviews, opinions, essays, and listicles from No Shuffle.",
 };
 
 export default function ReviewsPage() {

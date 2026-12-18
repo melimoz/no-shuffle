@@ -1,6 +1,6 @@
-# Words and Guitar
+# No Shuffle
 
-Melissa’s 2026 revival of The Shizz w/ MMbizz: a music zine for Song of the Day, reviews, playlists, and polls.
+Melissa Shain’s 2026 revival of The Shizz w/ MMbizz: Song of the Day, reviews, playlists, and the 2009–2011 archive.
 
 Indie, alt, and classic rock. Sharp, funny, zero pretension. The pages are a black-and-white newsprint layout with acid green, electric blue, and highlighter yellow.
 

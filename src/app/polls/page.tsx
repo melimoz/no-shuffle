@@ -6,7 +6,7 @@ import { isVoterId, VOTER_COOKIE } from "@/lib/voter";
 
 export const metadata: Metadata = {
   title: "Polls",
-  description: "Music polls on Words and Guitar. Vote, watch the bars move, come back and the vote is still there.",
+  description: "Music polls on No Shuffle. Vote, watch the bars move, come back and the vote is still there.",
 };
 
 export const dynamic = "force-dynamic";

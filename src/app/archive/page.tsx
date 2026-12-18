@@ -24,7 +24,7 @@ export default function ArchivePage() {
       <p className="lede">
         This is the old blog, kept. Sixty-seven posts by {AUTHOR}, original dates, from November 6, 2009 through
         February 20, 2011. I was writing like a person who had just heard a song and needed someone else to hear it
-        too. The slang stays. The new stuff is up front. This drawer is just so I don’t pretend the early years didn’t
+        too. The slang stays. No Shuffle is the new stuff, up front. This drawer is just so I don’t pretend the early years didn’t
         happen.
       </p>
       <ArchiveBrowser posts={posts} years={archiveYears()} categories={archiveCategories()} />

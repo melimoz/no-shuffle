@@ -21,11 +21,11 @@ const serif = Newsreader({
 
 export const metadata: Metadata = {
   title: {
-    default: "Words and Guitar",
-    template: "%s · Words and Guitar",
+    default: "No Shuffle",
+    template: "%s · No Shuffle",
   },
   description:
-    "Melissa Shain’s 2026 revival of The Shizz w/ MMbizz. Songs she actually replays, the videos, plus the 2009–2011 archive.",
+    "No Shuffle. Melissa Shain’s 2026 revival of The Shizz w/ MMbizz. Songs she actually replays, the videos, plus the 2009–2011 archive.",
 };
 
 export const viewport: Viewport = {

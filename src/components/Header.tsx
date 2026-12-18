@@ -32,10 +32,9 @@ export function Header() {
         <p>Vol. II · No. 1 · Est. 2009 · Still free in the browser</p>
       </div>
       <Title className="logo">
-        <Link href="/">
-          <span>Words</span>
-          <span className="logo-and">and</span>
-          <span className="logo-guitar">Guitar</span>
+        <Link href="/" aria-label="No Shuffle">
+          <span className="logo-no">No</span>
+          <span className="logo-shuffle">Shuffle</span>
         </Link>
       </Title>
       <p className="subhead">

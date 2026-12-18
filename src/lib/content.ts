@@ -468,7 +468,7 @@ export const POSTS: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "From 2009 to 2013 I kept a music blog called The Shizz w/ MMbizz. Song of the Day, reviews, year-end lists, polls, and an essay when I needed to explain myself. Words and Guitar is that habit in 2026. The job changed shape. I do not wait for December 31 to decide what the year was. I rank it while it is still happening, and I let the list embarrass me if a better song shows up in two weeks.",
+        text: "From 2009 to 2013 I kept a music blog called The Shizz w/ MMbizz. Song of the Day, reviews, year-end lists, polls, and an essay when I needed to explain myself. No Shuffle is that habit in 2026. The job changed shape. I do not wait for December 31 to decide what the year was. I rank it while it is still happening, and I let the list embarrass me if a better song shows up in two weeks.",
       },
       {
         type: "p",
