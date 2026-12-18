@@ -108,6 +108,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       paragraphs: paragraphs(body.paragraphs, 12, 2500),
       quote: text(body.quote, 400),
       category,
+      format: body.format === "ep" || body.format === "album" || body.format === "song" ? body.format : text(body.spotifyUrl, 300).includes("/album/") ? "album" : "song",
       spotifyUrl: httpsUrl(body.spotifyUrl, 300),
       venue: text(body.venue, 80),
       city: text(body.city, 80),

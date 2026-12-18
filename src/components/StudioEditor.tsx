@@ -264,6 +264,7 @@ export function StudioEditor({
         paragraphs: "",
         quote: "",
         category: "review",
+        format: "song",
         spotifyUrl: "",
         venue: "",
         city: "",
@@ -450,6 +451,19 @@ export function StudioEditor({
                 <option value="essays">Essay</option>
               </select>
             </label>
+            {String(body.category ?? "review") === "review" ? (
+              <label>
+                Review type
+                <select
+                  value={String(body.format ?? "song")}
+                  onChange={(event) => update("format", event.target.value)}
+                >
+                  <option value="album">Album</option>
+                  <option value="ep">EP</option>
+                  <option value="song">Song</option>
+                </select>
+              </label>
+            ) : null}
             {String(body.category ?? "review") === "live" ? (
               <>
                 <Field label="Venue" value={String(body.venue ?? "")} onChange={(value) => update("venue", value)} placeholder="Neumos" />
@@ -496,15 +510,19 @@ export function StudioEditor({
                 </label>
                 <VerdictPreview
                   verdict={isVerdict(String(body.verdict ?? "")) ? (String(body.verdict) as Verdict) : "WORTH A SPIN"}
-                  skips={String(body.spotifyUrl ?? "").includes("/album/") ? String(body.skips ?? "") : ""}
+                  skips={body.format === "album" || body.format === "ep" ? String(body.skips ?? "") : ""}
                   sideTags={Array.isArray(body.sideTags) ? body.sideTags.map(String) : []}
                 />
-                <Field
-                  label="Keepers (albums & EPs only)"
-                  value={String(body.skips ?? "")}
-                  onChange={(value) => update("skips", value)}
-                  placeholder="7 of 11"
-                />
+                {body.format === "album" || body.format === "ep" ? (
+                  <Field
+                    label="Keepers (albums & EPs only)"
+                    value={String(body.skips ?? "")}
+                    onChange={(value) => update("skips", value)}
+                    placeholder="7 of 11"
+                  />
+                ) : (
+                  <p className="hint">A song review does not get a keeper line.</p>
+                )}
                 <SideTags
                   value={Array.isArray(body.sideTags) ? body.sideTags.map(String) : []}
                   onChange={(tags) => update("sideTags", tags)}

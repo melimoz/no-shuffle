@@ -7,10 +7,10 @@ import { SongFeature } from "@/components/SongFeature";
 import { coverFor, coverFromUri } from "@/lib/artwork";
 import { PLAYLIST_PIECES, type CatalogPiece } from "@/lib/catalog";
 import { VIDEOS, videoThumb } from "@/lib/videos";
-import { CATEGORY_LABEL, postCover, visibleRating, YEAR_SO_FAR, type LiveShow, type Post, type Rating as RatingValue } from "@/lib/content";
-import { LiveMark } from "@/components/LiveMark";
+import { pieceMark, postCover, visibleRating, YEAR_SO_FAR, type LiveShow, type PieceMark, type Post, type Rating as RatingValue } from "@/lib/content";
+import { PieceBadge } from "@/components/PieceBadge";
 import { LyricStrip } from "@/components/LyricStrip";
-import { formatStamp, pacificDayNumber } from "@/lib/format";
+import { formatLiveLine, formatStamp, pacificDayNumber } from "@/lib/format";
 import { lyricForDay } from "@/lib/lyric-types";
 import { listLyrics } from "@/lib/lyrics";
 import { byNewest } from "@/lib/order";
@@ -27,7 +27,6 @@ function leadExcerpt(post: Post) {
 type HomeCard = {
   key: string;
   href: string;
-  kicker: string;
   title: string;
   byline: string;
   dek: string;
@@ -36,6 +35,8 @@ type HomeCard = {
   alt: string;
   rating: RatingValue | null;
   live: LiveShow | null;
+  when: string;
+  mark: PieceMark;
 };
 
 function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
@@ -46,7 +47,6 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
       card: {
         key: `post:${post.slug}`,
         href: `/reviews/${post.slug}`,
-        kicker: `${CATEGORY_LABEL[post.category]} · ${formatStamp(post.date)}`,
         title: post.title,
         byline: `${post.artist} - ${post.work}`,
         dek: post.dek,
@@ -55,6 +55,8 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
         alt: `${post.artist} - ${post.work}`,
         rating: visibleRating(post),
         live: post.category === "live" ? post.live ?? null : null,
+        when: formatStamp(post.date),
+        mark: pieceMark(post),
       } satisfies HomeCard,
     })),
     ...listicles.map((piece) => ({
@@ -63,7 +65,6 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
       card: {
         key: `listicle:${piece.slug}`,
         href: piece.path,
-        kicker: `Best Of · ${formatStamp(piece.date)}`,
         title: piece.title,
         byline: `${piece.tracks[0].artist} - ${piece.tracks[0].title}`,
         dek: piece.dek,
@@ -72,6 +73,8 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
         alt: `${piece.tracks[0].artist} - ${piece.tracks[0].title}`,
         rating: null,
         live: null,
+        when: formatStamp(piece.date),
+        mark: pieceMark({ category: "listicles" }),
       } satisfies HomeCard,
     })),
   ];
@@ -123,10 +126,14 @@ export default async function HomePage() {
       </div>
       <div className="lately">
         {lead ? (
-          <article className="card lately-feature">
+          <article className={lead.mark.record ? "card lately-feature is-record" : "card lately-feature"}>
             {lead.cover ? <Sleeve src={lead.cover} alt={lead.alt} /> : null}
             <div className="lately-copy">
-              {lead.live ? <LiveMark show={lead.live} /> : <p className="kicker">{lead.kicker}</p>}
+              <p className="piece-row">
+                <PieceBadge mark={lead.mark} />
+                <span className="piece-when">{lead.when}</span>
+              </p>
+              {lead.live ? <p className="live-meta">{formatLiveLine(lead.live)}</p> : null}
               <h3>
                 <Link href={lead.href}>{lead.title}</Link>
               </h3>
@@ -143,9 +150,13 @@ export default async function HomePage() {
         ) : null}
         <div className="lately-row">
           {rest.map((item) => (
-            <article key={item.key} className="card">
+            <article key={item.key} className={item.mark.record ? "card is-record" : "card"}>
               {item.cover ? <Sleeve src={item.cover} alt={item.alt} /> : null}
-              {item.live ? <LiveMark show={item.live} /> : <p className="kicker">{item.kicker}</p>}
+              <p className="piece-row">
+                <PieceBadge mark={item.mark} />
+                <span className="piece-when">{item.when}</span>
+              </p>
+              {item.live ? <p className="live-meta">{formatLiveLine(item.live)}</p> : null}
               <h3>
                 <Link href={item.href}>{item.title}</Link>
               </h3>

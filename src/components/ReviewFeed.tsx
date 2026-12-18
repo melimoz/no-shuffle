@@ -2,51 +2,72 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { CATEGORIES, CATEGORY_LABEL, type Category, type FeedEntry } from "@/lib/content";
-import { formatStamp } from "@/lib/format";
-import { LiveMark } from "./LiveMark";
+import { pieceMark, type FeedEntry, type ReviewFormat } from "@/lib/content";
+import { formatLiveLine, formatStamp } from "@/lib/format";
+import { PieceBadge } from "./PieceBadge";
 import { Rating } from "./Rating";
 import { Sleeve } from "./Sleeve";
 
+const FILTERS = [
+  { id: "all", label: "All" },
+  { id: "albums", label: "Albums" },
+  { id: "songs", label: "Songs" },
+  { id: "live", label: "Live" },
+  { id: "writing", label: "Essays & Opinions" },
+] as const;
+
+type ReviewFilter = (typeof FILTERS)[number]["id"];
+
+function matches(post: FeedEntry, filter: ReviewFilter) {
+  if (filter === "all") return true;
+  if (filter === "live") return post.category === "live";
+  if (filter === "writing") return post.category === "essays" || post.category === "opinion";
+  const format: ReviewFormat = post.format ?? "song";
+  if (filter === "albums") return post.category === "review" && (format === "album" || format === "ep");
+  return post.category === "review" && format === "song";
+}
+
+const EMPTY: Record<Exclude<ReviewFilter, "all">, string> = {
+  albums: "No album or EP reviews yet.",
+  songs: "No song reviews yet.",
+  live: "No live show reviews yet.",
+  writing: "No essays or opinions yet.",
+};
+
 export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
-  const [filter, setFilter] = useState<"all" | Category>("all");
-  const visible = useMemo(
-    () => (filter === "all" ? posts : posts.filter((post) => post.category === filter)),
-    [filter, posts],
-  );
+  const [filter, setFilter] = useState<ReviewFilter>("all");
+  const visible = useMemo(() => posts.filter((post) => matches(post, filter)), [filter, posts]);
 
   return (
     <div className="feed">
       <div className="filter-row" role="toolbar" aria-label="Filter the reviews">
-        {CATEGORIES.map((category) => (
+        {FILTERS.map((item) => (
           <button
-            key={category.id}
+            key={item.id}
             type="button"
-            aria-pressed={filter === category.id}
-            onClick={() => setFilter(category.id)}
+            aria-pressed={filter === item.id}
+            onClick={() => setFilter(item.id)}
           >
-            {category.label}
+            {item.label}
           </button>
         ))}
       </div>
       {visible.length === 0 ? (
-        <p className="empty">
-          {filter === "live" ? "No live show reviews yet." : "Nothing in that tray. The other ones are still there."}
-        </p>
+        <p className="empty">{filter === "all" ? "Nothing in that tray. The other ones are still there." : EMPTY[filter]}</p>
       ) : (
         <div className="card-grid">
           {visible.map((post) => {
             const href = post.href ?? `/reviews/${post.slug}`;
+            const mark = pieceMark(post);
+            const liveLine = post.category === "live" && post.live ? formatLiveLine(post.live) : "";
             return (
-              <article key={post.slug} className="card">
+              <article key={post.slug} className={mark.record ? "card is-record" : "card"}>
                 {post.cover ? <Sleeve src={post.cover} alt={`${post.artist} - ${post.work}`} /> : null}
-                {post.category === "live" && post.live ? (
-                  <LiveMark show={post.live} />
-                ) : (
-                  <p className="kicker">
-                    {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)}
-                  </p>
-                )}
+                <p className="piece-row">
+                  <PieceBadge mark={mark} />
+                  <span className="piece-when">{formatStamp(post.date)}</span>
+                </p>
+                {liveLine ? <p className="live-meta">{liveLine}</p> : null}
                 <h2>
                   <Link href={href}>{post.title}</Link>
                 </h2>

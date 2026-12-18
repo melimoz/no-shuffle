@@ -3,19 +3,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AuthorByline } from "@/components/AuthorByline";
 import { CommentThread } from "@/components/CommentThread";
-import { LiveMark } from "@/components/LiveMark";
 import { Player } from "@/components/Player";
 import { Rating } from "@/components/Rating";
 import { RichText } from "@/components/RichText";
 import { LiveFrame, Sleeve } from "@/components/Sleeve";
 import { PHOTOS, coverFor } from "@/lib/artwork";
 import { AUTHOR } from "@/lib/author";
-import { CATEGORY_LABEL, POSTS, readingMinutes } from "@/lib/content";
+import { pieceMark, POSTS, readingMinutes, reviewFormat } from "@/lib/content";
 import { publishedNeighbors, publishedPost } from "@/lib/published";
 import { readerScale } from "@/lib/comment-types";
 import { mediaLinks } from "@/lib/embeds";
 import { visibleRating } from "@/lib/content";
-import { formatStamp } from "@/lib/format";
+import { formatLiveLine, formatStamp } from "@/lib/format";
+import { PieceBadge } from "@/components/PieceBadge";
 
 export function generateStaticParams() {
   return POSTS.map((post) => ({ slug: post.slug }));
@@ -43,9 +43,11 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
 
   return (
     <article className="page">
-      <p className="kicker">
-        <Link href="/reviews">Reviews</Link> · {AUTHOR} · {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)} ·{" "}
-        {readingMinutes(post)} min
+      <p className="piece-row">
+        <PieceBadge mark={pieceMark(post)} />
+        <span className="piece-when">
+          <Link href="/reviews">Reviews</Link> · {AUTHOR} · {formatStamp(post.date)} · {readingMinutes(post)} min
+        </span>
       </p>
       {post.category === "essays" ? <LiveFrame photo={PHOTOS.essay} /> : null}
       <div className="article-grid">
@@ -62,7 +64,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
             ) : null}
             <div>
               <h1 className="page-title">{post.title}</h1>
-              {post.category === "live" && post.live ? <LiveMark show={post.live} /> : null}
+              {post.category === "live" && post.live ? <p className="live-meta">{formatLiveLine(post.live)}</p> : null}
               <p className="lede">{post.dek}</p>
               <p className="byline">
                 {post.artist} - {post.work}
@@ -105,7 +107,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
       </div>
       <CommentThread
         target={`post:${post.slug}`}
-        verdicts={post.category === "review" ? readerScale(post.media?.kind === "album" || Boolean(post.rating.skips)) : null}
+        verdicts={post.category === "review" ? readerScale(reviewFormat(post) === "album" || reviewFormat(post) === "ep") : null}
       />
     </article>
   );

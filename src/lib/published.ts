@@ -33,6 +33,7 @@ export type PostEdit = {
   paragraphs: string[];
   quote: string;
   category: Category;
+  format: "album" | "ep" | "song";
   spotifyUrl: string;
   venue: string;
   city: string;
@@ -109,6 +110,11 @@ function liveFields(body: Partial<PostEdit>): Pick<PostEdit, "venue" | "city" | 
   };
 }
 
+function storedFormat(body: { format?: string; spotifyUrl?: string }): PostEdit["format"] {
+  if (body.format === "album" || body.format === "ep" || body.format === "song") return body.format;
+  return body.spotifyUrl?.includes("/album/") ? "album" : "song";
+}
+
 function coercePost(body: PostEdit): PostEdit {
   const live = body.category === "live";
   const rating = ratingFrom(String(body.verdict ?? ""), live ? "" : body.skips, live ? [] : body.sideTags);
@@ -116,6 +122,7 @@ function coercePost(body: PostEdit): PostEdit {
   return {
     ...body,
     ...liveFields(body),
+    format: storedFormat(body),
     verdict,
     skips: live ? "" : (body.skips ?? ""),
     sideTags: live ? [] : rating.sideTags,
@@ -141,6 +148,7 @@ export function postEdit(post: Post): PostEdit {
     paragraphs,
     quote,
     category: post.category,
+    format: post.format ?? (post.media?.kind === "album" ? "album" : "song"),
     spotifyUrl,
     ...liveFields({}),
   };
@@ -174,6 +182,7 @@ export function postFromEdit(edit: PostEdit, seed: Post | null, slug: string): P
     title: edit.title,
     dek: edit.dek,
     category: edit.category,
+    format: edit.category === "review" ? storedFormat(edit) : undefined,
     date: edit.date,
     artist: edit.artist,
     work: edit.work,

@@ -8,6 +8,9 @@ import type { Verdict } from "./verdicts";
 export type { Verdict };
 
 export type Category = "review" | "live" | "opinion" | "essays" | "listicles";
+export type ReviewFormat = "album" | "ep" | "song";
+export type PieceTone = "album" | "song" | "live" | "essay";
+export type PieceMark = { label: string; tone: PieceTone; record: boolean };
 
 export type LiveShow = {
   venue: string;
@@ -36,6 +39,7 @@ export type Post = {
   blocks: Block[];
   media?: Media;
   live?: LiveShow;
+  format?: ReviewFormat;
 };
 
 export type FeedEntry = {
@@ -50,6 +54,7 @@ export type FeedEntry = {
   rating: Rating;
   cover?: string | null;
   live?: LiveShow;
+  format?: ReviewFormat;
 };
 
 export type Song = {
@@ -111,12 +116,39 @@ export function postCover(post: Pick<Post, "category" | "live" | "media">) {
   return coverFor(post.media?.spotifyId);
 }
 
-export function visibleRating(post: Pick<Post, "category" | "rating" | "media">): Rating | null {
+export function reviewFormat(post: {
+  category?: string;
+  format?: string | null;
+  media?: { kind?: string } | null;
+}): ReviewFormat | null {
+  if (post.category && post.category !== "review") return null;
+  if (post.format === "album" || post.format === "ep" || post.format === "song") return post.format;
+  return post.media?.kind === "album" ? "album" : "song";
+}
+
+export function pieceMark(post: {
+  category: Category;
+  format?: string | null;
+  media?: { kind?: string } | null;
+}): PieceMark {
+  if (post.category === "live") return { label: "Live", tone: "live", record: false };
+  if (post.category === "essays") return { label: "Essay", tone: "essay", record: false };
+  if (post.category === "opinion") return { label: "Opinion", tone: "essay", record: false };
+  if (post.category === "listicles") return { label: "Best Of", tone: "essay", record: false };
+  const format = reviewFormat(post);
+  if (format === "ep") return { label: "EP", tone: "album", record: true };
+  if (format === "album") return { label: "Album", tone: "album", record: true };
+  return { label: "Song", tone: "song", record: false };
+}
+
+export function visibleRating(post: Pick<Post, "category" | "rating" | "media" | "format">): Rating | null {
   if (post.category === "live") {
     return post.rating.verdict ? { verdict: post.rating.verdict, skips: null, sideTags: [] } : null;
   }
   if (post.category !== "review") return null;
-  return { ...post.rating, skips: albumSkips(post.media?.kind, post.rating.skips) };
+  const format = reviewFormat(post);
+  const record = format === "album" || format === "ep";
+  return { ...post.rating, skips: record ? albumSkips("album", post.rating.skips) : null };
 }
 
 export const POSTS: Post[] = [

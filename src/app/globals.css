@@ -378,6 +378,52 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 }
 .card:nth-child(3n) { box-shadow: 5px 5px 0 var(--blue); }
 .card:nth-child(3n + 2) { box-shadow: 5px 5px 0 var(--lime); }
+.card.is-record { border-left: 4px solid var(--moss); }
+.piece-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.65rem;
+  margin: 0;
+}
+.piece-when {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.piece-badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.16rem 0.45rem;
+  border: 1.5px solid transparent;
+  line-height: 1.2;
+}
+.piece-badge.is-album {
+  color: var(--paper);
+  background: var(--moss-deep);
+  border-color: var(--moss-deep);
+}
+.piece-badge.is-song {
+  color: var(--ink);
+  background: transparent;
+  border-color: var(--ink);
+}
+.piece-badge.is-live {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.piece-badge.is-essay {
+  color: var(--muted);
+  background: transparent;
+  border-color: var(--line);
+}
 .card h2, .card h3 { margin: 0; font-size: clamp(1.45rem, 2.4vw, 2.1rem); }
 .lead h2, .lead h3 { font-size: clamp(2rem, 4vw, 3rem); }
 .card.lately-feature {
@@ -478,7 +524,7 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 .is-compact .skip-count { font-size: 0.68rem; white-space: nowrap; }
 .side-card .skip-count { flex-basis: 100%; white-space: nowrap; }
 .verdict-key {
-  margin: 0 0 1.4rem;
+  margin: 1.6rem 0 0;
   padding: 0.85rem 0 0.2rem;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
@@ -1006,6 +1052,7 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   border-color: var(--line);
   box-shadow: none;
 }
+.card.is-record { border-left: 4px solid var(--moss); }
 .card:nth-child(3n), .card:nth-child(3n + 2), .now-card:nth-child(1) { box-shadow: none; }
 .service-toggle button, .service-toggle a, .filter-row button, .solid, .lab button, .jump-row a {
   border-width: 1px;
