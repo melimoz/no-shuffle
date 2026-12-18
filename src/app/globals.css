@@ -670,7 +670,7 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 
 .archive { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
 .archive-item { border: 3px solid var(--ink); background: var(--paper-2); }
-.archive-item button {
+.archive-item > button {
   width: 100%;
   display: grid;
   grid-template-columns: 8.5rem minmax(0, 1fr) auto;
@@ -1062,7 +1062,7 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   .card.lately-feature { grid-template-columns: 1fr; }
   .lately-feature > .sleeve { width: min(200px, 100%); }
   .side-card { position: static; }
-  .archive-item button { grid-template-columns: 1fr auto; }
+  .archive-item > button { grid-template-columns: 1fr auto; }
   .archive-date { grid-column: 1 / -1; }
 }
 
@@ -1477,7 +1477,7 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 }
 .about-grid .sleeve.is-photo { margin-bottom: 0.85rem; }
 .tally .sleeve.is-row { margin-bottom: 0.45rem; }
-.archive-item button { grid-template-columns: 3.4rem 8.5rem minmax(0, 1fr) auto; }
+.archive-item > button { grid-template-columns: 3.4rem 8.5rem minmax(0, 1fr) auto; }
 .rank-hero a.has-cover { grid-template-columns: auto 92px minmax(0, 1fr); }
 .rank-ten a.has-cover,
 .rank-rest a.has-cover { grid-template-columns: 2.2rem 48px minmax(0, 1fr); }
@@ -1572,7 +1572,7 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   .rank-picks, .liner-notes { grid-template-columns: 1fr; }
 }
 @media (max-width: 860px) {
-  .archive-item button { grid-template-columns: 3.4rem minmax(0, 1fr) auto; }
+  .archive-item > button { grid-template-columns: 3.4rem minmax(0, 1fr) auto; }
   .archive-date { grid-column: 1 / -1; }
   .article-top { grid-template-columns: 1fr; }
   .article-top .sleeve { max-width: 200px; }

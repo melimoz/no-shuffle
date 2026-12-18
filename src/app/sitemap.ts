@@ -53,7 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const archivePages: MetadataRoute.Sitemap = ARCHIVE.map((post) => ({
-    url: `${SITE_ORIGIN}/archive/${post.slug}`,
+    url: `${SITE_ORIGIN}/archive/${encodeURIComponent(post.slug)}`,
     lastModified: asDate(post.date),
     changeFrequency: "yearly",
     priority: 0.5,

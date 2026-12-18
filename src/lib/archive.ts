@@ -15,7 +15,13 @@ export type ArchivePost = {
 export const ARCHIVE = posts as ArchivePost[];
 
 export function getArchivePost(slug: string) {
-  return ARCHIVE.find((post) => post.slug === slug) ?? null;
+  let decoded = slug;
+  try {
+    decoded = decodeURIComponent(slug);
+  } catch {
+    decoded = slug;
+  }
+  return ARCHIVE.find((post) => post.slug === slug || post.slug === decoded) ?? null;
 }
 
 export function archiveYears() {

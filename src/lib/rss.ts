@@ -7,8 +7,12 @@ export type RssItem = {
   href: string;
   date: string;
   summary: string;
-  category: Category;
+  category: Category | "playlist";
 };
+
+function rssCategoryLabel(category: RssItem["category"]) {
+  return category === "playlist" ? "Playlists" : CATEGORY_LABEL[category];
+}
 
 function xml(value: string) {
   return value
@@ -37,7 +41,7 @@ export function renderRss(items: RssItem[]) {
       <link>${xml(link)}</link>
       <guid isPermaLink="true">${xml(link)}</guid>
       <pubDate>${rfc822(item.date)}</pubDate>
-      <category>${xml(CATEGORY_LABEL[item.category])}</category>
+      <category>${xml(rssCategoryLabel(item.category))}</category>
       <dc:creator>${xml(AUTHOR)}</dc:creator>
       <description>${xml(summary)}</description>
     </item>`;

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { PageIntro } from "@/components/PageIntro";
 import { SubmitHub } from "@/components/SubmitHub";
-import { publishedSiteSettings } from "@/lib/published";
+import { publishedPlaylists, publishedSiteSettings } from "@/lib/published";
 import { listNominations } from "@/lib/submissions";
-import { nominationTargets } from "@/lib/submission-types";
+import { nominationTargetsFor } from "@/lib/submission-types";
 import { isVoterId, VOTER_COOKIE } from "@/lib/voter";
 
 export const dynamic = "force-dynamic";
@@ -19,9 +19,10 @@ export default async function SubmitPage({ searchParams }: { searchParams: Promi
   const params = await searchParams;
   const jar = await cookies();
   const voter = jar.get(VOTER_COOKIE)?.value ?? null;
-  const [settings, nominations] = await Promise.all([
+  const [settings, nominations, playlists] = await Promise.all([
     publishedSiteSettings(),
     listNominations(isVoterId(voter) ? voter : null),
+    publishedPlaylists(),
   ]);
   return (
     <div className="page">
@@ -29,7 +30,7 @@ export default async function SubmitPage({ searchParams }: { searchParams: Promi
       <SubmitHub
         initialTab={params.tab === "mix" ? "mix" : "song"}
         nominations={nominations}
-        targets={nominationTargets()}
+        targets={nominationTargetsFor(playlists)}
         nominateHeading={settings.nominateHeading}
         nominateBlurb={settings.nominateBlurb}
         mixHeading={settings.mixHeading}

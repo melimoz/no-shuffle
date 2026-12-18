@@ -2,14 +2,17 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { sql } from "./db";
 import { hashVoter } from "./http";
+import { publishedPlaylists } from "./published";
 import {
   cleanPlaylistUrl,
   cleanTrackUrl,
   isTargetId,
+  nominationTargetsFor,
   playlistEmbed,
   playlistLabel,
   type GuestMix,
   type Nomination,
+  type NominationTarget,
 } from "./submission-types";
 import { isVoterId } from "./voter";
 
@@ -79,12 +82,12 @@ function mixIdOk(id: string) {
   return /^mix_[A-Za-z0-9_-]{8,24}$/.test(id);
 }
 
-function fromNomination(row: NominationRow): Nomination | null {
+function fromNomination(row: NominationRow, targets?: NominationTarget[]): Nomination | null {
   const spotify = cleanTrackUrl(row.spotify_url ?? "");
   return {
     id: row.id,
     playlist: row.playlist,
-    playlistLabel: playlistLabel(row.playlist),
+    playlistLabel: playlistLabel(row.playlist, targets),
     artist: row.artist,
     title: row.title,
     spotifyUrl: spotify.ok ? spotify.url : null,
@@ -116,16 +119,20 @@ function fromMix(row: MixRow): GuestMix | null {
 
 export async function listNominations(voterId: string | null): Promise<Nomination[]> {
   const hash = voterId && isVoterId(voterId) ? hashVoter(voterId) : "";
-  const rows = await sql<NominationRow>(
-    `select n.id, n.playlist, n.artist, n.title, n.spotify_url, n.submitter, n.note, n.added, n.created_at,
-            (select count(*)::int from nomination_cosigns c where c.nomination_id = n.id) as cosigns,
-            exists(select 1 from nomination_cosigns c where c.nomination_id = n.id and c.voter_hash = $1) as mine
-     from nominations n
-     order by n.created_at desc, n.id desc
-     limit $2`,
-    [hash, MAX_NOMINATIONS],
-  );
-  return rows.map(fromNomination).filter((item): item is Nomination => item !== null);
+  const [rows, playlists] = await Promise.all([
+    sql<NominationRow>(
+      `select n.id, n.playlist, n.artist, n.title, n.spotify_url, n.submitter, n.note, n.added, n.created_at,
+              (select count(*)::int from nomination_cosigns c where c.nomination_id = n.id) as cosigns,
+              exists(select 1 from nomination_cosigns c where c.nomination_id = n.id and c.voter_hash = $1) as mine
+       from nominations n
+       order by n.created_at desc, n.id desc
+       limit $2`,
+      [hash, MAX_NOMINATIONS],
+    ),
+    publishedPlaylists(),
+  ]);
+  const targets = nominationTargetsFor(playlists);
+  return rows.map((row) => fromNomination(row, targets)).filter((item): item is Nomination => item !== null);
 }
 
 export async function listMixes(includePending: boolean): Promise<GuestMix[]> {
@@ -155,7 +162,8 @@ export async function addNomination(input: {
   voterId: string | null;
 }) {
   const playlist = typeof input.playlist === "string" ? input.playlist : "";
-  if (!isTargetId(playlist)) return { error: "Pick a playlist.", status: 400 as const };
+  const targets = nominationTargetsFor(await publishedPlaylists());
+  if (!isTargetId(playlist, targets)) return { error: "Pick a playlist.", status: 400 as const };
   const artist = plain(input.artist, 80);
   if ("error" in artist) {
     return { error: artist.error === "long" ? "That artist name is too long." : artist.error === "html" ? "Plain text only." : "Add the artist.", status: 400 as const };
