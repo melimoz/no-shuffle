@@ -8,19 +8,26 @@ import { YearCenterpiece } from "@/components/YearCenterpiece";
 import { PHOTOS, coverFor } from "@/lib/artwork";
 import { BEST_OF_2026, PLAYLIST_PIECES } from "@/lib/catalog";
 import { VIDEOS, videoThumb } from "@/lib/videos";
-import { CATEGORY_LABEL, POSTS, YEAR_SO_FAR, songOnDay } from "@/lib/content";
+import { CATEGORY_LABEL, POSTS, YEAR_SO_FAR, songOnDay, type Post } from "@/lib/content";
 import { formatStamp } from "@/lib/format";
 import { pollViews } from "@/lib/polls";
 import { isVoterId, VOTER_COOKIE } from "@/lib/voter";
 
 export const dynamic = "force-dynamic";
 
+function leadExcerpt(post: Post) {
+  const paragraph = post.blocks.find((block) => block.type === "p")?.text ?? post.dek;
+  const sentences = paragraph.match(/[^.!?]+[.!?]+/g);
+  if (!sentences || sentences.length < 2) return post.dek;
+  return sentences.slice(0, 3).join(" ").trim();
+}
+
 export default async function HomePage() {
   const jar = await cookies();
   const voter = jar.get(VOTER_COOKIE)?.value ?? null;
   const polls = await pollViews(isVoterId(voter) ? voter : null);
   const song = songOnDay();
-  const latest = POSTS.slice(0, 3);
+  const [lead, ...rest] = POSTS.slice(0, 3);
   const watching = VIDEOS[0];
   const [indie, turn] = PLAYLIST_PIECES;
 
@@ -47,28 +54,51 @@ export default async function HomePage() {
         <h2>Lately</h2>
         <Link href="/reviews">All the writing</Link>
       </div>
-      <div className="mosaic">
-        {latest.map((post, index) => (
-          <article key={post.slug} className={index === 0 ? "card lead" : "card"}>
-            {post.media ? <Sleeve src={coverFor(post.media.spotifyId)} alt={`${post.artist} — ${post.work}`} /> : null}
+      <div className="lately">
+        <article className="card lately-feature">
+          {lead.media ? <Sleeve src={coverFor(lead.media.spotifyId)} alt={`${lead.artist} — ${lead.work}`} /> : null}
+          <div className="lately-copy">
             <p className="kicker">
-              {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)}
+              {CATEGORY_LABEL[lead.category]} · {formatStamp(lead.date)}
             </p>
             <h3>
-              <Link href={`/reviews/${post.slug}`}>{post.title}</Link>
+              <Link href={`/reviews/${lead.slug}`}>{lead.title}</Link>
             </h3>
             <p className="byline">
-              {post.artist} — {post.work}
+              {lead.artist} — {lead.work}
             </p>
-            <p>{post.dek}</p>
+            <p>{leadExcerpt(lead)}</p>
             <div className="card-foot">
-              <Rating rating={post.rating} compact />
-              <Link className="text-link" href={`/reviews/${post.slug}`}>
+              <Rating rating={lead.rating} compact />
+              <Link className="text-link" href={`/reviews/${lead.slug}`}>
                 Read it
               </Link>
             </div>
-          </article>
-        ))}
+          </div>
+        </article>
+        <div className="lately-row">
+          {rest.map((post) => (
+            <article key={post.slug} className="card">
+              {post.media ? <Sleeve src={coverFor(post.media.spotifyId)} alt={`${post.artist} — ${post.work}`} /> : null}
+              <p className="kicker">
+                {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)}
+              </p>
+              <h3>
+                <Link href={`/reviews/${post.slug}`}>{post.title}</Link>
+              </h3>
+              <p className="byline">
+                {post.artist} — {post.work}
+              </p>
+              <p>{post.dek}</p>
+              <div className="card-foot">
+                <Rating rating={post.rating} compact />
+                <Link className="text-link" href={`/reviews/${post.slug}`}>
+                  Read it
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
       <div className="section-head">
         <h2>House favorites</h2>

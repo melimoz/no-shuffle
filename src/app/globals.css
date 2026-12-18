@@ -327,8 +327,9 @@ h1, h2, h3 { font-family: var(--black); letter-spacing: -0.03em; line-height: 0.
   display: grid;
   gap: 0.85rem;
 }
-.mosaic { grid-template-columns: 1.35fr 1fr; }
-.mosaic .lead { grid-row: span 2; }
+.mosaic { grid-template-columns: 1.35fr 1fr; align-items: start; }
+.card-grid { align-items: start; }
+.lately { display: grid; gap: 0.85rem; }
 .card {
   background: var(--paper-2);
   border: 3px solid var(--ink);
@@ -342,11 +343,27 @@ h1, h2, h3 { font-family: var(--black); letter-spacing: -0.03em; line-height: 0.
 .card:nth-child(3n + 2) { box-shadow: 5px 5px 0 var(--lime); }
 .card h2, .card h3 { margin: 0; font-size: clamp(1.45rem, 2.4vw, 2.1rem); }
 .lead h2, .lead h3 { font-size: clamp(2rem, 4vw, 3rem); }
+.card.lately-feature {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 0.35rem 1.25rem;
+  align-items: start;
+}
+.lately-feature > .sleeve { width: 220px; max-width: 100%; margin: 0; }
+.lately-copy { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.lately-copy h3 { font-size: clamp(1.85rem, 3.2vw, 2.7rem); }
+.lately-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+  align-items: start;
+}
 .card h2 a, .card h3 a { color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .gap-top { margin-top: 0.8rem; }
 .byline { margin: 0; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; }
 .card p { margin: 0; }
-.card-foot, .more-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.8rem; margin-top: auto; }
+.card-foot, .more-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.8rem; }
+.card-foot { margin-top: 0.35rem; }
 .text-link { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
 
 .rating-num { margin: 0; font-family: var(--display); font-size: 3rem; line-height: 0.8; }
@@ -850,10 +867,11 @@ h1, h2, h3 { font-family: var(--black); letter-spacing: -0.03em; line-height: 0.
 .scrobble .stickers { margin-top: 0.35rem; }
 
 @media (max-width: 860px) {
-  .hero, .mosaic, .split, .playlist-card, .article-grid, .about-grid, .colophon, .tally, .card-grid, .centerpiece-grid, .rank-ten, .rank-rest, .scrobble-chart, .now-grid {
+  .hero, .mosaic, .split, .playlist-card, .article-grid, .about-grid, .colophon, .tally, .card-grid, .centerpiece-grid, .rank-ten, .rank-rest, .scrobble-chart, .now-grid, .lately-row {
     grid-template-columns: 1fr;
   }
-  .mosaic .lead { grid-row: auto; }
+  .card.lately-feature { grid-template-columns: 1fr; }
+  .lately-feature > .sleeve { width: min(200px, 100%); }
   .side-card { position: static; }
   .archive-item button { grid-template-columns: 1fr auto; }
   .archive-date { grid-column: 1 / -1; }
