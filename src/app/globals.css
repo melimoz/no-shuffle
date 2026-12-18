@@ -112,7 +112,12 @@ button { cursor: pointer; }
   padding: 1.1rem 1.15rem 1.5rem;
 }
 
-.mast { margin-bottom: 1.55rem; }
+.mast {
+  margin: -1.1rem -1.15rem 0.9rem;
+  padding: 0.7rem 1.15rem 0;
+  background: var(--forest);
+  color: var(--paper);
+}
 .issue-row {
   display: flex;
   justify-content: center;
@@ -130,7 +135,7 @@ button { cursor: pointer; }
   font-size: 0.78rem;
   letter-spacing: 0.01em;
   text-transform: none;
-  color: var(--muted);
+  color: var(--paper);
 }
 .barcode {
   width: 92px;
@@ -167,22 +172,26 @@ button { cursor: pointer; }
   text-transform: uppercase;
   font-size: clamp(3.1rem, 9vw, 7rem);
 }
-.logo a:hover { color: var(--ink); }
+.logo a:hover { color: var(--paper); }
 .logo-no, .logo-shuffle {
   font-size: 1em;
   line-height: 0.82;
   letter-spacing: -0.02em;
 }
-.logo-no { color: var(--ink); }
+.logo-no { color: var(--paper); }
 .logo-shuffle { color: var(--moss); }
+.mast .logo { margin: 0.45rem 0 0.75rem; }
+.mast .logo a,
+.mast .logo a:hover { color: var(--paper); }
+.mast a:focus-visible { outline-color: var(--moss); }
 .mast-home .logo a { font-size: clamp(3.3rem, 9.4vw, 7.4rem); }
 .nav-scroll {
   display: flex;
   align-items: stretch;
   gap: 0;
   padding: 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border-top: 1px solid rgba(247, 249, 248, 0.16);
+  border-bottom: 1px solid rgba(247, 249, 248, 0.16);
 }
 .nav-main {
   display: flex;
@@ -201,7 +210,7 @@ button { cursor: pointer; }
   padding: 0.2rem 0.35rem;
   border: 0;
   background: transparent;
-  color: var(--ink);
+  color: var(--paper);
   text-decoration: none;
   font-family: var(--mono);
   font-size: 0.72rem;
@@ -226,7 +235,7 @@ button { cursor: pointer; }
   flex: none;
   margin-left: 0.35rem;
   padding: 0 0.15rem 0 1.15rem;
-  border-left: 1px solid var(--line);
+  border-left: 1px solid rgba(247, 249, 248, 0.22);
 }
 .nav-scroll a[aria-current="page"] {
   background: transparent;
@@ -237,7 +246,7 @@ button { cursor: pointer; }
   text-decoration-thickness: 2px;
   text-underline-offset: 0.45em;
 }
-.nav-scroll a:hover { background: transparent; color: var(--moss-deep); }
+.nav-scroll a:hover { background: transparent; color: var(--moss); }
 
 .kicker {
   margin: 0 0 0.35rem;
@@ -1033,6 +1042,7 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   .feature-year { box-shadow: 4px 4px 0 var(--lime); }
   .rank-hero a { grid-template-columns: 1fr; }
   .sheet-inner { padding: 0.8rem 0.7rem 1.1rem; }
+  .mast { margin: -0.8rem -0.7rem 0.75rem; padding: 0.55rem 0.7rem 0; }
   .desk-pair { grid-template-columns: 1fr; gap: 1rem; }
   .lyric-band { padding: 1.35rem 0.9rem 1.2rem; }
   .lab-row { flex-direction: column; }
@@ -1102,11 +1112,17 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 .tally a { border-width: 1px; }
 .tally a:hover { background: var(--paper-2); }
 .feature-year { border: 0; box-shadow: none; background: transparent; }
-.centerpiece { background: var(--forest); color: var(--paper); border: 0; }
-.centerpiece a, .centerpiece a:hover { color: var(--mint); }
+.centerpiece { background: #136f68; color: var(--paper); border: 0; }
+.centerpiece a, .centerpiece a:hover { color: var(--paper); }
+.centerpiece a:focus-visible { outline-color: var(--paper); }
 .centerpiece h2 { color: var(--paper); }
 .centerpiece .lede { color: var(--paper); }
-.centerpiece .byline, .centerpiece .sticker { color: var(--mint); border-color: var(--mint); }
+.centerpiece .byline,
+.centerpiece .sticker,
+.centerpiece .live-meta,
+.centerpiece-also { color: #e6f4ee; border-color: #e6f4ee; }
+.centerpiece-also a,
+.centerpiece-also a:hover { color: var(--paper); }
 .rank-hero a {
   background: var(--paper-2);
   border-width: 1px;
@@ -1418,7 +1434,7 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   margin-bottom: 0.8rem;
 }
 .article-top .sleeve { margin-bottom: 0; }
-.centerpiece .sleeve { background: #e6f4ee; }
+.centerpiece .sleeve { background: #e6f4ee; border: 1px solid rgba(247, 249, 248, 0.72); }
 .about-grid .sleeve.is-photo { margin-bottom: 0.85rem; }
 .tally .sleeve.is-row { margin-bottom: 0.45rem; }
 .archive-item button { grid-template-columns: 3.4rem 8.5rem minmax(0, 1fr) auto; }
