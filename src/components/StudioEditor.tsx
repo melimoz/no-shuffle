@@ -400,17 +400,22 @@ export function StudioEditor({ catalog }: { catalog: Catalog }) {
   );
 }
 
+function sameTag(left: string, right: string) {
+  return left.toLowerCase() === right.toLowerCase();
+}
+
 function SideTags({ value, onChange }: { value: string[]; onChange: (tags: string[]) => void }) {
   const [custom, setCustom] = useState("");
-  const presets = new Set<string>(SIDE_TAG_PRESETS);
+  const extras = value.filter((tag) => !SIDE_TAG_PRESETS.some((preset) => sameTag(preset, tag)));
 
   function toggle(tag: string) {
-    onChange(value.includes(tag) ? value.filter((item) => item !== tag) : [...value, tag].slice(0, 6));
+    const on = value.some((item) => sameTag(item, tag));
+    onChange(on ? value.filter((item) => !sameTag(item, tag)) : [...value, tag].slice(0, 6));
   }
 
   function addCustom() {
     const next = custom.trim().slice(0, 32);
-    if (!next || value.some((tag) => tag.toLowerCase() === next.toLowerCase())) {
+    if (!next || value.some((tag) => sameTag(tag, next))) {
       setCustom("");
       return;
     }
@@ -421,23 +426,29 @@ function SideTags({ value, onChange }: { value: string[]; onChange: (tags: strin
   return (
     <fieldset className="side-tag-field">
       <legend>Side tags</legend>
-      <div className="side-tag-picks">
-        {SIDE_TAG_PRESETS.map((tag) => (
-          <label key={tag}>
-            <input type="checkbox" checked={value.includes(tag)} onChange={() => toggle(tag)} />
-            {tag}
-          </label>
-        ))}
+      <div className="side-tag-picks" role="group" aria-label="Preset side tags">
+        {SIDE_TAG_PRESETS.map((tag) => {
+          const on = value.some((item) => sameTag(item, tag));
+          return (
+            <button
+              key={tag}
+              type="button"
+              aria-pressed={on}
+              className={on ? "is-on" : undefined}
+              onClick={() => toggle(tag)}
+            >
+              {tag}
+            </button>
+          );
+        })}
       </div>
-      {value.filter((tag) => !presets.has(tag)).length ? (
+      {extras.length ? (
         <div className="side-tag-custom-list">
-          {value
-            .filter((tag) => !presets.has(tag))
-            .map((tag) => (
-              <button key={tag} type="button" onClick={() => onChange(value.filter((item) => item !== tag))}>
-                {tag} ×
-              </button>
-            ))}
+          {extras.map((tag) => (
+            <button key={tag} type="button" aria-pressed="true" onClick={() => toggle(tag)}>
+              {tag} ×
+            </button>
+          ))}
         </div>
       ) : null}
       <div className="side-tag-custom">
@@ -445,6 +456,7 @@ function SideTags({ value, onChange }: { value: string[]; onChange: (tags: strin
           value={custom}
           maxLength={32}
           placeholder="Custom tag"
+          aria-label="Custom side tag"
           onChange={(event) => setCustom(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter") {

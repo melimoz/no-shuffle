@@ -1545,22 +1545,40 @@ h1, h2, h3 { font-family: var(--black); letter-spacing: -0.02em; line-height: 1.
 .studio-actions .solid:hover, .studio-login .solid:hover { background: var(--moss-deep); color: #fff; }
 .studio-error, .studio-status { margin: 0; font-family: var(--serif); }
 .studio-locked { max-width: 36rem; }
-.side-tag-field { border: 1px solid var(--line); margin: 0; padding: 0.55rem 0.7rem 0.7rem; }
+.side-tag-field { border: 1px solid var(--line); margin: 0; padding: 0.55rem 0.7rem 0.7rem; position: relative; z-index: 1; }
 .side-tag-field legend { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--moss); padding: 0 0.3rem; }
-.side-tag-picks, .side-tag-custom, .side-tag-custom-list { display: flex; flex-wrap: wrap; gap: 0.45rem 0.8rem; }
-.side-tag-picks label { display: flex; align-items: center; gap: 0.35rem; text-transform: none; letter-spacing: 0; font-family: var(--serif); font-size: 0.95rem; color: var(--ink); white-space: nowrap; }
-.side-tag-custom { margin-top: 0.55rem; }
-.side-tag-custom input { width: min(16rem, 100%); }
-.side-tag-custom button, .side-tag-custom-list button {
-  border: 1px solid var(--moss);
-  background: var(--moss-pale);
-  color: var(--moss-deep);
+.side-tag-picks, .side-tag-custom, .side-tag-custom-list { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+.side-tag-picks button, .side-tag-custom button, .side-tag-custom-list button {
+  cursor: pointer;
+  position: relative;
+  width: auto;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--mono);
   font-size: 0.72rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  padding: 0.3rem 0.5rem;
+  line-height: 1.2;
+  padding: 0.4rem 0.6rem;
+  min-height: 36px;
 }
+.side-tag-picks button.is-on, .side-tag-picks button[aria-pressed="true"], .side-tag-custom-list button {
+  background: var(--moss-pale);
+  color: #065f46;
+  border-color: var(--moss);
+  box-shadow: inset 0 0 0 1px var(--moss);
+}
+.side-tag-picks button:hover, .side-tag-custom button:hover {
+  border-color: var(--moss);
+}
+.side-tag-picks button.is-on:hover, .side-tag-picks button[aria-pressed="true"]:hover, .side-tag-custom-list button:hover {
+  background: #d7f0e6;
+  color: #065f46;
+  border-color: var(--moss);
+}
+.side-tag-custom { margin-top: 0.55rem; }
+.side-tag-custom input { width: min(16rem, 100%); }
 .side-tag-custom-list { margin-top: 0.45rem; }
 @media (max-width: 900px) {
   .nav-scroll .nav-about { display: none; }
