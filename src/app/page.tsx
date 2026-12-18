@@ -110,9 +110,14 @@ export default async function HomePage() {
   return (
     <div className="page">
       <HomepageLead lead={homepageLead} heading={settings.leadSubhead} />
+      <div className="section-head">
+        <h2>{settings.homeSotdHeading}</h2>
+        <Link href="/song-of-the-day">{settings.homeSotdLink}</Link>
+      </div>
       <SongFeature
         song={song}
         recent={recentSongs}
+        level="h3"
         recentHeading={settings.homeRecentHeading}
         recentLink={settings.homeRecentLink}
       />
