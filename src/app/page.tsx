@@ -25,7 +25,7 @@ export default async function HomePage() {
       <YearCenterpiece piece={BEST_OF_2026} />
       <SongFeature song={song} />
       <div className="section-head">
-        <h2>The stack</h2>
+        <h2>Lately</h2>
         <Link href="/reviews">All the writing</Link>
       </div>
       <div className="mosaic">
@@ -67,7 +67,7 @@ export default async function HomePage() {
         ))}
       </ol>
       <div className="section-head">
-        <h2>Argue in public</h2>
+        <h2>Take the poll, ok?</h2>
         <Link href="/polls">All three polls</Link>
       </div>
       <div className="split">
@@ -78,7 +78,7 @@ export default async function HomePage() {
             {indie.title}. {turn.title}.
           </h2>
           <p>
-            {indie.trackCount} tracks in {indie.title}, {turn.trackCount} in {turn.title}. Her order, Spotify players,
+            {indie.trackCount} tracks in {indie.title}, {turn.trackCount} in {turn.title}. My order, Spotify players,
             the whole list. There’s still a box for your own link.
           </p>
           <p>

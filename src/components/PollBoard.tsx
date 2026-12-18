@@ -34,7 +34,7 @@ export function PollBoard({ polls, featured }: { polls: PollView[]; featured?: s
       });
       const payload = (await response.json()) as { polls?: PollView[]; error?: string };
       if (!response.ok || !payload.polls) {
-        setError(payload.error ?? "The xerox jammed. Try the vote again.");
+        setError(payload.error ?? "That didn’t save. Try the vote again.");
         return;
       }
       const next = featured ? payload.polls.filter((poll) => poll.id === featured) : payload.polls;
@@ -42,7 +42,7 @@ export function PollBoard({ polls, featured }: { polls: PollView[]; featured?: s
       const picked = next.find((poll) => poll.id === pollId)?.options.find((option) => option.id === optionId);
       setNote(picked ? `Voted. ${picked.label} is at ${picked.pct}%.` : "Voted.");
     } catch {
-      setError("The xerox jammed. Try the vote again.");
+      setError("That didn’t save. Try the vote again.");
     } finally {
       setPending(null);
     }

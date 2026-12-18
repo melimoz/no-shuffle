@@ -16,8 +16,8 @@ export default function SongPage() {
       <p className="kicker">One a day, on purpose</p>
       <h1 className="page-title">Song of the Day</h1>
       <p className="lede">
-        Today’s pick is a 2026 song from Best of 2026 So Far. The recent days under it are real tracks from the 2025
-        and 2026 lists. Hit play when you want the player, so the page doesn’t haul ten stereos into the room at once.
+        Today is a 2026 song I keep restarting. The days under it are other songs from the 2025 and 2026 lists, real
+        ones, not a mood board. Open a day when you want the player. Ten embeds at once is how a laptop starts to sigh.
       </p>
       <ArchiveList songs={songs} />
     </div>

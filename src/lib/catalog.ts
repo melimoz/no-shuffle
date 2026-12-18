@@ -150,11 +150,11 @@ function bestOf2026(): CatalogPiece {
   const one = at(piece.tracks, 1);
   return {
     ...piece,
-    dek: `${piece.trackCount} songs, ranked, from a year that is still going. Number one is ${titled(one)}.`,
-    pull: "A year-so-far list should lead with the song you actually replay.",
+    dek: `${piece.trackCount} songs, and the year isn’t even done. Number one is ${titled(one)}, because I restart it. Did I miss yours? I probably did. Sorry!`,
+    pull: "If I don’t restart it, it doesn’t get number one. That’s the whole system.",
     paragraphs: [
-      `This is a ranking. ${titled(one)} is number one because it is the song I start over the second it ends. A year-so-far list should lead with the song you actually replay. The rest of the top ten, in order: ${artists(piece.tracks, 2, 10)}. Guitars, pop, and a few records that refuse a single adjective. I did not revive this blog to file a year under one word.`,
-      `The other ${piece.trackCount - 10} are on the list because I wanted them in the stack. Eleven still counts. ${piece.trackCount} still counts. The player is the playlist. The ranking under it is the same order, every track, clickable. The top ten is lit up. The whole thing is on the table if you came to argue.`,
+      `Ok so this is a ranking, not a vibe. ${titled(one)} is number one because I hit play again before the next song even has a chance. The rest of the top ten, in the order I actually put them: ${artists(piece.tracks, 2, 10)}. Some of those are guitar songs. Some are pop songs. I am not going to pretend they belong in one sentence.`,
+      `Then there are ${piece.trackCount - 10} more, because I kept going. Eleven still counts. ${piece.trackCount} still counts. The player is the playlist. The list under it is the same order, every track, and you can click them. If your favorite is at 40, that doesn’t mean I forgot it. It means 39 other songs happened to me first. Take the poll if you disagree, ok?`,
     ],
   };
 }
@@ -164,11 +164,11 @@ function bestOf2025(): CatalogPiece {
   const one = at(piece.tracks, 1);
   return {
     ...piece,
-    dek: `${piece.trackCount} songs from the year, ranked. Number one is ${titled(one)}.`,
-    pull: "A year-end list gets to hold the whole year in one conversation.",
+    dek: `${piece.trackCount} songs from a year I can finally stop editing. Number one is ${titled(one)}.`,
+    pull: "A closed list is just an open list that I promised to leave alone.",
     paragraphs: [
-      `${titled(one)} is number one. It sounds like a room that has already decided how loud it is going to be, and 2025 kept handing me songs with that kind of nerve. Right behind it: ${artists(piece.tracks, 2, 10)}. A year-end list gets to hold all of that in one conversation.`,
-      `${piece.trackCount} tracks, one through ${piece.trackCount}, my order. Scroll it, search it, or press play and let the embed do the hosting. If something at the bottom should have been number four, bring the song title when you complain.`,
+      `${titled(one)} is number one. I kept coming back to how hard it leans in, like the room already decided the volume. Right behind it: ${artists(piece.tracks, 2, 10)}. That’s a lot of different songs to love in one year, which is kind of the point.`,
+      `${piece.trackCount} tracks, one through ${piece.trackCount}, my order. Scroll it, search it, or just press play. If something at the bottom should have been number four, tell me the song title. “You forgot a band” is not a note I can use.`,
     ],
   };
 }
@@ -178,11 +178,11 @@ function bestOf2024(): CatalogPiece {
   const one = at(piece.tracks, 1);
   return {
     ...piece,
-    dek: `${piece.trackCount} songs, ranked. Number one is ${titled(one)}.`,
-    pull: "The lane was the songs I played again.",
+    dek: `${piece.trackCount} songs from 2024. Number one is ${titled(one)}, which I kept putting back on.`,
+    pull: "I ranked the ones I played again. That’s it. That’s the method.",
     paragraphs: [
-      `${titled(one)} is the song at number one. 2024 had a lot of shiny objects, and this is the one I kept putting back on. The rest of the top ten: ${artists(piece.tracks, 2, 10)}. The sequence holds a grudge and a chorus in the same hour. The lane was the songs I played again.`,
-      `The list runs to ${piece.trackCount} because the year did. Same order as the Spotify playlist, ranked on purpose. Number ${piece.trackCount} made the sheet.`,
+      `${titled(one)} is number one. 2024 had a lot of shiny objects and I liked plenty of them, but this is the one that survived the car. The rest of the top ten: ${artists(piece.tracks, 2, 10)}. A chorus here, a grudge there. You know how a year actually sounds.`,
+      `It runs to ${piece.trackCount} because I didn’t get bored at 15. Same order as the Spotify playlist. Number ${piece.trackCount} made it on purpose.`,
     ],
   };
 }
@@ -194,11 +194,11 @@ function indieRemix(): CatalogPiece {
   const gossip = at(piece.tracks, 9);
   return {
     ...piece,
-    dek: `${piece.trackCount} tracks. It opens with ${titled(one)}, and it stays nosy about what a song can do in someone else’s hands.`,
-    pull: "A remix has to answer the song.",
+    dek: `${piece.trackCount} tracks. It opens with ${titled(one)}. I like hearing a song I already know get answered by somebody else.`,
+    pull: "A remix has to answer the song. Otherwise it’s just the song, longer.",
     paragraphs: [
-      `I like a remix when it has a point of view. ${titled(one)} is a come-in, the-lights-are-already-low way to open a stack of ${piece.trackCount}. ${titled(two)} is right behind it, a song from the old blogroll with someone else’s hands on the drums.`,
-      `${titled(gossip)} is the thesis, sitting at number nine. You can know a song by heart and still want the night edit. I am not going to flatten ${piece.trackCount} tracks into a paragraph and call it curation. The order below is the playlist. Press play.`,
+      `I like a remix when it has an opinion. ${titled(one)} is a nice way to walk into ${piece.trackCount} of them, lights already low. ${titled(two)} is right behind it. That’s an old favorite with someone else’s hands on it, which is either rude or the whole fun. Both, usually.`,
+      `${titled(gossip)} is sitting at number nine and it’s the one I point at when someone asks what this playlist is for. You can know a song by heart and still want the night version. I’m not going to summarize all ${piece.trackCount}. The order below is the playlist. Press play.`,
     ],
   };
 }
@@ -210,11 +210,11 @@ function turnUp(): CatalogPiece {
   const floor = at(piece.tracks, 6);
   return {
     ...piece,
-    dek: `${piece.trackCount} songs for when the room should be louder. Number one is ${titled(one)}.`,
+    dek: `${piece.trackCount} songs for when the room should be louder. Number one is ${titled(one)}, obviously.`,
     pull: "Turn Up is for the part of the night when talking is optional.",
     paragraphs: [
-      `Some playlists are for the bus window. Turn Up is for the part of the night when talking is optional. It starts where it should: ${titled(one)}, a song that still walks into a room like it paid for the room. Then ${artists(piece.tracks, 2, 4)}, and Hot Chip twice, because ${titled(over)} and ${titled(floor)} are two different sentences.`,
-      `The top of the list keeps going with ${artists(piece.tracks, 7, 12)}. A dance floor with a blogroll’s memory. ${piece.trackCount} tracks, my sequence, all of them under the player. I ranked the entrance. The rest is the party.`,
+      `Some playlists are for staring out a bus window. Turn Up is not that. It starts where it should: ${titled(one)}. Then ${artists(piece.tracks, 2, 4)}. Hot Chip shows up twice, because ${titled(over)} and ${titled(floor)} are two different sentences and I wanted both.`,
+      `After that: ${artists(piece.tracks, 7, 12)}. It’s a dance playlist with a long memory. ${piece.trackCount} tracks, my order, all of them under the player. I fussed over the entrance. The rest is you, dancing, hopefully not the sneeze-jump. (That’s a 7th grade story. It’s in the archive.)`,
     ],
   };
 }

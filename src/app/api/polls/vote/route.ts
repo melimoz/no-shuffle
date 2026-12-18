@@ -10,7 +10,7 @@ export async function POST(request: Request) {
 
   const voter = voterFrom(request);
   if (rateLimited(`ip:${clientKey(request)}`, 40) || rateLimited(`voter:${hashVoter(voter.id)}`, 20)) {
-    return Response.json({ error: "Easy. The xerox needs a second." }, { status: 429 });
+    return Response.json({ error: "Easy. Give it a second." }, { status: 429 });
   }
 
   const raw = await request.text();

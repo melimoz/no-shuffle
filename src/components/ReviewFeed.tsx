@@ -15,7 +15,7 @@ export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
 
   return (
     <div className="feed">
-      <div className="filter-row" role="toolbar" aria-label="Filter the stack">
+      <div className="filter-row" role="toolbar" aria-label="Filter the reviews">
         {CATEGORIES.map((category) => (
           <button
             key={category.id}
@@ -28,7 +28,7 @@ export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
         ))}
       </div>
       {visible.length === 0 ? (
-        <p className="empty">Nothing in that tray. The rest of the stack is still on the table.</p>
+        <p className="empty">Nothing in that tray. The other ones are still there.</p>
       ) : (
         <div className="card-grid">
           {visible.map((post) => {

@@ -25,11 +25,11 @@ export const metadata: Metadata = {
     template: "%s · Words and Guitar",
   },
   description:
-    "Melissa’s 2026 revival of The Shizz w/ MMbizz. Song of the Day, reviews, listicles, playlists, and polls. Sharp, funny, zero pretension.",
+    "Melissa’s 2026 revival of The Shizz w/ MMbizz. Songs she actually replays, plus the 2009–2011 archive.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#efe6d2",
+  themeColor: "#f2ece1",
   width: "device-width",
   initialScale: 1,
 };
@@ -41,16 +41,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a className="skip" href="#content">
           Skip to the songs
         </a>
-        <div className="marquee" aria-hidden="true">
-          <div className="marquee-track">
-            <span>
-              Words and Guitar ✦ Est. 2009 as The Shizz w/ MMbizz ✦ Revived 2026 ✦ Best of 2026 ✦ Song of the Day ✦ No pretension ✦ On repeat ✦{" "}
-            </span>
-            <span>
-              Words and Guitar ✦ Est. 2009 as The Shizz w/ MMbizz ✦ Revived 2026 ✦ Best of 2026 ✦ Song of the Day ✦ No pretension ✦ On repeat ✦{" "}
-            </span>
-          </div>
-        </div>
         <div className="sheet">
           <div className="grain" aria-hidden="true" />
           <div className="sheet-inner">

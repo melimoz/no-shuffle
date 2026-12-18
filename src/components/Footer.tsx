@@ -5,17 +5,17 @@ export function Footer() {
     <footer className="colophon">
       <div>
         <p className="kicker">Colophon</p>
-        <p>Words and Guitar. Edited by Melissa. Printed in the browser, on purpose, with no custom domain yet.</p>
+        <p>Words and Guitar. Melissa, still. No custom domain yet, which is very on-brand for me.</p>
       </div>
       <div>
-        <p className="kicker">The beat</p>
-        <p>Song of the Day, 2026 reviews, listicles, playlists, polls, and essays. The current ear is the year still open.</p>
+        <p className="kicker">What’s here</p>
+        <p>Song of the day, 2026 reviews, the Best Ofs, two playlists, polls, and the old blog in the archive.</p>
       </div>
       <div>
-        <p className="kicker">Corrections</p>
+        <p className="kicker">If you’re lost</p>
         <p>
-          The 2026 list is the current ear. The Last.fm chart is the old ledger.{" "}
-          <Link href="/about">The longer note is here.</Link>
+          The 2026 list is what I’m playing now. Last.fm remembers 2011 louder.{" "}
+          <Link href="/about">I explain it here.</Link>
         </p>
       </div>
     </footer>

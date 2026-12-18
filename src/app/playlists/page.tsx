@@ -16,8 +16,8 @@ export default function PlaylistsPage() {
       <p className="kicker">Her stacks</p>
       <h1 className="page-title">Playlists</h1>
       <p className="lede">
-        Indie Remix and Turn Up. Full track lists, her order, live Spotify players. The night edit and the loud
-        room. Your own link still has a box at the bottom.
+        Two playlists I actually keep open. Indie Remix is for when I want a song I already know, except someone else
+        got their hands on it. Turn Up is for when talking should be optional. Your own link still has a box at the bottom.
       </p>
       <div className="jump-row">
         {PLAYLIST_PIECES.map((piece) => (

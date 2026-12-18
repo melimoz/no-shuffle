@@ -111,41 +111,40 @@ export default function AboutPage() {
       <div className="about-grid">
         <div className="prose">
           <p>
-            Melissa here. From 2009 to 2013 I kept a music blog called The Shizz w/ MMbizz. It covered indie, alt, and
-            classic rock in a voice that was sharp, funny, and allergic to pretension. Song of the Day. Album and track
-            reviews. <Link href="/listicles">Year-end lists</Link>. Essays. Polls. The point was to talk like a person who had just heard
-            something and needed someone else to hear it too.
+            Hey, it’s Melissa. From 2009 to 2013 I kept a music blog called The Shizz w/ MMbizz. Song of the day,
+            reviews, <Link href="/listicles">year-end lists</Link>, the occasional essay, and a poll if I wanted to be told I was wrong.
+            The old posts are in the <Link href="/archive">archive</Link>, dates and all. Some of them say “roflkopter.” I am leaving that alone.
           </p>
           <p>
-            Words and Guitar is the 2026 version of that habit, named for the Sleater-Kinney song because the job
-            really is that plain. Words, and guitar. I like web design, so the zine is allowed to look like it was
-            pasted up after midnight, but the writing still has to say whether the song is any good.
+            Words and Guitar is me doing it again in 2026, named for the Sleater-Kinney song because I still think
+            that’s the job. Words. And guitar. I like making the page look like a thing you could leave on a table,
+            but the writing still has to say whether the song is any good. Did I miss your favorite? I probably did. Sorry!
           </p>
           <p>
-            The list I trust for right now is the Best Ofs. 2026 so far opens with Grace Ives, “Dance With Me.” 2025
-            opens with Wednesday, “Wound Up Here (By Holdin On).” 2024 opens with Charli xcx, “Sympathy is a knife.”
-            Geese, Ratboys, Courtney Barnett, Aldous Harding, This Is Lorelei, Waxahatchee, Japanese Breakfast, Wet
-            Leg: that is the current rotation.
+            What I’m actually playing: Best of 2026 so far opens with Grace Ives, “Dance With Me.” 2025 opens with
+            Wednesday, “Wound Up Here (By Holdin On).” 2024 opens with Charli xcx, “Sympathy is a knife.” Also in
+            heavy rotation: Geese, Ratboys, Courtney Barnett, Aldous Harding, This Is Lorelei, Waxahatchee, Japanese
+            Breakfast, Wet Leg. That’s the current ear. Not a manifesto. A playlist with opinions.
           </p>
           <p>
             <a href={LASTFM} target="_blank" rel="noopener noreferrer">
               Last.fm
             </a>{" "}
-            is the other paper trail, and it is an archive with a hole in the middle. I’ve been scrobbling as{" "}
+            is the other paper trail, and it has a hole in the middle. I’ve been scrobbling as{" "}
             <a href={LASTFM} target="_blank" rel="noopener noreferrer">
               mmbizz
             </a>{" "}
             since April 22, 2010: 115,455 plays across 5,120 artists. Then I lapsed for years, and I still forget to
             hit scrobble. The all-time chart is piled with the original blog era. Tegan and Sara’s 6,032 lives there,
             with Fiona Apple and Death Cab for Cutie just behind, because those were the years the logger was awake.
-            Guster is in that top ten too. I still love the records. The 2026 list is a different stack.
+            Guster is in that top ten too. I still love those records. They are just not what 2026 sounds like over here.
           </p>
-          <blockquote className="pull">If it moves you, it counts. If it only photographs well, it doesn’t.</blockquote>
+          <blockquote className="pull">If I restart it, it counts. If I only think it would look good on a list, it doesn’t.</blockquote>
           <p>
-            There’s no custom domain yet. That’s fine. A blog can live in a browser before it lives on a vanity URL.
-            Start with <Link href="/song-of-the-day">today’s song</Link>, read the{" "}
-            <Link href="/reviews/dance-with-me">Dance With Me piece</Link>, or go argue in the{" "}
-            <Link href="/polls">polls</Link>. The note on ranking a year while it is still open is filed under{" "}
+            There’s no custom domain yet. A blog can live in a browser. Start with{" "}
+            <Link href="/song-of-the-day">today’s song</Link>, read the{" "}
+            <Link href="/reviews/dance-with-me">Dance With Me piece</Link>, or <Link href="/polls">take the poll</Link>.
+            I wrote a whole thing about ranking a year while it’s still happening, under{" "}
             <Link href="/reviews/ranking-while-its-still-2026">Essays</Link>.
           </p>
         </div>
@@ -162,16 +161,16 @@ export default function AboutPage() {
             <p className="kicker">House rules</p>
             <ul className="rules">
               <li>
-                <strong>Say if it’s good.</strong> A vibe is not a review.
+                <strong>Say if it’s good.</strong> “A vibe” is not a review and you know it.
               </li>
               <li>
-                <strong>No guilty pleasures.</strong> If it’s on the 2026 list, own it.
+                <strong>No guilty pleasures.</strong> If I love it, I put it on the list. Including the pop songs.
               </li>
               <li>
-                <strong>Specific beats impressive.</strong> Name the song. Name the feeling.
+                <strong>Name the song.</strong> A riff, a chorus, a drum fill. Something I could point at.
               </li>
               <li>
-                <strong>If it earns a second play, it belongs here.</strong> The stamp is the verdict. The skip count is the fine print.
+                <strong>Second play or it doesn’t count.</strong> The stamp is the call. The skip count is me being literal.
               </li>
             </ul>
           </div>

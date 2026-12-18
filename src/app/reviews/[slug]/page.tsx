@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const post = getPost(slug);
   return {
-    title: post?.title ?? "Missing from the stack",
+    title: post?.title ?? "That one isn’t here",
     description: post?.dek,
   };
 }
@@ -32,7 +32,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
   return (
     <article className="page">
       <p className="kicker">
-        <Link href="/reviews">The stack</Link> · {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)} ·{" "}
+        <Link href="/reviews">Reviews</Link> · {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)} ·{" "}
         {readingMinutes(post)} min
       </p>
       <div className="article-grid">
@@ -69,7 +69,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
         {newer ? (
           <Link href={`/reviews/${newer.slug}`}>Newer · {newer.title}</Link>
         ) : (
-          <Link href="/reviews">Back to the stack</Link>
+          <Link href="/reviews">Back to the reviews</Link>
         )}
         {older ? <Link href={`/reviews/${older.slug}`}>Older · {older.title}</Link> : <span />}
       </div>

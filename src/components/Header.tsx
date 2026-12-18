@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/song-of-the-day", label: "Song of the Day" },
   { href: "/playlists", label: "Playlists" },
   { href: "/polls", label: "Polls" },
+  { href: "/archive", label: "Archive" },
   { href: "/about", label: "About" },
 ];
 
@@ -26,8 +27,7 @@ export function Header() {
   return (
     <header className={home ? "mast mast-home" : "mast"}>
       <div className="issue-row">
-        <p>Vol. II · No. 1 · Est. 2009 · Free in the browser</p>
-        <div className="barcode" aria-hidden="true" />
+        <p>Vol. II · No. 1 · Est. 2009 · Still free in the browser</p>
       </div>
       <Title className="logo">
         <Link href="/">
@@ -37,8 +37,8 @@ export function Header() {
         </Link>
       </Title>
       <p className="subhead">
-        Sharp, funny, zero pretension. The 2026 revival of The Shizz w/ MMbizz — this year’s songs, ranked
-        while the year is still open.
+        Hi, it’s Melissa. Same habit as The Shizz, except the songs are from this year and I’m still ranking them
+        while 2026 is open. Did I miss yours? I probably did. Sorry!
       </p>
       <nav className="nav-scroll" aria-label="Sections">
         {LINKS.map((link) => (

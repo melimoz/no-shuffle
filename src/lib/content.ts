@@ -87,18 +87,18 @@ export const POSTS: Post[] = [
   {
     slug: "dance-with-me",
     title: "Dance With Me Is the Whole Top of the List",
-    dek: "Grace Ives, number one on Best of 2026 So Far. The year can keep going. The replay button already voted.",
+    dek: "Grace Ives, number one on Best of 2026 So Far. The year can keep going. I already hit play again.",
     category: "review",
     date: "2026-12-18",
     artist: "Grace Ives",
     work: "Dance With Me",
     tags: ["2026", "No. 1", "Grace Ives", "Girlfriend"],
-    rating: { verdict: "ON REPEAT", skips: null },
+    rating: { verdict: "ON REPEAT", skips: "0 SKIPS" },
     media: spotifyTrack("Dance With Me", "5CtlTs95X94cWRqbY1nLuM", "2026"),
     blocks: [
       {
         type: "p",
-        text: "Best of 2026 So Far opens on Grace Ives, “Dance With Me,” and I am done with year-so-far lists that clear their throat first. Number one should be the song you start over. This is that song. It also sits on Girlfriend, the album that came out March 20, 2026. Useful context. The assignment is still the track.",
+        text: "Best of 2026 So Far opens on Grace Ives, “Dance With Me,” because I restart it. That’s the whole criteria, honestly. It also lives on Girlfriend, which came out March 20, 2026, but I’m writing about the song. The chorus is just her asking you to come outside. Very nice. Not cheesy nice, you know?",
       },
       {
         type: "quote",
@@ -123,7 +123,7 @@ export const POSTS: Post[] = [
     artist: "Westside Cowboy",
     work: "Can't See",
     tags: ["2026", "No. 2", "Westside Cowboy", "Guitar"],
-    rating: { verdict: "ON REPEAT", skips: null },
+    rating: { verdict: "ON REPEAT", skips: "0 SKIPS" },
     media: spotifyTrack("Can't See", "1dI95ZNJzyCa3CMOkTjsSx", "2026"),
     blocks: [
       {
@@ -140,7 +140,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "The stamp is ON REPEAT. There is no skip count on a single track. I play it through, and then the year has to deal with what comes after it.",
+        text: "The stamp is ON REPEAT. Skip count is zero, because I play the whole thing and then the year has to deal with what comes after it.",
       },
     ],
   },
@@ -153,7 +153,7 @@ export const POSTS: Post[] = [
     artist: "Ratboys",
     work: "Light Night Mountains All That",
     tags: ["2026", "No. 6", "Ratboys", "Chicago"],
-    rating: { verdict: "ON REPEAT", skips: null },
+    rating: { verdict: "ON REPEAT", skips: "0 SKIPS" },
     media: spotifyTrack("Light Night Mountains All That", "7uuisfl3OQhIIL7uT9jr65", "2026"),
     blocks: [
       {
@@ -183,7 +183,7 @@ export const POSTS: Post[] = [
     artist: "Courtney Barnett",
     work: "One Thing At A Time",
     tags: ["2026", "No. 8", "Courtney Barnett"],
-    rating: { verdict: "WORTH A SPIN", skips: null },
+    rating: { verdict: "WORTH A SPIN", skips: "0 SKIPS" },
     media: spotifyTrack("One Thing At A Time", "0De0E4C9D2wU46wW8D38kx", "2026"),
     blocks: [
       {
@@ -196,7 +196,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "One song. No skip count. The player under the headline is the actual track from the playlist, not a stand-in.",
+        text: "One song. Zero skips. The player under the headline is the actual track, not a stand-in I found later.",
       },
     ],
   },
@@ -209,7 +209,7 @@ export const POSTS: Post[] = [
     artist: "Aldous Harding",
     work: "Coats",
     tags: ["2026", "No. 9", "Aldous Harding"],
-    rating: { verdict: "GROWER", skips: null },
+    rating: { verdict: "GROWER", skips: "0 SKIPS" },
     media: spotifyTrack("Coats", "2ck5LysJdg1BbMqaLzr0XT", "2026"),
     blocks: [
       {
@@ -235,20 +235,20 @@ export const POSTS: Post[] = [
     artist: "Charli xcx",
     work: "Persona",
     tags: ["2026", "No. 13", "Charli xcx"],
-    rating: { verdict: "ON REPEAT", skips: null },
+    rating: { verdict: "ON REPEAT", skips: "0 SKIPS" },
     media: spotifyTrack("Persona", "4HQMNDSYtXgZvsCHIsuWTS", "2026"),
     blocks: [
       {
         type: "p",
-        text: "Charli xcx, “Persona,” track nine on Music, Fashion, Film, out July 24, 2026. Two minutes and thirty-seven seconds. I ranked it thirteen on Best of 2026 So Far, under a run of guitar songs, which is the correct kind of whiplash. A list that is only one texture is a costume.",
+        text: "Charli xcx, “Persona,” track nine on Music, Fashion, Film, out July 24, 2026. Two minutes and thirty-seven seconds, which is rude in a way I respect. I ranked it thirteen, under a run of guitar songs. A list that is only guitars is just me pretending I don’t also want this.",
       },
       {
         type: "p",
-        text: "The title is the thesis and the punchline. Persona. She has spent years making the performance the subject, and this one does not loiter. Thirteen is not an apology. Thirteen means I kept it in the stack after the obvious number ones had already taken a chair. “Out of Myself” is further down the same list, at thirty-two, so the album got a second vote too. This review is for “Persona.”",
+        text: "The title is doing a lot of work and also winking. Persona. She has been writing about being looked at for a while, and this one doesn’t hang around to explain the bit. Thirteen means I still wanted it after the obvious number ones took the good chairs. “Out of Myself” is further down the same list, at thirty-two, so the album got a second vote. This one’s about “Persona.”",
       },
       {
         type: "quote",
-        text: "A list that is only one texture is a costume.",
+        text: "A list that is only guitars is me pretending.",
       },
       {
         type: "p",
@@ -265,7 +265,7 @@ export const POSTS: Post[] = [
     artist: "Sylvan Esso",
     work: "Sledge",
     tags: ["2026", "No. 14", "Sylvan Esso"],
-    rating: { verdict: "WORTH A SPIN", skips: null },
+    rating: { verdict: "WORTH A SPIN", skips: "0 SKIPS" },
     media: spotifyTrack("Sledge", "4fhHaH8D7lebSr9rBBxthF", "2026"),
     blocks: [
       {
@@ -278,7 +278,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "WORTH A SPIN. One track, so the skip count stays off the card. The song is the whole card.",
+        text: "WORTH A SPIN. Zero skips. The song is the whole card.",
       },
     ],
   },
@@ -291,7 +291,7 @@ export const POSTS: Post[] = [
     artist: "feeble little horse",
     work: "Dior",
     tags: ["2026", "No. 15", "feeble little horse", "bitknot"],
-    rating: { verdict: "NO SKIPS", skips: null },
+    rating: { verdict: "NO SKIPS", skips: "0 SKIPS" },
     media: spotifyTrack("Dior", "3qvJiQOb5Qa0jO7MdLoBp3", "2026"),
     blocks: [
       {
@@ -317,7 +317,7 @@ export const POSTS: Post[] = [
     artist: "Man/Woman/Chainsaw",
     work: "Nosedive",
     tags: ["2026", "No. 18", "Man/Woman/Chainsaw"],
-    rating: { verdict: "WORTH A SPIN", skips: null },
+    rating: { verdict: "WORTH A SPIN", skips: "0 SKIPS" },
     media: spotifyTrack("Nosedive", "0TbUriU2INQ0wqNubRpFTX", "2026"),
     blocks: [
       {
@@ -326,7 +326,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "I am reviewing “Nosedive,” the track, with the Spotify page under the headline. I am not going to invent a record title to make the piece look more official. The band name is already a sentence. The song title is a verdict they wrote before I did. Press play. If you want the other one, it is further down the same list, and the list is not hiding.",
+        text: "I’m writing about “Nosedive,” the song under this headline. I don’t have a record title I’m willing to swear to, and I’m not going to make one up so the piece looks fancier. The band name is already a whole sentence. Press play. If you want the other one, “Only Girl” is further down the same list.",
       },
       {
         type: "quote",
@@ -334,7 +334,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "WORTH A SPIN. The stamp is the call. A skip count would be me pretending I had a whole album to audit. I have this song, and I kept it.",
+        text: "WORTH A SPIN. Zero skips. I have this song, and I kept it.",
       },
     ],
   },
@@ -347,7 +347,7 @@ export const POSTS: Post[] = [
     artist: "This Is Lorelei",
     work: "The Kid With the Crown",
     tags: ["2026", "No. 22", "This Is Lorelei", "Matador"],
-    rating: { verdict: "ON REPEAT", skips: null },
+    rating: { verdict: "ON REPEAT", skips: "0 SKIPS" },
     media: spotifyTrack("The Kid With the Crown", "67mmg6cNrlhAzJVQpP7NYc", "2026"),
     blocks: [
       {
@@ -377,7 +377,7 @@ export const POSTS: Post[] = [
     artist: "Mitski",
     work: "I'll Change for You",
     tags: ["2026", "No. 29", "Mitski"],
-    rating: { verdict: "GROWER", skips: null },
+    rating: { verdict: "GROWER", skips: "0 SKIPS" },
     media: spotifyTrack("I'll Change for You", "1VVlFu2NkLFMRBznBITlho", "2026"),
     blocks: [
       {
@@ -415,7 +415,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "I am not interested in a scene report that flattens those songs into one haircut. Westside Cowboy are a Manchester band who just put an EP out in January. Ratboys are a Chicago band on their sixth album, with Chris Walla back in the room. feeble little horse called their own songs catchy and loud and meant both. The resurgence, if we have to use the word, is just a lot of people shipping guitar songs that I wanted to hear again. The reviews are on the stack. The ranking is the playlist. Argue with the order, not with a genre obituary.",
+        text: "Please don’t make me call it a scene. Westside Cowboy are a Manchester band who put an EP out in January. Ratboys are a Chicago band on their sixth album, with Chris Walla back on piano. feeble little horse called their own songs catchy and loud and meant both, which is the correct review. It’s just a lot of guitar songs I wanted to hear again. The reviews are here. The ranking is the playlist. If you hate the order, bring a song.",
       },
       {
         type: "p",
@@ -436,7 +436,7 @@ export const POSTS: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "The indie-sleaze revival that only borrows the flash photos is a costume. The one I actually play is a remix stack. Indie Remix is eighty tracks. It opens with Nation of Language and Tom Sharkett, “Inept Apollo (Tom Sharkett Remix),” and the second song is Tegan and Sara’s “Back in Your Head,” the RAC mix. By nine you are in Gossip and Soulwax, “Standing in the Way of Control,” the Nite Version. Twelve is The Knife, “Heartbeats,” Rex The Dog’s remix. A remix has to answer the song. These do. The eyeliner can come back. The edit still has to earn the night.",
+        text: "I don’t need a revival with better photos. I need a remix that does something. Indie Remix is eighty tracks. It opens with Nation of Language and Tom Sharkett, “Inept Apollo (Tom Sharkett Remix).” Second is Tegan and Sara, “Back in Your Head,” the RAC mix, which is an old song I already loved getting a new drum situation. Nine is Gossip and Soulwax, “Standing in the Way of Control,” the Nite Version. Twelve is The Knife, “Heartbeats,” Rex The Dog’s remix. A remix has to answer the song. These do.",
       },
       {
         type: "quote",
@@ -477,7 +477,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "The reviews on this site are the tracks, not invented album cycles. The stamp is the verdict. A skip count shows up when there is a record to skip through. A single does not get one. If you were here for the old blog, the opinions did not calm down. They just got a playlist with a rank on every line, and a poll where you can try to unseat number one before the year closes.",
+        text: "The reviews are the songs, not albums I made up so the page would look official. The stamp is the verdict. The skip count is me being literal, and on these singles it is zero, because I already decided to keep them. If you were here for the old blog, the opinions did not calm down. They just got a playlist with a rank on every line, and a poll where you can try to unseat number one before the year closes.",
       },
     ],
   },
@@ -493,8 +493,8 @@ const SONGS: Song[] = [
     list: "Best of 2026 So Far",
     tags: ["2026", "No. 1", "Grace Ives"],
     commentary: [
-      "Today’s song is the top of Best of 2026 So Far. “Dance With Me” is not there as a courtesy. A year-so-far list that opens on anything else would be lying about the replay button. It also lives on Girlfriend, out March 20, 2026. The daily pick is the track.",
-      "The chorus asks the plain thing: come out and dance. If you only have four minutes, spend them here, then go argue with the other forty-five. The player is the real Spotify page.",
+      "Today is “Dance With Me,” which is also number one, because I restart it. It lives on Girlfriend, out March 20, 2026. I’m picking the song.",
+      "The chorus is just “come out and dance.” If you only have four minutes, spend them here, then go argue with the other forty-five. The player is the song.",
     ],
     spotifyId: "5CtlTs95X94cWRqbY1nLuM",
   },
@@ -517,7 +517,7 @@ const SONGS: Song[] = [
     list: "Best of 2025",
     tags: ["2025", "No. 1", "Wednesday"],
     commentary: [
-      "This is the song that opens Best of 2025. Wednesday, “Wound Up Here (By Holdin On).” A closed list gets one number one, and this is it. I am not going to demote it just because 2026 has a new top of the pile.",
+      "This is the song that opens Best of 2025. Wednesday, “Wound Up Here (By Holdin On).” That list is closed, and this is still number one. I’m not bumping it just because 2026 has a new top of the pile.",
       "If you came from the 2026 reviews, stay for the year before. Geese are right behind this one. The player is the track I ranked, in the order I ranked it.",
     ],
     spotifyId: "5b7XNPJbJV5ncuFGoh9ZJy",
@@ -529,7 +529,7 @@ const SONGS: Song[] = [
     list: "Best of 2025",
     tags: ["2025", "No. 2", "Geese"],
     commentary: [
-      "Number two on Best of 2025. Geese, “Islands of Men.” When a year-end list puts a song this high, I do not bury it under a newer playlist and call the older one homework.",
+      "Number two on Best of 2025. Geese, “Islands of Men.” I’m not hiding it under the newer playlist and pretending 2025 was homework.",
       "The 2026 list is still open. This one is not. Play it next to Wednesday if you want the argument the poll is having. Play it alone if you just want the song.",
     ],
     spotifyId: "75DUBuQSZ5fXbp7GHbTmTV",
@@ -566,7 +566,7 @@ const SONGS: Song[] = [
     tags: ["2026", "No. 8", "Courtney Barnett"],
     commentary: [
       "Number eight on Best of 2026 So Far. Courtney Barnett, “One Thing At A Time,” from Creature of Habit. The title is the instruction and the joke.",
-      "There is a full review on the stack if you want the longer argument. Today you only have to press play and do, famously, one thing.",
+      "There’s a longer review if you want it. Today you only have to press play and do, famously, one thing.",
     ],
     spotifyId: "0De0E4C9D2wU46wW8D38kx",
   },
@@ -698,11 +698,11 @@ export const POLLS: PollDef[] = [
     id: "indie-remix-cut",
     kicker: "Night edit",
     question: "Best cut on Indie Remix?",
-    dek: "Four real tracks from the playlist. The player has all eighty if you came to audit me.",
+    dek: "Four songs that are actually on Indie Remix. The player has all eighty if you want to check my work.",
     options: [
-      { id: "inept", label: "Nation of Language — “Inept Apollo (Tom Sharkett Remix)”", detail: "Number one. The lights are already low." },
-      { id: "rac", label: "Tegan and Sara — “Back in Your Head - RAC Mix”", detail: "Number two. The old blogroll, new hands." },
-      { id: "soulwax", label: "Gossip — “Standing in the Way of Control - Soulwax Nite Version”", detail: "Number nine. The thesis, sitting mid-stack." },
+      { id: "inept", label: "Nation of Language — “Inept Apollo (Tom Sharkett Remix)”", detail: "Number one on Indie Remix." },
+      { id: "rac", label: "Tegan and Sara — “Back in Your Head - RAC Mix”", detail: "Number two. An old favorite with a new drum situation." },
+      { id: "soulwax", label: "Gossip — “Standing in the Way of Control - Soulwax Nite Version”", detail: "Number nine. Still the one I go looking for." },
       { id: "heartbeats", label: "The Knife — “Heartbeats - Rex The Dog Remix”", detail: "Number twelve. The night edit of a song you already know." },
     ],
   },

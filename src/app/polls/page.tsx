@@ -21,8 +21,8 @@ export default async function PollsPage() {
       <p className="kicker">The jar</p>
       <h1 className="page-title">Polls</h1>
       <p className="lede">
-        One vote per browser, and you can move it. The counts live in the site’s database, so a reload does not empty
-        the jar. No accounts. No guilt. Pick a side.
+        Take the poll, ok? One vote per browser, and you can change your mind. The counts stay put when you reload.
+        No account, no guilt, just a song.
       </p>
       <PollBoard polls={polls} />
     </div>

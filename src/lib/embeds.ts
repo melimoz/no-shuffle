@@ -97,7 +97,7 @@ export function mediaLinks(media: Media) {
 export function parseEmbed(input: string): ParsedEmbed | { error: string } {
   const raw = input.trim();
   if (!raw) return fail("Paste a link first.");
-  if (raw.length > 500) return fail("That link is too long for this xerox.");
+  if (raw.length > 500) return fail("That link is too long.");
 
   const uri = raw.match(/^spotify:(track|album|playlist):([A-Za-z0-9]{10,40})$/);
   if (uri) {
@@ -183,5 +183,5 @@ export function parseEmbed(input: string): ParsedEmbed | { error: string } {
     };
   }
 
-  return fail("This xerox only takes Spotify and Apple Music links.");
+  return fail("Paste a Spotify or Apple Music link.");
 }

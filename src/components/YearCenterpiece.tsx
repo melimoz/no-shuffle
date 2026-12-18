@@ -32,7 +32,7 @@ export function YearCenterpiece({ piece }: { piece: CatalogPiece }) {
         </div>
       </div>
       <div className="rank-sheet">
-        <RankedTracks tracks={piece.tracks} name={piece.title} heading="Every track, her order" level={3} />
+        <RankedTracks tracks={piece.tracks} name={piece.title} heading="Every song, in my order" level={3} />
       </div>
     </section>
   );
