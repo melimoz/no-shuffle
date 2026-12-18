@@ -334,7 +334,7 @@ function vintageBirp(): CatalogPiece {
     dek: `${piece.trackCount} songs from the BIRP years. It opens with ${titled(one)}.`,
     pull: "BIRP was the list that showed up when the month changed.",
     paragraphs: [
-      `Blalock’s Indie Rock Playlist, BIRP, was a monthly indie list in the late 2000s and early 2010s. People sent it around. Vintage BIRP is my stack from that world, in the order I still play it. Number one is ${titled(one)}. Then ${titled(second)}, Surfer Blood, and ${titled(fourth)}.`,
+      `Blalock’s Indie Rock Playlist, BIRP, was a monthly indie list in the late 2000s and early 2010s. People sent it around. Vintage BIRP is my playlist from that world, in the order I still play it. Number one is ${titled(one)}. Then ${titled(second)}, Surfer Blood, and ${titled(fourth)}.`,
       `Further in: ${titled(beirut)}, ${titled(viceroy)}, ${titled(radar)}. It ends on ${titled(last)}. ${piece.trackCount} tracks. The player is the playlist. The list under it is the same order.`,
     ],
   };

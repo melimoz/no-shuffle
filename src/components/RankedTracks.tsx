@@ -8,8 +8,8 @@ import { Sleeve } from "./Sleeve";
 function matches(track: CatalogTrack, query: string) {
   if (!query) return true;
   if (/^\d+$/.test(query) && String(track.rank) === String(Number(query))) return true;
-  const haystack = `${track.title} ${track.artist}`.toLowerCase();
-  return haystack.includes(query.toLowerCase());
+  const titleAndArtist = `${track.title} ${track.artist}`.toLowerCase();
+  return titleAndArtist.includes(query.toLowerCase());
 }
 
 function Pick({ track }: { track: CatalogTrack }) {
@@ -18,7 +18,7 @@ function Pick({ track }: { track: CatalogTrack }) {
     <li>
       <a
         href={track.href}
-        title={`${track.title} — ${track.artist}`}
+        title={`${track.title} - ${track.artist}`}
         data-uri={track.uri}
         data-rank={track.rank}
         target="_blank"
@@ -28,7 +28,7 @@ function Pick({ track }: { track: CatalogTrack }) {
         <span className="pick-no">{String(track.rank).padStart(2, "0")}</span>
         <span className="pick-name">
           <strong>{track.title}</strong>
-          <em> — {track.artist}</em>
+          <em> - {track.artist}</em>
         </span>
       </a>
     </li>
@@ -40,7 +40,7 @@ function Liner({ track }: { track: CatalogTrack }) {
     <li>
       <a
         href={track.href}
-        title={`${track.title} — ${track.artist}`}
+        title={`${track.title} - ${track.artist}`}
         data-uri={track.uri}
         data-rank={track.rank}
         target="_blank"
@@ -49,7 +49,7 @@ function Liner({ track }: { track: CatalogTrack }) {
         <span>{track.rank}</span>
         <span>
           {track.title}
-          <em> — {track.artist}</em>
+          <em> - {track.artist}</em>
         </span>
       </a>
     </li>

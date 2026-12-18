@@ -15,7 +15,7 @@ export function YearCenterpiece({ piece }: { piece: CatalogPiece }) {
         <div className="centerpiece-grid">
           <div>
             <p className="sticker">Best Of · {piece.trackCount} songs</p>
-            <Sleeve src={coverFromUri(first.uri)} alt={`${first.artist} — ${first.title}`} />
+            <Sleeve src={coverFromUri(first.uri)} alt={`${first.artist} - ${first.title}`} />
             <h2 id="best-2026-title">{piece.title}</h2>
             <p className="lede">{piece.dek}</p>
             <p className="byline">{piece.subtitle}</p>

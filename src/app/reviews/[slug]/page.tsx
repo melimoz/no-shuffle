@@ -45,12 +45,12 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
       <div className="article-grid">
         <div>
           <div className={cover ? "article-top" : undefined}>
-            {cover ? <Sleeve src={cover} alt={`${post.artist} — ${post.work}`} /> : null}
+            {cover ? <Sleeve src={cover} alt={`${post.artist} - ${post.work}`} /> : null}
             <div>
               <h1 className="page-title">{post.title}</h1>
               <p className="lede">{post.dek}</p>
               <p className="byline">
-                {post.artist} — {post.work}
+                {post.artist} - {post.work}
               </p>
             </div>
           </div>

@@ -77,7 +77,7 @@ export function parseLyricInput(input: unknown): { value: LyricInput } | { error
 }
 
 export function lyricCredit(entry: Pick<Lyric, "artist" | "song" | "year">) {
-  const title = `${entry.artist} — “${entry.song}”`;
+  const title = `${entry.artist} - “${entry.song}”`;
   return entry.year ? `${title} (${entry.year})` : title;
 }
 

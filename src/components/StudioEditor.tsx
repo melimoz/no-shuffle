@@ -3,7 +3,9 @@
 import { useId, useState } from "react";
 import { LyricBank } from "@/components/LyricBank";
 import { Rating } from "@/components/Rating";
+import { SubscriberList } from "@/components/SubscriberList";
 import type { Lyric } from "@/lib/lyric-types";
+import type { Subscriber } from "@/lib/subscriber-types";
 import { isVerdict, replaceVerdictInProse, SIDE_TAG_PRESETS, VERDICT_NOTES, VERDICTS, type Verdict } from "@/lib/verdicts";
 
 type Item = {
@@ -80,8 +82,17 @@ export function StudioLogin() {
   );
 }
 
-export function StudioEditor({ catalog, lyrics }: { catalog: Catalog; lyrics: Lyric[] }) {
+export function StudioEditor({
+  catalog,
+  lyrics,
+  subscribers: initialSubscribers,
+}: {
+  catalog: Catalog;
+  lyrics: Lyric[];
+  subscribers: Subscriber[];
+}) {
   const [bank, setBank] = useState(lyrics);
+  const [subscribers, setSubscribers] = useState(initialSubscribers);
   const [posts, setPosts] = useState(catalog.posts);
   const [songs, setSongs] = useState(catalog.songs);
   const [listicles, setListicles] = useState(catalog.listicles);
@@ -282,6 +293,10 @@ export function StudioEditor({ catalog, lyrics }: { catalog: Catalog; lyrics: Ly
         <button type="button" className={key === "lyrics" ? "is-on" : ""} onClick={() => setKey("lyrics")}>
           Lyric Bank
         </button>
+        <p className="kicker">Mail</p>
+        <button type="button" className={key === "subscribers" ? "is-on" : ""} onClick={() => setKey("subscribers")}>
+          Subscribers
+        </button>
         <button type="button" onClick={addPost}>
           Add new Review
         </button>
@@ -294,6 +309,8 @@ export function StudioEditor({ catalog, lyrics }: { catalog: Catalog; lyrics: Ly
       </aside>
       {key === "lyrics" ? (
         <LyricBank lyrics={bank} onChange={setBank} />
+      ) : key === "subscribers" ? (
+        <SubscriberList subscribers={subscribers} onChange={setSubscribers} />
       ) : (
       <form
         onSubmit={(event) => {

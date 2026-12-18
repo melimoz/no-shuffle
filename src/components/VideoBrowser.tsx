@@ -25,7 +25,7 @@ export function VideoBrowser({ videos, favorites }: { videos: MusicVideo[]; favo
             <iframe
               key={active.id}
               src={videoEmbed(active.id)}
-              title={`${active.artist} — ${active.title}`}
+              title={`${active.artist} - ${active.title}`}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
               referrerPolicy="strict-origin-when-cross-origin"

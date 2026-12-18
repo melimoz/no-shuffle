@@ -36,7 +36,7 @@ export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
             const href = post.href ?? `/reviews/${post.slug}`;
             return (
               <article key={post.slug} className="card">
-                {post.cover ? <Sleeve src={post.cover} alt={`${post.artist} — ${post.work}`} /> : null}
+                {post.cover ? <Sleeve src={post.cover} alt={`${post.artist} - ${post.work}`} /> : null}
                 <p className="kicker">
                   {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)}
                 </p>
@@ -44,7 +44,7 @@ export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
                   <Link href={href}>{post.title}</Link>
                 </h2>
                 <p className="byline">
-                  {post.artist} — {post.work}
+                  {post.artist} - {post.work}
                 </p>
                 <p>{post.dek}</p>
                 <div className="card-foot">

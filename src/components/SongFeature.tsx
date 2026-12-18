@@ -10,7 +10,7 @@ export function SongFeature({ song, level = "h2" }: { song: PresentedSong; level
     <article className="hero">
       <div className="hero-copy scrap">
         <div className="tape" aria-hidden="true" />
-        <Sleeve src={song.cover} alt={`${song.artist} — ${song.title}`} />
+        <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
         <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
         <p className="byline">{AUTHOR}</p>
         <p className="kicker">

@@ -179,7 +179,7 @@ export function LyricBank({ lyrics, onChange }: { lyrics: Lyric[]; onChange: (ly
             <li key={entry.id} className={entry.active ? "lyric-row" : "lyric-row is-off"}>
               <p>{entry.lyric}</p>
               <p className="byline">
-                {entry.artist} — {entry.song}
+                {entry.artist} - {entry.song}
                 {entry.year ? ` (${entry.year})` : ""}
                 {entry.pinned ? " · pinned" : ""}
                 {entry.active ? "" : " · hidden"}

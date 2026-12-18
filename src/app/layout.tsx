@@ -37,6 +37,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${black.variable} ${mono.variable} ${serif.variable}`}>
+      <head>
+        <link rel="alternate" type="application/rss+xml" title="No Shuffle" href="/rss.xml" />
+      </head>
       <body>
         <a className="skip" href="#content">
           Skip to the songs

@@ -1,9 +1,12 @@
 import Link from "next/link";
+import { FollowBox } from "@/components/FollowBox";
 import { AUTHOR } from "@/lib/author";
 
 export function Footer() {
   return (
-    <footer className="colophon">
+    <footer>
+      <FollowBox />
+      <div className="colophon">
       <div>
         <p className="kicker">Colophon</p>
         <p>No Shuffle. {AUTHOR}, still. noshuffle.net.</p>
@@ -19,6 +22,7 @@ export function Footer() {
           <Link href="/polls">Polls</Link>
           <Link href="/studio">Studio</Link>
         </p>
+      </div>
       </div>
     </footer>
   );

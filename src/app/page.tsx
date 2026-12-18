@@ -54,7 +54,7 @@ export default async function HomePage() {
         <div>
           <p className="kicker">Now watching</p>
           <h2>
-            {watching.artist} — {watching.title}
+            {watching.artist} - {watching.title}
           </h2>
           <p>
             Fifteen videos from the 2026 Best New Music playlist. I start with this one. The rest are one click away,
@@ -69,7 +69,7 @@ export default async function HomePage() {
       </div>
       <div className="lately">
         <article className="card lately-feature">
-          {lead.media ? <Sleeve src={coverFor(lead.media.spotifyId)} alt={`${lead.artist} — ${lead.work}`} /> : null}
+          {lead.media ? <Sleeve src={coverFor(lead.media.spotifyId)} alt={`${lead.artist} - ${lead.work}`} /> : null}
           <div className="lately-copy">
             <p className="kicker">
               {CATEGORY_LABEL[lead.category]} · {formatStamp(lead.date)}
@@ -78,7 +78,7 @@ export default async function HomePage() {
               <Link href={`/reviews/${lead.slug}`}>{lead.title}</Link>
             </h3>
             <p className="byline">
-              {lead.artist} — {lead.work}
+              {lead.artist} - {lead.work}
             </p>
             <p>{leadExcerpt(lead)}</p>
             <div className="card-foot">
@@ -92,7 +92,7 @@ export default async function HomePage() {
         <div className="lately-row">
           {rest.map((post) => (
             <article key={post.slug} className="card">
-              {post.media ? <Sleeve src={coverFor(post.media.spotifyId)} alt={`${post.artist} — ${post.work}`} /> : null}
+              {post.media ? <Sleeve src={coverFor(post.media.spotifyId)} alt={`${post.artist} - ${post.work}`} /> : null}
               <p className="kicker">
                 {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)}
               </p>
@@ -100,7 +100,7 @@ export default async function HomePage() {
                 <Link href={`/reviews/${post.slug}`}>{post.title}</Link>
               </h3>
               <p className="byline">
-                {post.artist} — {post.work}
+                {post.artist} - {post.work}
               </p>
               <p>{post.dek}</p>
               <div className="card-foot">

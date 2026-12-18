@@ -96,6 +96,58 @@ export const CATEGORY_LABEL: Record<Category, string> = {
 
 export const POSTS: Post[] = [
   {
+    slug: "the-singer-in-my-band",
+    title: "REVIEW: This Is Lorelei - The Singer in My Band",
+    dek: "Eleven tracks from Nate Amos on Matador. I’m keeping the singles and glad I saw him at the Aladdin, but the album as a whole doesn’t quite get there for me.",
+    category: "review",
+    date: "2026-12-18",
+    artist: "This Is Lorelei",
+    work: "The Singer in My Band",
+    tags: ["2026", "Album Review", "This Is Lorelei", "Matador"],
+    rating: { verdict: "BACKGROUND", skips: "4 of 11", sideTags: ["Live Favorite"] },
+    media: { kind: "album", title: "The Singer in My Band", spotifyId: "24cxezS5U9YTFapgKpYG16" },
+    blocks: [
+      {
+        type: "p",
+        text: "I went into The Singer in My Band expecting it to stay on all fall. Holo Boy and Box for Buddy, Box for Star set a high bar, and a couple of the early singles made it seem like Nate Amos was right back in that pocket: “The Kid With the Crown” still made my Best of 2026 list for a reason.",
+      },
+      {
+        type: "p",
+        text: "As an album, though, most of it let me down. You can hear what he was reaching for across these eleven tracks, and I respect the swing, especially on a first record for Matador. It just rarely grabs me the way the last two did.",
+      },
+      {
+        type: "p",
+        text: "Seeing him at the Aladdin in Portland this October helped. A few of the songs opened up live in a way that made me appreciate them more than I had on headphones. Still, going back to the recording, it doesn’t quite get there for me as a whole. I’m glad I caught the show, and I’m keeping the singles, but the album itself lands at BACKGROUND.",
+      },
+    ],
+  },
+  {
+    slug: "lost-weekend",
+    title: "REVIEW: Phoebe Bridgers - Lost Weekend",
+    dek: "Great production choices and one real standout in “Bobby,” but I just haven’t wanted to revisit the album.",
+    category: "review",
+    date: "2026-12-18",
+    artist: "Phoebe Bridgers",
+    work: "Lost Weekend",
+    tags: ["2026", "Album Review", "Phoebe Bridgers", "Dead Oceans"],
+    rating: { verdict: "BACKGROUND", skips: "5 of 16" },
+    media: { kind: "album", title: "Lost Weekend", spotifyId: "2NSzwyYvQvdOQAoEjrlw9c" },
+    blocks: [
+      {
+        type: "p",
+        text: "Everyone else seems ready to hand Lost Weekend the year, and on paper I should be right there with them. There is a lot to like about how this record sounds: the production choices across these sixteen tracks are genuinely great, and “Bobby” is a standout song I’m glad exists.",
+      },
+      {
+        type: "p",
+        text: "The problem is simpler than any grand critique: I just haven’t wanted to go back to it. “Lost Boys” actively annoys me and I still can’t quite put my finger on why, and the rest of the album mostly drifts past without pulling me back in for another listen. One of the house rules here is second play or it doesn’t count, and Lost Weekend never made me reach for it again.",
+      },
+      {
+        type: "p",
+        text: "Great craft, one real keeper in “Bobby,” and zero urge to revisit the whole thing. BACKGROUND.",
+      },
+    ],
+  },
+  {
     slug: "dance-with-me",
     title: "Dance With Me Is the Song I Restart",
     dek: "Grace Ives, number one on Best of 2026 So Far. I hit play again before I got through the other forty-five.",
@@ -725,11 +777,11 @@ export const POLLS: PollDef[] = [
     question: "Which of these is the 2026 song so far?",
     dek: "The actual top five on Best of 2026 So Far, in list order. One vote per browser. You can move it.",
     options: [
-      { id: "grace", label: "Grace Ives — “Dance With Me”", detail: "Number one, because I restart it." },
-      { id: "westside", label: "Westside Cowboy — “Can't See”", detail: "Number two. The short one they called a runner." },
-      { id: "fine", label: "Fine — “Sometimes I rush”", detail: "Number three. On the list under that exact title." },
-      { id: "at", label: "@ — “I Know You Are (But What Am I Thinking)”", detail: "Number four. The punctuation is the artist." },
-      { id: "tinashe", label: "Tinashe — “Cloud 9”", detail: "Number five. I wanted a pop song up here too." },
+      { id: "grace", label: "Grace Ives - “Dance With Me”", detail: "Number one, because I restart it." },
+      { id: "westside", label: "Westside Cowboy - “Can't See”", detail: "Number two. The short one they called a runner." },
+      { id: "fine", label: "Fine - “Sometimes I rush”", detail: "Number three. On the list under that exact title." },
+      { id: "at", label: "@ - “I Know You Are (But What Am I Thinking)”", detail: "Number four. The punctuation is the artist." },
+      { id: "tinashe", label: "Tinashe - “Cloud 9”", detail: "Number five. I wanted a pop song up here too." },
     ],
   },
   {
@@ -738,10 +790,10 @@ export const POLLS: PollDef[] = [
     question: "Best 2025 track in this jar?",
     dek: "The top four on Best of 2025. Wednesday, Geese, Japanese Breakfast, This Is Lorelei. Same songs, your order.",
     options: [
-      { id: "wednesday", label: "Wednesday — “Wound Up Here (By Holdin On)”", detail: "Number one on the 2025 list." },
-      { id: "geese", label: "Geese — “Islands of Men”", detail: "Number two. Right behind Wednesday." },
-      { id: "jbrekkie", label: "Japanese Breakfast — “Picture Window”", detail: "Number three. All of my ghosts are real." },
-      { id: "lorelei", label: "This Is Lorelei — “Mouth Man”", detail: "Number four. The 2025 Lorelei song." },
+      { id: "wednesday", label: "Wednesday - “Wound Up Here (By Holdin On)”", detail: "Number one on the 2025 list." },
+      { id: "geese", label: "Geese - “Islands of Men”", detail: "Number two. Right behind Wednesday." },
+      { id: "jbrekkie", label: "Japanese Breakfast - “Picture Window”", detail: "Number three. All of my ghosts are real." },
+      { id: "lorelei", label: "This Is Lorelei - “Mouth Man”", detail: "Number four. The 2025 Lorelei song." },
     ],
   },
   {
@@ -750,10 +802,10 @@ export const POLLS: PollDef[] = [
     question: "Best cut on Indie Remix?",
     dek: "Four songs that are actually on Indie Remix. The player has all eighty if you want to check my work.",
     options: [
-      { id: "inept", label: "Nation of Language — “Inept Apollo (Tom Sharkett Remix)”", detail: "Number one on Indie Remix." },
-      { id: "rac", label: "Tegan and Sara — “Back in Your Head - RAC Mix”", detail: "Number two. An old favorite with a new drum situation." },
-      { id: "soulwax", label: "Gossip — “Standing in the Way of Control - Soulwax Nite Version”", detail: "Number nine. Still the one I go looking for." },
-      { id: "heartbeats", label: "The Knife — “Heartbeats - Rex The Dog Remix”", detail: "Number twelve. The night edit of a song you already know." },
+      { id: "inept", label: "Nation of Language - “Inept Apollo (Tom Sharkett Remix)”", detail: "Number one on Indie Remix." },
+      { id: "rac", label: "Tegan and Sara - “Back in Your Head - RAC Mix”", detail: "Number two. An old favorite with a new drum situation." },
+      { id: "soulwax", label: "Gossip - “Standing in the Way of Control - Soulwax Nite Version”", detail: "Number nine. Still the one I go looking for." },
+      { id: "heartbeats", label: "The Knife - “Heartbeats - Rex The Dog Remix”", detail: "Number twelve. The night edit of a song you already know." },
     ],
   },
 ];

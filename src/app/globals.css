@@ -1731,3 +1731,90 @@ h1, h2, h3 { font-family: var(--black); letter-spacing: -0.02em; line-height: 1.
   .studio { grid-template-columns: 1fr; }
   .pinned { transform: none; }
 }
+
+.follow {
+  margin-top: 2.2rem;
+  padding: 0.95rem 1rem 1.05rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  display: grid;
+  gap: 0.35rem;
+}
+.follow h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+.follow p { margin: 0; max-width: 40rem; }
+.follow-rss a {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.follow form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+  margin-top: 0.45rem;
+}
+.follow-field { display: grid; gap: 0.25rem; flex: 1 1 16rem; }
+.follow-field label {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--moss);
+}
+.follow input {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1rem;
+  padding: 0.5rem 0.6rem;
+  min-height: 44px;
+}
+.follow .solid {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.follow-note { font-family: var(--serif); margin-top: 0.35rem; }
+.subscriber-list { display: grid; gap: 0.7rem; max-width: 42rem; }
+.subscriber-list h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+.subscriber-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.subscriber-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.8rem;
+  border-bottom: 1px solid var(--line);
+  padding: 0.4rem 0;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+.subscriber-list time { color: var(--muted); }
+.subscriber-list li button {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--moss);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  min-height: 44px;
+  cursor: pointer;
+}

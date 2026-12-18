@@ -13,12 +13,12 @@ export const metadata: Metadata = {
 export default function PlaylistsPage() {
   return (
     <div className="page">
-      <p className="kicker">Her stacks</p>
+      <p className="kicker">My mixes</p>
       <h1 className="page-title">Playlists</h1>
       <p className="lede">
         Indie Remix, Turn Up, and Vintage BIRP. Indie Remix is for when I want a song I already know, except someone
         else got their hands on it. Turn Up is for when talking should be optional. Vintage BIRP is the late-2000s
-        stack, after Blalock’s monthly list. Your own link still has a box at the bottom.
+        playlist, after Blalock’s monthly list. Your own link still has a box at the bottom.
       </p>
       <div className="jump-row">
         {PLAYLIST_PIECES.map((piece) => (

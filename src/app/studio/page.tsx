@@ -4,6 +4,7 @@ import { StudioEditor, StudioLogin } from "@/components/StudioEditor";
 import { STUDIO_COOKIE, sessionValid, studioPassword } from "@/lib/studio-auth";
 import { listLyrics } from "@/lib/lyrics";
 import { studioCatalog } from "@/lib/published";
+import { listSubscribers } from "@/lib/subscribers";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Studio", robots: { index: false, follow: false } };
@@ -28,19 +29,19 @@ export default async function StudioPage() {
       <div className="page studio-locked">
         <p className="kicker">Studio</p>
         <h1 className="page-title">Studio</h1>
-        <p className="lede">This is the desk. Reviews, today’s song, the lists, About, the pinned photo, and the lyric bank.</p>
+        <p className="lede">This is the desk. Reviews, today’s song, the lists, About, the pinned photo, the lyric bank, and the mailing list.</p>
         <StudioLogin />
       </div>
     );
   }
   const catalog = await studioCatalog();
   const editor = JSON.parse(JSON.stringify(catalog)) as typeof catalog;
-  const lyrics = await listLyrics();
+  const [lyrics, subscribers] = await Promise.all([listLyrics(), listSubscribers()]);
   return (
     <div className="page">
       <p className="kicker">Studio</p>
       <h1 className="page-title">The desk</h1>
-      <StudioEditor catalog={editor} lyrics={lyrics} />
+      <StudioEditor catalog={editor} lyrics={lyrics} subscribers={subscribers} />
     </div>
   );
 }
