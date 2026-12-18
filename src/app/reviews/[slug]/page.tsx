@@ -1,0 +1,78 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Player } from "@/components/Player";
+import { Rating } from "@/components/Rating";
+import { CATEGORY_LABEL, POSTS, getPost, neighbors, readingMinutes } from "@/lib/content";
+import { mediaLinks } from "@/lib/embeds";
+import { formatStamp } from "@/lib/format";
+
+export function generateStaticParams() {
+  return POSTS.map((post) => ({ slug: post.slug }));
+}
+
+export const dynamicParams = false;
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const post = getPost(slug);
+  return {
+    title: post?.title ?? "Missing from the stack",
+    description: post?.dek,
+  };
+}
+
+export default async function ReviewPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = getPost(slug);
+  if (!post) notFound();
+  const { newer, older } = neighbors(slug);
+  const media = post.media ? mediaLinks(post.media) : null;
+
+  return (
+    <article className="page">
+      <p className="kicker">
+        <Link href="/reviews">The stack</Link> · {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)} ·{" "}
+        {readingMinutes(post)} min
+      </p>
+      <div className="article-grid">
+        <div>
+          <h1 className="page-title">{post.title}</h1>
+          <p className="lede">{post.dek}</p>
+          <p className="byline">
+            {post.artist} — {post.work}
+          </p>
+          {media ? <Player title={media.title} kind={media.kind} spotify={media.spotify} apple={media.apple} eager /> : null}
+          <div className="prose">
+            {post.blocks.map((block) =>
+              block.type === "quote" ? (
+                <blockquote key={block.text} className="pull">
+                  {block.text}
+                </blockquote>
+              ) : (
+                <p key={block.text}>{block.text}</p>
+              ),
+            )}
+          </div>
+        </div>
+        <aside className="scrap side-card">
+          <Rating rating={post.rating} />
+          <p className="kicker">Tags</p>
+          <ul>
+            {post.tags.map((tag) => (
+              <li key={tag}>{tag}</li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+      <div className="more-row">
+        {newer ? (
+          <Link href={`/reviews/${newer.slug}`}>Newer · {newer.title}</Link>
+        ) : (
+          <Link href="/reviews">Back to the stack</Link>
+        )}
+        {older ? <Link href={`/reviews/${older.slug}`}>Older · {older.title}</Link> : <span />}
+      </div>
+    </article>
+  );
+}
