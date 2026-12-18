@@ -40,7 +40,7 @@ export function CatalogArticle({
         <aside className="scrap side-card">
           <p className="rating-num">{piece.trackCount}</p>
           <p className="rating-caption">{caption}</p>
-          <p className="stamp">{piece.stamp}</p>
+          <p className="year-mark">{piece.stamp}</p>
           <p className="kicker">Number one</p>
           <p>
             <a href={first.href} target="_blank" rel="noopener noreferrer">

@@ -232,7 +232,7 @@ export const LISTICLE_FEED: FeedEntry[] = LISTICLES.map((piece) => ({
   date: piece.date,
   artist: piece.tracks[0].artist,
   work: piece.tracks[0].title,
-  rating: { dubs: null, stamp: piece.stamp },
+  rating: { verdict: "ON REPEAT", skips: null },
 }));
 
 export function getListicle(slug: string) {

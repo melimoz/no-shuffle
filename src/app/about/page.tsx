@@ -157,7 +157,7 @@ export default function AboutPage() {
                 <strong>Specific beats impressive.</strong> Name the song. Name the feeling.
               </li>
               <li>
-                <strong>If you’d dub it, it belongs here.</strong> That’s the whole rating system.
+                <strong>If it earns a second play, it belongs here.</strong> The stamp is the verdict. The skip count is the fine print.
               </li>
             </ul>
           </div>

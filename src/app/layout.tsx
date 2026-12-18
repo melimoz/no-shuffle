@@ -44,10 +44,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <div className="marquee" aria-hidden="true">
           <div className="marquee-track">
             <span>
-              Words and Guitar ✦ Est. 2009 as The Shizz w/ MMbizz ✦ Revived 2026 ✦ Best of 2026 ✦ Song of the Day ✦ No pretension ✦ Dub this ✦{" "}
+              Words and Guitar ✦ Est. 2009 as The Shizz w/ MMbizz ✦ Revived 2026 ✦ Best of 2026 ✦ Song of the Day ✦ No pretension ✦ On repeat ✦{" "}
             </span>
             <span>
-              Words and Guitar ✦ Est. 2009 as The Shizz w/ MMbizz ✦ Revived 2026 ✦ Best of 2026 ✦ Song of the Day ✦ No pretension ✦ Dub this ✦{" "}
+              Words and Guitar ✦ Est. 2009 as The Shizz w/ MMbizz ✦ Revived 2026 ✦ Best of 2026 ✦ Song of the Day ✦ No pretension ✦ On repeat ✦{" "}
             </span>
           </div>
         </div>

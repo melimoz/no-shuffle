@@ -7,7 +7,9 @@ export type Block =
   | { type: "p"; text: string }
   | { type: "quote"; text: string };
 
-export type Rating = { dubs: number | null; stamp: string };
+export type Verdict = "ON REPEAT" | "NO SKIPS" | "WORTH A SPIN" | "GROWER" | "PASS";
+
+export type Rating = { verdict: Verdict; skips: string | null };
 
 export type Post = {
   slug: string;
@@ -72,7 +74,7 @@ export const POSTS: Post[] = [
     artist: "Waxahatchee",
     work: "Tigers Blood",
     tags: ["Current", "Katie Crutchfield", "MJ Lenderman", "2024"],
-    rating: { dubs: 8, stamp: "CURRENT" },
+    rating: { verdict: "ON REPEAT", skips: "1 SKIP" },
     media: {
       kind: "track",
       title: "Right Back to It",
@@ -96,7 +98,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "If your old blogroll was all sharp elbows, this is the update that still has elbows and also knows how to sit down. File it next to the records you play when you’re driving home the long way on purpose. I’ll be over here dubbing it for the group chat and then watching the chat go quiet, which is the highest compliment a phone can give a song.",
+        text: "If your old blogroll was all sharp elbows, this is the update that still has elbows and also knows how to sit down. File it next to the records you play when you’re driving home the long way on purpose. I’ll be over here sending it to the group chat and then watching the chat go quiet, which is the highest compliment a phone can give a song.",
       },
     ],
   },
@@ -109,7 +111,7 @@ export const POSTS: Post[] = [
     artist: "Various artists",
     work: "2002–2012, roughly, and loudly",
     tags: ["Indie sleaze", "Opinion", "Yeah Yeah Yeahs", "LCD Soundsystem"],
-    rating: { dubs: null, stamp: "OP-ED" },
+    rating: { verdict: "ON REPEAT", skips: null },
     blocks: [
       {
         type: "p",
@@ -138,7 +140,7 @@ export const POSTS: Post[] = [
     artist: "Fiona Apple",
     work: "Fetch the Bolt Cutters",
     tags: ["Fiona Apple", "2020", "Opener", "Piano"],
-    rating: { dubs: 10, stamp: "UNHINGED" },
+    rating: { verdict: "NO SKIPS", skips: "0 SKIPS" },
     media: {
       kind: "track",
       title: "I Want You To Love Me",
@@ -162,7 +164,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "Play it loud enough that the kitchen objects get a vote. Then play “Criminal” after, not as a throwback bit, but as proof the nerve was always there. The nerve just got more room. Ten copies. I’d dub a tenth for the person who says they only know the ’90s single. They are about to have a weekend.",
+        text: "Play it loud enough that the kitchen objects get a vote. Then play “Criminal” after, as proof the nerve was always there. The nerve just got more room. Hand it to the person who says they only know the ’90s single. They are about to have a weekend.",
       },
     ],
   },
@@ -175,7 +177,7 @@ export const POSTS: Post[] = [
     artist: "Sleater-Kinney",
     work: "Dig Me Out",
     tags: ["Sleater-Kinney", "1997", "Janet Weiss", "Namesake"],
-    rating: { dubs: 11, stamp: "PLAY LOUD" },
+    rating: { verdict: "NO SKIPS", skips: "0 SKIPS" },
     media: {
       kind: "album",
       title: "Dig Me Out (Remastered)",
@@ -199,7 +201,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "If you only play one 1997 record this month, play this one all the way through. The 2014 remaster is in the player above, which is the copy I reach for when I want the snare to feel like a stapler. Eleven dubs. The amp goes to eleven for a reason, and this is one of the few times I mean it literally. Then start writing. That’s the assignment.",
+        text: "If you only play one 1997 record this month, play this one all the way through. The 2014 remaster is in the player above, which is the copy I reach for when I want the snare to feel like a stapler. Then start writing. That’s the assignment.",
       },
     ],
   },
@@ -212,7 +214,7 @@ export const POSTS: Post[] = [
     artist: "Tegan and Sara",
     work: "The Con",
     tags: ["Tegan and Sara", "2007", "Harmony", "The Shizz years"],
-    rating: { dubs: 9, stamp: "LATE NIGHT" },
+    rating: { verdict: "ON REPEAT", skips: "0 SKIPS" },
     blocks: [
       {
         type: "p",
@@ -228,7 +230,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "Put The Con on when you want indie rock to remember it can be precise. Then argue with me about Heartthrob. I have been ready since the blog had a comments box and a shoebox of CDs under the desk. Nine copies. One of them is for the person who claims they “grew out of” this record. They did not. They got self-conscious.",
+        text: "Put The Con on when you want indie rock to remember it can be precise. Then argue with me about Heartthrob. I have been ready since the blog had a comments box and a shoebox of CDs under the desk. The person who claims they “grew out of” this record did not. They got self-conscious.",
       },
     ],
   },
@@ -241,7 +243,7 @@ export const POSTS: Post[] = [
     artist: "Deerhunter",
     work: "Halcyon Digest",
     tags: ["Deerhunter", "2010", "Helicopter", "4AD"],
-    rating: { dubs: 9, stamp: "HAZE" },
+    rating: { verdict: "GROWER", skips: "1 SKIP" },
     media: {
       kind: "track",
       title: "Helicopter",
@@ -265,7 +267,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "If you skipped it because 2010 was busy, this is the permission slip. Play “Helicopter” on the way home. If you don’t rewind it once, we can talk, but I will be annoying about it. Nine dubs, one of them labeled in Sharpie: not background.",
+        text: "If you missed it because 2010 was busy, this is the permission slip. Play “Helicopter” on the way home. If you don’t rewind it once, we can talk, but I will be annoying about it. One skip on the whole record, and it is not that song.",
       },
     ],
   },
@@ -278,7 +280,7 @@ export const POSTS: Post[] = [
     artist: "Guster",
     work: "Keep It Together, and the hill I live on",
     tags: ["Guster", "Defense", "No guilty pleasures", "Harmony"],
-    rating: { dubs: null, stamp: "DEFENSE" },
+    rating: { verdict: "ON REPEAT", skips: null },
     media: {
       kind: "track",
       title: "Amsterdam",
@@ -315,7 +317,7 @@ export const POSTS: Post[] = [
     artist: "Talking Heads",
     work: "Speaking in Tongues",
     tags: ["Talking Heads", "1983", "Classic", "Home"],
-    rating: { dubs: 10, stamp: "HOME" },
+    rating: { verdict: "ON REPEAT", skips: "0 SKIPS" },
     media: {
       kind: "track",
       title: "This Must Be the Place (Naive Melody)",
@@ -339,7 +341,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "Classic rock, in this house, is not a museum. If it still changes the temperature of the room, it’s current. This one did that in 1983, it did it when I was posting mp3s with ridiculous filenames, and it does it now. Ten dubs. One of them stays in the car so the aux cord has a personality.",
+        text: "Classic rock, in this house, is not a museum. If it still changes the temperature of the room, it’s current. This one did that in 1983, it did it when I was posting mp3s with ridiculous filenames, and it does it now. It stays in the car so the aux cord has a personality.",
       },
     ],
   },
@@ -352,7 +354,7 @@ export const POSTS: Post[] = [
     artist: "Modest Mouse",
     work: "Good News for People Who Love Bad News",
     tags: ["Modest Mouse", "2004", "Float On", "Car stereo"],
-    rating: { dubs: 8, stamp: "CAR STEREO" },
+    rating: { verdict: "WORTH A SPIN", skips: "THE SINGLE IS THE DECOY" },
     media: {
       kind: "track",
       title: "Float On",
@@ -376,7 +378,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "Play it when the week has been ridiculous. Yell the words. That is a valid form of criticism, and it is cheaper than a comments section. Eight copies, all of them for glove boxes.",
+        text: "Play it when the week has been ridiculous. Yell the words. That is a valid form of criticism, and it is cheaper than a comments section. The single is the decoy. The rest of the record still has teeth.",
       },
     ],
   },
@@ -389,7 +391,7 @@ export const POSTS: Post[] = [
     artist: "Wednesday",
     work: "Rat Saw God",
     tags: ["Wednesday", "2023", "Karly Hartzman", "Long song"],
-    rating: { dubs: 9, stamp: "STAY" },
+    rating: { verdict: "NO SKIPS", skips: "0 SKIPS" },
     media: {
       kind: "track",
       title: "Bull Believer",
@@ -413,7 +415,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "If you clicked because the title sounds like a joke, good. Stay for the part where the joke stops being the point. Then put Waxahatchee on after, so the night has somewhere to land. Nine dubs. Write “don’t skip” on the sleeve. People need the instruction.",
+        text: "If you clicked because the title sounds like a joke, good. Stay for the part where the joke stops being the point. Then put Waxahatchee on after, so the night has somewhere to land. The long one stays. People need the instruction.",
       },
     ],
   },
@@ -426,7 +428,7 @@ export const POSTS: Post[] = [
     artist: "Various artists",
     work: "Track one, side one",
     tags: ["Openers", "Opinion", "Poll bait", "Track one"],
-    rating: { dubs: null, stamp: "FILED" },
+    rating: { verdict: "WORTH A SPIN", skips: null },
     blocks: [
       {
         type: "p",
@@ -455,7 +457,7 @@ export const POSTS: Post[] = [
     artist: "Melissa",
     work: "Words and Guitar",
     tags: ["Essay", "The Shizz", "2009", "2026"],
-    rating: { dubs: null, stamp: "ESSAY" },
+    rating: { verdict: "ON REPEAT", skips: null },
     blocks: [
       {
         type: "p",
@@ -873,7 +875,7 @@ export const POLLS: PollDef[] = [
     id: "sleaze-throwback",
     kicker: "Throwback jar",
     question: "Which indie-sleaze record still works on a sober morning?",
-    dek: "Flash photos optional. The songs are not. One dub per browser. You can move it.",
+    dek: "Flash photos optional. The songs are not. One vote per browser. You can move it.",
     options: [
       { id: "fever", label: "Yeah Yeah Yeahs — Fever to Tell", detail: "Maps is the soft one. The rest bites." },
       { id: "silver", label: "LCD Soundsystem — Sound of Silver", detail: "All My Friends, and a dance floor with a memory." },
@@ -897,7 +899,7 @@ export const POLLS: PollDef[] = [
   },
   {
     id: "next-playlist",
-    kicker: "You pick, I dub",
+    kicker: "You pick, I stack",
     question: "What should the next playlist actually be?",
     dek: "I will build the next stack from the winner. Vote like you have to hear it on a long drive.",
     options: [

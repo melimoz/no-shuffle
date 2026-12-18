@@ -30,7 +30,7 @@ export default function ListiclesPage() {
         <p className="byline">{lead.subtitle}</p>
         <SpotifyEmbed title={`${lead.title} on Spotify`} src={lead.embedUrl} eager height={380} />
         <div className="card-foot">
-          <p className="stamp">{lead.stamp}</p>
+          <p className="year-mark">{lead.stamp}</p>
           <Link className="text-link" href={lead.path}>
             The full ranking
           </Link>
@@ -50,7 +50,7 @@ export default function ListiclesPage() {
             </p>
             <p>{piece.dek}</p>
             <div className="card-foot">
-              <p className="stamp">{piece.stamp}</p>
+              <p className="year-mark">{piece.stamp}</p>
               <Link className="text-link" href={piece.path}>
                 The full ranking
               </Link>

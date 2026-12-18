@@ -38,7 +38,7 @@ export function Header() {
       </Title>
       <p className="subhead">
         Sharp, funny, zero pretension. The 2026 revival of The Shizz w/ MMbizz — indie, alt, and the
-        classic rock still worth dubbing.
+        classic rock still worth another play.
       </p>
       <nav className="nav-scroll" aria-label="Sections">
         {LINKS.map((link) => (
