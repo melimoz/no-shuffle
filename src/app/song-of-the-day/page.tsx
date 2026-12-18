@@ -7,6 +7,7 @@ import { publishedRecentSongs, publishedSiteSettings } from "@/lib/published";
 export const metadata: Metadata = {
   title: "Song of the Day",
   description: "A daily track from Melissa Shain’s 2025 and 2026 lists, with the real Spotify page.",
+  alternates: { canonical: "/song-of-the-day" },
 };
 
 export const dynamic = "force-dynamic";

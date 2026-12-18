@@ -15,8 +15,12 @@ import { lyricForDay } from "@/lib/lyric-types";
 import { listLyrics } from "@/lib/lyrics";
 import { byNewest } from "@/lib/order";
 import { publishedFavorites, publishedLead, publishedListicles, publishedPinned, publishedPosts, publishedRecentSongs, publishedSiteSettings, publishedSongOnDay, publishedVideos } from "@/lib/published";
+import type { Metadata } from "next";
 import { RichText } from "@/components/RichText";
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 function leadExcerpt(post: Post) {
   const paragraph = post.blocks.find((block) => block.type === "p")?.text ?? post.dek;

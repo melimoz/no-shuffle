@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 import { Anton, IBM_Plex_Mono, Instrument_Sans, Newsreader } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { AUTHOR } from "@/lib/author";
 import { publishedSiteSettings } from "@/lib/published";
+import { SITE_NAME, SITE_ORIGIN } from "@/lib/site";
 import "./globals.css";
 
 const display = Anton({ subsets: ["latin"], weight: "400", variable: "--font-display" });
@@ -20,13 +22,40 @@ const serif = Newsreader({
   variable: "--font-serif",
 });
 
+const SITE_DESCRIPTION =
+  "No Shuffle. Melissa Shain’s 2026 revival of The Shizz w/ MMbizz. Songs she actually replays, reviews, Best Of lists, videos, and the 2009-2011 archive.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_ORIGIN),
   title: {
-    default: "No Shuffle",
-    template: "%s · No Shuffle",
+    default: SITE_NAME,
+    template: `%s · ${SITE_NAME}`,
   },
-  description:
-    "No Shuffle. Melissa Shain’s 2026 revival of The Shizz w/ MMbizz. Songs she actually replays, the videos, plus the 2009–2011 archive.",
+  description: SITE_DESCRIPTION,
+  authors: [{ name: AUTHOR, url: `${SITE_ORIGIN}/about` }],
+  creator: AUTHOR,
+  publisher: SITE_NAME,
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: SITE_ORIGIN,
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    images: [{ url: "/images/melissa-bk-bridge.jpg", alt: "No Shuffle by Melissa Shain" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    images: ["/images/melissa-bk-bridge.jpg"],
+  },
+  alternates: {
+    types: {
+      "application/rss+xml": `${SITE_ORIGIN}/rss.xml`,
+    },
+  },
 };
 
 export const dynamic = "force-dynamic";
@@ -37,12 +66,26 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const SITE_JSON_LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  name: SITE_NAME,
+  url: `${SITE_ORIGIN}/`,
+  description: SITE_DESCRIPTION,
+  author: {
+    "@type": "Person",
+    name: AUTHOR,
+    url: `${SITE_ORIGIN}/about`,
+  },
+}).replace(/</g, "\\u003c");
+
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const settings = await publishedSiteSettings();
   return (
     <html lang="en" className={`${display.variable} ${black.variable} ${mono.variable} ${serif.variable}`}>
       <head>
-        <link rel="alternate" type="application/rss+xml" title="No Shuffle" href="/rss.xml" />
+        <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href="/rss.xml" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SITE_JSON_LD }} />
       </head>
       <body>
         <a className="skip" href="#content">

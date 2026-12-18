@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Videos",
   description:
     "Fifteen videos from Melissa Shain’s 2026 list, plus eleven favorites: live sessions, archive-era clips, and two covers.",
+  alternates: { canonical: "/videos" },
 };
 
 export default async function VideosPage() {
