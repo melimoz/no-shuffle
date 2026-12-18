@@ -164,9 +164,17 @@ export async function PUT(request: Request) {
 export async function DELETE(request: Request) {
   const denied = await gate(request);
   if (denied) return denied;
-  const payload = (await request.json().catch(() => null)) as { id?: unknown } | null;
+  const payload = (await request.json().catch(() => null)) as { id?: unknown; mode?: unknown } | null;
   const id = typeof payload?.id === "string" ? payload.id : "";
-  if (!docIdOk(id)) return NextResponse.json({ error: "Nothing to revert." }, { status: 400 });
+  const mode = payload?.mode === "delete" ? "delete" : "revert";
+  if (!docIdOk(id)) return NextResponse.json({ error: "Nothing to remove." }, { status: 400 });
+  if (mode === "delete" && id.includes(":")) {
+    const [kind, slug] = id.split(":");
+    if ((kind === "post" || kind === "song") && isSeed(kind, slug)) {
+      await saveDoc({ id, kind, slug, body: { deleted: true }, seeded: true });
+      return NextResponse.json({ ok: true, deleted: true, restorable: true });
+    }
+  }
   await deleteDoc(id);
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, deleted: mode === "delete" });
 }
