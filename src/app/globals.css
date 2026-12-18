@@ -701,7 +701,47 @@ h1, h2, h3 { font-family: var(--black); letter-spacing: -0.03em; line-height: 0.
 .listicle-lead { margin-bottom: 0.85rem; }
 .listicle-lead .bezel { margin-top: 0.7rem; }
 
-.scrobble { margin-top: 1.4rem; }
+.now-board { margin-top: 1.5rem; }
+.now-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.now-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  min-height: 100%;
+  border: 3px solid var(--ink);
+  padding: 0.8rem 0.75rem 0.9rem;
+  text-decoration: none;
+  color: var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.now-card:nth-child(1) { background: var(--lime); box-shadow: 7px 7px 0 var(--blue); }
+.now-card:nth-child(2) { background: var(--yellow); }
+.now-card:nth-child(3) { background: var(--cyan); }
+.now-card:hover { background: var(--paper); }
+.now-card em {
+  font-family: var(--display);
+  font-style: normal;
+  font-size: clamp(3rem, 6vw, 4.6rem);
+  line-height: 0.8;
+}
+.now-card strong {
+  font-family: var(--black);
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+.now-card span {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.scrobble { margin-top: 1.6rem; }
 .scrobble .section-head { flex-wrap: wrap; }
 .scrobble-stats {
   display: grid;
@@ -748,10 +788,7 @@ h1, h2, h3 { font-family: var(--black); letter-spacing: -0.03em; line-height: 0.
   background: var(--paper-2);
   padding: 0.45rem 0.55rem;
 }
-.scrobble-chart li:first-child { background: var(--lime); grid-column: 1 / -1; }
-.scrobble-chart li:nth-child(2),
-.scrobble-chart li:nth-child(3) { background: var(--yellow); }
-.scrobble-chart span { font-family: var(--display); font-size: 1.35rem; line-height: 1; }
+.scrobble-chart span { font-family: var(--display); font-size: 1.2rem; line-height: 1; }
 .scrobble-chart strong { font-family: var(--black); line-height: 1.05; overflow-wrap: anywhere; }
 .scrobble-chart em {
   font-style: normal;
@@ -762,7 +799,7 @@ h1, h2, h3 { font-family: var(--black); letter-spacing: -0.03em; line-height: 0.
 .scrobble .stickers { margin-top: 0.35rem; }
 
 @media (max-width: 860px) {
-  .hero, .mosaic, .split, .playlist-card, .article-grid, .about-grid, .colophon, .tally, .card-grid, .centerpiece-grid, .rank-ten, .rank-rest, .scrobble-chart {
+  .hero, .mosaic, .split, .playlist-card, .article-grid, .about-grid, .colophon, .tally, .card-grid, .centerpiece-grid, .rank-ten, .rank-rest, .scrobble-chart, .now-grid {
     grid-template-columns: 1fr;
   }
   .mosaic .lead { grid-row: auto; }

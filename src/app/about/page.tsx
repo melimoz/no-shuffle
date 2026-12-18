@@ -4,6 +4,44 @@ import { BANDS } from "@/lib/content";
 
 const LASTFM = "https://www.last.fm/user/mmbizz";
 
+const NOW = [
+  {
+    year: "2026",
+    kicker: "Best of 2026 so far",
+    href: "/listicles/best-of-2026-so-far",
+    artist: "Grace Ives",
+    title: "Dance With Me",
+  },
+  {
+    year: "2025",
+    kicker: "Best of 2025",
+    href: "/listicles/best-of-2025",
+    artist: "Wednesday",
+    title: "Wound Up Here (By Holdin On)",
+  },
+  {
+    year: "2024",
+    kicker: "Best of 2024",
+    href: "/listicles/best-of-2024",
+    artist: "Charli xcx",
+    title: "Sympathy is a knife",
+  },
+];
+
+const NOW_ALSO = [
+  "Grace Ives",
+  "Wednesday",
+  "Charli xcx",
+  "Geese",
+  "Ratboys",
+  "Courtney Barnett",
+  "Aldous Harding",
+  "This Is Lorelei",
+  "Waxahatchee",
+  "Japanese Breakfast",
+  "Wet Leg",
+];
+
 const TOP_ARTISTS: { name: string; scrobbles: string }[] = [
   { name: "Tegan and Sara", scrobbles: "6,032" },
   { name: "Fiona Apple", scrobbles: "1,919" },
@@ -48,7 +86,8 @@ const ALSO_LOVED = [
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Melissa on Words and Guitar, and the Last.fm chart she has been scrobbling since April 22, 2010.",
+  description:
+    "Melissa on Words and Guitar. The Best Of lists are the current rotation. Last.fm is the long archive, scrobbling since April 22, 2010.",
 };
 
 export default function AboutPage() {
@@ -69,17 +108,23 @@ export default function AboutPage() {
             pasted up after midnight, but the writing still has to say whether the song is any good.
           </p>
           <p>
-            The listening has a paper trail. I’ve been scrobbling on{" "}
+            The list I trust for right now is the Best Ofs. 2026 so far opens with Grace Ives, “Dance With Me.” 2025
+            opens with Wednesday, “Wound Up Here (By Holdin On).” 2024 opens with Charli xcx, “Sympathy is a knife.”
+            Geese, Ratboys, Courtney Barnett, Aldous Harding, This Is Lorelei, Waxahatchee, Japanese Breakfast, Wet
+            Leg: that is the current rotation.
+          </p>
+          <p>
             <a href={LASTFM} target="_blank" rel="noopener noreferrer">
               Last.fm
             </a>{" "}
-            since April 22, 2010, as{" "}
+            is the other paper trail, and it is an archive with a hole in the middle. I’ve been scrobbling as{" "}
             <a href={LASTFM} target="_blank" rel="noopener noreferrer">
               mmbizz
-            </a>
-            : 115,455 plays across 5,120 artists. Tegan and Sara are at 6,032, which is not a close race. Fiona Apple
-            and Death Cab for Cutie are the next two, 1,919 and 1,913, close enough to argue about over one afternoon.
-            Guster is in the top ten. That is the whole case against guilty pleasures.
+            </a>{" "}
+            since April 22, 2010: 115,455 plays across 5,120 artists. Then I lapsed for years, and I still forget to
+            hit scrobble. The all-time chart is piled with the original blog era. Tegan and Sara’s 6,032 lives there,
+            with Fiona Apple and Death Cab for Cutie just behind, because those were the years the logger was awake.
+            Guster is in that top ten too. I still love the records. The 2026 list is a different stack.
           </p>
           <blockquote className="pull">If it moves you, it counts. If it only photographs well, it doesn’t.</blockquote>
           <p>
@@ -118,13 +163,40 @@ export default function AboutPage() {
           </div>
         </aside>
       </div>
+      <section className="now-board" aria-labelledby="now-title">
+        <div className="section-head">
+          <h2 id="now-title">Right now</h2>
+          <Link href="/listicles">The Best Ofs</Link>
+        </div>
+        <p className="lede">Number ones from the lists I actually rank. This is the 2024–2026 ear.</p>
+        <div className="now-grid">
+          {NOW.map((item) => (
+            <Link key={item.year} className="now-card" href={item.href}>
+              <span>{item.kicker}</span>
+              <em>{item.year}</em>
+              <strong>{item.title}</strong>
+              <span>{item.artist}</span>
+            </Link>
+          ))}
+        </div>
+        <p className="kicker gap-top">Also up in those lists</p>
+        <ul className="stickers">
+          {NOW_ALSO.map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+        </ul>
+      </section>
       <section className="scrobble" aria-labelledby="scrobble-title">
         <div className="section-head">
-          <h2 id="scrobble-title">The scrobble sheet</h2>
+          <h2 id="scrobble-title">The old ledger</h2>
           <a href={LASTFM} target="_blank" rel="noopener noreferrer">
             last.fm/user/mmbizz
           </a>
         </div>
+        <p className="lede">
+          115,455 scrobbles since April 22, 2010, skewed toward the original blog. A multi-year lapse, and a habit of
+          not always scrobbling now, means this chart remembers 2011 louder than it hears 2026.
+        </p>
         <dl className="scrobble-stats">
           <div>
             <dt>Scrobbles</dt>
@@ -139,7 +211,7 @@ export default function AboutPage() {
             <dd>April 22, 2010</dd>
           </div>
         </dl>
-        <p className="kicker">All-time top 20</p>
+        <p className="kicker">All-time top 20, blog era included</p>
         <ol className="scrobble-chart">
           {TOP_ARTISTS.map((artist, index) => (
             <li key={artist.name}>
