@@ -11,7 +11,7 @@ import { PLAYLIST_PIECES, type CatalogPiece } from "@/lib/catalog";
 import { VIDEOS, videoThumb } from "@/lib/videos";
 import { CATEGORY_LABEL, YEAR_SO_FAR, type Post, type Rating as RatingValue } from "@/lib/content";
 import { LyricStrip } from "@/components/LyricStrip";
-import { formatStamp, pacificDayNumber } from "@/lib/format";
+import { albumSkips, formatStamp, pacificDayNumber } from "@/lib/format";
 import { lyricForDay } from "@/lib/lyric-types";
 import { listLyrics } from "@/lib/lyrics";
 import { byNewest } from "@/lib/order";
@@ -56,7 +56,10 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
         feature: leadExcerpt(post),
         cover: coverFor(post.media?.spotifyId),
         alt: `${post.artist} - ${post.work}`,
-        rating: post.category === "review" ? post.rating : null,
+        rating:
+          post.category === "review"
+            ? { ...post.rating, skips: albumSkips(post.media?.kind, post.rating.skips) }
+            : null,
       } satisfies HomeCard,
     })),
     ...listicles.map((piece) => ({

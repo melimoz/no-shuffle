@@ -474,7 +474,8 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   text-transform: uppercase;
 }
 .is-compact .verdict { font-size: 0.74rem; padding: 0.18rem 0.32rem; }
-.is-compact .skip-count { font-size: 0.68rem; }
+.is-compact .skip-count { font-size: 0.68rem; white-space: nowrap; }
+.side-card .skip-count { flex-basis: 100%; white-space: nowrap; }
 .verdict-key {
   margin: 0 0 1.4rem;
   padding: 0.85rem 0 0.2rem;
@@ -631,7 +632,7 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 .archive-action { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .archive-body { padding: 0 0.75rem 0.85rem; }
 
-.article-grid { grid-template-columns: minmax(0, 1fr) 230px; align-items: start; }
+.article-grid { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
 .prose p { font-size: 1.12rem; }
 .prose p:first-of-type::first-letter {
   font-family: var(--display);

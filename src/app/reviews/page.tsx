@@ -3,6 +3,7 @@ import { ReviewFeed } from "@/components/ReviewFeed";
 import { VerdictKey } from "@/components/VerdictKey";
 import { coverFor, coverFromUri } from "@/lib/artwork";
 import { type FeedEntry } from "@/lib/content";
+import { albumSkips } from "@/lib/format";
 import { byNewest } from "@/lib/order";
 import { publishedListicles, publishedPosts } from "@/lib/published";
 
@@ -24,7 +25,7 @@ export default async function ReviewsPage() {
     date: post.date,
     artist: post.artist,
     work: post.work,
-    rating: post.rating,
+    rating: { ...post.rating, skips: albumSkips(post.media?.kind, post.rating.skips) },
     cover: coverFor(post.media?.spotifyId),
   });
   const writing = byNewest(written.filter((post) => post.category !== "listicles").map(fromPost));

@@ -14,8 +14,8 @@ export function VerdictKey() {
         ))}
       </ol>
       <p className="verdict-key-note">
-        A tag such as Crank It or Headphones can sit beside any verdict. It is not a rank. A skip count only shows up on
-        an album or EP.
+        A tag such as Crank It or Headphones can sit beside any verdict. It is not a rank. On a full album or EP, the
+        line under the stamp is the keeper count, like 7 of 11 keepers.
       </p>
     </section>
   );

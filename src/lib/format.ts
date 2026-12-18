@@ -5,6 +5,19 @@ export function formatStamp(iso: string) {
   return `${MONTHS[(month ?? 1) - 1]} ${day}, ${year}`;
 }
 
+export function formatKeepers(value: string | null | undefined, detail = false) {
+  const raw = value?.trim() ?? "";
+  if (!raw) return null;
+  const leading = /^(\d+)\b/.exec(raw);
+  const counted = /keeper/i.test(raw) ? raw : `${raw} ${leading?.[1] === "1" ? "KEEPER" : "KEEPERS"}`;
+  if (!detail || /playlist verdict/i.test(counted)) return counted;
+  return `PLAYLIST VERDICT: ${counted}`;
+}
+
+export function albumSkips(kind: string | undefined, skips: string | null | undefined) {
+  return kind === "album" ? skips ?? null : null;
+}
+
 export function utcDayNumber(date = new Date()) {
   return Math.floor(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / 86400000);
 }

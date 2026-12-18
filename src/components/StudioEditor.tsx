@@ -399,10 +399,15 @@ export function StudioEditor({
                 </label>
                 <VerdictPreview
                   verdict={isVerdict(String(body.verdict ?? "")) ? (String(body.verdict) as Verdict) : "WORTH A SPIN"}
-                  skips={String(body.skips ?? "")}
+                  skips={String(body.spotifyUrl ?? "").includes("/album/") ? String(body.skips ?? "") : ""}
                   sideTags={Array.isArray(body.sideTags) ? body.sideTags.map(String) : []}
                 />
-                <Field label="Skip count (albums & EPs only)" value={String(body.skips ?? "")} onChange={(value) => update("skips", value)} />
+                <Field
+                  label="Keepers (albums & EPs only)"
+                  value={String(body.skips ?? "")}
+                  onChange={(value) => update("skips", value)}
+                  placeholder="7 of 11"
+                />
                 <SideTags
                   value={Array.isArray(body.sideTags) ? body.sideTags.map(String) : []}
                   onChange={(tags) => update("sideTags", tags)}
@@ -567,7 +572,7 @@ function SideTags({ value, onChange }: { value: string[]; onChange: (tags: strin
 function VerdictPreview({ verdict, skips, sideTags }: { verdict: Verdict; skips: string; sideTags: string[] }) {
   return (
     <div className="verdict-preview" aria-live="polite">
-      <Rating rating={{ verdict, skips: skips.trim() || null, sideTags }} />
+      <Rating detail rating={{ verdict, skips: skips.trim() || null, sideTags }} />
       <p className="hint">{VERDICT_NOTES[verdict]}</p>
     </div>
   );
@@ -578,11 +583,13 @@ function Field({
   value,
   onChange,
   area = false,
+  placeholder,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   area?: boolean;
+  placeholder?: string;
 }) {
   const id = useId();
   return (
@@ -591,7 +598,7 @@ function Field({
       {area ? (
         <textarea id={id} value={value} onChange={(event) => onChange(event.target.value)} rows={label === "Body" || label === "About" ? 10 : 3} />
       ) : (
-        <input id={id} value={value} onChange={(event) => onChange(event.target.value)} />
+        <input id={id} value={value} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} />
       )}
     </div>
   );

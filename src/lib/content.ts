@@ -104,7 +104,7 @@ export const POSTS: Post[] = [
     artist: "This Is Lorelei",
     work: "The Singer in My Band",
     tags: ["2026", "Album Review", "This Is Lorelei", "Matador"],
-    rating: { verdict: "BACKGROUND", skips: "4 of 11", sideTags: ["Live Favorite"] },
+    rating: { verdict: "BACKGROUND", skips: "7 of 11", sideTags: ["Live Favorite"] },
     media: { kind: "album", title: "The Singer in My Band", spotifyId: "24cxezS5U9YTFapgKpYG16" },
     blocks: [
       {
@@ -130,7 +130,7 @@ export const POSTS: Post[] = [
     artist: "Phoebe Bridgers",
     work: "Lost Weekend",
     tags: ["2026", "Album Review", "Phoebe Bridgers", "Dead Oceans"],
-    rating: { verdict: "BACKGROUND", skips: "5 of 16" },
+    rating: { verdict: "BACKGROUND", skips: "11 of 16" },
     media: { kind: "album", title: "Lost Weekend", spotifyId: "2NSzwyYvQvdOQAoEjrlw9c" },
     blocks: [
       {
@@ -540,7 +540,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "The reviews are the songs, not albums I made up so the page would look official. The stamp is the verdict. I only write a skip count when the piece is a whole album or EP, because that’s when leaving a song off means something. If you were here for the old blog, the opinions did not calm down. They just got a playlist with a rank on every line, and a poll where you can try to unseat number one before the year closes.",
+        text: "The reviews are the songs, not albums I made up so the page would look official. The stamp is the verdict. On a full album or EP I also write the keeper count, like 7 of 11 keepers, because that’s when leaving a song off means something. If you were here for the old blog, the opinions did not calm down. They just got a playlist with a rank on every line, and a poll where you can try to unseat number one before the year closes.",
       },
     ],
   },

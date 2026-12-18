@@ -1,4 +1,5 @@
 import type { Rating as RatingValue, Verdict } from "@/lib/content";
+import { formatKeepers } from "@/lib/format";
 
 export const VERDICT_CLASS: Record<Verdict, string> = {
   "ON REPEAT": "verdict-top",
@@ -9,8 +10,17 @@ export const VERDICT_CLASS: Record<Verdict, string> = {
   "SKIP IT": "verdict-skip",
 };
 
-export function Rating({ rating, compact = false }: { rating: RatingValue; compact?: boolean }) {
+export function Rating({
+  rating,
+  compact = false,
+  detail = false,
+}: {
+  rating: RatingValue;
+  compact?: boolean;
+  detail?: boolean;
+}) {
   const tags = rating.sideTags ?? [];
+  const skips = formatKeepers(rating.skips, detail);
   return (
     <div className={compact ? "verdict-lock is-compact" : "verdict-lock"}>
       <p className={`verdict ${VERDICT_CLASS[rating.verdict]}`}>{rating.verdict}</p>
@@ -21,7 +31,7 @@ export function Rating({ rating, compact = false }: { rating: RatingValue; compa
           ))}
         </ul>
       ) : null}
-      {rating.skips?.trim() ? <p className="skip-count">{rating.skips.trim()}</p> : null}
+      {skips ? <p className="skip-count">{skips}</p> : null}
     </div>
   );
 }

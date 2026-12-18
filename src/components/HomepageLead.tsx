@@ -6,7 +6,7 @@ import { YearCenterpiece } from "./YearCenterpiece";
 import { coverFor } from "@/lib/artwork";
 import { CATEGORY_LABEL } from "@/lib/content";
 import { mediaLinks } from "@/lib/embeds";
-import { formatStamp } from "@/lib/format";
+import { albumSkips, formatStamp } from "@/lib/format";
 import type { publishedLead } from "@/lib/published";
 
 export function HomepageLead({ lead }: { lead: Awaited<ReturnType<typeof publishedLead>> }) {
@@ -28,7 +28,9 @@ export function HomepageLead({ lead }: { lead: Awaited<ReturnType<typeof publish
             <p className="byline">
               {post.artist} - {post.work}
             </p>
-            {post.category === "review" ? <Rating rating={post.rating} /> : null}
+            {post.category === "review" ? (
+              <Rating rating={{ ...post.rating, skips: albumSkips(post.media?.kind, post.rating.skips) }} />
+            ) : null}
             <p>
               <Link href={`/reviews/${post.slug}`}>Read it</Link>
             </p>

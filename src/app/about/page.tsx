@@ -191,7 +191,7 @@ export default async function AboutPage() {
                 <strong>Name the song.</strong> A riff, a chorus, a drum fill. Something I could point at.
               </li>
               <li>
-                <strong>Second play or it doesn’t count.</strong> The stamp is the call. A skip count is for a whole album or EP.
+                <strong>Second play or it doesn’t count.</strong> The stamp is the call. On a full album or EP, the extra line is how many tracks are keepers.
               </li>
             </ul>
           </div>

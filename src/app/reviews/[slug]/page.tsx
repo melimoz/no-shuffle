@@ -11,7 +11,7 @@ import { CATEGORY_LABEL, POSTS, readingMinutes } from "@/lib/content";
 import { publishedNeighbors, publishedPost } from "@/lib/published";
 import { readerScale } from "@/lib/comment-types";
 import { mediaLinks } from "@/lib/embeds";
-import { formatStamp } from "@/lib/format";
+import { albumSkips, formatStamp } from "@/lib/format";
 
 export function generateStaticParams() {
   return POSTS.map((post) => ({ slug: post.slug }));
@@ -70,7 +70,9 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
           </div>
         </div>
         <aside className="scrap side-card">
-          {post.category === "review" ? <Rating rating={post.rating} /> : null}
+          {post.category === "review" ? (
+            <Rating detail rating={{ ...post.rating, skips: albumSkips(post.media?.kind, post.rating.skips) }} />
+          ) : null}
           <p className="kicker">Tags</p>
           <ul>
             {post.tags.map((tag) => (
