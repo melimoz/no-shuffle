@@ -13,15 +13,21 @@ export function YearCenterpiece({ piece, heading }: { piece: CatalogPiece; headi
     <section className="feature-year" data-playlist-id={piece.id} aria-labelledby="homepage-lead-title">
       <div className="centerpiece">
         <div className="centerpiece-grid">
-          <div>
-            <p className="sticker">Best Of · {piece.trackCount} songs</p>
-            <Sleeve src={coverFromUri(first.uri)} alt={`${first.artist} - ${first.title}`} />
-            <h2 id="homepage-lead-title">{piece.title}</h2>
+          <div className="centerpiece-copy">
+            <div className="centerpiece-head">
+              <Sleeve src={coverFromUri(first.uri)} alt={`${first.artist} - ${first.title}`} />
+              <div className="centerpiece-meta">
+                <p className="sticker">Best Of · {piece.trackCount} songs</p>
+                <h2 id="homepage-lead-title">{piece.title}</h2>
+              </div>
+            </div>
             <p className="lede">{piece.dek}</p>
-            <p className="byline">{piece.subtitle}</p>
-            <p>
-              <Link href={piece.path}>Read the Best Of</Link>
-            </p>
+            <div className="centerpiece-foot">
+              <p className="byline">{piece.subtitle}</p>
+              <Link className="centerpiece-cta" href={piece.path}>
+                Read the Best Of
+              </Link>
+            </div>
             <p className="centerpiece-also">
               Also ranked:{" "}
               {others.map((item, index) => (
@@ -32,7 +38,7 @@ export function YearCenterpiece({ piece, heading }: { piece: CatalogPiece; headi
               ))}
             </p>
           </div>
-          <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager height={420} />
+          <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager height={152} />
         </div>
       </div>
       <div className="rank-sheet">

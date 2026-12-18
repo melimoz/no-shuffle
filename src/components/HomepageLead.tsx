@@ -25,24 +25,30 @@ export function HomepageLead({
     <section className="feature-year" aria-labelledby="homepage-lead-title">
       <div className="centerpiece">
         <div className={media ? "centerpiece-grid" : undefined}>
-          <div>
-            {post.category === "live" && post.live ? (
-              <LiveMark show={post.live} />
-            ) : (
-              <p className="sticker">
-                {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)}
-              </p>
-            )}
-            {cover ? <Sleeve src={cover} alt={`${post.artist} - ${post.work}`} /> : null}
-            <h2 id="homepage-lead-title">{post.title}</h2>
+          <div className="centerpiece-copy">
+            <div className={cover ? "centerpiece-head" : "centerpiece-meta"}>
+              {cover ? <Sleeve src={cover} alt={`${post.artist} - ${post.work}`} /> : null}
+              <div className="centerpiece-meta">
+                {post.category === "live" && post.live ? (
+                  <LiveMark show={post.live} />
+                ) : (
+                  <p className="sticker">
+                    {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)}
+                  </p>
+                )}
+                <h2 id="homepage-lead-title">{post.title}</h2>
+              </div>
+            </div>
             <p className="lede">{post.dek}</p>
-            <p className="byline">
-              {post.artist} - {post.work}
-            </p>
-            {visibleRating(post) ? <Rating rating={visibleRating(post)!} /> : null}
-            <p>
-              <Link href={`/reviews/${post.slug}`}>Read it</Link>
-            </p>
+            <div className="centerpiece-foot">
+              <p className="byline">
+                {post.artist} - {post.work}
+              </p>
+              {visibleRating(post) ? <Rating rating={visibleRating(post)!} compact /> : null}
+              <Link className="centerpiece-cta" href={`/reviews/${post.slug}`}>
+                Read it
+              </Link>
+            </div>
           </div>
           {media ? <Player title={media.title} kind={media.kind} spotify={media.spotify} apple={media.apple} eager /> : null}
         </div>
