@@ -1,0 +1,65 @@
+import Link from "next/link";
+import type { CatalogPiece } from "@/lib/catalog";
+import { formatStamp } from "@/lib/format";
+import { RankedTracks } from "./RankedTracks";
+import { SpotifyEmbed } from "./SpotifyEmbed";
+
+export function CatalogArticle({
+  piece,
+  crumb,
+  newer,
+  older,
+}: {
+  piece: CatalogPiece;
+  crumb: { href: string; label: string };
+  newer: CatalogPiece | null;
+  older: CatalogPiece | null;
+}) {
+  const first = piece.tracks[0];
+  const caption = piece.kind === "listicle" ? "tracks, ranked" : "tracks, her order";
+
+  return (
+    <article className="page" data-playlist-id={piece.id}>
+      <p className="kicker">
+        <Link href={crumb.href}>{crumb.label}</Link> · {formatStamp(piece.date)} · {piece.trackCount} tracks
+      </p>
+      <div className="article-grid">
+        <div>
+          <h1 className="page-title">{piece.title}</h1>
+          <p className="lede">{piece.dek}</p>
+          <p className="byline">{piece.subtitle}</p>
+          <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager height={420} />
+          <div className="prose">
+            <p>{piece.paragraphs[0]}</p>
+            <blockquote className="pull">{piece.pull}</blockquote>
+            {piece.paragraphs.slice(1).map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+        </div>
+        <aside className="scrap side-card">
+          <p className="rating-num">{piece.trackCount}</p>
+          <p className="rating-caption">{caption}</p>
+          <p className="stamp">{piece.stamp}</p>
+          <p className="kicker">Number one</p>
+          <p>
+            <a href={first.href} target="_blank" rel="noopener noreferrer">
+              {first.title}
+            </a>
+          </p>
+          <p className="byline">{first.artist}</p>
+          <p>
+            <a href={piece.url} target="_blank" rel="noopener noreferrer">
+              Open in Spotify
+            </a>
+          </p>
+        </aside>
+      </div>
+      <RankedTracks tracks={piece.tracks} name={piece.title} heading="The full ranking" />
+      <div className="more-row">
+        {newer ? <Link href={newer.path}>Newer · {newer.title}</Link> : <Link href={crumb.href}>Back to {crumb.label}</Link>}
+        {older ? <Link href={older.path}>Older · {older.title}</Link> : <span />}
+      </div>
+    </article>
+  );
+}

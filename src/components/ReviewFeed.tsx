@@ -2,26 +2,11 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Rating } from "./Rating";
-import type { Category, Post } from "@/lib/content";
-
-const FILTERS: { id: "all" | Category; label: string }[] = [
-  { id: "all", label: "Everything" },
-  { id: "review", label: "Reviews" },
-  { id: "opinion", label: "Opinion" },
-  { id: "throwback", label: "Throwbacks" },
-  { id: "essays", label: "Essays" },
-];
-
-const LABELS: Record<Category, string> = {
-  review: "Review",
-  opinion: "Opinion",
-  throwback: "Throwback",
-  essays: "Essay",
-};
+import { CATEGORIES, CATEGORY_LABEL, type Category, type FeedEntry } from "@/lib/content";
 import { formatStamp } from "@/lib/format";
+import { Rating } from "./Rating";
 
-export function ReviewFeed({ posts }: { posts: Post[] }) {
+export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
   const [filter, setFilter] = useState<"all" | Category>("all");
   const visible = useMemo(
     () => (filter === "all" ? posts : posts.filter((post) => post.category === filter)),
@@ -31,7 +16,7 @@ export function ReviewFeed({ posts }: { posts: Post[] }) {
   return (
     <div className="feed">
       <div className="filter-row" role="toolbar" aria-label="Filter the stack">
-        {FILTERS.map((category) => (
+        {CATEGORIES.map((category) => (
           <button
             key={category.id}
             type="button"
@@ -46,26 +31,29 @@ export function ReviewFeed({ posts }: { posts: Post[] }) {
         <p className="empty">Nothing in that tray. The rest of the stack is still on the table.</p>
       ) : (
         <div className="card-grid">
-          {visible.map((post) => (
-            <article key={post.slug} className="card">
-              <p className="kicker">
-                {LABELS[post.category]} · {formatStamp(post.date)}
-              </p>
-              <h2>
-                <Link href={`/reviews/${post.slug}`}>{post.title}</Link>
-              </h2>
-              <p className="byline">
-                {post.artist} — {post.work}
-              </p>
-              <p>{post.dek}</p>
-              <div className="card-foot">
-                <Rating rating={post.rating} compact />
-                <Link className="text-link" href={`/reviews/${post.slug}`}>
-                  Read it
-                </Link>
-              </div>
-            </article>
-          ))}
+          {visible.map((post) => {
+            const href = post.href ?? `/reviews/${post.slug}`;
+            return (
+              <article key={post.slug} className="card">
+                <p className="kicker">
+                  {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)}
+                </p>
+                <h2>
+                  <Link href={href}>{post.title}</Link>
+                </h2>
+                <p className="byline">
+                  {post.artist} — {post.work}
+                </p>
+                <p>{post.dek}</p>
+                <div className="card-foot">
+                  <Rating rating={post.rating} compact />
+                  <Link className="text-link" href={href}>
+                    Read it
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </div>

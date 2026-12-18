@@ -16,7 +16,7 @@ export default function AboutPage() {
           <p>
             Melissa here. From 2009 to 2013 I kept a music blog called The Shizz w/ MMbizz. It covered indie, alt, and
             classic rock in a voice that was sharp, funny, and allergic to pretension. Song of the Day. Album and track
-            reviews. Year-end lists. Essays. Polls. The point was to talk like a person who had just heard
+            reviews. <Link href="/listicles">Year-end lists</Link>. Essays. Polls. The point was to talk like a person who had just heard
             something and needed someone else to hear it too.
           </p>
           <p>

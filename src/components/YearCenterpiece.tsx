@@ -1,0 +1,39 @@
+import Link from "next/link";
+import { LISTICLES, type CatalogPiece } from "@/lib/catalog";
+import { RankedTracks } from "./RankedTracks";
+import { SpotifyEmbed } from "./SpotifyEmbed";
+
+export function YearCenterpiece({ piece }: { piece: CatalogPiece }) {
+  const others = LISTICLES.filter((item) => item.slug !== piece.slug);
+
+  return (
+    <section className="feature-year" data-playlist-id={piece.id} aria-labelledby="best-2026-title">
+      <div className="centerpiece">
+        <div className="centerpiece-grid">
+          <div>
+            <p className="sticker">Listicle · {piece.trackCount} songs</p>
+            <h2 id="best-2026-title">{piece.title}</h2>
+            <p className="lede">{piece.dek}</p>
+            <p className="byline">{piece.subtitle}</p>
+            <p>
+              <Link href={piece.path}>Read the listicle</Link>
+            </p>
+            <p className="centerpiece-also">
+              Also ranked:{" "}
+              {others.map((item, index) => (
+                <span key={item.slug}>
+                  {index > 0 ? " · " : null}
+                  <Link href={item.path}>{item.title}</Link>
+                </span>
+              ))}
+            </p>
+          </div>
+          <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager height={420} />
+        </div>
+      </div>
+      <div className="rank-sheet">
+        <RankedTracks tracks={piece.tracks} name={piece.title} heading="Every track, her order" level={3} />
+      </div>
+    </section>
+  );
+}

@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { PollBoard } from "@/components/PollBoard";
 import { Rating } from "@/components/Rating";
 import { SongFeature } from "@/components/SongFeature";
+import { YearCenterpiece } from "@/components/YearCenterpiece";
+import { BEST_OF_2026, PLAYLIST_PIECES } from "@/lib/catalog";
 import { CATEGORY_LABEL, POSTS, YEAR_SO_FAR, songOnDay } from "@/lib/content";
 import { formatStamp } from "@/lib/format";
 import { pollViews } from "@/lib/polls";
@@ -16,9 +18,11 @@ export default async function HomePage() {
   const polls = await pollViews(isVoterId(voter) ? voter : null);
   const song = songOnDay();
   const latest = POSTS.slice(0, 3);
+  const [indie, turn] = PLAYLIST_PIECES;
 
   return (
     <div className="page">
+      <YearCenterpiece piece={BEST_OF_2026} />
       <SongFeature song={song} />
       <div className="section-head">
         <h2>The stack</h2>
@@ -47,7 +51,7 @@ export default async function HomePage() {
         ))}
       </div>
       <div className="section-head">
-        <h2>2026, so far</h2>
+        <h2>House favorites</h2>
         <Link href="/song-of-the-day">Daily archive</Link>
       </div>
       <ol className="tally">
@@ -70,10 +74,12 @@ export default async function HomePage() {
         <PollBoard polls={polls} featured="sleaze-throwback" />
         <aside className="playlist-tease">
           <p className="sticker">Playlists</p>
-          <h2>Three stacks. Real players.</h2>
+          <h2>
+            {indie.title}. {turn.title}.
+          </h2>
           <p>
-            Dig Me Out front to back, a historically fussy indie-sleaze playlist, and a bulletin board that starts
-            with Sleater-Kinney. Spotify and Apple Music, with a box where you can paste your own link.
+            {indie.trackCount} tracks in {indie.title}, {turn.trackCount} in {turn.title}. Her order, Spotify players,
+            the whole list. There’s still a box for your own link.
           </p>
           <p>
             <Link href="/playlists">Open the drawer</Link>

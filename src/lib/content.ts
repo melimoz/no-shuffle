@@ -1,7 +1,7 @@
 import { isoFromDayNumber, utcDayNumber } from "./format";
 import { mediaLinks, type Media, type ServiceLink } from "./embeds";
 
-export type Category = "review" | "opinion" | "throwback" | "essays";
+export type Category = "review" | "opinion" | "throwback" | "essays" | "listicles";
 
 export type Block =
   | { type: "p"; text: string }
@@ -23,6 +23,18 @@ export type Post = {
   media?: Media;
 };
 
+export type FeedEntry = {
+  slug: string;
+  href?: string;
+  title: string;
+  dek: string;
+  category: Category;
+  date: string;
+  artist: string;
+  work: string;
+  rating: Rating;
+};
+
 export type Song = {
   title: string;
   artist: string;
@@ -39,6 +51,7 @@ export const CATEGORIES: { id: "all" | Category; label: string }[] = [
   { id: "opinion", label: "Opinion" },
   { id: "throwback", label: "Throwbacks" },
   { id: "essays", label: "Essays" },
+  { id: "listicles", label: "Listicles" },
 ];
 
 export const CATEGORY_LABEL: Record<Category, string> = {
@@ -46,6 +59,7 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   opinion: "Opinion",
   throwback: "Throwback",
   essays: "Essay",
+  listicles: "Listicle",
 };
 
 export const POSTS: Post[] = [

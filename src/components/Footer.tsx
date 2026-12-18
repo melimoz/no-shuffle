@@ -9,7 +9,7 @@ export function Footer() {
       </div>
       <div>
         <p className="kicker">The beat</p>
-        <p>Song of the Day, reviews, playlists, polls, and essays. Indie, alt, classic, and whoever is loud this year.</p>
+        <p>Song of the Day, reviews, listicles, playlists, polls, and essays. Indie, alt, classic, and whoever is loud this year.</p>
       </div>
       <div>
         <p className="kicker">Corrections</p>

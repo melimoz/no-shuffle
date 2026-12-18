@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s · Words and Guitar",
   },
   description:
-    "Melissa’s 2026 revival of The Shizz w/ MMbizz. Song of the Day, reviews, playlists, and polls. Sharp, funny, zero pretension.",
+    "Melissa’s 2026 revival of The Shizz w/ MMbizz. Song of the Day, reviews, listicles, playlists, and polls. Sharp, funny, zero pretension.",
 };
 
 export const viewport: Viewport = {
@@ -44,10 +44,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <div className="marquee" aria-hidden="true">
           <div className="marquee-track">
             <span>
-              Words and Guitar ✦ Est. 2009 as The Shizz w/ MMbizz ✦ Revived 2026 ✦ Song of the Day ✦ No pretension ✦ Dub this ✦{" "}
+              Words and Guitar ✦ Est. 2009 as The Shizz w/ MMbizz ✦ Revived 2026 ✦ Best of 2026 ✦ Song of the Day ✦ No pretension ✦ Dub this ✦{" "}
             </span>
             <span>
-              Words and Guitar ✦ Est. 2009 as The Shizz w/ MMbizz ✦ Revived 2026 ✦ Song of the Day ✦ No pretension ✦ Dub this ✦{" "}
+              Words and Guitar ✦ Est. 2009 as The Shizz w/ MMbizz ✦ Revived 2026 ✦ Best of 2026 ✦ Song of the Day ✦ No pretension ✦ Dub this ✦{" "}
             </span>
           </div>
         </div>
