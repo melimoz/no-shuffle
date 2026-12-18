@@ -173,7 +173,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "One track, so the stamp is the whole verdict. ON REPEAT. If your 2026 has a different number one, the poll is open. Bring the song.",
+        text: "One track, so the stamp is the whole verdict. ON REPEAT. If your 2026 has a different number one, nominate it. Bring the song.",
       },
     ],
   },
@@ -540,7 +540,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "The reviews are the songs, not albums I made up so the page would look official. The stamp is the verdict. On a full album or EP I also write the keeper count, like 7 of 11 keepers, because that’s when leaving a song off means something. If you were here for the old blog, the opinions did not calm down. They just got a playlist with a rank on every line, and a poll where you can try to unseat number one before the year closes.",
+        text: "The reviews are the songs, not albums I made up so the page would look official. The stamp is the verdict. On a full album or EP I also write the keeper count, like 7 of 11 keepers, because that’s when leaving a song off means something. If you were here for the old blog, the opinions did not calm down. They just got a playlist with a rank on every line, and you can nominate the song you think should be number one before the year closes.",
       },
     ],
   },
@@ -607,7 +607,7 @@ const SONGS: Song[] = [
     tags: ["2025", "No. 2", "Geese"],
     commentary: [
       "Number two on Best of 2025. Geese, “Islands of Men.” I’m not hiding it under the newer playlist and pretending 2025 was homework.",
-      "The 2026 list is still open. This one is not. Play it next to Wednesday if you want the argument the poll is having. Play it alone if you just want the song.",
+      "The 2026 list is still open. This one is not. Play it next to Wednesday if you want the argument those two lists are having. Play it alone if you just want the song.",
     ],
     spotifyId: "75DUBuQSZ5fXbp7GHbTmTV",
   },
@@ -759,56 +759,6 @@ export function readingMinutes(post: Post) {
     .split(/\s+/).length;
   return Math.max(2, Math.round(words / 180));
 }
-
-export type PollOption = { id: string; label: string; detail: string };
-
-export type PollDef = {
-  id: string;
-  kicker: string;
-  question: string;
-  dek: string;
-  options: PollOption[];
-};
-
-export const POLLS: PollDef[] = [
-  {
-    id: "top-five-2026",
-    kicker: "2026, still open",
-    question: "Which of these is the 2026 song so far?",
-    dek: "The actual top five on Best of 2026 So Far, in list order. One vote per browser. You can move it.",
-    options: [
-      { id: "grace", label: "Grace Ives - “Dance With Me”", detail: "Number one, because I restart it." },
-      { id: "westside", label: "Westside Cowboy - “Can't See”", detail: "Number two. The short one they called a runner." },
-      { id: "fine", label: "Fine - “Sometimes I rush”", detail: "Number three. On the list under that exact title." },
-      { id: "at", label: "@ - “I Know You Are (But What Am I Thinking)”", detail: "Number four. The punctuation is the artist." },
-      { id: "tinashe", label: "Tinashe - “Cloud 9”", detail: "Number five. I wanted a pop song up here too." },
-    ],
-  },
-  {
-    id: "best-2025-track",
-    kicker: "2025, closed",
-    question: "Best 2025 track in this jar?",
-    dek: "The top four on Best of 2025. Wednesday, Geese, Japanese Breakfast, This Is Lorelei. Same songs, your order.",
-    options: [
-      { id: "wednesday", label: "Wednesday - “Wound Up Here (By Holdin On)”", detail: "Number one on the 2025 list." },
-      { id: "geese", label: "Geese - “Islands of Men”", detail: "Number two. Right behind Wednesday." },
-      { id: "jbrekkie", label: "Japanese Breakfast - “Picture Window”", detail: "Number three. All of my ghosts are real." },
-      { id: "lorelei", label: "This Is Lorelei - “Mouth Man”", detail: "Number four. The 2025 Lorelei song." },
-    ],
-  },
-  {
-    id: "indie-remix-cut",
-    kicker: "Night edit",
-    question: "Best cut on Indie Remix?",
-    dek: "Four songs that are actually on Indie Remix. The player has all eighty if you want to check my work.",
-    options: [
-      { id: "inept", label: "Nation of Language - “Inept Apollo (Tom Sharkett Remix)”", detail: "Number one on Indie Remix." },
-      { id: "rac", label: "Tegan and Sara - “Back in Your Head - RAC Mix”", detail: "Number two. An old favorite with a new drum situation." },
-      { id: "soulwax", label: "Gossip - “Standing in the Way of Control - Soulwax Nite Version”", detail: "Number nine. Still the one I go looking for." },
-      { id: "heartbeats", label: "The Knife - “Heartbeats - Rex The Dog Remix”", detail: "Number twelve. The night edit of a song you already know." },
-    ],
-  },
-];
 
 export const YEAR_SO_FAR: { artist: string; title: string; note: string; href: string }[] = [
   { artist: "Grace Ives", title: "Dance With Me", note: "Number one, 2026.", href: "/reviews/dance-with-me" },

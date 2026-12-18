@@ -5,6 +5,7 @@ import { STUDIO_COOKIE, sessionValid, studioPassword } from "@/lib/studio-auth";
 import { listLyrics } from "@/lib/lyrics";
 import { studioCatalog } from "@/lib/published";
 import { listRecentComments } from "@/lib/comments";
+import { listMixes, listNominations } from "@/lib/submissions";
 import { listSubscribers } from "@/lib/subscribers";
 
 export const dynamic = "force-dynamic";
@@ -30,19 +31,25 @@ export default async function StudioPage() {
       <div className="page studio-locked">
         <p className="kicker">Studio</p>
         <h1 className="page-title">Studio</h1>
-        <p className="lede">This is the desk. Reviews, today’s song, the lists, About, the pinned photo, the lyric bank, the mailing list, and reader comments.</p>
+        <p className="lede">This is the desk. Reviews, today’s song, the lists, About, the pinned photo, the lyric bank, the mailing list, reader comments, and submissions.</p>
         <StudioLogin />
       </div>
     );
   }
   const catalog = await studioCatalog();
   const editor = JSON.parse(JSON.stringify(catalog)) as typeof catalog;
-  const [lyrics, subscribers, comments] = await Promise.all([listLyrics(), listSubscribers(), listRecentComments()]);
+  const [lyrics, subscribers, comments, nominations, mixes] = await Promise.all([
+    listLyrics(),
+    listSubscribers(),
+    listRecentComments(),
+    listNominations(null),
+    listMixes(true),
+  ]);
   return (
     <div className="page">
       <p className="kicker">Studio</p>
       <h1 className="page-title">The desk</h1>
-      <StudioEditor catalog={editor} lyrics={lyrics} subscribers={subscribers} comments={comments} />
+      <StudioEditor catalog={editor} lyrics={lyrics} subscribers={subscribers} comments={comments} nominations={nominations} mixes={mixes} />
     </div>
   );
 }

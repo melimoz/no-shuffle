@@ -19,7 +19,7 @@ export function Footer() {
         <p className="kicker">Also</p>
         <p className="footer-links">
           <Link href="/about">About</Link>
-          <Link href="/polls">Polls</Link>
+          <Link href="/submit">Submit</Link>
           <Link href="/studio">Studio</Link>
         </p>
       </div>

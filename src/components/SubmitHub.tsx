@@ -1,0 +1,267 @@
+"use client";
+
+import { useId, useState } from "react";
+import type { Nomination, NominationTarget } from "@/lib/submission-types";
+
+export function SubmitHub({
+  initialTab,
+  nominations: initialNominations,
+  targets,
+}: {
+  initialTab: "song" | "mix";
+  nominations: Nomination[];
+  targets: NominationTarget[];
+}) {
+  const [tab, setTab] = useState(initialTab);
+  const [nominations, setNominations] = useState(initialNominations);
+  const [filter, setFilter] = useState("all");
+  const [songNote, setSongNote] = useState("");
+  const [mixNote, setMixNote] = useState("");
+  const [songPending, setSongPending] = useState(false);
+  const [mixPending, setMixPending] = useState(false);
+  const [cosignPending, setCosignPending] = useState("");
+  const playlistId = useId();
+  const artistId = useId();
+  const titleId = useId();
+  const trackId = useId();
+  const nameId = useId();
+  const whyId = useId();
+  const mixTitleId = useId();
+  const mixLinkId = useId();
+  const mixNameId = useId();
+  const pitchId = useId();
+  const filterId = useId();
+
+  function select(next: "song" | "mix") {
+    setTab(next);
+    window.history.replaceState(null, "", next === "mix" ? "/submit?tab=mix" : "/submit");
+  }
+
+  async function sendSong(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setSongPending(true);
+    setSongNote("");
+    const response = await fetch("/api/nominations", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        playlist: data.get("playlist"),
+        artist: data.get("artist"),
+        title: data.get("title"),
+        spotifyUrl: data.get("spotifyUrl"),
+        name: data.get("name"),
+        note: data.get("note"),
+        company: data.get("company"),
+      }),
+    });
+    const body = (await response.json().catch(() => null)) as { nominations?: Nomination[]; error?: string } | null;
+    setSongPending(false);
+    if (!response.ok || !body?.nominations) {
+      setSongNote(body?.error ?? "Couldn’t send that.");
+      return;
+    }
+    setNominations(body.nominations);
+    setFilter("all");
+    form.reset();
+    setSongNote("On the board.");
+  }
+
+  async function sendMix(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setMixPending(true);
+    setMixNote("");
+    const response = await fetch("/api/mixes", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        title: data.get("title"),
+        spotifyUrl: data.get("spotifyUrl"),
+        name: data.get("name"),
+        pitch: data.get("pitch"),
+        company: data.get("company"),
+      }),
+    });
+    const body = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+    setMixPending(false);
+    if (!response.ok || !body?.ok) {
+      setMixNote(body?.error ?? "Couldn’t send that.");
+      return;
+    }
+    form.reset();
+    setMixNote("Got it. Melissa reviews every submitted mix personally before posting.");
+  }
+
+  async function cosign(id: string) {
+    setCosignPending(id);
+    setSongNote("");
+    const response = await fetch("/api/nominations/cosign", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    const body = (await response.json().catch(() => null)) as { nominations?: Nomination[]; error?: string } | null;
+    setCosignPending("");
+    if (!response.ok || !body?.nominations) {
+      setSongNote(body?.error ?? "Couldn’t cosign that.");
+      return;
+    }
+    setNominations(body.nominations);
+  }
+
+  const visible = nominations.filter((item) => filter === "all" || item.playlist === filter);
+
+  return (
+    <div className="submit-hub">
+      <div className="service-toggle" role="tablist" aria-label="What to send">
+        <button type="button" role="tab" aria-selected={tab === "song"} aria-pressed={tab === "song"} onClick={() => select("song")}>
+          Nominate a Song
+        </button>
+        <button type="button" role="tab" aria-selected={tab === "mix"} aria-pressed={tab === "mix"} onClick={() => select("mix")}>
+          Submit a Full Mix
+        </button>
+      </div>
+
+      {tab === "song" ? (
+        <div role="tabpanel" aria-label="Nominate a Song">
+          <form className="comment-form" onSubmit={(event) => void sendSong(event)}>
+            <div className="comment-field">
+              <label htmlFor={playlistId}>Playlist</label>
+              <select id={playlistId} name="playlist" defaultValue={targets[0]?.id ?? "general"} required>
+                {targets.map((target) => (
+                  <option key={target.id} value={target.id}>
+                    {target.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="comment-field">
+              <label htmlFor={artistId}>Artist</label>
+              <input id={artistId} name="artist" required maxLength={80} autoComplete="off" />
+            </div>
+            <div className="comment-field">
+              <label htmlFor={titleId}>Song title</label>
+              <input id={titleId} name="title" required maxLength={120} autoComplete="off" />
+            </div>
+            <div className="comment-field">
+              <label htmlFor={trackId}>Spotify track link</label>
+              <input id={trackId} name="spotifyUrl" type="url" inputMode="url" placeholder="https://open.spotify.com/track/..." maxLength={180} />
+            </div>
+            <div className="comment-field">
+              <label htmlFor={nameId}>Your name</label>
+              <input id={nameId} name="name" required maxLength={60} autoComplete="name" />
+            </div>
+            <div className="comment-field">
+              <label htmlFor={whyId}>Why it belongs</label>
+              <textarea id={whyId} name="note" required maxLength={280} rows={3} placeholder="One or two sentences." />
+            </div>
+            <div className="hp" aria-hidden="true">
+              <label>
+                Company
+                <input name="company" tabIndex={-1} autoComplete="off" />
+              </label>
+            </div>
+            <button className="solid" type="submit" disabled={songPending}>
+              {songPending ? "Sending" : "Nominate"}
+            </button>
+            {songNote ? <p className="comment-note">{songNote}</p> : null}
+          </form>
+
+          <section className="nom-board" aria-labelledby="nomination-board">
+            <div className="section-head">
+              <h2 id="nomination-board">Community Nomination Board</h2>
+            </div>
+            <div className="comment-field nom-filter">
+              <label htmlFor={filterId}>Show</label>
+              <select id={filterId} value={filter} onChange={(event) => setFilter(event.target.value)}>
+                <option value="all">All</option>
+                {targets.map((target) => (
+                  <option key={target.id} value={target.id}>
+                    {target.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {visible.length ? (
+              <ul>
+                {visible.map((item) => (
+                  <li key={item.id} className="nom-card scrap">
+                    <div className="nom-top">
+                      <h3>
+                        {item.artist} - {item.title}
+                      </h3>
+                      {item.added ? <span className="added-stamp">Added</span> : null}
+                    </div>
+                    <p className="nom-pill">{item.playlistLabel}</p>
+                    {item.spotifyUrl ? (
+                      <p>
+                        <a href={item.spotifyUrl} target="_blank" rel="noopener noreferrer">
+                          Listen on Spotify
+                        </a>
+                      </p>
+                    ) : null}
+                    <p className="nom-credit">{item.name}</p>
+                    <p className="nom-note">{item.note}</p>
+                    <button
+                      type="button"
+                      aria-pressed={item.mine}
+                      disabled={item.mine || cosignPending === item.id}
+                      onClick={() => void cosign(item.id)}
+                    >
+                      {item.mine ? "Cosigned" : cosignPending === item.id ? "Cosigning" : "Cosign (+1)"}
+                      <span>{item.cosigns}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="comment-empty">{nominations.length ? "Nothing for that playlist yet." : "No nominations yet. Yours can be first."}</p>
+            )}
+          </section>
+        </div>
+      ) : (
+        <div role="tabpanel" aria-label="Submit a Full Mix">
+          <form className="comment-form" onSubmit={(event) => void sendMix(event)}>
+            <div className="comment-field">
+              <label htmlFor={mixTitleId}>Playlist title</label>
+              <input id={mixTitleId} name="title" required maxLength={80} autoComplete="off" />
+            </div>
+            <div className="comment-field">
+              <label htmlFor={mixLinkId}>Spotify playlist link</label>
+              <input
+                id={mixLinkId}
+                name="spotifyUrl"
+                type="url"
+                inputMode="url"
+                required
+                placeholder="https://open.spotify.com/playlist/..."
+                maxLength={180}
+              />
+            </div>
+            <div className="comment-field">
+              <label htmlFor={mixNameId}>Your name</label>
+              <input id={mixNameId} name="name" required maxLength={60} autoComplete="name" />
+            </div>
+            <div className="comment-field">
+              <label htmlFor={pitchId}>The pitch</label>
+              <textarea id={pitchId} name="pitch" required maxLength={480} rows={4} placeholder="Two or three sentences on the vibe or the story." />
+            </div>
+            <div className="hp" aria-hidden="true">
+              <label>
+                Company
+                <input name="company" tabIndex={-1} autoComplete="off" />
+              </label>
+            </div>
+            <button className="solid" type="submit" disabled={mixPending}>
+              {mixPending ? "Sending" : "Send the mix"}
+            </button>
+            {mixNote ? <p className="comment-note">{mixNote}</p> : null}
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -4,9 +4,11 @@ import { useId, useState } from "react";
 import { CommentModeration } from "@/components/CommentModeration";
 import { LyricBank } from "@/components/LyricBank";
 import { Rating } from "@/components/Rating";
+import { SubmissionDesk } from "@/components/SubmissionDesk";
 import { SubscriberList } from "@/components/SubscriberList";
 import type { ReaderComment } from "@/lib/comment-types";
 import type { Lyric } from "@/lib/lyric-types";
+import type { GuestMix, Nomination } from "@/lib/submission-types";
 import type { Subscriber } from "@/lib/subscriber-types";
 import { isVerdict, replaceVerdictInProse, SIDE_TAG_PRESETS, VERDICT_NOTES, VERDICTS, type Verdict } from "@/lib/verdicts";
 
@@ -90,11 +92,15 @@ export function StudioEditor({
   lyrics,
   subscribers: initialSubscribers,
   comments: initialComments,
+  nominations,
+  mixes,
 }: {
   catalog: Catalog;
   lyrics: Lyric[];
   subscribers: Subscriber[];
   comments: ReaderComment[];
+  nominations: Nomination[];
+  mixes: GuestMix[];
 }) {
   const [bank, setBank] = useState(lyrics);
   const [subscribers, setSubscribers] = useState(initialSubscribers);
@@ -312,6 +318,9 @@ export function StudioEditor({
         <button type="button" className={key === "comments" ? "is-on" : ""} onClick={() => setKey("comments")}>
           Comments
         </button>
+        <button type="button" className={key === "submissions" ? "is-on" : ""} onClick={() => setKey("submissions")}>
+          Submissions
+        </button>
         <button type="button" onClick={addPost}>
           Add new Review
         </button>
@@ -328,6 +337,8 @@ export function StudioEditor({
         <SubscriberList subscribers={subscribers} onChange={setSubscribers} />
       ) : key === "comments" ? (
         <CommentModeration comments={comments} onChange={setComments} />
+      ) : key === "submissions" ? (
+        <SubmissionDesk nominations={nominations} mixes={mixes} />
       ) : (
       <form
         onSubmit={(event) => {

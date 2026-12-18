@@ -161,7 +161,7 @@ export default async function AboutPage() {
           <p>
             This is noshuffle.net. Start with{" "}
             <Link href="/song-of-the-day">today’s song</Link>, read the{" "}
-            <Link href="/reviews/dance-with-me">Dance With Me piece</Link>, or <Link href="/polls">take the poll</Link>.
+            <Link href="/reviews/dance-with-me">Dance With Me piece</Link>, or <Link href="/submit">nominate a song</Link>.
             I wrote a whole thing about ranking a year while it’s still happening, under{" "}
             <Link href="/reviews/ranking-while-its-still-2026">Essays</Link>.
           </p>

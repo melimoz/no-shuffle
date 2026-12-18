@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
-import { PollBoard } from "@/components/PollBoard";
 import { Rating } from "@/components/Rating";
 import { PinnedPhoto } from "@/components/PinnedPhoto";
 import { Sleeve } from "@/components/Sleeve";
@@ -16,9 +14,6 @@ import { lyricForDay } from "@/lib/lyric-types";
 import { listLyrics } from "@/lib/lyrics";
 import { byNewest } from "@/lib/order";
 import { publishedLead, publishedListicles, publishedPinned, publishedPosts, publishedRecentSongs, publishedSongOnDay } from "@/lib/published";
-import { pollViews } from "@/lib/polls";
-import { isVoterId, VOTER_COOKIE } from "@/lib/voter";
-
 export const dynamic = "force-dynamic";
 
 function leadExcerpt(post: Post) {
@@ -86,9 +81,6 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
 }
 
 export default async function HomePage() {
-  const jar = await cookies();
-  const voter = jar.get(VOTER_COOKIE)?.value ?? null;
-  const polls = await pollViews(isVoterId(voter) ? voter : null);
   const day = pacificDayNumber();
   const song = await publishedSongOnDay(day);
   const recentSongs = (await publishedRecentSongs(5, day)).slice(1);
@@ -185,26 +177,22 @@ export default async function HomePage() {
           </li>
         ))}
       </ol>
-      <div className="section-head">
-        <h2>Take the poll, ok?</h2>
-        <Link href="/polls">All three polls</Link>
-      </div>
-      <div className="split">
-        <PollBoard polls={polls} featured="top-five-2026" />
-        <aside className="playlist-tease">
-          <p className="sticker">Playlists</p>
-          <h2>
-            {indie.title}. {turn.title}.
-          </h2>
-          <p>
-            {indie.trackCount} tracks in {indie.title}, {turn.trackCount} in {turn.title}. My order, Spotify players,
-            the whole list. There’s still a box for your own link.
-          </p>
-          <p>
-            <Link href="/playlists">Open the drawer</Link>
-          </p>
-        </aside>
-      </div>
+      <aside className="playlist-tease">
+        <p className="sticker">Playlists</p>
+        <h2>
+          {indie.title}. {turn.title}.
+        </h2>
+        <p>
+          {indie.trackCount} tracks in {indie.title}, {turn.trackCount} in {turn.title}. My order, Spotify players,
+          the whole list. There’s still a box for your own link.
+        </p>
+        <p>
+          <Link href="/playlists">Open the drawer</Link>
+        </p>
+        <p>
+          <Link href="/submit">Nominate a song</Link> if I missed one.
+        </p>
+      </aside>
     </div>
   );
 }

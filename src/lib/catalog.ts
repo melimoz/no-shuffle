@@ -210,7 +210,7 @@ function bestOf2026(): CatalogPiece {
     pull: "If I don’t restart it, it doesn’t get number one.",
     paragraphs: [
       `This is a ranking. ${titled(one)} is number one because I hit play again before the next song even has a chance. The rest of the top ten, in the order I actually put them: ${artists(piece.tracks, 2, 10)}. Some of those are guitar songs and some are pop songs, and I’m not going to pretend they belong in one sentence.`,
-      `Then there are ${piece.trackCount - 10} more, because I kept going. Eleven still counts. ${piece.trackCount} still counts. The player is the playlist. The list under it is the same order, every track, and you can click them. If your favorite is at 40, that doesn’t mean I forgot it. It means 39 other songs happened to me first. Take the poll if you disagree, ok?`,
+      `Then there are ${piece.trackCount - 10} more, because I kept going. Eleven still counts. ${piece.trackCount} still counts. The player is the playlist. The list under it is the same order, every track, and you can click them. If your favorite is at 40, that doesn’t mean I forgot it. It means 39 other songs happened to me first. Nominate the song if you disagree, ok?`,
     ],
   };
 }

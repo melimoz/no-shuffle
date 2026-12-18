@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmbedLab } from "@/components/EmbedLab";
+import { GuestMixes } from "@/components/GuestMixes";
 import { RankedTracks } from "@/components/RankedTracks";
 import { SpotifyEmbed } from "@/components/SpotifyEmbed";
 import { PLAYLIST_PIECES } from "@/lib/catalog";
+import { listMixes } from "@/lib/submissions";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Playlists",
-  description: "Indie Remix, Turn Up, and Vintage BIRP. Melissa Shain’s Spotify playlists, plus a box for your own link.",
+  description: "Indie Remix, Turn Up, and Vintage BIRP. Melissa Shain’s Spotify playlists, plus guest mixes she has posted.",
 };
 
-export default function PlaylistsPage() {
+export default async function PlaylistsPage() {
+  const guestMixes = await listMixes(false);
   return (
     <div className="page">
       <p className="kicker">My mixes</p>
@@ -55,6 +60,7 @@ export default function PlaylistsPage() {
           <RankedTracks tracks={piece.tracks} name={piece.title} heading="The track list" level={3} mode="playlist" />
         </article>
       ))}
+      <GuestMixes mixes={guestMixes} />
       <div className="section-head">
         <h2>Your link</h2>
       </div>

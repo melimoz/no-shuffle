@@ -2045,3 +2045,79 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   min-height: 44px;
   cursor: pointer;
 }
+.submit-hub { display: grid; gap: 1.2rem; }
+.nom-board { display: grid; gap: 0.75rem; margin-top: 1.6rem; }
+.nom-board ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.nom-filter { max-width: 18rem; }
+.nom-card { display: grid; gap: 0.35rem; padding: 0.9rem 1rem; }
+.nom-top { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+.nom-card h3 { margin: 0; font-size: 1.15rem; }
+.nom-pill, .nom-credit, .curator {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--moss);
+}
+.nom-pill {
+  justify-self: start;
+  border: 1px solid var(--line);
+  padding: 0.12rem 0.4rem;
+}
+.nom-note, .pitch { margin: 0; font-family: var(--serif); }
+.nom-card button {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.6rem;
+  cursor: pointer;
+}
+.nom-card button[aria-pressed="true"] { background: var(--moss-pale); color: var(--moss-deep); }
+.nom-card button span { color: var(--moss); }
+.added-stamp {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #065f46;
+  background: #e6f4ee;
+  border: 1px solid var(--line);
+  padding: 0.16rem 0.4rem;
+}
+.guest-mixes { margin-top: 1.6rem; }
+.guest-list { display: grid; gap: 1rem; }
+.guest-card { display: grid; gap: 0.8rem; padding: 1rem; }
+.guest-card h3 { margin: 0 0 0.35rem; font-size: clamp(1.35rem, 2vw, 1.8rem); }
+.guest-invite { padding: 0.9rem 1rem; max-width: 40rem; }
+.guest-invite p { margin: 0; font-family: var(--serif); }
+.submission-desk { display: grid; gap: 1.6rem; }
+.submission-desk h3 { margin: 0.4rem 0 0; font-size: 1.05rem; }
+.desk-actions { display: flex; flex-wrap: wrap; gap: 0.35rem 0.8rem; align-items: center; }
+.comment-mod .desk-actions .solid {
+  background: var(--moss);
+  color: #fff;
+  border: 1px solid var(--moss-deep);
+  padding: 0.35rem 0.7rem;
+  min-height: 44px;
+}
+.submission-desk h2, .submission-desk h3, .nom-card h3, .guest-card h3 {
+  font-family: var(--black);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+@media (min-width: 860px) {
+  .guest-card { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: start; }
+}

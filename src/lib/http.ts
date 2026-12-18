@@ -1,6 +1,14 @@
 import "server-only";
-import { newVoterId } from "./polls";
+import { createHash, randomBytes } from "node:crypto";
 import { isVoterId, readCookie, VOTER_COOKIE } from "./voter";
+
+export function newVoterId() {
+  return randomBytes(16).toString("hex");
+}
+
+export function hashVoter(id: string) {
+  return createHash("sha256").update(id).digest("hex");
+}
 
 const buckets = globalThis as unknown as { voteBuckets?: Map<string, number[]> };
 
@@ -34,6 +42,11 @@ export function rateLimited(key: string, max: number) {
 export function clientKey(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
   return forwarded.slice(0, 80);
+}
+
+export function clientAddress(request: Request) {
+  const parts = request.headers.get("x-forwarded-for")?.split(",").map((part) => part.trim()).filter(Boolean) ?? [];
+  return (parts.at(-1) || "local").slice(0, 80);
 }
 
 export function voterFrom(request: Request) {
