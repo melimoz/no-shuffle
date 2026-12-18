@@ -2,9 +2,53 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BANDS } from "@/lib/content";
 
+const LASTFM = "https://www.last.fm/user/mmbizz";
+
+const TOP_ARTISTS: { name: string; scrobbles: string }[] = [
+  { name: "Tegan and Sara", scrobbles: "6,032" },
+  { name: "Fiona Apple", scrobbles: "1,919" },
+  { name: "Death Cab for Cutie", scrobbles: "1,913" },
+  { name: "Radiohead", scrobbles: "1,753" },
+  { name: "St. Vincent", scrobbles: "1,718" },
+  { name: "Cold War Kids", scrobbles: "1,171" },
+  { name: "Phoenix", scrobbles: "1,109" },
+  { name: "Phantom Planet", scrobbles: "1,089" },
+  { name: "The Beatles", scrobbles: "1,066" },
+  { name: "Guster", scrobbles: "1,053" },
+  { name: "Vampire Weekend", scrobbles: "984" },
+  { name: "Sleater-Kinney", scrobbles: "978" },
+  { name: "Modest Mouse", scrobbles: "814" },
+  { name: "Led Zeppelin", scrobbles: "806" },
+  { name: "Beyoncé", scrobbles: "791" },
+  { name: "Red Hot Chili Peppers", scrobbles: "760" },
+  { name: "The National", scrobbles: "759" },
+  { name: "Arcade Fire", scrobbles: "718" },
+  { name: "Bully", scrobbles: "711" },
+  { name: "Ra Ra Riot", scrobbles: "690" },
+];
+
+const ALSO_LOVED = [
+  "Courtney Barnett",
+  "Broken Social Scene",
+  "Pavement",
+  "Rilo Kiley",
+  "Speedy Ortiz",
+  "Charli xcx",
+  "Big Thief",
+  "The Corin Tucker Band",
+  "Metric",
+  "Grizzly Bear",
+  "Yeah Yeah Yeahs",
+  "This Is Lorelei",
+  "Grace Ives",
+  "Wet Leg",
+  "Wednesday",
+  "Momma",
+];
+
 export const metadata: Metadata = {
   title: "About",
-  description: "Melissa on Words and Guitar, the 2026 revival of The Shizz w/ MMbizz.",
+  description: "Melissa on Words and Guitar, and the Last.fm chart she has been scrobbling since April 22, 2010.",
 };
 
 export default function AboutPage() {
@@ -23,6 +67,19 @@ export default function AboutPage() {
             Words and Guitar is the 2026 version of that habit, named for the Sleater-Kinney song because the job
             really is that plain. Words, and guitar. I like web design, so the zine is allowed to look like it was
             pasted up after midnight, but the writing still has to say whether the song is any good.
+          </p>
+          <p>
+            The listening has a paper trail. I’ve been scrobbling on{" "}
+            <a href={LASTFM} target="_blank" rel="noopener noreferrer">
+              Last.fm
+            </a>{" "}
+            since April 22, 2010, as{" "}
+            <a href={LASTFM} target="_blank" rel="noopener noreferrer">
+              mmbizz
+            </a>
+            : 115,455 plays across 5,120 artists. Tegan and Sara are at 6,032, which is not a close race. Fiona Apple
+            and Death Cab for Cutie are the next two, 1,919 and 1,913, close enough to argue about over one afternoon.
+            Guster is in the top ten. That is the whole case against guilty pleasures.
           </p>
           <blockquote className="pull">If it moves you, it counts. If it only photographs well, it doesn’t.</blockquote>
           <p>
@@ -61,6 +118,44 @@ export default function AboutPage() {
           </div>
         </aside>
       </div>
+      <section className="scrobble" aria-labelledby="scrobble-title">
+        <div className="section-head">
+          <h2 id="scrobble-title">The scrobble sheet</h2>
+          <a href={LASTFM} target="_blank" rel="noopener noreferrer">
+            last.fm/user/mmbizz
+          </a>
+        </div>
+        <dl className="scrobble-stats">
+          <div>
+            <dt>Scrobbles</dt>
+            <dd>115,455</dd>
+          </div>
+          <div>
+            <dt>Artists</dt>
+            <dd>5,120</dd>
+          </div>
+          <div>
+            <dt>Since</dt>
+            <dd>April 22, 2010</dd>
+          </div>
+        </dl>
+        <p className="kicker">All-time top 20</p>
+        <ol className="scrobble-chart">
+          {TOP_ARTISTS.map((artist, index) => (
+            <li key={artist.name}>
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              <strong>{artist.name}</strong>
+              <em>{artist.scrobbles}</em>
+            </li>
+          ))}
+        </ol>
+        <p className="kicker gap-top">Also in the top 100</p>
+        <ul className="stickers">
+          {ALSO_LOVED.map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

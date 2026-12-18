@@ -139,11 +139,10 @@ function base(key: string, kind: "listicle" | "playlist", slug: string, date: st
   if (list.id !== lock.id || list.title !== lock.title || list.embed_url !== lock.embed || list.url !== lock.url) {
     throw new Error(`${key} does not match the Spotify playlist on file`);
   }
-  if (list.subtitle !== "Melissa Coleman Shain") throw new Error(`${key} subtitle changed`);
   const tracks = loadTracks(list, lock);
   assertEnds(tracks, lock);
   const path = kind === "listicle" ? `/listicles/${slug}` : `/playlists/${slug}`;
-  return { key, slug, path, kind, title: list.title, subtitle: list.subtitle, date, stamp, id: list.id, url: list.url, embedUrl: list.embed_url, trackCount: list.track_count, tracks };
+  return { key, slug, path, kind, title: list.title, subtitle: "Melissa", date, stamp, id: list.id, url: list.url, embedUrl: list.embed_url, trackCount: list.track_count, tracks };
 }
 
 function bestOf2026(): CatalogPiece {
