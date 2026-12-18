@@ -10,13 +10,13 @@ export function YearCenterpiece({ piece }: { piece: CatalogPiece }) {
   const first = piece.tracks[0];
 
   return (
-    <section className="feature-year" data-playlist-id={piece.id} aria-labelledby="best-2026-title">
+    <section className="feature-year" data-playlist-id={piece.id} aria-labelledby="homepage-lead-title">
       <div className="centerpiece">
         <div className="centerpiece-grid">
           <div>
             <p className="sticker">Best Of · {piece.trackCount} songs</p>
             <Sleeve src={coverFromUri(first.uri)} alt={`${first.artist} - ${first.title}`} />
-            <h2 id="best-2026-title">{piece.title}</h2>
+            <h2 id="homepage-lead-title">{piece.title}</h2>
             <p className="lede">{piece.dek}</p>
             <p className="byline">{piece.subtitle}</p>
             <p>

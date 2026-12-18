@@ -25,6 +25,7 @@ type Catalog = {
   listicles: Item[];
   about: Item;
   pinned: Item;
+  lead: Item;
 };
 
 function slugify(value: string) {
@@ -103,21 +104,25 @@ export function StudioEditor({
   const [listicles, setListicles] = useState(catalog.listicles);
   const [about, setAbout] = useState(catalog.about);
   const [pinned, setPinned] = useState(catalog.pinned);
+  const [lead, setLead] = useState(catalog.lead);
+  const leadFieldId = useId();
   const [key, setKey] = useState("pinned");
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
 
   const groups = [
-    { label: "Pinned", items: [pinned] },
+    { label: "Homepage", items: [lead, pinned] },
     { label: "Reviews", items: posts },
     { label: "Song of the Day", items: songs },
     { label: "Listicles", items: listicles },
     { label: "About", items: [about] },
   ];
   const current =
-    pinned.id === key
-      ? pinned
-      : about.id === key
+    lead.id === key
+      ? lead
+      : pinned.id === key
+        ? pinned
+        : about.id === key
         ? about
         : posts.find((item) => item.id === key) ??
           songs.find((item) => item.id === key) ??
@@ -125,7 +130,8 @@ export function StudioEditor({
           pinned;
 
   function replace(next: Item) {
-    if (next.id === "pinned" || current.id === "pinned") setPinned(next.id ? next : { ...pinned, ...next });
+    if (next.id === "lead" || current.id === "lead") setLead(next);
+    else if (next.id === "pinned" || current.id === "pinned") setPinned(next.id ? next : { ...pinned, ...next });
     else if (next.id === "about" || current.id === "about") setAbout(next);
     else if (posts.some((item) => item.id === current.id) || current.id.startsWith("draft-post")) {
       setPosts((items) => items.map((item) => (item.id === current.id ? next : item)));
@@ -331,6 +337,32 @@ export function StudioEditor({
       >
         <p className="kicker">{kind}</p>
         <h1>{String(body.title || body.note || "Studio")}</h1>
+        {kind === "lead" ? (
+          <>
+            <p className="hint">This stays in the dark box at the top of the homepage. Changing a date does not move it.</p>
+            <div className="studio-field">
+              <label htmlFor={leadFieldId}>Homepage lead article</label>
+              <select id={leadFieldId} value={String(body.target ?? "")} onChange={(event) => update("target", event.target.value)}>
+                <optgroup label="Best Of">
+                  {listicles.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {String(item.body.title || item.slug)} · {String(item.body.date || "")}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Posts">
+                  {posts
+                    .filter((item) => !item.id.startsWith("draft"))
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {String(item.body.title || item.slug)} · {String(item.body.date || "")}
+                      </option>
+                    ))}
+                </optgroup>
+              </select>
+            </div>
+          </>
+        ) : null}
         {kind === "pinned" ? (
           <>
             <Field label="Image URL" value={String(body.src ?? "")} onChange={(value) => update("src", value)} />
@@ -408,6 +440,7 @@ export function StudioEditor({
         ) : null}
         {kind === "listicle" ? (
           <>
+            <Field label="Date" value={String(body.date ?? "")} onChange={(value) => update("date", value)} />
             <Field label="Title" value={String(body.title ?? "")} onChange={(value) => update("title", value)} />
             <Field label="Dek" value={String(body.dek ?? "")} onChange={(value) => update("dek", value)} area />
             <Field label="Pull quote" value={String(body.pull ?? "")} onChange={(value) => update("pull", value)} area />

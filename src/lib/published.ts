@@ -14,6 +14,7 @@ import {
 import { legacyVerdictProse, ratingFrom } from "./verdicts";
 import { mediaLinks, type Media } from "./embeds";
 import { isoFromDayNumber, pacificDayNumber } from "./format";
+import { byNewest } from "./order";
 import { listDocs, type StudioRow } from "./studio-store";
 
 export type PostEdit = {
@@ -46,7 +47,13 @@ export type SongEdit = {
   pinDate: string;
 };
 
-export type ListicleEdit = { title: string; dek: string; pull: string; paragraphs: string[] };
+export type ListicleEdit = { title: string; dek: string; pull: string; paragraphs: string[]; date?: string };
+
+const DEFAULT_LEAD = "listicle:best-of-2026-so-far";
+
+function cleanDate(value: string | undefined, fallback: string) {
+  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : fallback;
+}
 export type AboutEdit = { description: string; pull: string; paragraphs: string[] };
 export type PinnedEdit = { src: string; alt: string; note: string; credit: string; creditUrl: string };
 
@@ -196,7 +203,7 @@ export async function publishedPosts() {
     if (row.kind !== "post" || seeds.has(row.slug)) continue;
     extras.push(postFromEdit(row.body as PostEdit, null, row.slug));
   }
-  return [...extras, ...merged];
+  return byNewest([...extras, ...merged]);
 }
 
 export async function publishedPost(slug: string) {
@@ -245,7 +252,7 @@ export async function publishedRecentSongs(count = 10, day = pacificDayNumber())
 
 export async function publishedListicles() {
   const map = byId(await docsOrEmpty());
-  return LISTICLES.map((piece) => {
+  const pieces = LISTICLES.map((piece) => {
     const row = map.get(`listicle:${piece.slug}`);
     if (!row) return piece;
     const edit = row.body as ListicleEdit;
@@ -255,8 +262,28 @@ export async function publishedListicles() {
       dek: edit.dek || piece.dek,
       pull: edit.pull || piece.pull,
       paragraphs: edit.paragraphs?.length ? edit.paragraphs : piece.paragraphs,
+      date: cleanDate(edit.date, piece.date),
     } satisfies CatalogPiece;
   });
+  return [...pieces].sort((left, right) => (left.date === right.date ? 0 : left.date < right.date ? 1 : -1));
+}
+
+export async function publishedLead() {
+  const map = byId(await docsOrEmpty());
+  const raw = map.get("lead")?.body?.target;
+  const target = typeof raw === "string" && /^(post|listicle):[a-z0-9-]{1,80}$/.test(raw) ? raw : DEFAULT_LEAD;
+  const [kind, slug] = target.split(":");
+  if (kind === "post") {
+    const post = (await publishedPosts()).find((item) => item.slug === slug);
+    if (post) return { kind: "post" as const, post };
+  }
+  const listicles = await publishedListicles();
+  const wanted = kind === "listicle" ? slug : "best-of-2026-so-far";
+  const piece =
+    listicles.find((item) => item.slug === wanted) ??
+    listicles.find((item) => item.slug === "best-of-2026-so-far") ??
+    listicles[0];
+  return { kind: "listicle" as const, piece };
 }
 
 export async function publishedAbout() {
@@ -334,19 +361,23 @@ export async function studioCatalog() {
       });
     }
   }
-  const listicles = LISTICLES.map((piece) => ({
-    id: `listicle:${piece.slug}`,
-    slug: piece.slug,
-    seeded: true,
-    href: piece.path,
-    custom: map.has(`listicle:${piece.slug}`),
-    body: (map.get(`listicle:${piece.slug}`)?.body as ListicleEdit | undefined) ?? {
-      title: piece.title,
-      dek: piece.dek,
-      pull: piece.pull,
-      paragraphs: piece.paragraphs,
-    },
-  }));
+  const listicles = LISTICLES.map((piece) => {
+    const saved = map.get(`listicle:${piece.slug}`)?.body as ListicleEdit | undefined;
+    return {
+      id: `listicle:${piece.slug}`,
+      slug: piece.slug,
+      seeded: true,
+      href: piece.path,
+      custom: map.has(`listicle:${piece.slug}`),
+      body: {
+        title: saved?.title || piece.title,
+        dek: saved?.dek || piece.dek,
+        pull: saved?.pull || piece.pull,
+        paragraphs: saved?.paragraphs?.length ? saved.paragraphs : piece.paragraphs,
+        date: cleanDate(saved?.date, piece.date),
+      },
+    };
+  });
   const about = {
     id: "about",
     slug: "about",
@@ -363,5 +394,18 @@ export async function studioCatalog() {
     custom: map.has("pinned"),
     body: (map.get("pinned")?.body as PinnedEdit | undefined) ?? pinnedSeed(),
   };
-  return { posts, songs, listicles, about, pinned };
+  const savedLead = map.get("lead")?.body?.target;
+  const lead = {
+    id: "lead",
+    slug: "lead",
+    seeded: true,
+    href: "/",
+    custom: map.has("lead"),
+    body: {
+      title: "Homepage lead",
+      target:
+        typeof savedLead === "string" && /^(post|listicle):[a-z0-9-]{1,80}$/.test(savedLead) ? savedLead : DEFAULT_LEAD,
+    },
+  };
+  return { posts, songs, listicles, about, pinned, lead };
 }

@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Anton, Archivo_Black, IBM_Plex_Mono, Newsreader } from "next/font/google";
+import { Anton, IBM_Plex_Mono, Instrument_Sans, Newsreader } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import "./globals.css";
 
 const display = Anton({ subsets: ["latin"], weight: "400", variable: "--font-display" });
-const black = Archivo_Black({ subsets: ["latin"], weight: "400", variable: "--font-black" });
+const black = Instrument_Sans({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-black" });
 const mono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600"],

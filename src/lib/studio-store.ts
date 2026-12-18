@@ -115,6 +115,13 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       dek: text(body.dek, 600),
       pull: text(body.pull, 300),
       paragraphs: paragraphs(body.paragraphs, 6, 2500),
+      date: dateOk(body.date),
+    };
+  }
+  if (kind === "lead") {
+    const target = text(body.target, 100);
+    return {
+      target: /^(post|listicle):[a-z0-9-]{1,80}$/.test(target) ? target : "listicle:best-of-2026-so-far",
     };
   }
   if (kind === "about") {
@@ -137,7 +144,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
 }
 
 export function docIdOk(id: string) {
-  return /^(post|song|listicle):[A-Za-z0-9-]{1,80}$|^about$|^pinned$/.test(id);
+  return /^(post|song|listicle):[A-Za-z0-9-]{1,80}$|^about$|^pinned$|^lead$/.test(id);
 }
 
 export function slugOk(slug: string) {

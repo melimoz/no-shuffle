@@ -20,7 +20,7 @@ async function gate(request: Request) {
 }
 
 function isSeed(kind: string, slug: string) {
-  if (kind === "about" || kind === "pinned") return true;
+  if (kind === "about" || kind === "pinned" || kind === "lead") return true;
   if (kind === "post") return POSTS.some((post) => post.slug === slug);
   if (kind === "song") return seedSongs().some((song) => song.spotifyId === slug);
   if (kind === "listicle") return LISTICLES.some((piece) => piece.slug === slug);
@@ -39,13 +39,13 @@ export async function PUT(request: Request) {
   const kind = typeof payload?.kind === "string" ? payload.kind : "";
   const slug = typeof payload?.slug === "string" ? payload.slug : "";
   const id = typeof payload?.id === "string" ? payload.id : "";
-  if (!docIdOk(id) || !["post", "song", "listicle", "about", "pinned"].includes(kind)) {
+  if (!docIdOk(id) || !["post", "song", "listicle", "about", "pinned", "lead"].includes(kind)) {
     return NextResponse.json({ error: "That piece isn’t something Studio can save." }, { status: 400 });
   }
-  if ((kind === "about" || kind === "pinned") && (id !== kind || slug !== kind)) {
+  if ((kind === "about" || kind === "pinned" || kind === "lead") && (id !== kind || slug !== kind)) {
     return NextResponse.json({ error: "That piece isn’t something Studio can save." }, { status: 400 });
   }
-  if (kind !== "about" && kind !== "pinned") {
+  if (kind !== "about" && kind !== "pinned" && kind !== "lead") {
     if (!slugOk(slug) && !(kind === "song" && /^[A-Za-z0-9]{10,40}$/.test(slug))) {
       return NextResponse.json({ error: "Use a short lowercase slug." }, { status: 400 });
     }

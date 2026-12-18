@@ -4,17 +4,18 @@ import { PollBoard } from "@/components/PollBoard";
 import { Rating } from "@/components/Rating";
 import { PinnedPhoto } from "@/components/PinnedPhoto";
 import { Sleeve } from "@/components/Sleeve";
+import { HomepageLead } from "@/components/HomepageLead";
 import { SongFeature } from "@/components/SongFeature";
-import { YearCenterpiece } from "@/components/YearCenterpiece";
-import { coverFor } from "@/lib/artwork";
-import { BEST_OF_2026, PLAYLIST_PIECES } from "@/lib/catalog";
+import { coverFor, coverFromUri } from "@/lib/artwork";
+import { PLAYLIST_PIECES, type CatalogPiece } from "@/lib/catalog";
 import { VIDEOS, videoThumb } from "@/lib/videos";
-import { CATEGORY_LABEL, YEAR_SO_FAR, type Post } from "@/lib/content";
+import { CATEGORY_LABEL, YEAR_SO_FAR, type Post, type Rating as RatingValue } from "@/lib/content";
 import { LyricStrip } from "@/components/LyricStrip";
 import { formatStamp, pacificDayNumber } from "@/lib/format";
 import { lyricForDay } from "@/lib/lyric-types";
 import { listLyrics } from "@/lib/lyrics";
-import { publishedListicles, publishedPinned, publishedPosts, publishedRecentSongs, publishedSongOnDay } from "@/lib/published";
+import { byNewest } from "@/lib/order";
+import { publishedLead, publishedListicles, publishedPinned, publishedPosts, publishedRecentSongs, publishedSongOnDay } from "@/lib/published";
 import { pollViews } from "@/lib/polls";
 import { isVoterId, VOTER_COOKIE } from "@/lib/voter";
 
@@ -25,6 +26,60 @@ function leadExcerpt(post: Post) {
   const sentences = paragraph.match(/[^.!?]+[.!?]+/g);
   if (!sentences || sentences.length < 2) return post.dek;
   return sentences.slice(0, 3).join(" ").trim();
+}
+
+type HomeCard = {
+  key: string;
+  href: string;
+  kicker: string;
+  title: string;
+  byline: string;
+  dek: string;
+  feature: string;
+  cover: string | null;
+  alt: string;
+  rating: RatingValue | null;
+};
+
+function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
+  const cards = [
+    ...posts.map((post) => ({
+      date: post.date,
+      category: post.category,
+      card: {
+        key: `post:${post.slug}`,
+        href: `/reviews/${post.slug}`,
+        kicker: `${CATEGORY_LABEL[post.category]} · ${formatStamp(post.date)}`,
+        title: post.title,
+        byline: `${post.artist} - ${post.work}`,
+        dek: post.dek,
+        feature: leadExcerpt(post),
+        cover: coverFor(post.media?.spotifyId),
+        alt: `${post.artist} - ${post.work}`,
+        rating: post.category === "review" ? post.rating : null,
+      } satisfies HomeCard,
+    })),
+    ...listicles.map((piece) => ({
+      date: piece.date,
+      category: "listicles" as const,
+      card: {
+        key: `listicle:${piece.slug}`,
+        href: piece.path,
+        kicker: `Best Of · ${formatStamp(piece.date)}`,
+        title: piece.title,
+        byline: `${piece.tracks[0].artist} - ${piece.tracks[0].title}`,
+        dek: piece.dek,
+        feature: piece.dek,
+        cover: coverFromUri(piece.tracks[0].uri),
+        alt: `${piece.tracks[0].artist} - ${piece.tracks[0].title}`,
+        rating: null,
+      } satisfies HomeCard,
+    })),
+  ];
+  return byNewest(cards)
+    .map((item) => item.card)
+    .filter((card) => card.key !== skip)
+    .slice(0, 3);
 }
 
 export default async function HomePage() {
@@ -38,14 +93,15 @@ export default async function HomePage() {
   const pinned = await publishedPinned();
   const lyric = lyricForDay(await listLyrics(), pacificDayNumber());
   const listicles = await publishedListicles();
-  const year = listicles.find((piece) => piece.slug === BEST_OF_2026.slug) ?? BEST_OF_2026;
-  const [lead, ...rest] = posts.slice(0, 3);
+  const homepageLead = await publishedLead();
+  const skip = homepageLead.kind === "post" ? `post:${homepageLead.post.slug}` : `listicle:${homepageLead.piece.slug}`;
+  const [lead, ...rest] = latelyCards(posts, listicles, skip);
   const watching = VIDEOS[0];
   const [indie, turn] = PLAYLIST_PIECES;
 
   return (
     <div className="page">
-      <YearCenterpiece piece={year} />
+      <HomepageLead lead={homepageLead} />
       <SongFeature song={song} recent={recentSongs} />
       <div className="desk-pair">
         <PinnedPhoto photo={pinned} />
@@ -70,44 +126,38 @@ export default async function HomePage() {
         <Link href="/reviews">All the writing</Link>
       </div>
       <div className="lately">
-        <article className="card lately-feature">
-          {lead.media ? <Sleeve src={coverFor(lead.media.spotifyId)} alt={`${lead.artist} - ${lead.work}`} /> : null}
-          <div className="lately-copy">
-            <p className="kicker">
-              {CATEGORY_LABEL[lead.category]} · {formatStamp(lead.date)}
-            </p>
-            <h3>
-              <Link href={`/reviews/${lead.slug}`}>{lead.title}</Link>
-            </h3>
-            <p className="byline">
-              {lead.artist} - {lead.work}
-            </p>
-            <p>{leadExcerpt(lead)}</p>
-            <div className="card-foot">
-              {lead.category === "review" ? <Rating rating={lead.rating} compact /> : null}
-              <Link className="text-link" href={`/reviews/${lead.slug}`}>
-                Read it
-              </Link>
-            </div>
-          </div>
-        </article>
-        <div className="lately-row">
-          {rest.map((post) => (
-            <article key={post.slug} className="card">
-              {post.media ? <Sleeve src={coverFor(post.media.spotifyId)} alt={`${post.artist} - ${post.work}`} /> : null}
-              <p className="kicker">
-                {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)}
-              </p>
+        {lead ? (
+          <article className="card lately-feature">
+            {lead.cover ? <Sleeve src={lead.cover} alt={lead.alt} /> : null}
+            <div className="lately-copy">
+              <p className="kicker">{lead.kicker}</p>
               <h3>
-                <Link href={`/reviews/${post.slug}`}>{post.title}</Link>
+                <Link href={lead.href}>{lead.title}</Link>
               </h3>
-              <p className="byline">
-                {post.artist} - {post.work}
-              </p>
-              <p>{post.dek}</p>
+              <p className="byline">{lead.byline}</p>
+              <p>{lead.feature}</p>
               <div className="card-foot">
-                {post.category === "review" ? <Rating rating={post.rating} compact /> : null}
-                <Link className="text-link" href={`/reviews/${post.slug}`}>
+                {lead.rating ? <Rating rating={lead.rating} compact /> : null}
+                <Link className="text-link" href={lead.href}>
+                  Read it
+                </Link>
+              </div>
+            </div>
+          </article>
+        ) : null}
+        <div className="lately-row">
+          {rest.map((item) => (
+            <article key={item.key} className="card">
+              {item.cover ? <Sleeve src={item.cover} alt={item.alt} /> : null}
+              <p className="kicker">{item.kicker}</p>
+              <h3>
+                <Link href={item.href}>{item.title}</Link>
+              </h3>
+              <p className="byline">{item.byline}</p>
+              <p>{item.dek}</p>
+              <div className="card-foot">
+                {item.rating ? <Rating rating={item.rating} compact /> : null}
+                <Link className="text-link" href={item.href}>
                   Read it
                 </Link>
               </div>
