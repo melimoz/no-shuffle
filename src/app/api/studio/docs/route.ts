@@ -6,7 +6,7 @@ import { rejectCrossSite } from "@/lib/http";
 import { fetchSpotifyCover } from "@/lib/spotify-artwork";
 import { readStudioCookie, sessionValid, studioPassword } from "@/lib/studio-auth";
 import { isSiteImageSrc } from "@/lib/site-settings";
-import { deleteDoc, docIdOk, getDoc, normalizeDoc, saveDoc, slugOk } from "@/lib/studio-store";
+import { deleteDoc, docIdOk, getDoc, normalizeDoc, saveDoc, slugOk, spotifyFrom } from "@/lib/studio-store";
 import { normalizeVideoItems } from "@/lib/videos";
 
 export const dynamic = "force-dynamic";
@@ -85,6 +85,30 @@ export async function PUT(request: Request) {
     }
   }
   const seeded = isSeed(kind, slug);
+  if (kind === "post") {
+    const raw = payload?.body as { cover?: unknown };
+    if (typeof raw?.cover === "string" && raw.cover.trim() && !("cover" in body && body.cover)) {
+      return NextResponse.json({ error: "The artwork link has to be an https URL." }, { status: 400 });
+    }
+    const postBody = body as { spotifyUrl: string; cover: string };
+    const spotify = spotifyFrom(postBody.spotifyUrl);
+    const existing = await getDoc(id).catch(() => null);
+    const seedPost = seeded ? POSTS.find((post) => post.slug === slug) ?? null : null;
+    const prevSpotify =
+      spotifyFrom(existing?.body?.spotifyUrl)?.id || seedPost?.media?.spotifyId || "";
+    const prevCover =
+      typeof existing?.body?.cover === "string" && existing.body.cover
+        ? existing.body.cover
+        : seedPost?.media?.spotifyId
+          ? coverFor(seedPost.media.spotifyId) ?? ""
+          : "";
+    const spotifyChanged = Boolean(prevSpotify && spotify?.id && prevSpotify !== spotify.id);
+    const keepingOldCover = Boolean(prevCover && postBody.cover === prevCover);
+    if (spotify?.id && (!postBody.cover || (spotifyChanged && keepingOldCover))) {
+      const resolved = await fetchSpotifyCover(spotify.kind, spotify.id);
+      postBody.cover = resolved ?? "";
+    }
+  }
   if (kind === "song") {
     const raw = payload?.body as { cover?: unknown };
     if (typeof raw?.cover === "string" && raw.cover.trim() && !("cover" in body && body.cover)) {

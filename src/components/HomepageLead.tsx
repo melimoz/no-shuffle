@@ -3,8 +3,7 @@ import { Player } from "./Player";
 import { Rating } from "./Rating";
 import { Sleeve } from "./Sleeve";
 import { YearCenterpiece } from "./YearCenterpiece";
-import { coverFor } from "@/lib/artwork";
-import { CATEGORY_LABEL, visibleRating } from "@/lib/content";
+import { CATEGORY_LABEL, postCover, visibleRating } from "@/lib/content";
 import { mediaLinks } from "@/lib/embeds";
 import { formatStamp } from "@/lib/format";
 import { LiveMark } from "./LiveMark";
@@ -20,7 +19,7 @@ export function HomepageLead({
   if (lead.kind === "listicle") return <YearCenterpiece piece={lead.piece} heading={heading} />;
   const post = lead.post;
   const media = post.media ? mediaLinks(post.media) : null;
-  const cover = coverFor(post.media?.spotifyId);
+  const cover = postCover(post);
   return (
     <section className="feature-year" aria-labelledby="homepage-lead-title">
       <div className="centerpiece">

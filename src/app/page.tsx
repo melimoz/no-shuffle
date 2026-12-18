@@ -4,7 +4,7 @@ import { PinnedPhoto } from "@/components/PinnedPhoto";
 import { Sleeve } from "@/components/Sleeve";
 import { HomepageLead } from "@/components/HomepageLead";
 import { SongFeature } from "@/components/SongFeature";
-import { coverFor, coverFromUri } from "@/lib/artwork";
+import { coverFromUri } from "@/lib/artwork";
 import type { CatalogPiece } from "@/lib/catalog";
 import { videoThumb } from "@/lib/videos";
 import { pieceMark, postCover, visibleRating, YEAR_SO_FAR, type LiveShow, type PieceMark, type Post, type Rating as RatingValue } from "@/lib/content";
@@ -188,17 +188,20 @@ export default async function HomePage() {
         </p>
       ) : null}
       <ol className="tally">
-        {YEAR_SO_FAR.map((item, index) => (
-          <li key={item.title}>
-            <Link href={item.href}>
-              <Sleeve kind="row" src={coverFor(posts.find((post) => post.slug === item.href.split("/").pop())?.media?.spotifyId)} alt="" />
-              <em>0{index + 1}</em>
-              <strong>{item.title}</strong>
-              <span>{item.artist}</span>
-              <span>{item.note}</span>
-            </Link>
-          </li>
-        ))}
+        {YEAR_SO_FAR.map((item, index) => {
+          const matched = posts.find((post) => post.slug === item.href.split("/").pop());
+          return (
+            <li key={item.title}>
+              <Link href={item.href}>
+                <Sleeve kind="row" src={matched ? postCover(matched) : null} alt="" />
+                <em>0{index + 1}</em>
+                <strong>{item.title}</strong>
+                <span>{item.artist}</span>
+                <span>{item.note}</span>
+              </Link>
+            </li>
+          );
+        })}
       </ol>
       <aside className="playlist-tease">
         <p className="sticker">{settings.playlistTeaseKicker}</p>

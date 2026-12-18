@@ -208,7 +208,7 @@ export function StudioEditor({
       return;
     }
     const nextBody =
-      kind === "song" && body?.body && typeof body.body.cover === "string"
+      (kind === "song" || kind === "post") && body?.body && typeof body.body.cover === "string"
         ? { ...payload, cover: body.body.cover }
         : payload;
     replace({ ...item, custom: true, body: nextBody });
@@ -275,6 +275,7 @@ export function StudioEditor({
         category: "review",
         format: "song",
         spotifyUrl: "",
+        cover: "",
         venue: "",
         city: "",
         showDate: "",
@@ -552,6 +553,20 @@ export function StudioEditor({
             )}
             <Field label="Tags" value={Array.isArray(body.tags) ? body.tags.join(", ") : String(body.tags ?? "")} onChange={(value) => update("tags", value)} />
             <Field label="Spotify link" value={String(body.spotifyUrl ?? "")} onChange={(value) => update("spotifyUrl", value)} />
+            {String(body.category ?? "review") !== "live" ? (
+              <>
+                <Field
+                  label="Artwork URL (optional)"
+                  value={String(body.cover ?? "")}
+                  onChange={(value) => update("cover", value)}
+                  placeholder="Auto-filled from Spotify on save"
+                />
+                <p className="hint">Leave blank to pull the cover art from Spotify when you save.</p>
+                {/^https:\/\//.test(String(body.cover ?? "").trim()) ? (
+                  <img className="song-cover-preview" src={String(body.cover).trim()} alt="" />
+                ) : null}
+              </>
+            ) : null}
             <Field label="Pull quote" value={String(body.quote ?? "")} onChange={(value) => update("quote", value)} area />
             <Field
               label="Body"

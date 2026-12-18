@@ -106,7 +106,7 @@ function youtubeId(value: unknown) {
   return match?.[1] ?? "";
 }
 
-function spotifyFrom(value: unknown) {
+export function spotifyFrom(value: unknown) {
   const raw = text(value, 300);
   if (!raw) return null;
   const parsed = parseEmbed(raw);
@@ -122,6 +122,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
     const live = category === "live";
     const rawVerdict = text(body.verdict, 40);
     const rating = ratingFrom(rawVerdict, live ? "" : text(body.skips, 24), live ? [] : body.sideTags);
+    const spotify = spotifyFrom(body.spotifyUrl);
     return {
       title: text(body.title, 140) || "Untitled",
       dek: text(body.dek, 500),
@@ -135,13 +136,19 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       paragraphs: paragraphs(body.paragraphs, 12, 2500),
       quote: text(body.quote, 400),
       category,
-      format: body.format === "ep" || body.format === "album" || body.format === "song" ? body.format : text(body.spotifyUrl, 300).includes("/album/") ? "album" : "song",
+      format:
+        body.format === "ep" || body.format === "album" || body.format === "song"
+          ? body.format
+          : spotify?.kind === "album"
+            ? "album"
+            : "song",
       spotifyUrl: httpsUrl(body.spotifyUrl, 300),
       venue: text(body.venue, 80),
       city: text(body.city, 80),
       showDate: dateOk(body.showDate),
       opener: text(body.opener, 80),
       image: httpsUrl(body.image, 500),
+      cover: httpsUrl(body.cover, 500),
     };
   }
   if (kind === "song") {

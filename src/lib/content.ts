@@ -40,6 +40,7 @@ export type Post = {
   media?: Media;
   live?: LiveShow;
   format?: ReviewFormat;
+  cover?: string;
 };
 
 export type FeedEntry = {
@@ -112,9 +113,9 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   listicles: "Best Of",
 };
 
-export function postCover(post: Pick<Post, "category" | "live" | "media">) {
+export function postCover(post: Pick<Post, "category" | "live" | "media" | "cover">) {
   if (post.category === "live" && post.live?.image) return post.live.image;
-  return coverFor(post.media?.spotifyId);
+  return post.cover || coverFor(post.media?.spotifyId);
 }
 
 export function reviewFormat(post: {
