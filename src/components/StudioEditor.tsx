@@ -202,12 +202,16 @@ export function StudioEditor({
       body: JSON.stringify({ id: item.id, kind, slug: item.slug, body: payload }),
     });
     setPending(false);
-    const body = (await response.json().catch(() => null)) as { error?: string } | null;
+    const body = (await response.json().catch(() => null)) as { error?: string; body?: Record<string, unknown> } | null;
     if (!response.ok) {
       setStatus(body?.error ?? "Couldn’t save.");
       return;
     }
-    replace({ ...item, custom: true, body: payload });
+    const nextBody =
+      kind === "song" && body?.body && typeof body.body.cover === "string"
+        ? { ...payload, cover: body.body.cover }
+        : payload;
+    replace({ ...item, custom: true, body: nextBody });
     setStatus("Saved. The live page has it.");
   }
 
@@ -297,6 +301,7 @@ export function StudioEditor({
         tags: "",
         commentary: "",
         spotifyUrl: "",
+        cover: "",
         youtubeUrl: "",
         pinDate: new Date().toISOString().slice(0, 10),
       },
@@ -564,6 +569,16 @@ export function StudioEditor({
             <Field label="Date to pin" value={String(body.pinDate ?? "")} onChange={(value) => update("pinDate", value)} />
             <Field label="List label" value={String(body.list ?? "")} onChange={(value) => update("list", value)} />
             <Field label="Spotify link" value={String(body.spotifyUrl ?? "")} onChange={(value) => update("spotifyUrl", value)} />
+            <Field
+              label="Artwork URL (optional)"
+              value={String(body.cover ?? "")}
+              onChange={(value) => update("cover", value)}
+              placeholder="Auto-filled from Spotify on save"
+            />
+            <p className="hint">Leave blank to pull the cover art from Spotify when you save.</p>
+            {/^https:\/\//.test(String(body.cover ?? "").trim()) ? (
+              <img className="song-cover-preview" src={String(body.cover).trim()} alt="" />
+            ) : null}
             <Field label="YouTube link" value={String(body.youtubeUrl || body.youtubeId || "")} onChange={(value) => update("youtubeUrl", value)} />
             <Field
               label="Note"

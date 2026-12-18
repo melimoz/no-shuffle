@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
+import { coverFor } from "@/lib/artwork";
 import { LISTICLES } from "@/lib/catalog";
 import { POSTS, seedSongs } from "@/lib/content";
 import { rejectCrossSite } from "@/lib/http";
+import { fetchSpotifyCover } from "@/lib/spotify-artwork";
 import { readStudioCookie, sessionValid, studioPassword } from "@/lib/studio-auth";
 import { isSiteImageSrc } from "@/lib/site-settings";
-import { deleteDoc, docIdOk, normalizeDoc, saveDoc, slugOk } from "@/lib/studio-store";
+import { deleteDoc, docIdOk, getDoc, normalizeDoc, saveDoc, slugOk } from "@/lib/studio-store";
 import { normalizeVideoItems } from "@/lib/videos";
 
 export const dynamic = "force-dynamic";
@@ -82,12 +84,37 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "The image has to be an https link." }, { status: 400 });
     }
   }
-  if (kind === "song" && !isSeed(kind, slug) && !("spotifyId" in body && body.spotifyId)) {
-    return NextResponse.json({ error: "A new song needs a Spotify track or album link." }, { status: 400 });
-  }
   const seeded = isSeed(kind, slug);
+  if (kind === "song") {
+    const raw = payload?.body as { cover?: unknown };
+    if (typeof raw?.cover === "string" && raw.cover.trim() && !("cover" in body && body.cover)) {
+      return NextResponse.json({ error: "The artwork link has to be an https URL." }, { status: 400 });
+    }
+    if (!seeded && !("spotifyId" in body && body.spotifyId)) {
+      return NextResponse.json({ error: "A new song needs a Spotify track or album link." }, { status: 400 });
+    }
+    const songBody = body as { spotifyId: string; kind: "track" | "album"; cover: string };
+    const existing = await getDoc(id).catch(() => null);
+    const seedSong = seeded ? seedSongs().find((song) => song.spotifyId === slug) ?? null : null;
+    const prevSpotifyId =
+      typeof existing?.body?.spotifyId === "string" && existing.body.spotifyId
+        ? existing.body.spotifyId
+        : seedSong?.spotifyId ?? "";
+    const prevCover =
+      typeof existing?.body?.cover === "string" && existing.body.cover
+        ? existing.body.cover
+        : seedSong
+          ? coverFor(seedSong.spotifyId) ?? ""
+          : "";
+    const spotifyChanged = Boolean(prevSpotifyId && songBody.spotifyId && prevSpotifyId !== songBody.spotifyId);
+    const keepingOldCover = Boolean(prevCover && songBody.cover === prevCover);
+    if (songBody.spotifyId && (!songBody.cover || (spotifyChanged && keepingOldCover))) {
+      const resolved = await fetchSpotifyCover(songBody.kind, songBody.spotifyId);
+      songBody.cover = resolved ?? "";
+    }
+  }
   await saveDoc({ id, kind, slug, body, seeded });
-  return NextResponse.json({ ok: true, id });
+  return NextResponse.json({ ok: true, id, body });
 }
 
 export async function DELETE(request: Request) {

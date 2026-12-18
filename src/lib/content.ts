@@ -67,6 +67,7 @@ export type Song = {
   spotifyId: string;
   kind?: "track" | "album";
   youtubeId?: string;
+  cover?: string;
 };
 
 type RawLists = {
@@ -748,7 +749,7 @@ for (const song of SONGS) {
   if (!ids.has(song.spotifyId)) throw new Error(`${song.title} is not on Best of ${song.year}`);
 }
 
-export type PresentedSong = Song & {
+export type PresentedSong = Omit<Song, "cover"> & {
   iso: string;
   spotify: ServiceLink;
   apple: ServiceLink | null;
@@ -770,7 +771,7 @@ export function presentSong(song: Song, day: number): PresentedSong {
     iso: isoFromDayNumber(day),
     spotify: links.spotify,
     apple: links.apple,
-    cover: coverFor(song.spotifyId),
+    cover: song.cover || coverFor(song.spotifyId),
   };
 }
 

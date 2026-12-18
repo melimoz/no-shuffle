@@ -159,6 +159,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       kind: spotify?.kind ?? "track",
       youtubeId: youtubeId(body.youtubeUrl || body.youtubeId),
       pinDate: dateOk(body.pinDate),
+      cover: httpsUrl(body.cover, 500),
     };
   }
   if (kind === "listicle") {
@@ -243,6 +244,15 @@ export async function listDocs() {
     "select id, kind, slug, body, seeded from studio_docs",
   );
   return rows.map((row) => ({ ...row, body: asBody(row.body) }));
+}
+
+export async function getDoc(id: string): Promise<StudioRow | null> {
+  const rows = await sql<{ id: string; kind: string; slug: string; body: unknown; seeded: boolean }>(
+    "select id, kind, slug, body, seeded from studio_docs where id = $1",
+    [id],
+  );
+  const row = rows[0];
+  return row ? { ...row, body: asBody(row.body) } : null;
 }
 
 export async function saveDoc(row: { id: string; kind: string; slug: string; body: Record<string, unknown>; seeded: boolean }) {

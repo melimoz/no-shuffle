@@ -1623,7 +1623,8 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   border: 0;
 }
 .site-photo-preview,
-.site-avatar-preview {
+.site-avatar-preview,
+.song-cover-preview {
   display: block;
   object-fit: cover;
   object-position: center;
@@ -1632,6 +1633,7 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 }
 .site-photo-preview { width: min(100%, 280px); aspect-ratio: 4 / 3; }
 .site-avatar-preview { width: 64px; height: 64px; }
+.song-cover-preview { width: 96px; height: 96px; }
 .studio label, .studio-login label, .studio-field label { display: grid; gap: 0.25rem; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--moss); }
 .site-upload label.link-add {
   display: inline-flex;

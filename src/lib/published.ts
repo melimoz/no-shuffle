@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { PHOTOS } from "./artwork";
+import { coverFor, PHOTOS } from "./artwork";
 import { LISTICLES, type CatalogPiece } from "./catalog";
 import {
   POSTS,
@@ -18,8 +18,9 @@ import { mediaLinks, type Media } from "./embeds";
 import { isoFromDayNumber, pacificDayNumber } from "./format";
 import { byNewest } from "./order";
 import { resolveSiteSettings, settingsForm, type SiteSettingsInput } from "./site-settings";
+import { fetchSpotifyCover } from "./spotify-artwork";
 import { seedVideos, type ShelfVideo } from "./videos";
-import { listDocs, type StudioRow } from "./studio-store";
+import { listDocs, saveDoc, type StudioRow } from "./studio-store";
 
 export type PostEdit = {
   title: string;
@@ -55,6 +56,7 @@ export type SongEdit = {
   kind: "track" | "album";
   youtubeId: string;
   pinDate: string;
+  cover?: string;
 };
 
 export type ListicleEdit = { title: string; dek: string; pull: string; paragraphs: string[]; date?: string };
@@ -209,6 +211,7 @@ function songEdit(song: Song, pinDate = ""): SongEdit {
     kind,
     youtubeId: song.youtubeId ?? "",
     pinDate,
+    cover: song.cover ?? coverFor(song.spotifyId) ?? "",
   };
 }
 
@@ -224,6 +227,7 @@ function songFromEdit(edit: SongEdit, seed: Song | null): Song {
     spotifyId,
     kind: edit.kind || seed?.kind || "track",
     youtubeId: edit.youtubeId || undefined,
+    cover: edit.cover || seed?.cover || undefined,
   };
 }
 
@@ -254,28 +258,53 @@ export async function publishedNeighbors(slug: string) {
   return { newer: posts[index - 1] ?? null, older: posts[index + 1] ?? null };
 }
 
-export async function publishedSongOnDay(day = pacificDayNumber()) {
-  const map = byId(await docsOrEmpty());
-  const rotation: Song[] = [];
-  const pins: { song: Song; pinDate: string }[] = [];
+type SongEntry = { song: Song; row: StudioRow | null };
+
+function songPools(map: Map<string, StudioRow>) {
+  const rotation: SongEntry[] = [];
+  const pins: { entry: SongEntry; pinDate: string }[] = [];
   for (const seed of seedSongs()) {
-    const row = map.get(`song:${seed.spotifyId}`);
+    const row = map.get(`song:${seed.spotifyId}`) ?? null;
     const edit = row ? (row.body as SongEdit) : songEdit(seed);
     const song = songFromEdit(edit, seed);
-    rotation.push(song);
-    if (edit.pinDate) pins.push({ song, pinDate: edit.pinDate });
+    const entry = { song, row };
+    rotation.push(entry);
+    if (edit.pinDate) pins.push({ entry, pinDate: edit.pinDate });
   }
   for (const row of map.values()) {
     if (row.kind !== "song" || row.seeded) continue;
     const edit = row.body as SongEdit;
     const song = songFromEdit(edit, null);
     if (!song.spotifyId) continue;
-    if (edit.pinDate) pins.push({ song, pinDate: edit.pinDate });
+    if (edit.pinDate) pins.push({ entry: { song, row }, pinDate: edit.pinDate });
   }
+  return { rotation, pins };
+}
+
+async function resolvePresentedSong(pools: ReturnType<typeof songPools>, day: number) {
   const iso = isoFromDayNumber(day);
-  const pinned = pins.find((item) => item.pinDate === iso);
-  const song = pinned?.song ?? rotationSong(rotation, day);
-  const presented = presentSong(song, day);
+  const pinned = pools.pins.find((item) => item.pinDate === iso);
+  const entry =
+    pinned?.entry ??
+    (() => {
+      const song = rotationSong(
+        pools.rotation.map((item) => item.song),
+        day,
+      );
+      return pools.rotation.find((item) => item.song === song) ?? { song, row: null };
+    })();
+  const { song, row } = entry;
+  let presented = presentSong(song, day);
+  if (!presented.cover && song.spotifyId) {
+    const cover = await fetchSpotifyCover(song.kind ?? "track", song.spotifyId);
+    if (cover) {
+      presented = { ...presented, cover };
+      if (row) {
+        row.body = { ...row.body, cover };
+        await saveDoc({ ...row, body: row.body }).catch(() => undefined);
+      }
+    }
+  }
   if (presented.spotify.embed.includes("undefined") || !song.spotifyId) {
     const links = mediaLinks({ kind: song.kind ?? "track", title: song.title, spotifyId: seedSongs()[0].spotifyId });
     return { ...presented, spotify: links.spotify };
@@ -283,8 +312,15 @@ export async function publishedSongOnDay(day = pacificDayNumber()) {
   return presented;
 }
 
+export async function publishedSongOnDay(day = pacificDayNumber()) {
+  const map = byId(await docsOrEmpty());
+  return resolvePresentedSong(songPools(map), day);
+}
+
 export async function publishedRecentSongs(count = 10, day = pacificDayNumber()) {
-  return Promise.all(Array.from({ length: count }, (_, index) => publishedSongOnDay(day - index)));
+  const map = byId(await docsOrEmpty());
+  const pools = songPools(map);
+  return Promise.all(Array.from({ length: count }, (_, index) => resolvePresentedSong(pools, day - index)));
 }
 
 export async function publishedListicles() {
@@ -391,27 +427,39 @@ export async function studioCatalog() {
   const songs = seedSongs().map((song) => {
     const id = `song:${song.spotifyId}`;
     const saved = map.get(id)?.body as SongEdit | undefined;
+    const body = saved ? { ...saved, cover: saved.cover || coverFor(saved.spotifyId || song.spotifyId) || "" } : songEdit(song);
     return {
       id,
       slug: song.spotifyId,
       seeded: true,
       href: "/song-of-the-day",
       custom: map.has(id),
-      body: saved ?? songEdit(song),
+      body,
     };
   });
-  for (const row of map.values()) {
-    if (row.kind === "song" && !row.seeded) {
-      songs.push({
+  const customSongRows = [...map.values()].filter((row) => row.kind === "song" && !row.seeded);
+  const customSongs = await Promise.all(
+    customSongRows.map(async (row) => {
+      const edit = row.body as SongEdit;
+      let cover = edit.cover || coverFor(edit.spotifyId) || "";
+      if (!cover && edit.spotifyId) {
+        cover = (await fetchSpotifyCover(edit.kind || "track", edit.spotifyId)) ?? "";
+        if (cover) {
+          row.body = { ...row.body, cover };
+          await saveDoc({ ...row, body: row.body }).catch(() => undefined);
+        }
+      }
+      return {
         id: row.id,
         slug: row.slug,
         seeded: false,
         href: "/song-of-the-day",
         custom: true,
-        body: row.body as SongEdit,
-      });
-    }
-  }
+        body: { ...edit, cover },
+      };
+    }),
+  );
+  songs.push(...customSongs);
   const listicles = LISTICLES.map((piece) => {
     const saved = map.get(`listicle:${piece.slug}`)?.body as ListicleEdit | undefined;
     return {
