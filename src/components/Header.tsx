@@ -9,7 +9,7 @@ const LINKS = [
   { href: "/song-of-the-day", label: "Song of the Day" },
   { href: "/playlists", label: "Playlists" },
   { href: "/polls", label: "Polls" },
-  { href: "/about", label: "About / Liner's Notes" },
+  { href: "/about", label: "About" },
 ];
 
 function current(path: string, href: string) {

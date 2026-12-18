@@ -10,14 +10,14 @@ const FILTERS: { id: "all" | Category; label: string }[] = [
   { id: "review", label: "Reviews" },
   { id: "opinion", label: "Opinion" },
   { id: "throwback", label: "Throwbacks" },
-  { id: "liners", label: "Liner's Notes" },
+  { id: "essays", label: "Essays" },
 ];
 
 const LABELS: Record<Category, string> = {
   review: "Review",
   opinion: "Opinion",
   throwback: "Throwback",
-  liners: "Liner's Notes",
+  essays: "Essay",
 };
 import { formatStamp } from "@/lib/format";
 

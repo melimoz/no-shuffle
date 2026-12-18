@@ -3,21 +3,20 @@ import Link from "next/link";
 import { BANDS } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "About / Liner's Notes",
+  title: "About",
   description: "Melissa on Words and Guitar, the 2026 revival of The Shizz w/ MMbizz.",
 };
 
 export default function AboutPage() {
   return (
     <div className="page">
-      <p className="kicker">Liner’s notes</p>
-      <h1 className="page-title">About the revival</h1>
+      <h1 className="page-title">About</h1>
       <div className="about-grid">
         <div className="prose">
           <p>
             Melissa here. From 2009 to 2013 I kept a music blog called The Shizz w/ MMbizz. It covered indie, alt, and
             classic rock in a voice that was sharp, funny, and allergic to pretension. Song of the Day. Album and track
-            reviews. Year-end lists. Liner notes. Polls. The point was to talk like a person who had just heard
+            reviews. Year-end lists. Essays. Polls. The point was to talk like a person who had just heard
             something and needed someone else to hear it too.
           </p>
           <p>
@@ -30,8 +29,8 @@ export default function AboutPage() {
             There’s no custom domain yet. That’s fine. A blog can live in a browser before it lives on a vanity URL.
             Start with <Link href="/song-of-the-day">today’s song</Link>, read the{" "}
             <Link href="/reviews/dig-me-out">Dig Me Out piece</Link>, or go argue in the{" "}
-            <Link href="/polls">polls</Link>. The longer “why I’m back” note is also a post, filed under{" "}
-            <Link href="/reviews/liners-for-the-revival">Liner’s Notes</Link>.
+            <Link href="/polls">polls</Link>. The longer “why I’m back” piece is also a post, filed under{" "}
+            <Link href="/reviews/why-the-blog-came-back">Essays</Link>.
           </p>
         </div>
         <aside>

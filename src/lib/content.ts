@@ -1,7 +1,7 @@
 import { isoFromDayNumber, utcDayNumber } from "./format";
 import { mediaLinks, type Media, type ServiceLink } from "./embeds";
 
-export type Category = "review" | "opinion" | "throwback" | "liners";
+export type Category = "review" | "opinion" | "throwback" | "essays";
 
 export type Block =
   | { type: "p"; text: string }
@@ -38,14 +38,14 @@ export const CATEGORIES: { id: "all" | Category; label: string }[] = [
   { id: "review", label: "Reviews" },
   { id: "opinion", label: "Opinion" },
   { id: "throwback", label: "Throwbacks" },
-  { id: "liners", label: "Liner's Notes" },
+  { id: "essays", label: "Essays" },
 ];
 
 export const CATEGORY_LABEL: Record<Category, string> = {
   review: "Review",
   opinion: "Opinion",
   throwback: "Throwback",
-  liners: "Liner's Notes",
+  essays: "Essay",
 };
 
 export const POSTS: Post[] = [
@@ -433,19 +433,19 @@ export const POSTS: Post[] = [
     ],
   },
   {
-    slug: "liners-for-the-revival",
-    title: "Liner’s Notes for a Blog That Came Back",
+    slug: "why-the-blog-came-back",
+    title: "Why the Blog Came Back",
     dek: "From The Shizz w/ MMbizz, 2009–2013, to this. Same job. Louder type. The opinions did not calm down.",
-    category: "liners",
+    category: "essays",
     date: "2026-11-12",
     artist: "Melissa",
     work: "Words and Guitar",
-    tags: ["Liner's Notes", "The Shizz", "2009", "2026"],
-    rating: { dubs: null, stamp: "NOTES" },
+    tags: ["Essay", "The Shizz", "2009", "2026"],
+    rating: { dubs: null, stamp: "ESSAY" },
     blocks: [
       {
         type: "p",
-        text: "From 2009 to 2013 I kept a music blog called The Shizz w/ MMbizz. It was conversational on purpose. Song of the Day, album reviews, track reviews, year-end lists, polls, and a liner note when I needed to explain myself. The voice was sharp, it was funny, and it refused the pretension that makes people talk about records like they’re applying for a grant. I stopped. People do. The records did not stop being good.",
+        text: "From 2009 to 2013 I kept a music blog called The Shizz w/ MMbizz. It was conversational on purpose. Song of the Day, album reviews, track reviews, year-end lists, polls, and an essay when I needed to explain myself. The voice was sharp, it was funny, and it refused the pretension that makes people talk about records like they’re applying for a grant. I stopped. People do. The records did not stop being good.",
       },
       {
         type: "p",

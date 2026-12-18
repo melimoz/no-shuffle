@@ -21,6 +21,6 @@ npm start
 ## What’s in the issue
 
 - Song of the Day, rotating daily, with Spotify and Apple Music players and a week of recent picks
-- Reviews, opinion, throwbacks, and liner notes
+- Reviews, opinion, throwbacks, and essays
 - Playlists with real embeds, plus a box to paste your own Spotify or Apple Music link
 - Polls with one vote per browser, stored in the database
