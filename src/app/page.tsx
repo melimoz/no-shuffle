@@ -14,7 +14,7 @@ import { LyricStrip } from "@/components/LyricStrip";
 import { formatStamp, pacificDayNumber } from "@/lib/format";
 import { lyricForDay } from "@/lib/lyric-types";
 import { listLyrics } from "@/lib/lyrics";
-import { publishedListicles, publishedPinned, publishedPosts, publishedSongOnDay } from "@/lib/published";
+import { publishedListicles, publishedPinned, publishedPosts, publishedRecentSongs, publishedSongOnDay } from "@/lib/published";
 import { pollViews } from "@/lib/polls";
 import { isVoterId, VOTER_COOKIE } from "@/lib/voter";
 
@@ -31,7 +31,9 @@ export default async function HomePage() {
   const jar = await cookies();
   const voter = jar.get(VOTER_COOKIE)?.value ?? null;
   const polls = await pollViews(isVoterId(voter) ? voter : null);
-  const song = await publishedSongOnDay();
+  const day = pacificDayNumber();
+  const song = await publishedSongOnDay(day);
+  const recentSongs = (await publishedRecentSongs(5, day)).slice(1);
   const posts = await publishedPosts();
   const pinned = await publishedPinned();
   const lyric = lyricForDay(await listLyrics(), pacificDayNumber());
@@ -44,7 +46,7 @@ export default async function HomePage() {
   return (
     <div className="page">
       <YearCenterpiece piece={year} />
-      <SongFeature song={song} />
+      <SongFeature song={song} recent={recentSongs} />
       <div className="desk-pair">
         <PinnedPhoto photo={pinned} />
         <LyricStrip entry={lyric} />

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ArchiveList } from "@/components/ArchiveList";
+import { CommentThread } from "@/components/CommentThread";
 import { publishedRecentSongs } from "@/lib/published";
 
 export const metadata: Metadata = {
@@ -20,6 +21,7 @@ export default async function SongPage() {
         Open a day when you want the player. Ten embeds at once is how a laptop starts to sigh.
       </p>
       <ArchiveList songs={songs} />
+      <CommentThread target="sotd:page" />
     </div>
   );
 }

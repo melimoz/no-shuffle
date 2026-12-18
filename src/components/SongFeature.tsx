@@ -1,16 +1,31 @@
+import Link from "next/link";
 import { Player } from "./Player";
 import { Sleeve } from "./Sleeve";
 import { AUTHOR } from "@/lib/author";
 import { formatStamp } from "@/lib/format";
 import type { PresentedSong } from "@/lib/content";
 
-export function SongFeature({ song, level = "h2" }: { song: PresentedSong; level?: "h1" | "h2" }) {
+function dayLabel(iso: string) {
+  return formatStamp(iso).replace(/, \d{4}$/, "");
+}
+
+export function SongFeature({
+  song,
+  recent = [],
+  level = "h2",
+}: {
+  song: PresentedSong;
+  recent?: PresentedSong[];
+  level?: "h1" | "h2";
+}) {
   const Title = level;
   return (
     <article className="hero">
-      <div className="hero-copy scrap">
+      <div className="hero-copy scrap sotd-copy">
         <div className="tape" aria-hidden="true" />
-        <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
+        <div className="sotd-cover">
+          <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
+        </div>
         <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
         <p className="byline">{AUTHOR}</p>
         <p className="kicker">
@@ -33,7 +48,27 @@ export function SongFeature({ song, level = "h2" }: { song: PresentedSong; level
           ))}
         </ul>
       </div>
-      <Player title={song.title} kind={song.kind ?? "track"} spotify={song.spotify} apple={song.apple} eager />
+      <div className="sotd-side">
+        <Player title={song.title} kind={song.kind ?? "track"} spotify={song.spotify} apple={song.apple} eager />
+        <aside className="sotd-recent" aria-labelledby="recent-songs-heading">
+          <header>
+            <p id="recent-songs-heading">Recent songs of the day</p>
+            <Link href="/song-of-the-day">Archive ↗</Link>
+          </header>
+          <ol>
+            {recent.map((item) => (
+              <li key={item.iso}>
+                <Link href={`/song-of-the-day#${item.iso}`}>
+                  <span>
+                    <strong>{item.title}</strong> <em>by {item.artist}</em>
+                  </span>
+                  <time dateTime={item.iso}>{dayLabel(item.iso)}</time>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </aside>
+      </div>
     </article>
   );
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { coverFromUri } from "@/lib/artwork";
 import type { CatalogPiece } from "@/lib/catalog";
 import { formatStamp } from "@/lib/format";
+import { CommentThread } from "./CommentThread";
 import { RankedTracks } from "./RankedTracks";
 import { Sleeve } from "./Sleeve";
 import { SpotifyEmbed } from "./SpotifyEmbed";
@@ -68,6 +69,7 @@ export function CatalogArticle({
         {newer ? <Link href={newer.path}>Newer · {newer.title}</Link> : <Link href={crumb.href}>Back to {crumb.label}</Link>}
         {older ? <Link href={older.path}>Older · {older.title}</Link> : <span />}
       </div>
+      <CommentThread target={`${piece.kind}:${piece.slug}`} />
     </article>
   );
 }

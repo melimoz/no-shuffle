@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CommentThread } from "@/components/CommentThread";
 import { AUTHOR } from "@/lib/author";
 import { ARCHIVE, getArchivePost } from "@/lib/archive";
 import { formatStamp } from "@/lib/format";
@@ -54,6 +55,7 @@ export default async function ArchivePostPage({ params }: { params: Promise<{ sl
       <p className="more-row">
         <Link href="/archive">Back to the archive</Link>
       </p>
+      <CommentThread target={`archive:${post.slug}`} />
     </article>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Player } from "./Player";
 import { Sleeve } from "./Sleeve";
 import { formatStamp } from "@/lib/format";
@@ -8,6 +8,11 @@ import type { PresentedSong } from "@/lib/content";
 
 export function ArchiveList({ songs }: { songs: PresentedSong[] }) {
   const [open, setOpen] = useState(songs[0]?.iso ?? "");
+
+  useEffect(() => {
+    const iso = window.location.hash.replace(/^#/, "");
+    if (iso && songs.some((song) => song.iso === iso)) setOpen(iso);
+  }, [songs]);
 
   return (
     <ol className="archive">

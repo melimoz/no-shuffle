@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CommentThread } from "@/components/CommentThread";
 import { Player } from "@/components/Player";
 import { Rating } from "@/components/Rating";
 import { LiveFrame, Sleeve } from "@/components/Sleeve";
@@ -8,6 +9,7 @@ import { PHOTOS, coverFor } from "@/lib/artwork";
 import { AUTHOR } from "@/lib/author";
 import { CATEGORY_LABEL, POSTS, readingMinutes } from "@/lib/content";
 import { publishedNeighbors, publishedPost } from "@/lib/published";
+import { readerScale } from "@/lib/comment-types";
 import { mediaLinks } from "@/lib/embeds";
 import { formatStamp } from "@/lib/format";
 
@@ -85,6 +87,10 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
         )}
         {older ? <Link href={`/reviews/${older.slug}`}>Older · {older.title}</Link> : <span />}
       </div>
+      <CommentThread
+        target={`post:${post.slug}`}
+        verdicts={post.category === "review" ? readerScale(post.media?.kind === "album" || Boolean(post.rating.skips)) : null}
+      />
     </article>
   );
 }

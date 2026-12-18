@@ -1,9 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
+import { CommentModeration } from "@/components/CommentModeration";
 import { LyricBank } from "@/components/LyricBank";
 import { Rating } from "@/components/Rating";
 import { SubscriberList } from "@/components/SubscriberList";
+import type { ReaderComment } from "@/lib/comment-types";
 import type { Lyric } from "@/lib/lyric-types";
 import type { Subscriber } from "@/lib/subscriber-types";
 import { isVerdict, replaceVerdictInProse, SIDE_TAG_PRESETS, VERDICT_NOTES, VERDICTS, type Verdict } from "@/lib/verdicts";
@@ -86,13 +88,16 @@ export function StudioEditor({
   catalog,
   lyrics,
   subscribers: initialSubscribers,
+  comments: initialComments,
 }: {
   catalog: Catalog;
   lyrics: Lyric[];
   subscribers: Subscriber[];
+  comments: ReaderComment[];
 }) {
   const [bank, setBank] = useState(lyrics);
   const [subscribers, setSubscribers] = useState(initialSubscribers);
+  const [comments, setComments] = useState(initialComments);
   const [posts, setPosts] = useState(catalog.posts);
   const [songs, setSongs] = useState(catalog.songs);
   const [listicles, setListicles] = useState(catalog.listicles);
@@ -297,6 +302,10 @@ export function StudioEditor({
         <button type="button" className={key === "subscribers" ? "is-on" : ""} onClick={() => setKey("subscribers")}>
           Subscribers
         </button>
+        <p className="kicker">Readers</p>
+        <button type="button" className={key === "comments" ? "is-on" : ""} onClick={() => setKey("comments")}>
+          Comments
+        </button>
         <button type="button" onClick={addPost}>
           Add new Review
         </button>
@@ -311,6 +320,8 @@ export function StudioEditor({
         <LyricBank lyrics={bank} onChange={setBank} />
       ) : key === "subscribers" ? (
         <SubscriberList subscribers={subscribers} onChange={setSubscribers} />
+      ) : key === "comments" ? (
+        <CommentModeration comments={comments} onChange={setComments} />
       ) : (
       <form
         onSubmit={(event) => {
