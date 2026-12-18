@@ -68,7 +68,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
           </div>
         </div>
         <aside className="scrap side-card">
-          <Rating rating={post.rating} />
+          {post.category === "review" ? <Rating rating={post.rating} /> : null}
           <p className="kicker">Tags</p>
           <ul>
             {post.tags.map((tag) => (

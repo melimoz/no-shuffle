@@ -11,6 +11,7 @@ import {
   type Song,
   type Verdict,
 } from "./content";
+import { ratingFrom } from "./verdicts";
 import { mediaLinks, type Media } from "./embeds";
 import { isoFromDayNumber, pacificDayNumber } from "./format";
 import { listDocs, type StudioRow } from "./studio-store";
@@ -24,6 +25,7 @@ export type PostEdit = {
   tags: string[];
   verdict: Verdict;
   skips: string;
+  sideTags: string[];
   paragraphs: string[];
   quote: string;
   category: Category;
@@ -82,10 +84,16 @@ function byId(rows: StudioRow[]) {
   return new Map(rows.map((row) => [row.id, row]));
 }
 
+function coercePost(body: PostEdit): PostEdit {
+  const rating = ratingFrom(String(body.verdict ?? ""), body.skips, body.sideTags);
+  return { ...body, verdict: rating.verdict, skips: body.skips ?? "", sideTags: rating.sideTags };
+}
+
 export function postEdit(post: Post): PostEdit {
   const paragraphs = post.blocks.filter((block) => block.type === "p").map((block) => block.text);
   const quote = post.blocks.find((block) => block.type === "quote")?.text ?? "";
   const spotifyUrl = post.media ? `https://open.spotify.com/${post.media.kind}/${post.media.spotifyId}` : "";
+  const rating = ratingFrom(post.rating.verdict, post.rating.skips, post.rating.sideTags);
   return {
     title: post.title,
     dek: post.dek,
@@ -93,8 +101,9 @@ export function postEdit(post: Post): PostEdit {
     artist: post.artist,
     work: post.work,
     tags: post.tags,
-    verdict: post.rating.verdict,
-    skips: post.rating.skips ?? "",
+    verdict: rating.verdict,
+    skips: rating.skips ?? "",
+    sideTags: rating.sideTags,
     paragraphs,
     quote,
     category: post.category,
@@ -117,6 +126,7 @@ export function postFromEdit(edit: PostEdit, seed: Post | null, slug: string): P
     blocks.push({ type: "p", text: paragraph });
     if (index === 0 && edit.quote) blocks.push({ type: "quote", text: edit.quote });
   });
+  const rating = ratingFrom(edit.verdict, edit.skips, edit.sideTags);
   return {
     slug,
     title: edit.title,
@@ -126,7 +136,7 @@ export function postFromEdit(edit: PostEdit, seed: Post | null, slug: string): P
     artist: edit.artist,
     work: edit.work,
     tags: edit.tags,
-    rating: { verdict: edit.verdict, skips: edit.skips || null },
+    rating,
     blocks,
     media: mediaFrom(edit.spotifyUrl, seed?.media),
   };
@@ -277,7 +287,7 @@ export async function studioCatalog() {
     seeded: true,
     href: `/reviews/${post.slug}`,
     custom: map.has(`post:${post.slug}`),
-    body: map.has(`post:${post.slug}`) ? (map.get(`post:${post.slug}`)!.body as PostEdit) : postEdit(post),
+    body: map.has(`post:${post.slug}`) ? coercePost(map.get(`post:${post.slug}`)!.body as PostEdit) : postEdit(post),
   }));
   for (const row of map.values()) {
     if (row.kind === "post" && !row.seeded) {
@@ -287,7 +297,7 @@ export async function studioCatalog() {
         seeded: false,
         href: `/reviews/${row.slug}`,
         custom: true,
-        body: row.body as PostEdit,
+        body: coercePost(row.body as PostEdit),
       });
     }
   }

@@ -48,7 +48,7 @@ export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
                 </p>
                 <p>{post.dek}</p>
                 <div className="card-foot">
-                  <Rating rating={post.rating} compact />
+                  {post.category === "review" ? <Rating rating={post.rating} compact /> : null}
                   <Link className="text-link" href={href}>
                     Read it
                   </Link>

@@ -75,7 +75,7 @@ export default async function HomePage() {
             </p>
             <p>{leadExcerpt(lead)}</p>
             <div className="card-foot">
-              <Rating rating={lead.rating} compact />
+              {lead.category === "review" ? <Rating rating={lead.rating} compact /> : null}
               <Link className="text-link" href={`/reviews/${lead.slug}`}>
                 Read it
               </Link>
@@ -97,7 +97,7 @@ export default async function HomePage() {
               </p>
               <p>{post.dek}</p>
               <div className="card-foot">
-                <Rating rating={post.rating} compact />
+                {post.category === "review" ? <Rating rating={post.rating} compact /> : null}
                 <Link className="text-link" href={`/reviews/${post.slug}`}>
                   Read it
                 </Link>

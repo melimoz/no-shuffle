@@ -7,7 +7,7 @@ import { PLAYLIST_PIECES } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Playlists",
-  description: "Indie Remix and Turn Up, Melissa Shain’s Spotify playlists, plus a box to test your own embed link.",
+  description: "Indie Remix, Turn Up, and Vintage BIRP. Melissa Shain’s Spotify playlists, plus a box for your own link.",
 };
 
 export default function PlaylistsPage() {
@@ -16,8 +16,9 @@ export default function PlaylistsPage() {
       <p className="kicker">Her stacks</p>
       <h1 className="page-title">Playlists</h1>
       <p className="lede">
-        Two playlists I actually keep open. Indie Remix is for when I want a song I already know, except someone else
-        got their hands on it. Turn Up is for when talking should be optional. Your own link still has a box at the bottom.
+        Indie Remix, Turn Up, and Vintage BIRP. Indie Remix is for when I want a song I already know, except someone
+        else got their hands on it. Turn Up is for when talking should be optional. Vintage BIRP is the late-2000s
+        stack, after Blalock’s monthly list. Your own link still has a box at the bottom.
       </p>
       <div className="jump-row">
         {PLAYLIST_PIECES.map((piece) => (

@@ -26,9 +26,6 @@ export function Header() {
     <header className={home ? "mast mast-home" : "mast"}>
       <div className="issue-row">
         <p>Vol. II · No. 1 · Est. 2009 · Still free in the browser</p>
-        <Link href="/about" aria-current={current(path, "/about") ? "page" : undefined}>
-          About
-        </Link>
       </div>
       <Title className="logo">
         <Link href="/" aria-label="No Shuffle">
@@ -37,15 +34,20 @@ export function Header() {
         </Link>
       </Title>
       <nav className="nav-scroll" aria-label="Sections">
-        {LINKS.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            aria-current={current(path, link.href) ? "page" : undefined}
-          >
-            {link.label}
-          </Link>
-        ))}
+        <div className="nav-main">
+          {LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={current(path, link.href) ? "page" : undefined}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+        <Link className="nav-about" href="/about" aria-current={current(path, "/about") ? "page" : undefined}>
+          About
+        </Link>
       </nav>
     </header>
   );

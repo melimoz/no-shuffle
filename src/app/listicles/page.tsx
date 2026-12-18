@@ -7,7 +7,7 @@ import { SpotifyEmbed } from "@/components/SpotifyEmbed";
 
 export const metadata: Metadata = {
   title: "Best Of",
-  description: "Melissa Shain’s ranked year lists: Best of 2026 So Far, Best of 2025, and Best of 2024.",
+  description: "Melissa Shain’s ranked year lists, 2018 through 2026.",
 };
 
 export const dynamic = "force-dynamic";

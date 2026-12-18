@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ReviewFeed } from "@/components/ReviewFeed";
+import { VerdictKey } from "@/components/VerdictKey";
 import { coverFor, coverFromUri } from "@/lib/artwork";
 import { type FeedEntry } from "@/lib/content";
 import { publishedListicles, publishedPosts } from "@/lib/published";
@@ -45,10 +46,11 @@ export default async function ReviewsPage() {
       <p className="kicker">2026, still open</p>
       <h1 className="page-title">Reviews and opinions</h1>
       <p className="lede">
-        These are 2026 songs from Best of 2026 So Far. The player is the actual track, and the stamp is the verdict.
-        A skip count only shows up when I’m writing about a whole album or EP. Opinions and the year lists are in the
-        other trays. Did I miss your favorite? I probably did. Sorry!
+        These are 2026 songs from Best of 2026 So Far, plus the year lists. The player on a review is the actual track.
+        A stamp shows on a song, album, or EP. Essays, opinions, and the Best Ofs sit in the other trays. Did I miss
+        your favorite? I probably did. Sorry!
       </p>
+      <VerdictKey />
       <ReviewFeed posts={posts} />
     </div>
   );

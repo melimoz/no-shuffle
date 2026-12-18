@@ -3,6 +3,9 @@ import { coverFor } from "./artwork";
 import { AUTHOR } from "./author";
 import { isoFromDayNumber, pacificDayNumber, utcDayNumber } from "./format";
 import { mediaLinks, type Media, type ServiceLink } from "./embeds";
+import type { Verdict } from "./verdicts";
+
+export type { Verdict };
 
 export type Category = "review" | "opinion" | "essays" | "listicles";
 
@@ -10,9 +13,7 @@ export type Block =
   | { type: "p"; text: string }
   | { type: "quote"; text: string };
 
-export type Verdict = "ON REPEAT" | "NO SKIPS" | "WORTH A SPIN" | "GROWER" | "PASS";
-
-export type Rating = { verdict: Verdict; skips: string | null };
+export type Rating = { verdict: Verdict; skips: string | null; sideTags?: string[] };
 
 export type Post = {
   slug: string;
@@ -133,7 +134,7 @@ export const POSTS: Post[] = [
     artist: "Westside Cowboy",
     work: "Can't See",
     tags: ["2026", "No. 2", "Westside Cowboy", "Guitar"],
-    rating: { verdict: "ON REPEAT", skips: null },
+    rating: { verdict: "CRANK IT", skips: null },
     media: spotifyTrack("Can't See", "1dI95ZNJzyCa3CMOkTjsSx", "2026"),
     blocks: [
       {
@@ -150,7 +151,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "The stamp is ON REPEAT. I play it through, and then the next song has to earn the rest of the afternoon.",
+        text: "The stamp is CRANK IT. I play it through, and then the next song has to earn the rest of the afternoon.",
       },
     ],
   },
@@ -163,7 +164,7 @@ export const POSTS: Post[] = [
     artist: "Ratboys",
     work: "Light Night Mountains All That",
     tags: ["2026", "No. 6", "Ratboys", "Chicago"],
-    rating: { verdict: "ON REPEAT", skips: null },
+    rating: { verdict: "CRANK IT", skips: null, sideTags: ["Headphones"] },
     media: spotifyTrack("Light Night Mountains All That", "7uuisfl3OQhIIL7uT9jr65", "2026"),
     blocks: [
       {
@@ -180,7 +181,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "The stamp is ON REPEAT. Come back when you have six minutes. A gap between errands is not going to be enough.",
+        text: "The stamp is CRANK IT. Come back when you have six minutes. A gap between errands is not going to be enough.",
       },
     ],
   },
@@ -219,7 +220,7 @@ export const POSTS: Post[] = [
     artist: "Aldous Harding",
     work: "Coats",
     tags: ["2026", "No. 9", "Aldous Harding"],
-    rating: { verdict: "GROWER", skips: null },
+    rating: { verdict: "WORTH A SPIN", skips: null, sideTags: ["Grower"] },
     media: spotifyTrack("Coats", "2ck5LysJdg1BbMqaLzr0XT", "2026"),
     blocks: [
       {
@@ -232,7 +233,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "Harding writes like the room is the wrong temperature on purpose. A year-so-far list needs a song you do not skip and also do not fully solve on a Tuesday. This is that song. The stamp is GROWER. Come back to it. The coats are still on the dogs, and the people are still trying, which is the sad funny part.",
+        text: "Harding writes like the room is the wrong temperature on purpose. A year-so-far list needs a song you do not skip and also do not fully solve on a Tuesday. This is that song. The stamp is WORTH A SPIN. Come back to it. The coats are still on the dogs, and the people are still trying, which is the sad funny part.",
       },
     ],
   },
@@ -245,7 +246,7 @@ export const POSTS: Post[] = [
     artist: "Charli xcx",
     work: "Persona",
     tags: ["2026", "No. 13", "Charli xcx"],
-    rating: { verdict: "ON REPEAT", skips: null },
+    rating: { verdict: "CRANK IT", skips: null },
     media: spotifyTrack("Persona", "4HQMNDSYtXgZvsCHIsuWTS", "2026"),
     blocks: [
       {
@@ -262,7 +263,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "ON REPEAT. The stamp, not a score out of anything. Press play. It will be over before you finish deciding whether you are too cool for it.",
+        text: "CRANK IT. The stamp, not a score out of anything. Press play. It will be over before you finish deciding whether you are too cool for it.",
       },
     ],
   },
@@ -275,7 +276,7 @@ export const POSTS: Post[] = [
     artist: "Sylvan Esso",
     work: "Sledge",
     tags: ["2026", "No. 14", "Sylvan Esso"],
-    rating: { verdict: "WORTH A SPIN", skips: null },
+    rating: { verdict: "WORTH A SPIN", skips: null, sideTags: ["Late Night"] },
     media: spotifyTrack("Sledge", "4fhHaH8D7lebSr9rBBxthF", "2026"),
     blocks: [
       {
@@ -301,7 +302,7 @@ export const POSTS: Post[] = [
     artist: "feeble little horse",
     work: "Dior",
     tags: ["2026", "No. 15", "feeble little horse", "bitknot"],
-    rating: { verdict: "NO SKIPS", skips: null },
+    rating: { verdict: "ON REPEAT", skips: null },
     media: spotifyTrack("Dior", "3qvJiQOb5Qa0jO7MdLoBp3", "2026"),
     blocks: [
       {
@@ -314,7 +315,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "bitknot is a guitar record that knows about shopping, feeds, and the embarrassment of wanting the nicer thing. “Dior” puts the joke and the volume in the same hand. The stamp is NO SKIPS, which on one track means I play it to the end and then I am annoyed that it ended. There is a whole 2026 guitar pile on this list. This is the one with the lipstick.",
+        text: "bitknot is a guitar record that knows about shopping, feeds, and the embarrassment of wanting the nicer thing. “Dior” puts the joke and the volume in the same hand. The stamp is ON REPEAT. I play it to the end and then I am annoyed that it ended. There is a whole 2026 guitar pile on this list. This is the one with the lipstick.",
       },
     ],
   },
@@ -327,7 +328,7 @@ export const POSTS: Post[] = [
     artist: "Man/Woman/Chainsaw",
     work: "Nosedive",
     tags: ["2026", "No. 18", "Man/Woman/Chainsaw"],
-    rating: { verdict: "WORTH A SPIN", skips: null },
+    rating: { verdict: "BACKGROUND", skips: null },
     media: spotifyTrack("Nosedive", "0TbUriU2INQ0wqNubRpFTX", "2026"),
     blocks: [
       {
@@ -344,7 +345,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "The stamp is WORTH A SPIN. I kept this one, and I play it through.",
+        text: "The stamp is BACKGROUND. I kept this one, and I play it through when it comes up.",
       },
     ],
   },
@@ -357,7 +358,7 @@ export const POSTS: Post[] = [
     artist: "This Is Lorelei",
     work: "The Kid With the Crown",
     tags: ["2026", "No. 22", "This Is Lorelei", "Matador"],
-    rating: { verdict: "ON REPEAT", skips: null },
+    rating: { verdict: "CRANK IT", skips: null, sideTags: ["Headphones"] },
     media: spotifyTrack("The Kid With the Crown", "67mmg6cNrlhAzJVQpP7NYc", "2026"),
     blocks: [
       {
@@ -374,7 +375,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "The stamp is ON REPEAT. Nate kept the early take, and you can hear that he didn’t sand it down.",
+        text: "The stamp is CRANK IT. Nate kept the early take, and you can hear that he didn’t sand it down.",
       },
     ],
   },
@@ -387,7 +388,7 @@ export const POSTS: Post[] = [
     artist: "Mitski",
     work: "I'll Change for You",
     tags: ["2026", "No. 29", "Mitski"],
-    rating: { verdict: "GROWER", skips: null },
+    rating: { verdict: "WORTH A SPIN", skips: null, sideTags: ["Grower"] },
     media: spotifyTrack("I'll Change for You", "1VVlFu2NkLFMRBznBITlho", "2026"),
     blocks: [
       {
@@ -400,7 +401,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "A best-of list can get drunk on the new guitar bands and forget the singer who will just say the frightening thing. Twenty-nine is where I put that sentence so I would not lose it under the riffs. The stamp is GROWER. The offer in the title gets worse, and better, the second time through. One track. The stamp is the verdict.",
+        text: "A best-of list can get drunk on the new guitar bands and forget the singer who will just say the frightening thing. Twenty-nine is where I put that sentence so I would not lose it under the riffs. The stamp is WORTH A SPIN. The offer in the title gets worse, and better, the second time through. One track. The stamp is the verdict.",
       },
     ],
   },

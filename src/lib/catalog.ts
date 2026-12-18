@@ -73,6 +73,60 @@ const LOCK: Record<string, Lock> = {
     first: { title: "Sympathy is a knife", artist: "Charli xcx" },
     last: { title: "ROCKMAN", artist: "Mk.gee" },
   },
+  best_of_2023: {
+    id: "3KCZkXezNj3pDHtx1DTfS1",
+    count: 50,
+    title: "Best of 2023",
+    embed: "https://open.spotify.com/embed/playlist/3KCZkXezNj3pDHtx1DTfS1",
+    url: "https://open.spotify.com/playlist/3KCZkXezNj3pDHtx1DTfS1",
+    first: { title: "How Will I Know", artist: "Bully" },
+    last: { title: "Stone Killer", artist: "26fix" },
+  },
+  best_of_2022: {
+    id: "2g3hMHLmml1pCEGxxivjvb",
+    count: 67,
+    title: "Best of 2022",
+    embed: "https://open.spotify.com/embed/playlist/2g3hMHLmml1pCEGxxivjvb",
+    url: "https://open.spotify.com/playlist/2g3hMHLmml1pCEGxxivjvb",
+    first: { title: "Simulation Swarm", artist: "Big Thief" },
+    last: { title: "Yards / Gardens", artist: "Kate Bollinger" },
+  },
+  best_of_2021: {
+    id: "4qQ8jRTuGoMks93ZzAWgxj",
+    count: 55,
+    title: "Best of 2021",
+    embed: "https://open.spotify.com/embed/playlist/4qQ8jRTuGoMks93ZzAWgxj",
+    url: "https://open.spotify.com/playlist/4qQ8jRTuGoMks93ZzAWgxj",
+    first: { title: "Hush", artist: "The Marías" },
+    last: { title: "Many Times", artist: "Dijon" },
+  },
+  best_of_2020: {
+    id: "5pjtm8hFX9zJi3uxCC5MQm",
+    count: 50,
+    title: "Best of 2020",
+    embed: "https://open.spotify.com/embed/playlist/5pjtm8hFX9zJi3uxCC5MQm",
+    url: "https://open.spotify.com/playlist/5pjtm8hFX9zJi3uxCC5MQm",
+    first: { title: "Ladies", artist: "Fiona Apple" },
+    last: { title: "Dear Stranger", artist: "STRFKR" },
+  },
+  best_of_2018: {
+    id: "7MZNHKTKA65sIY1MDzoMmV",
+    count: 39,
+    title: "Best of 2018",
+    embed: "https://open.spotify.com/embed/playlist/7MZNHKTKA65sIY1MDzoMmV",
+    url: "https://open.spotify.com/playlist/7MZNHKTKA65sIY1MDzoMmV",
+    first: { title: "I'm Blessed", artist: "Speedy Ortiz" },
+    last: { title: "Peach", artist: "Slothrust" },
+  },
+  vintage_birp: {
+    id: "1AMVyYnkOAVUiqwJIPSraw",
+    count: 44,
+    title: "Vintage BIRP",
+    embed: "https://open.spotify.com/embed/playlist/1AMVyYnkOAVUiqwJIPSraw",
+    url: "https://open.spotify.com/playlist/1AMVyYnkOAVUiqwJIPSraw",
+    first: { title: "Coast of Carolina", artist: "Telekinesis" },
+    last: { title: "Little Secrets", artist: "Passion Pit" },
+  },
   featured_playlist: {
     id: "0M642Rk8hG3kmAlANJSdYl",
     count: 80,
@@ -189,6 +243,103 @@ function bestOf2024(): CatalogPiece {
   };
 }
 
+function bestOf2023(): CatalogPiece {
+  const piece = base("best_of_2023", "listicle", "best-of-2023", "2023-12-18", "2023");
+  const one = at(piece.tracks, 1);
+  const last = at(piece.tracks, piece.trackCount);
+  return {
+    ...piece,
+    dek: `${piece.trackCount} songs from 2023. Number one is ${titled(one)}.`,
+    pull: "I closed the year on the song I kept putting back on.",
+    paragraphs: [
+      `${titled(one)} is number one. The next two are Youth Lagoon and Yazmin Lacey, and Lana Del Rey is four. After that the list stops pretending it has one lane: ${artists(piece.tracks, 5, 10)}.`,
+      `${piece.trackCount} tracks, same order as the playlist. Number ${piece.trackCount} is ${titled(last)}.`,
+    ],
+  };
+}
+
+function bestOf2022(): CatalogPiece {
+  const piece = base("best_of_2022", "listicle", "best-of-2022", "2022-12-18", "2022");
+  const one = at(piece.tracks, 1);
+  const two = at(piece.tracks, 2);
+  const last = at(piece.tracks, piece.trackCount);
+  return {
+    ...piece,
+    dek: `${piece.trackCount} songs. Number one is ${titled(one)}. Beyoncé is number two, on purpose.`,
+    pull: "I was not done at forty, so the list is sixty-seven.",
+    paragraphs: [
+      `${titled(one)} is number one. ${titled(two)} is right under it. The rest of the top ten: ${artists(piece.tracks, 3, 10)}. Grace Ives is in there, a few years before Dance With Me.`,
+      `It runs to ${piece.trackCount}. Same order as the Spotify playlist. Number ${piece.trackCount} is ${titled(last)}.`,
+    ],
+  };
+}
+
+function bestOf2021(): CatalogPiece {
+  const piece = base("best_of_2021", "listicle", "best-of-2021", "2021-12-18", "2021");
+  const one = at(piece.tracks, 1);
+  const last = at(piece.tracks, piece.trackCount);
+  return {
+    ...piece,
+    dek: `${piece.trackCount} songs. Number one is ${titled(one)}, which stays quiet and still wins.`,
+    pull: "The year starts quiet. It does not stay that way.",
+    paragraphs: [
+      `${titled(one)} is number one. Fake Fruit is next, then Japanese Breakfast. The top ten from there: ${artists(piece.tracks, 4, 10)}.`,
+      `${piece.trackCount} tracks, my order. Number ${piece.trackCount} is ${titled(last)}.`,
+    ],
+  };
+}
+
+function bestOf2020(): CatalogPiece {
+  const piece = base("best_of_2020", "listicle", "best-of-2020", "2020-12-18", "2020");
+  const one = at(piece.tracks, 1);
+  const two = at(piece.tracks, 2);
+  const last = at(piece.tracks, piece.trackCount);
+  return {
+    ...piece,
+    dek: `${piece.trackCount} songs from a year spent inside. Number one is ${titled(one)}.`,
+    pull: "I ranked what I actually played while the year stayed in.",
+    paragraphs: [
+      `${titled(one)} is number one. ${titled(two)} is number two. The rest of the top ten: ${artists(piece.tracks, 3, 10)}.`,
+      `Fifty songs, counted through. Number ${piece.trackCount} is ${titled(last)}. The player and the list are the same order.`,
+    ],
+  };
+}
+
+function bestOf2018(): CatalogPiece {
+  const piece = base("best_of_2018", "listicle", "best-of-2018", "2018-12-18", "2018");
+  const one = at(piece.tracks, 1);
+  const last = at(piece.tracks, piece.trackCount);
+  return {
+    ...piece,
+    dek: `${piece.trackCount} songs. Number one is ${titled(one)}. Mitski is on it twice.`,
+    pull: "Speedy Ortiz first. Then the rest of what I played.",
+    paragraphs: [
+      `${titled(one)} is number one. Jay Som, SALES, and The Internet are the next three. The top ten: ${artists(piece.tracks, 2, 10)}.`,
+      `${piece.trackCount} tracks. Number ${piece.trackCount} is ${titled(last)}. Same order as the playlist.`,
+    ],
+  };
+}
+
+function vintageBirp(): CatalogPiece {
+  const piece = base("vintage_birp", "playlist", "vintage-birp", "2026-12-01", "BIRP");
+  const one = at(piece.tracks, 1);
+  const second = at(piece.tracks, 2);
+  const fourth = at(piece.tracks, 4);
+  const beirut = at(piece.tracks, 10);
+  const viceroy = at(piece.tracks, 12);
+  const radar = at(piece.tracks, 23);
+  const last = at(piece.tracks, piece.trackCount);
+  return {
+    ...piece,
+    dek: `${piece.trackCount} songs from the BIRP years. It opens with ${titled(one)}.`,
+    pull: "BIRP was the list that showed up when the month changed.",
+    paragraphs: [
+      `Blalock’s Indie Rock Playlist, BIRP, was a monthly indie list in the late 2000s and early 2010s. People sent it around. Vintage BIRP is my stack from that world, in the order I still play it. Number one is ${titled(one)}. Then ${titled(second)}, Surfer Blood, and ${titled(fourth)}.`,
+      `Further in: ${titled(beirut)}, ${titled(viceroy)}, ${titled(radar)}. It ends on ${titled(last)}. ${piece.trackCount} tracks. The player is the playlist. The list under it is the same order.`,
+    ],
+  };
+}
+
 function indieRemix(): CatalogPiece {
   const piece = base("featured_playlist", "playlist", "indie-remix", "2026-11-02", "MIX");
   const one = at(piece.tracks, 1);
@@ -221,8 +372,17 @@ function turnUp(): CatalogPiece {
   };
 }
 
-export const LISTICLES: CatalogPiece[] = [bestOf2026(), bestOf2025(), bestOf2024()];
-export const PLAYLIST_PIECES: CatalogPiece[] = [indieRemix(), turnUp()];
+export const LISTICLES: CatalogPiece[] = [
+  bestOf2026(),
+  bestOf2025(),
+  bestOf2024(),
+  bestOf2023(),
+  bestOf2022(),
+  bestOf2021(),
+  bestOf2020(),
+  bestOf2018(),
+];
+export const PLAYLIST_PIECES: CatalogPiece[] = [indieRemix(), turnUp(), vintageBirp()];
 export const BEST_OF_2026 = LISTICLES[0];
 
 export const LISTICLE_FEED: FeedEntry[] = LISTICLES.map((piece) => ({

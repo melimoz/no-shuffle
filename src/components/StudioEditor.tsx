@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SIDE_TAG_PRESETS, VERDICTS } from "@/lib/verdicts";
 
 type Item = {
   id: string;
@@ -18,8 +19,6 @@ type Catalog = {
   about: Item;
   pinned: Item;
 };
-
-const VERDICTS = ["ON REPEAT", "NO SKIPS", "WORTH A SPIN", "GROWER", "PASS"];
 
 function slugify(value: string) {
   return value
@@ -204,6 +203,7 @@ export function StudioEditor({ catalog }: { catalog: Catalog }) {
         tags: "",
         verdict: "WORTH A SPIN",
         skips: "",
+        sideTags: [],
         paragraphs: "",
         quote: "",
         category: "review",
@@ -302,15 +302,26 @@ export function StudioEditor({ catalog }: { catalog: Catalog }) {
                 <option value="essays">essays</option>
               </select>
             </label>
-            <label>
-              Verdict
-              <select value={String(body.verdict ?? "WORTH A SPIN")} onChange={(event) => update("verdict", event.target.value)}>
-                {VERDICTS.map((verdict) => (
-                  <option key={verdict}>{verdict}</option>
-                ))}
-              </select>
-            </label>
-            <Field label="Skip count (albums & EPs only)" value={String(body.skips ?? "")} onChange={(value) => update("skips", value)} />
+            {String(body.category ?? "review") === "review" ? (
+              <>
+                <label>
+                  Verdict
+                  <select value={String(body.verdict ?? "WORTH A SPIN")} onChange={(event) => update("verdict", event.target.value)}>
+                    {VERDICTS.map((verdict) => (
+                      <option key={verdict}>{verdict}</option>
+                    ))}
+                  </select>
+                </label>
+                <p className="hint">ON REPEAT is the top for a song. NO SKIPS is that tier for an album or EP.</p>
+                <Field label="Skip count (albums & EPs only)" value={String(body.skips ?? "")} onChange={(value) => update("skips", value)} />
+                <SideTags
+                  value={Array.isArray(body.sideTags) ? body.sideTags.map(String) : []}
+                  onChange={(tags) => update("sideTags", tags)}
+                />
+              </>
+            ) : (
+              <p className="hint">Essays and opinions don’t get a verdict stamp.</p>
+            )}
             <Field label="Tags" value={Array.isArray(body.tags) ? body.tags.join(", ") : String(body.tags ?? "")} onChange={(value) => update("tags", value)} />
             <Field label="Spotify link" value={String(body.spotifyUrl ?? "")} onChange={(value) => update("spotifyUrl", value)} />
             <Field label="Pull quote" value={String(body.quote ?? "")} onChange={(value) => update("quote", value)} area />
@@ -386,6 +397,67 @@ export function StudioEditor({ catalog }: { catalog: Catalog }) {
         {status ? <p className="studio-status">{status}</p> : null}
       </form>
     </div>
+  );
+}
+
+function SideTags({ value, onChange }: { value: string[]; onChange: (tags: string[]) => void }) {
+  const [custom, setCustom] = useState("");
+  const presets = new Set<string>(SIDE_TAG_PRESETS);
+
+  function toggle(tag: string) {
+    onChange(value.includes(tag) ? value.filter((item) => item !== tag) : [...value, tag].slice(0, 6));
+  }
+
+  function addCustom() {
+    const next = custom.trim().slice(0, 32);
+    if (!next || value.some((tag) => tag.toLowerCase() === next.toLowerCase())) {
+      setCustom("");
+      return;
+    }
+    onChange([...value, next].slice(0, 6));
+    setCustom("");
+  }
+
+  return (
+    <fieldset className="side-tag-field">
+      <legend>Side tags</legend>
+      <div className="side-tag-picks">
+        {SIDE_TAG_PRESETS.map((tag) => (
+          <label key={tag}>
+            <input type="checkbox" checked={value.includes(tag)} onChange={() => toggle(tag)} />
+            {tag}
+          </label>
+        ))}
+      </div>
+      {value.filter((tag) => !presets.has(tag)).length ? (
+        <div className="side-tag-custom-list">
+          {value
+            .filter((tag) => !presets.has(tag))
+            .map((tag) => (
+              <button key={tag} type="button" onClick={() => onChange(value.filter((item) => item !== tag))}>
+                {tag} ×
+              </button>
+            ))}
+        </div>
+      ) : null}
+      <div className="side-tag-custom">
+        <input
+          value={custom}
+          maxLength={32}
+          placeholder="Custom tag"
+          onChange={(event) => setCustom(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              addCustom();
+            }
+          }}
+        />
+        <button type="button" onClick={addCustom}>
+          Add
+        </button>
+      </div>
+    </fieldset>
   );
 }
 

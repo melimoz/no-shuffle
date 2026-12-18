@@ -1,6 +1,7 @@
 import "server-only";
 import { parseEmbed } from "./embeds";
 import { sql } from "./db";
+import { ratingFrom } from "./verdicts";
 
 export type StudioRow = {
   id: string;
@@ -10,7 +11,6 @@ export type StudioRow = {
   seeded: boolean;
 };
 
-const VERDICTS = new Set(["ON REPEAT", "NO SKIPS", "WORTH A SPIN", "GROWER", "PASS"]);
 const CATEGORIES = new Set(["review", "opinion", "essays"]);
 
 function text(value: unknown, max: number) {
@@ -71,7 +71,7 @@ function spotifyFrom(value: unknown) {
 export function normalizeDoc(kind: string, slug: string, input: unknown) {
   const body = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
   if (kind === "post") {
-    const verdict = text(body.verdict, 20);
+    const rating = ratingFrom(text(body.verdict, 40), text(body.skips, 24), body.sideTags);
     return {
       title: text(body.title, 140) || "Untitled",
       dek: text(body.dek, 500),
@@ -79,8 +79,9 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       artist: text(body.artist, 80),
       work: text(body.work, 120),
       tags: tags(body.tags),
-      verdict: VERDICTS.has(verdict) ? verdict : "WORTH A SPIN",
-      skips: text(body.skips, 24),
+      verdict: rating.verdict,
+      skips: rating.skips ?? "",
+      sideTags: rating.sideTags,
       paragraphs: paragraphs(body.paragraphs, 12, 2500),
       quote: text(body.quote, 400),
       category: CATEGORIES.has(text(body.category, 20)) ? text(body.category, 20) : "review",
