@@ -2417,7 +2417,7 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   font-size: clamp(2.6rem, 5vw, 4.2rem);
 }
 .foot-logo .logo-no { color: var(--paper); }
-.foot-logo .logo-shuffle { color: var(--mint); }
+.foot-logo .logo-shuffle { color: var(--moss); }
 .foot-logo a:hover { color: var(--paper); }
 .foot-tag {
   margin: 0.55rem 0 0;
