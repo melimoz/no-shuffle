@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import { coverFor, PHOTOS } from "./artwork";
-import { LISTICLES, type CatalogPiece } from "./catalog";
+import { coverFor, coverFromUri, PHOTOS } from "./artwork";
+import { LISTICLES, PLAYLIST_PIECES, type CatalogPiece } from "./catalog";
 import {
   POSTS,
   presentSong,
@@ -14,14 +14,14 @@ import {
   type Verdict,
 } from "./content";
 import { isVerdict, legacyVerdictProse, ratingFrom } from "./verdicts";
-import { mediaLinks, parseEmbed, type Media } from "./embeds";
+import { mediaLinks, parseEmbed, spotifyEmbed, spotifyOpen, type Media } from "./embeds";
 import { isoFromDayNumber, pacificDayNumber } from "./format";
 import { byNewest } from "./order";
 import { resolveSiteSettings, settingsForm, type SiteSettingsInput } from "./site-settings";
 import { fetchSpotifyCover } from "./spotify-artwork";
 import { seedFavorites, type HouseFavorite } from "./favorites";
 import { seedVideos, type ShelfVideo } from "./videos";
-import { listDocs, saveDoc, type StudioRow } from "./studio-store";
+import { listDocs, saveDoc, spotifyPlaylistFrom, type StudioRow } from "./studio-store";
 
 export type PostEdit = {
   title: string;
@@ -62,6 +62,20 @@ export type SongEdit = {
 };
 
 export type ListicleEdit = { title: string; dek: string; pull: string; paragraphs: string[]; date?: string };
+
+export type PlaylistEdit = {
+  title: string;
+  dek: string;
+  date: string;
+  stamp: string;
+  subtitle: string;
+  pull: string;
+  paragraphs: string[];
+  spotifyUrl: string;
+  spotifyId: string;
+  cover: string;
+  trackCount: number;
+};
 
 const DEFAULT_LEAD = "listicle:best-of-2026-so-far";
 
@@ -371,6 +385,91 @@ export async function publishedListicles() {
   return [...pieces].sort((left, right) => (left.date === right.date ? 0 : left.date < right.date ? 1 : -1));
 }
 
+function playlistEdit(piece: CatalogPiece): PlaylistEdit {
+  return {
+    title: piece.title,
+    dek: piece.dek,
+    date: piece.date,
+    stamp: piece.stamp,
+    subtitle: piece.subtitle,
+    pull: piece.pull,
+    paragraphs: piece.paragraphs,
+    spotifyUrl: piece.url,
+    spotifyId: piece.id,
+    cover: piece.cover ?? (piece.tracks[0] ? coverFromUri(piece.tracks[0].uri) ?? "" : ""),
+    trackCount: piece.trackCount,
+  };
+}
+
+function playlistFromEdit(edit: PlaylistEdit, seed: CatalogPiece | null, slug: string): CatalogPiece | null {
+  const parsed = spotifyPlaylistFrom(edit.spotifyUrl);
+  const spotifyId = edit.spotifyId || parsed?.id || seed?.id || "";
+  if (!spotifyId) return null;
+  const spotifyChanged = Boolean(seed && spotifyId !== seed.id);
+  const tracks = seed && !spotifyChanged ? seed.tracks : [];
+  const rawCount = typeof edit.trackCount === "number" ? edit.trackCount : Number(edit.trackCount || 0);
+  const trackCount =
+    Number.isFinite(rawCount) && rawCount > 0 ? Math.round(rawCount) : tracks.length;
+  return {
+    key: seed?.key ?? `playlist:${slug}`,
+    slug,
+    path: `/playlists/${slug}`,
+    kind: "playlist",
+    title: edit.title || seed?.title || "Untitled",
+    subtitle: edit.subtitle || seed?.subtitle || "Melissa Shain",
+    dek: edit.dek || seed?.dek || "",
+    date: cleanDate(edit.date, seed?.date ?? new Date().toISOString().slice(0, 10)),
+    stamp: edit.stamp || seed?.stamp || "MIX",
+    paragraphs: edit.paragraphs?.length ? edit.paragraphs : seed?.paragraphs ?? [],
+    pull: edit.pull ?? seed?.pull ?? "",
+    id: spotifyId,
+    url: spotifyOpen("playlist", spotifyId),
+    embedUrl: spotifyEmbed("playlist", spotifyId),
+    trackCount,
+    tracks,
+    cover: edit.cover || (tracks[0] ? coverFromUri(tracks[0].uri) ?? undefined : undefined),
+  };
+}
+
+async function resolvePlaylistCover(piece: CatalogPiece, row: StudioRow | null): Promise<CatalogPiece> {
+  if (piece.cover || (piece.tracks[0] && coverFromUri(piece.tracks[0].uri))) return piece;
+  const cover = await fetchSpotifyCover("playlist", piece.id);
+  if (!cover) return piece;
+  if (row) {
+    row.body = { ...row.body, cover };
+    await saveDoc({ ...row, body: row.body }).catch(() => undefined);
+  }
+  return { ...piece, cover };
+}
+
+export async function publishedPlaylists() {
+  const map = byId(await docsOrEmpty());
+  const seeds = new Map(PLAYLIST_PIECES.map((piece) => [piece.slug, piece]));
+  const entries: { piece: CatalogPiece; row: StudioRow | null }[] = [];
+  for (const seed of PLAYLIST_PIECES) {
+    const row = map.get(`playlist:${seed.slug}`) ?? null;
+    if (isDeleted(row)) continue;
+    if (!row) {
+      entries.push({ piece: seed, row: null });
+    } else {
+      const piece = playlistFromEdit(row.body as PlaylistEdit, seed, seed.slug);
+      if (piece) entries.push({ piece, row });
+    }
+  }
+  for (const row of map.values()) {
+    if (row.kind !== "playlist" || seeds.has(row.slug) || isDeleted(row)) continue;
+    const piece = playlistFromEdit(row.body as PlaylistEdit, null, row.slug);
+    if (piece) entries.unshift({ piece, row });
+  }
+  const resolved = await Promise.all(entries.map(({ piece, row }) => resolvePlaylistCover(piece, row)));
+  return [...resolved].sort((left, right) => (left.date === right.date ? 0 : left.date < right.date ? 1 : -1));
+}
+
+export async function publishedPlaylist(slug: string) {
+  const playlists = await publishedPlaylists();
+  return playlists.find((piece) => piece.slug === slug) ?? null;
+}
+
 export async function publishedLead() {
   const map = byId(await docsOrEmpty());
   const raw = map.get("lead")?.body?.target;
@@ -441,7 +540,7 @@ export async function publishedPinned() {
 
 export async function studioCatalog() {
   const map = byId(await docsOrEmpty());
-  const trash: { id: string; kind: "post" | "song"; slug: string; title: string }[] = [];
+  const trash: { id: string; kind: "post" | "song" | "playlist"; slug: string; title: string }[] = [];
   const posts: {
     id: string;
     slug: string;
@@ -561,6 +660,64 @@ export async function studioCatalog() {
       },
     };
   });
+  const playlists: {
+    id: string;
+    slug: string;
+    seeded: boolean;
+    href: string;
+    custom: boolean;
+    body: PlaylistEdit;
+  }[] = [];
+  for (const piece of PLAYLIST_PIECES) {
+    const id = `playlist:${piece.slug}`;
+    const row = map.get(id);
+    if (isDeleted(row)) {
+      trash.push({ id, kind: "playlist", slug: piece.slug, title: piece.title });
+      continue;
+    }
+    const saved = row?.body as PlaylistEdit | undefined;
+    const base = playlistEdit(piece);
+    const body: PlaylistEdit = saved
+      ? {
+          ...base,
+          ...saved,
+          paragraphs: saved.paragraphs?.length ? saved.paragraphs : base.paragraphs,
+          cover: saved.cover || base.cover,
+        }
+      : base;
+    playlists.push({
+      id,
+      slug: piece.slug,
+      seeded: true,
+      href: piece.path,
+      custom: Boolean(row),
+      body,
+    });
+  }
+  const customPlaylistRows = [...map.values()].filter((row) => row.kind === "playlist" && !row.seeded && !isDeleted(row));
+  const customPlaylists = await Promise.all(
+    customPlaylistRows.map(async (row) => {
+      const edit = row.body as PlaylistEdit;
+      const spotifyId = edit.spotifyId || spotifyPlaylistFrom(edit.spotifyUrl)?.id || "";
+      let cover = edit.cover || "";
+      if (!cover && spotifyId) {
+        cover = (await fetchSpotifyCover("playlist", spotifyId)) ?? "";
+        if (cover) {
+          row.body = { ...row.body, cover };
+          await saveDoc({ ...row, body: row.body }).catch(() => undefined);
+        }
+      }
+      return {
+        id: row.id,
+        slug: row.slug,
+        seeded: false,
+        href: `/playlists/${row.slug}`,
+        custom: true,
+        body: { ...edit, spotifyId, cover },
+      };
+    }),
+  );
+  playlists.unshift(...customPlaylists);
   const savedSettings = map.get("settings");
   const aboutPull = (map.get("about")?.body as AboutEdit | undefined)?.pull;
   const settings = {
@@ -626,5 +783,5 @@ export async function studioCatalog() {
       items: Array.isArray(storedFavorites) && storedFavorites.length ? storedFavorites : seedFavorites(),
     },
   };
-  return { posts, songs, listicles, about, pinned, lead, settings, videos, favorites, trash };
+  return { posts, songs, listicles, playlists, about, pinned, lead, settings, videos, favorites, trash };
 }

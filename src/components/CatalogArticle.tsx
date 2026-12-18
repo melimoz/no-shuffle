@@ -21,12 +21,14 @@ export function CatalogArticle({
   older: CatalogPiece | null;
 }) {
   const first = piece.tracks[0];
+  const cover = piece.cover || (first ? coverFromUri(first.uri) : null);
   const caption = piece.kind === "listicle" ? "tracks, ranked" : "tracks, her order";
 
   return (
     <article className="page" data-playlist-id={piece.id}>
       <p className="kicker">
-        <Link href={crumb.href}>{crumb.label}</Link> · {formatStamp(piece.date)} · {piece.trackCount} tracks
+        <Link href={crumb.href}>{crumb.label}</Link> · {formatStamp(piece.date)}
+        {piece.trackCount > 0 ? ` · ${piece.trackCount} tracks` : ""}
       </p>
       <div className="article-grid">
         <div>
@@ -35,12 +37,16 @@ export function CatalogArticle({
           <AuthorByline />
           <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager height={420} />
           <div className="prose">
-            <p>
-              <RichText text={piece.paragraphs[0] ?? ""} />
-            </p>
-            <blockquote className="pull">
-              <RichText text={piece.pull} />
-            </blockquote>
+            {piece.paragraphs[0] ? (
+              <p>
+                <RichText text={piece.paragraphs[0]} />
+              </p>
+            ) : null}
+            {piece.pull.trim() ? (
+              <blockquote className="pull">
+                <RichText text={piece.pull} />
+              </blockquote>
+            ) : null}
             {piece.paragraphs.slice(1).map((paragraph, index) => (
               <p key={`${index}-${paragraph.slice(0, 24)}`}>
                 <RichText text={paragraph} />
@@ -49,17 +55,27 @@ export function CatalogArticle({
           </div>
         </div>
         <aside className="scrap side-card">
-          <p className="rating-num">{piece.trackCount}</p>
-          <p className="rating-caption">{caption}</p>
+          {piece.trackCount > 0 ? (
+            <>
+              <p className="rating-num">{piece.trackCount}</p>
+              <p className="rating-caption">{caption}</p>
+            </>
+          ) : null}
           <p className="year-mark">{piece.stamp}</p>
-          <Sleeve src={coverFromUri(first.uri)} alt={`${first.artist} - ${first.title}`} />
-          <p className="kicker">{piece.kind === "playlist" ? "Opener" : "Number one"}</p>
-          <p>
-            <a href={first.href} target="_blank" rel="noopener noreferrer">
-              {first.title}
-            </a>
-          </p>
-          <p className="byline">{first.artist}</p>
+          {cover ? (
+            <Sleeve src={cover} alt={first ? `${first.artist} - ${first.title}` : piece.title} />
+          ) : null}
+          {first ? (
+            <>
+              <p className="kicker">{piece.kind === "playlist" ? "Opener" : "Number one"}</p>
+              <p>
+                <a href={first.href} target="_blank" rel="noopener noreferrer">
+                  {first.title}
+                </a>
+              </p>
+              <p className="byline">{first.artist}</p>
+            </>
+          ) : null}
           <p>
             <a href={piece.url} target="_blank" rel="noopener noreferrer">
               Open in Spotify
@@ -67,12 +83,14 @@ export function CatalogArticle({
           </p>
         </aside>
       </div>
-      <RankedTracks
-        tracks={piece.tracks}
-        name={piece.title}
-        heading={piece.kind === "playlist" ? "The tracklist" : "The full ranking"}
-        mode={piece.kind === "playlist" ? "playlist" : "listicle"}
-      />
+      {piece.tracks.length > 0 ? (
+        <RankedTracks
+          tracks={piece.tracks}
+          name={piece.title}
+          heading={piece.kind === "playlist" ? "The tracklist" : "The full ranking"}
+          mode={piece.kind === "playlist" ? "playlist" : "listicle"}
+        />
+      ) : null}
       <div className="more-row">
         {newer ? <Link href={newer.path}>Newer · {newer.title}</Link> : <Link href={crumb.href}>Back to {crumb.label}</Link>}
         {older ? <Link href={older.path}>Older · {older.title}</Link> : <span />}

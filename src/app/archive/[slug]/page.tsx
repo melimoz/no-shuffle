@@ -13,7 +13,7 @@ export function generateStaticParams() {
   return ARCHIVE.map((post) => ({ slug: post.slug }));
 }
 
-export const dynamicParams = false;
+export const dynamicParams = true;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -21,13 +21,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!post) return { title: "Missing from the archive" };
   const text = post.blocks.find((block) => block.type === "p");
   const description = text && text.type === "p" ? text.text.slice(0, 180) : undefined;
+  const path = `/archive/${encodeURIComponent(post.slug)}`;
   return {
     title: post.title,
     description,
-    alternates: { canonical: `/archive/${post.slug}` },
+    alternates: { canonical: path },
     openGraph: {
       type: "article",
-      url: `${SITE_ORIGIN}/archive/${post.slug}`,
+      url: `${SITE_ORIGIN}${path}`,
       title: post.title,
       description,
       publishedTime: post.date,
@@ -49,7 +50,7 @@ export default async function ArchivePostPage({ params }: { params: Promise<{ sl
     datePublished: post.date,
     author: { "@type": "Person", name: AUTHOR, url: `${SITE_ORIGIN}/about` },
     publisher: { "@type": "Organization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
-    mainEntityOfPage: `${SITE_ORIGIN}/archive/${post.slug}`,
+    mainEntityOfPage: `${SITE_ORIGIN}/archive/${encodeURIComponent(post.slug)}`,
   }).replace(/</g, "\\u003c");
 
   return (

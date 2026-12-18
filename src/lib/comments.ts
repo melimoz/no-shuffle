@@ -1,7 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { getArchivePost } from "./archive";
-import { LISTICLES, getPlaylistPiece } from "./catalog";
+import { LISTICLES } from "./catalog";
 import {
   cleanComment,
   cleanName,
@@ -9,7 +9,7 @@ import {
   type ReaderComment,
 } from "./comment-types";
 import { sql } from "./db";
-import { publishedPost } from "./published";
+import { publishedPlaylist, publishedPost } from "./published";
 import { isVerdict, type Verdict } from "./verdicts";
 
 type Row = {
@@ -73,7 +73,7 @@ export async function commentTarget(target: string): Promise<{ label: string; ve
     return piece ? { label: piece.title, verdicts: null } : null;
   }
   if (kind === "playlist") {
-    const piece = getPlaylistPiece(slug);
+    const piece = await publishedPlaylist(slug);
     return piece ? { label: piece.title, verdicts: null } : null;
   }
   const archived = getArchivePost(slug);

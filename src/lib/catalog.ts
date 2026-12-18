@@ -33,6 +33,7 @@ export type CatalogPiece = {
   embedUrl: string;
   trackCount: number;
   tracks: CatalogTrack[];
+  cover?: string;
 };
 
 type Lock = {

@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
-import { coverFor } from "@/lib/artwork";
-import { LISTICLES } from "@/lib/catalog";
+import { coverFor, coverFromUri } from "@/lib/artwork";
+import { LISTICLES, PLAYLIST_PIECES } from "@/lib/catalog";
 import { POSTS, seedSongs } from "@/lib/content";
 import { normalizeFavoriteItems } from "@/lib/favorites";
 import { rejectCrossSite } from "@/lib/http";
 import { fetchSpotifyCover } from "@/lib/spotify-artwork";
 import { readStudioCookie, sessionValid, studioPassword } from "@/lib/studio-auth";
 import { isSiteImageSrc } from "@/lib/site-settings";
-import { deleteDoc, docIdOk, getDoc, normalizeDoc, saveDoc, slugOk, spotifyFrom } from "@/lib/studio-store";
+import { deleteDoc, docIdOk, getDoc, normalizeDoc, saveDoc, slugOk, spotifyFrom, spotifyPlaylistFrom } from "@/lib/studio-store";
 import { normalizeVideoItems } from "@/lib/videos";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +29,7 @@ function isSeed(kind: string, slug: string) {
   if (kind === "post") return POSTS.some((post) => post.slug === slug);
   if (kind === "song") return seedSongs().some((song) => song.spotifyId === slug);
   if (kind === "listicle") return LISTICLES.some((piece) => piece.slug === slug);
+  if (kind === "playlist") return PLAYLIST_PIECES.some((piece) => piece.slug === slug);
   return false;
 }
 
@@ -44,7 +45,7 @@ export async function PUT(request: Request) {
   const kind = typeof payload?.kind === "string" ? payload.kind : "";
   const slug = typeof payload?.slug === "string" ? payload.slug : "";
   const id = typeof payload?.id === "string" ? payload.id : "";
-  if (!docIdOk(id) || !["post", "song", "listicle", "about", "pinned", "lead", "settings", "videos", "favorites"].includes(kind)) {
+  if (!docIdOk(id) || !["post", "song", "listicle", "playlist", "about", "pinned", "lead", "settings", "videos", "favorites"].includes(kind)) {
     return NextResponse.json({ error: "That piece isn’t something Studio can save." }, { status: 400 });
   }
   if ((kind === "about" || kind === "pinned" || kind === "lead" || kind === "settings" || kind === "videos" || kind === "favorites") && (id !== kind || slug !== kind)) {
@@ -157,6 +158,35 @@ export async function PUT(request: Request) {
       songBody.cover = resolved ?? "";
     }
   }
+  if (kind === "playlist") {
+    const raw = payload?.body as { cover?: unknown };
+    if (typeof raw?.cover === "string" && raw.cover.trim() && !("cover" in body && body.cover)) {
+      return NextResponse.json({ error: "The artwork link has to be an https URL." }, { status: 400 });
+    }
+    const playlistBody = body as { spotifyId: string; spotifyUrl: string; cover: string };
+    if (!seeded && !playlistBody.spotifyId) {
+      return NextResponse.json({ error: "A new playlist needs a Spotify playlist link." }, { status: 400 });
+    }
+    const existing = await getDoc(id).catch(() => null);
+    const seedPiece = seeded ? PLAYLIST_PIECES.find((piece) => piece.slug === slug) ?? null : null;
+    const prevSpotifyId =
+      (typeof existing?.body?.spotifyId === "string" && existing.body.spotifyId) ||
+      spotifyPlaylistFrom(existing?.body?.spotifyUrl)?.id ||
+      seedPiece?.id ||
+      "";
+    const prevCover =
+      typeof existing?.body?.cover === "string" && existing.body.cover
+        ? existing.body.cover
+        : seedPiece?.tracks[0]
+          ? coverFromUri(seedPiece.tracks[0].uri) ?? ""
+          : "";
+    const spotifyChanged = Boolean(prevSpotifyId && playlistBody.spotifyId && prevSpotifyId !== playlistBody.spotifyId);
+    const keepingOldCover = Boolean(prevCover && playlistBody.cover === prevCover);
+    if (playlistBody.spotifyId && (!playlistBody.cover || (spotifyChanged && keepingOldCover))) {
+      const resolved = await fetchSpotifyCover("playlist", playlistBody.spotifyId);
+      playlistBody.cover = resolved ?? "";
+    }
+  }
   await saveDoc({ id, kind, slug, body, seeded });
   return NextResponse.json({ ok: true, id, body });
 }
@@ -170,7 +200,7 @@ export async function DELETE(request: Request) {
   if (!docIdOk(id)) return NextResponse.json({ error: "Nothing to remove." }, { status: 400 });
   if (mode === "delete" && id.includes(":")) {
     const [kind, slug] = id.split(":");
-    if ((kind === "post" || kind === "song") && isSeed(kind, slug)) {
+    if ((kind === "post" || kind === "song" || kind === "playlist") && isSeed(kind, slug)) {
       await saveDoc({ id, kind, slug, body: { deleted: true }, seeded: true });
       return NextResponse.json({ ok: true, deleted: true, restorable: true });
     }

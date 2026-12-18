@@ -36,16 +36,28 @@ const PLAYLIST_URL = new RegExp(
   `^https://open\\.spotify\\.com/(?:intl-[a-z]{2}/)?playlist/(${SPOTIFY_ID})(?:[/?#].*)?$`,
 );
 
+export function nominationTargetsFor(
+  playlists: { slug: string; title: string }[],
+): NominationTarget[] {
+  return [GENERAL_TARGET, ...playlists.map((piece) => ({ id: piece.slug, label: piece.title }))];
+}
+
 export function nominationTargets(): NominationTarget[] {
-  return [GENERAL_TARGET, ...PLAYLIST_PIECES.map((piece) => ({ id: piece.slug, label: piece.title }))];
+  return nominationTargetsFor(PLAYLIST_PIECES);
 }
 
-export function playlistLabel(id: string) {
-  return nominationTargets().find((item) => item.id === id)?.label ?? GENERAL_TARGET.label;
+export function playlistLabel(id: string, targets?: NominationTarget[]) {
+  const list = targets ?? nominationTargets();
+  return (
+    list.find((item) => item.id === id)?.label ??
+    nominationTargets().find((item) => item.id === id)?.label ??
+    GENERAL_TARGET.label
+  );
 }
 
-export function isTargetId(value: string) {
-  return nominationTargets().some((item) => item.id === value);
+export function isTargetId(value: string, targets?: NominationTarget[]) {
+  const list = targets ?? nominationTargets();
+  return list.some((item) => item.id === value);
 }
 
 export function cleanTrackUrl(value: unknown): { ok: true; url: string | null } | { ok: false } {

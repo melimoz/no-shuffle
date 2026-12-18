@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { ARCHIVE } from "@/lib/archive";
-import { PLAYLIST_PIECES } from "@/lib/catalog";
-import { publishedListicles, publishedPosts } from "@/lib/published";
+import { publishedListicles, publishedPlaylists, publishedPosts } from "@/lib/published";
 import { SITE_ORIGIN } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +12,11 @@ function asDate(value?: string) {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [posts, listicles] = await Promise.all([publishedPosts(), publishedListicles()]);
+  const [posts, listicles, playlists] = await Promise.all([
+    publishedPosts(),
+    publishedListicles(),
+    publishedPlaylists(),
+  ]);
   const now = new Date();
 
   const staticPages: MetadataRoute.Sitemap = [
@@ -42,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  const playlistPages: MetadataRoute.Sitemap = PLAYLIST_PIECES.map((piece) => ({
+  const playlistPages: MetadataRoute.Sitemap = playlists.map((piece) => ({
     url: `${SITE_ORIGIN}${piece.path}`,
     lastModified: asDate(piece.date) ?? now,
     changeFrequency: "monthly",
@@ -50,7 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const archivePages: MetadataRoute.Sitemap = ARCHIVE.map((post) => ({
-    url: `${SITE_ORIGIN}/archive/${post.slug}`,
+    url: `${SITE_ORIGIN}/archive/${encodeURIComponent(post.slug)}`,
     lastModified: asDate(post.date),
     changeFrequency: "yearly",
     priority: 0.5,

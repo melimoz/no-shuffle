@@ -1,11 +1,14 @@
-import { byNewest } from "@/lib/order";
-import { publishedListicles, publishedPosts } from "@/lib/published";
+import { publishedListicles, publishedPlaylists, publishedPosts } from "@/lib/published";
 import { renderRss, type RssItem } from "@/lib/rss";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const [posts, listicles] = await Promise.all([publishedPosts(), publishedListicles()]);
+  const [posts, listicles, playlists] = await Promise.all([
+    publishedPosts(),
+    publishedListicles(),
+    publishedPlaylists(),
+  ]);
   const writing: RssItem[] = posts
     .filter((post) => post.category !== "listicles")
     .map((post) => ({
@@ -32,8 +35,18 @@ export async function GET() {
       summary: piece.dek,
       category: "listicles" as const,
     })),
+    ...playlists.map((piece) => ({
+      title: piece.title,
+      href: piece.path,
+      date: piece.date,
+      summary: piece.dek,
+      category: "playlist" as const,
+    })),
   ];
-  const xml = renderRss(byNewest([...writing, ...rounds]));
+  const ordered = [...writing, ...rounds].sort((left, right) =>
+    left.date === right.date ? 0 : left.date < right.date ? 1 : -1,
+  );
+  const xml = renderRss(ordered);
   return new Response(xml, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
