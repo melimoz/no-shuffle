@@ -12,6 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Submit",
   description: "Nominate a song or send Melissa Shain a full mix. Mixes stay private until she posts them.",
+  alternates: { canonical: "/submit" },
 };
 
 export default async function SubmitPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {

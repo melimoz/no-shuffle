@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CatalogArticle } from "@/components/CatalogArticle";
+import { coverFromUri } from "@/lib/artwork";
+import { AUTHOR } from "@/lib/author";
 import { LISTICLES, pieceNeighbors } from "@/lib/catalog";
 import { publishedListicles } from "@/lib/published";
+import { SITE_NAME, SITE_ORIGIN } from "@/lib/site";
 
 export function generateStaticParams() {
   return LISTICLES.map((piece) => ({ slug: piece.slug }));
@@ -14,9 +17,27 @@ export const dynamicParams = true;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const piece = (await publishedListicles()).find((item) => item.slug === slug);
+  if (!piece) return { title: "Missing from the list" };
+  const cover = coverFromUri(piece.tracks[0]?.uri);
   return {
-    title: piece?.title ?? "Missing from the list",
-    description: piece?.dek,
+    title: piece.title,
+    description: piece.dek,
+    alternates: { canonical: piece.path },
+    openGraph: {
+      type: "article",
+      url: `${SITE_ORIGIN}${piece.path}`,
+      title: piece.title,
+      description: piece.dek,
+      publishedTime: piece.date,
+      authors: [AUTHOR],
+      images: cover ? [{ url: cover, alt: piece.title }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: piece.title,
+      description: piece.dek,
+      images: cover ? [cover] : undefined,
+    },
   };
 }
 
@@ -26,6 +47,23 @@ export default async function ListiclePage({ params }: { params: Promise<{ slug:
   const piece = listicles.find((item) => item.slug === slug);
   if (!piece) notFound();
   const { newer, older } = pieceNeighbors(listicles, slug);
+  const cover = coverFromUri(piece.tracks[0]?.uri);
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: piece.title,
+    description: piece.dek,
+    datePublished: piece.date,
+    author: { "@type": "Person", name: AUTHOR, url: `${SITE_ORIGIN}/about` },
+    publisher: { "@type": "Organization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+    mainEntityOfPage: `${SITE_ORIGIN}${piece.path}`,
+    image: cover ? [cover] : undefined,
+  }).replace(/</g, "\\u003c");
 
-  return <CatalogArticle piece={piece} crumb={{ href: "/listicles", label: "Best Of" }} newer={newer} older={older} />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      <CatalogArticle piece={piece} crumb={{ href: "/listicles", label: "Best Of" }} newer={newer} older={older} />
+    </>
+  );
 }

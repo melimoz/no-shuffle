@@ -9,6 +9,7 @@ import { SpotifyEmbed } from "@/components/SpotifyEmbed";
 export const metadata: Metadata = {
   title: "Best Of",
   description: "Melissa Shain’s ranked year lists, 2018 through 2026.",
+  alternates: { canonical: "/listicles" },
 };
 
 export const dynamic = "force-dynamic";

@@ -16,6 +16,8 @@ import { mediaLinks } from "@/lib/embeds";
 import { formatLiveLine, formatStamp } from "@/lib/format";
 import { PieceBadge } from "@/components/PieceBadge";
 
+import { SITE_NAME, SITE_ORIGIN } from "@/lib/site";
+
 export function generateStaticParams() {
   return POSTS.map((post) => ({ slug: post.slug }));
 }
@@ -26,9 +28,28 @@ export const dynamicParams = true;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const post = await publishedPost(slug);
+  if (!post) return { title: "That one isn’t here" };
+  const cover = postCover(post);
+  const url = `${SITE_ORIGIN}/reviews/${post.slug}`;
   return {
-    title: post?.title ?? "That one isn’t here",
-    description: post?.dek,
+    title: post.title,
+    description: post.dek,
+    alternates: { canonical: `/reviews/${post.slug}` },
+    openGraph: {
+      type: "article",
+      url,
+      title: post.title,
+      description: post.dek,
+      publishedTime: post.date,
+      authors: [AUTHOR],
+      images: cover ? [{ url: cover, alt: `${post.artist} - ${post.work}` }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.dek,
+      images: cover ? [cover] : undefined,
+    },
   };
 }
 
@@ -39,9 +60,22 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
   const { newer, older } = await publishedNeighbors(slug);
   const media = post.media ? mediaLinks(post.media) : null;
   const cover = postCover(post);
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.dek,
+    datePublished: post.date,
+    author: { "@type": "Person", name: AUTHOR, url: `${SITE_ORIGIN}/about` },
+    publisher: { "@type": "Organization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+    mainEntityOfPage: `${SITE_ORIGIN}/reviews/${post.slug}`,
+    image: cover ? [cover] : undefined,
+    keywords: post.tags.join(", ") || undefined,
+  }).replace(/</g, "\\u003c");
 
   return (
     <article className="page">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <p className="piece-row">
         <PieceBadge mark={pieceMark(post)} />
         <span className="piece-when">

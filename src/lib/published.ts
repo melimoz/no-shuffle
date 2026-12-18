@@ -19,6 +19,7 @@ import { isoFromDayNumber, pacificDayNumber } from "./format";
 import { byNewest } from "./order";
 import { resolveSiteSettings, settingsForm, type SiteSettingsInput } from "./site-settings";
 import { fetchSpotifyCover } from "./spotify-artwork";
+import { seedFavorites, type HouseFavorite } from "./favorites";
 import { seedVideos, type ShelfVideo } from "./videos";
 import { listDocs, saveDoc, type StudioRow } from "./studio-store";
 
@@ -251,16 +252,22 @@ async function resolvePostCover(post: Post, row: StudioRow | null): Promise<Post
   return { ...post, cover };
 }
 
+function isDeleted(row: StudioRow | null | undefined) {
+  return Boolean(row?.body && (row.body as { deleted?: unknown }).deleted === true);
+}
+
 export async function publishedPosts() {
   const map = byId(await docsOrEmpty());
   const seeds = new Map(POSTS.map((post) => [post.slug, post]));
-  const entries: { post: Post; row: StudioRow | null }[] = POSTS.map((post) => {
+  const entries: { post: Post; row: StudioRow | null }[] = [];
+  for (const post of POSTS) {
     const row = map.get(`post:${post.slug}`) ?? null;
-    if (!row) return { post, row: null };
-    return { post: postFromEdit(row.body as PostEdit, post, post.slug), row };
-  });
+    if (isDeleted(row)) continue;
+    if (!row) entries.push({ post, row: null });
+    else entries.push({ post: postFromEdit(row.body as PostEdit, post, post.slug), row });
+  }
   for (const row of map.values()) {
-    if (row.kind !== "post" || seeds.has(row.slug)) continue;
+    if (row.kind !== "post" || seeds.has(row.slug) || isDeleted(row)) continue;
     entries.unshift({ post: postFromEdit(row.body as PostEdit, null, row.slug), row });
   }
   const resolved = await Promise.all(entries.map(({ post, row }) => resolvePostCover(post, row)));
@@ -285,6 +292,7 @@ function songPools(map: Map<string, StudioRow>) {
   const pins: { entry: SongEntry; pinDate: string }[] = [];
   for (const seed of seedSongs()) {
     const row = map.get(`song:${seed.spotifyId}`) ?? null;
+    if (isDeleted(row)) continue;
     const edit = row ? (row.body as SongEdit) : songEdit(seed);
     const song = songFromEdit(edit, seed);
     const entry = { song, row };
@@ -292,7 +300,7 @@ function songPools(map: Map<string, StudioRow>) {
     if (edit.pinDate) pins.push({ entry, pinDate: edit.pinDate });
   }
   for (const row of map.values()) {
-    if (row.kind !== "song" || row.seeded) continue;
+    if (row.kind !== "song" || row.seeded || isDeleted(row)) continue;
     const edit = row.body as SongEdit;
     const song = songFromEdit(edit, null);
     if (!song.spotifyId) continue;
@@ -306,13 +314,15 @@ async function resolvePresentedSong(pools: ReturnType<typeof songPools>, day: nu
   const pinned = pools.pins.find((item) => item.pinDate === iso);
   const entry =
     pinned?.entry ??
-    (() => {
-      const song = rotationSong(
-        pools.rotation.map((item) => item.song),
-        day,
-      );
-      return pools.rotation.find((item) => item.song === song) ?? { song, row: null };
-    })();
+    (pools.rotation.length
+      ? (() => {
+          const song = rotationSong(
+            pools.rotation.map((item) => item.song),
+            day,
+          );
+          return pools.rotation.find((item) => item.song === song) ?? { song, row: null };
+        })()
+      : pools.pins[0]?.entry ?? { song: seedSongs()[0], row: null });
   const { song, row } = entry;
   let presented = presentSong(song, day);
   if (!presented.cover && song.spotifyId) {
@@ -386,6 +396,13 @@ export async function publishedVideos() {
   return items as ShelfVideo[];
 }
 
+export async function publishedFavorites() {
+  const row = byId(await docsOrEmpty()).get("favorites");
+  const items = row?.body.items;
+  if (!Array.isArray(items) || items.length === 0) return seedFavorites();
+  return items as HouseFavorite[];
+}
+
 export const publishedSiteSettings = cache(async function publishedSiteSettings() {
   const map = byId(await docsOrEmpty());
   const saved = map.get("settings");
@@ -424,23 +441,37 @@ export async function publishedPinned() {
 
 export async function studioCatalog() {
   const map = byId(await docsOrEmpty());
-  const posts = POSTS.map((post) => {
-    const row = map.get(`post:${post.slug}`);
+  const trash: { id: string; kind: "post" | "song"; slug: string; title: string }[] = [];
+  const posts: {
+    id: string;
+    slug: string;
+    seeded: boolean;
+    href: string;
+    custom: boolean;
+    body: PostEdit;
+  }[] = [];
+  for (const post of POSTS) {
+    const id = `post:${post.slug}`;
+    const row = map.get(id);
+    if (isDeleted(row)) {
+      trash.push({ id, kind: "post", slug: post.slug, title: post.title });
+      continue;
+    }
     const saved = row ? coercePost(row.body as PostEdit) : null;
     const media = saved ? mediaFrom(saved.spotifyUrl, post.media) : post.media;
     const body = saved
       ? { ...saved, cover: saved.cover || coverFor(media?.spotifyId) || "" }
       : postEdit(post);
-    return {
-      id: `post:${post.slug}`,
+    posts.push({
+      id,
       slug: post.slug,
       seeded: true,
       href: `/reviews/${post.slug}`,
       custom: Boolean(row),
       body,
-    };
-  });
-  const customPostRows = [...map.values()].filter((row) => row.kind === "post" && !row.seeded);
+    });
+  }
+  const customPostRows = [...map.values()].filter((row) => row.kind === "post" && !row.seeded && !isDeleted(row));
   const customPosts = await Promise.all(
     customPostRows.map(async (row) => {
       const edit = coercePost(row.body as PostEdit);
@@ -464,20 +495,33 @@ export async function studioCatalog() {
     }),
   );
   posts.unshift(...customPosts);
-  const songs = seedSongs().map((song) => {
+  const songs: {
+    id: string;
+    slug: string;
+    seeded: boolean;
+    href: string;
+    custom: boolean;
+    body: SongEdit;
+  }[] = [];
+  for (const song of seedSongs()) {
     const id = `song:${song.spotifyId}`;
-    const saved = map.get(id)?.body as SongEdit | undefined;
+    const row = map.get(id);
+    if (isDeleted(row)) {
+      trash.push({ id, kind: "song", slug: song.spotifyId, title: `${song.artist} - ${song.title}` });
+      continue;
+    }
+    const saved = row?.body as SongEdit | undefined;
     const body = saved ? { ...saved, cover: saved.cover || coverFor(saved.spotifyId || song.spotifyId) || "" } : songEdit(song);
-    return {
+    songs.push({
       id,
       slug: song.spotifyId,
       seeded: true,
       href: "/song-of-the-day",
-      custom: map.has(id),
+      custom: Boolean(row),
       body,
-    };
-  });
-  const customSongRows = [...map.values()].filter((row) => row.kind === "song" && !row.seeded);
+    });
+  }
+  const customSongRows = [...map.values()].filter((row) => row.kind === "song" && !row.seeded && !isDeleted(row));
   const customSongs = await Promise.all(
     customSongRows.map(async (row) => {
       const edit = row.body as SongEdit;
@@ -570,5 +614,17 @@ export async function studioCatalog() {
       items: Array.isArray(storedVideos) && storedVideos.length ? storedVideos : seedVideos(),
     },
   };
-  return { posts, songs, listicles, about, pinned, lead, settings, videos };
+  const storedFavorites = map.get("favorites")?.body.items;
+  const favorites = {
+    id: "favorites",
+    slug: "favorites",
+    seeded: true,
+    href: "/",
+    custom: map.has("favorites"),
+    body: {
+      title: "House favorites",
+      items: Array.isArray(storedFavorites) && storedFavorites.length ? storedFavorites : seedFavorites(),
+    },
+  };
+  return { posts, songs, listicles, about, pinned, lead, settings, videos, favorites, trash };
 }

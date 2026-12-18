@@ -3,12 +3,14 @@
 import { useId, useRef, useState } from "react";
 import { BackupDesk } from "@/components/BackupDesk";
 import { CommentModeration } from "@/components/CommentModeration";
+import { FavoritesDesk } from "@/components/FavoritesDesk";
 import { LyricBank } from "@/components/LyricBank";
 import { Rating } from "@/components/Rating";
 import { SubmissionDesk } from "@/components/SubmissionDesk";
 import { SiteCopyFields } from "@/components/SiteCopyFields";
 import { SubscriberList } from "@/components/SubscriberList";
 import { VideoDesk } from "@/components/VideoDesk";
+import type { HouseFavorite } from "@/lib/favorites";
 import type { ShelfVideo } from "@/lib/videos";
 import type { ReaderComment } from "@/lib/comment-types";
 import type { Lyric } from "@/lib/lyric-types";
@@ -26,6 +28,13 @@ type Item = {
   body: Record<string, unknown>;
 };
 
+type TrashItem = {
+  id: string;
+  kind: "post" | "song";
+  slug: string;
+  title: string;
+};
+
 type Catalog = {
   posts: Item[];
   songs: Item[];
@@ -35,6 +44,8 @@ type Catalog = {
   lead: Item;
   settings: Item;
   videos: Item;
+  favorites: Item;
+  trash: TrashItem[];
 };
 
 function slugify(value: string) {
@@ -118,15 +129,24 @@ export function StudioEditor({
   const [about, setAbout] = useState(catalog.about);
   const [pinned, setPinned] = useState(catalog.pinned);
   const [lead, setLead] = useState(catalog.lead);
+  const [favorites, setFavorites] = useState(catalog.favorites);
+  const [trash, setTrash] = useState<TrashItem[]>(catalog.trash ?? []);
   const [settings, setSettings] = useState(catalog.settings);
   const leadFieldId = useId();
   const [key, setKey] = useState("pinned");
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState("");
+
+  function selectKey(next: string) {
+    setKey(next);
+    setConfirmDeleteId("");
+    setStatus("");
+  }
 
   const groups = [
     { label: "Site", items: [settings] },
-    { label: "Homepage", items: [lead, pinned] },
+    { label: "Homepage", items: [lead, pinned, favorites] },
     { label: "Reviews", items: posts },
     { label: "Song of the Day", items: songs },
     { label: "Listicles", items: listicles },
@@ -180,16 +200,28 @@ export function StudioEditor({
     replace({ ...current, body: { ...current.body, verdict: next, paragraphs: prose } });
   }
 
+  function uniqueSlug(raw: string, fallback: string, existing: Set<string>) {
+    const base = slugify(raw) || fallback;
+    if (!existing.has(base)) return base;
+    for (let n = 2; n < 200; n += 1) {
+      const candidate = `${base.slice(0, 75)}-${n}`;
+      if (!existing.has(candidate)) return candidate;
+    }
+    return `${base.slice(0, 68)}-${Date.now().toString(36)}`;
+  }
+
   async function save() {
     setPending(true);
     setStatus("");
     let item = current;
     if (item.id.startsWith("draft-post")) {
-      const slug = slugify(String(item.body.title || "new-review"));
+      const taken = new Set([...posts.map((post) => post.slug), ...trash.filter((t) => t.kind === "post").map((t) => t.slug)]);
+      const slug = uniqueSlug(String(item.body.title || ""), "new-review", taken);
       item = { ...item, id: `post:${slug}`, slug, href: `/reviews/${slug}` };
     }
     if (item.id.startsWith("draft-song")) {
-      const slug = slugify(String(item.body.title || "new-song"));
+      const taken = new Set([...songs.map((song) => song.slug), ...trash.filter((t) => t.kind === "song").map((t) => t.slug)]);
+      const slug = uniqueSlug(String(item.body.title || ""), "new-song", taken);
       item = { ...item, id: `song:${slug}`, slug, href: "/song-of-the-day" };
     }
     const kind = item.id.includes(":") ? item.id.split(":")[0] : item.id;
@@ -212,6 +244,7 @@ export function StudioEditor({
         ? { ...payload, cover: body.body.cover }
         : payload;
     replace({ ...item, custom: true, body: nextBody });
+    setConfirmDeleteId("");
     setStatus("Saved. The live page has it.");
   }
 
@@ -222,7 +255,7 @@ export function StudioEditor({
     const response = await fetch("/api/studio/docs", {
       method: "DELETE",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id: current.id }),
+      body: JSON.stringify({ id: current.id, mode: "revert" }),
     });
     setPending(false);
     if (!response.ok) {
@@ -232,17 +265,72 @@ export function StudioEditor({
     window.location.href = "/studio";
   }
 
+  function discardDraft() {
+    if (current.id === "draft-post") {
+      const next = posts.filter((item) => item.id !== "draft-post");
+      setPosts(next);
+      selectKey(next[0]?.id ?? "pinned");
+      return;
+    }
+    if (current.id === "draft-song") {
+      const next = songs.filter((item) => item.id !== "draft-song");
+      setSongs(next);
+      selectKey(next[0]?.id ?? "pinned");
+    }
+  }
+
   async function remove() {
-    if (current.seeded) return;
+    if (current.id.startsWith("draft")) {
+      discardDraft();
+      return;
+    }
+    const itemKind = current.id.split(":")[0];
+    if (itemKind !== "post" && itemKind !== "song") return;
     setPending(true);
+    setStatus("");
     const response = await fetch("/api/studio/docs", {
       method: "DELETE",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id: current.id }),
+      body: JSON.stringify({ id: current.id, mode: "delete" }),
+    });
+    const body = (await response.json().catch(() => null)) as { error?: string; restorable?: boolean } | null;
+    setPending(false);
+    if (!response.ok) {
+      setStatus(body?.error ?? "Couldn’t delete.");
+      return;
+    }
+    setConfirmDeleteId("");
+    if (body?.restorable) {
+      const title =
+        itemKind === "song"
+          ? `${String(current.body.artist ?? "")} - ${String(current.body.title ?? current.slug)}`.replace(/^ - /, "")
+          : String(current.body.title || current.slug);
+      setTrash((items) => [{ id: current.id, kind: itemKind, slug: current.slug, title }, ...items.filter((t) => t.id !== current.id)]);
+    }
+    if (itemKind === "post") {
+      const next = posts.filter((item) => item.id !== current.id);
+      setPosts(next);
+      setKey(next[0]?.id ?? "pinned");
+      setStatus("Deleted. It is off the live site.");
+      return;
+    }
+    const next = songs.filter((item) => item.id !== current.id);
+    setSongs(next);
+    setKey(next[0]?.id ?? "pinned");
+    setStatus("Deleted. It is off the live site.");
+  }
+
+  async function restoreFromTrash(id: string) {
+    setPending(true);
+    setStatus("");
+    const response = await fetch("/api/studio/docs", {
+      method: "DELETE",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id, mode: "revert" }),
     });
     setPending(false);
     if (!response.ok) {
-      setStatus("Couldn’t delete.");
+      setStatus("Couldn’t restore that item.");
       return;
     }
     window.location.href = "/studio";
@@ -327,7 +415,7 @@ export function StudioEditor({
           <div key={group.label}>
             <p className="kicker">{group.label}</p>
             {group.items.map((item) => (
-              <button key={item.id} type="button" className={item.id === key ? "is-on" : ""} onClick={() => setKey(item.id)}>
+              <button key={item.id} type="button" className={item.id === key ? "is-on" : ""} onClick={() => selectKey(item.id)}>
                 {String(item.body.title || item.body.note || group.label).slice(0, 48)}
                 {item.custom ? " · edited" : ""}
               </button>
@@ -335,24 +423,32 @@ export function StudioEditor({
           </div>
         ))}
         <p className="kicker">Videos</p>
-        <button type="button" className={key === "videos" ? "is-on" : ""} onClick={() => setKey("videos")}>
+        <button type="button" className={key === "videos" ? "is-on" : ""} onClick={() => selectKey("videos")}>
           Videos{catalog.videos.custom ? " · edited" : ""}
         </button>
         <p className="kicker">Lyrics</p>
-        <button type="button" className={key === "lyrics" ? "is-on" : ""} onClick={() => setKey("lyrics")}>
+        <button type="button" className={key === "lyrics" ? "is-on" : ""} onClick={() => selectKey("lyrics")}>
           Lyric Bank
         </button>
         <p className="kicker">Mail</p>
-        <button type="button" className={key === "subscribers" ? "is-on" : ""} onClick={() => setKey("subscribers")}>
+        <button type="button" className={key === "subscribers" ? "is-on" : ""} onClick={() => selectKey("subscribers")}>
           Subscribers
         </button>
         <p className="kicker">Readers</p>
-        <button type="button" className={key === "comments" ? "is-on" : ""} onClick={() => setKey("comments")}>
+        <button type="button" className={key === "comments" ? "is-on" : ""} onClick={() => selectKey("comments")}>
           Comments
         </button>
-        <button type="button" className={key === "submissions" ? "is-on" : ""} onClick={() => setKey("submissions")}>
+        <button type="button" className={key === "submissions" ? "is-on" : ""} onClick={() => selectKey("submissions")}>
           Submissions
         </button>
+        {trash.length > 0 ? (
+          <>
+            <p className="kicker">Trash</p>
+            <button type="button" className={key === "trash" ? "is-on" : ""} onClick={() => selectKey("trash")}>
+              Deleted ({trash.length})
+            </button>
+          </>
+        ) : null}
         <button type="button" onClick={addPost}>
           Add new Review
         </button>
@@ -363,7 +459,48 @@ export function StudioEditor({
           Sign out
         </button>
       </aside>
-      {key === "videos" ? (
+      {key === "trash" ? (
+        <div className="video-desk">
+          <p className="kicker">Trash</p>
+          <h1>Deleted built-in items</h1>
+          <p className="hint">
+            Deleted articles and songs are off the live site. Restore any built-in item below to bring it back.
+          </p>
+          {trash.length === 0 ? (
+            <p className="hint">Trash is empty.</p>
+          ) : (
+            <ul className="video-desk-list">
+              {trash.map((item) => (
+                <li key={item.id} className="studio-actions">
+                  <span>
+                    <strong>{item.title}</strong> ({item.kind === "post" ? "Article" : "Song of the Day"})
+                  </span>
+                  <button type="button" disabled={pending} onClick={() => void restoreFromTrash(item.id)}>
+                    Restore
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {status ? <p className="studio-status">{status}</p> : null}
+        </div>
+      ) : key === "favorites" ? (
+        <FavoritesDesk
+          initial={(favorites.body.items as HouseFavorite[]) ?? []}
+          custom={favorites.custom}
+          reviews={posts
+            .filter((item) => !item.id.startsWith("draft"))
+            .map((item) => ({
+              slug: item.slug,
+              title: String(item.body.title ?? item.slug),
+              artist: String(item.body.artist ?? ""),
+              work: String(item.body.work ?? ""),
+              spotifyUrl: String(item.body.spotifyUrl ?? ""),
+              cover: String(item.body.cover ?? ""),
+            }))}
+          onSaved={(items, custom) => setFavorites({ ...favorites, custom, body: { ...favorites.body, items } })}
+        />
+      ) : key === "videos" ? (
         <VideoDesk initial={(catalog.videos.body.items as ShelfVideo[]) ?? []} custom={catalog.videos.custom} />
       ) : key === "lyrics" ? (
         <LyricBank lyrics={bank} onChange={setBank} />
@@ -636,15 +773,31 @@ export function StudioEditor({
           <button className="solid" type="submit" disabled={pending}>
             {pending ? "Saving" : "Save"}
           </button>
-          {current.seeded && current.custom ? (
+          {current.id.startsWith("draft") ? (
+            <button type="button" onClick={discardDraft} disabled={pending}>
+              Discard draft
+            </button>
+          ) : null}
+          {current.seeded && current.custom && !current.id.startsWith("draft") ? (
             <button type="button" onClick={() => void revert()} disabled={pending}>
               Revert to default
             </button>
           ) : null}
-          {!current.seeded && current.custom ? (
-            <button type="button" onClick={() => void remove()} disabled={pending}>
-              Delete
-            </button>
+          {(kind === "post" || kind === "song") && !current.id.startsWith("draft") ? (
+            confirmDeleteId === current.id ? (
+              <>
+                <button type="button" className="solid" onClick={() => void remove()} disabled={pending}>
+                  {pending ? "Deleting" : "Confirm delete"}
+                </button>
+                <button type="button" onClick={() => setConfirmDeleteId("")} disabled={pending}>
+                  Cancel
+                </button>
+              </>
+            ) : (
+              <button type="button" onClick={() => setConfirmDeleteId(current.id)} disabled={pending}>
+                Delete
+              </button>
+            )
           ) : null}
           {current.href ? (
             <a href={current.href} target="_blank" rel="noreferrer">

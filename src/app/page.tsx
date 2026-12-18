@@ -7,16 +7,20 @@ import { SongFeature } from "@/components/SongFeature";
 import { coverFromUri } from "@/lib/artwork";
 import type { CatalogPiece } from "@/lib/catalog";
 import { videoThumb } from "@/lib/videos";
-import { pieceMark, postCover, visibleRating, YEAR_SO_FAR, type LiveShow, type PieceMark, type Post, type Rating as RatingValue } from "@/lib/content";
+import { pieceMark, postCover, visibleRating, type LiveShow, type PieceMark, type Post, type Rating as RatingValue } from "@/lib/content";
 import { PieceBadge } from "@/components/PieceBadge";
 import { LyricStrip } from "@/components/LyricStrip";
 import { formatLiveLine, formatStamp, pacificDayNumber } from "@/lib/format";
 import { lyricForDay } from "@/lib/lyric-types";
 import { listLyrics } from "@/lib/lyrics";
 import { byNewest } from "@/lib/order";
-import { publishedLead, publishedListicles, publishedPinned, publishedPosts, publishedRecentSongs, publishedSiteSettings, publishedSongOnDay, publishedVideos } from "@/lib/published";
+import { publishedFavorites, publishedLead, publishedListicles, publishedPinned, publishedPosts, publishedRecentSongs, publishedSiteSettings, publishedSongOnDay, publishedVideos } from "@/lib/published";
+import type { Metadata } from "next";
 import { RichText } from "@/components/RichText";
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 function leadExcerpt(post: Post) {
   const paragraph = post.blocks.find((block) => block.type === "p")?.text ?? post.dek;
@@ -93,7 +97,12 @@ export default async function HomePage() {
   const pinned = await publishedPinned();
   const lyric = lyricForDay(await listLyrics(), pacificDayNumber());
   const listicles = await publishedListicles();
-  const [homepageLead, settings, shelf] = await Promise.all([publishedLead(), publishedSiteSettings(), publishedVideos()]);
+  const [homepageLead, settings, shelf, favorites] = await Promise.all([
+    publishedLead(),
+    publishedSiteSettings(),
+    publishedVideos(),
+    publishedFavorites(),
+  ]);
   const skip = homepageLead.kind === "post" ? `post:${homepageLead.post.slug}` : `listicle:${homepageLead.piece.slug}`;
   const [lead, ...rest] = latelyCards(posts, listicles, skip);
   const watching = shelf.find((video) => video.shelf !== "favorites") ?? shelf[0];
@@ -101,9 +110,14 @@ export default async function HomePage() {
   return (
     <div className="page">
       <HomepageLead lead={homepageLead} heading={settings.leadSubhead} />
+      <div className="section-head">
+        <h2>{settings.homeSotdHeading}</h2>
+        <Link href="/song-of-the-day">{settings.homeSotdLink}</Link>
+      </div>
       <SongFeature
         song={song}
         recent={recentSongs}
+        level="h3"
         recentHeading={settings.homeRecentHeading}
         recentLink={settings.homeRecentLink}
       />
@@ -188,17 +202,29 @@ export default async function HomePage() {
         </p>
       ) : null}
       <ol className="tally">
-        {YEAR_SO_FAR.map((item, index) => {
-          const matched = posts.find((post) => post.slug === item.href.split("/").pop());
+        {favorites.map((item, index) => {
+          const slug = item.href.startsWith("/reviews/") ? item.href.slice("/reviews/".length).split(/[?#]/)[0] : "";
+          const matched = slug ? posts.find((post) => post.slug === slug) : undefined;
+          const cover = item.cover || (matched ? postCover(matched) : null);
+          const external = item.href.startsWith("https://");
+          const content = (
+            <>
+              <Sleeve kind="row" src={cover} alt="" />
+              <em>{String(index + 1).padStart(2, "0")}</em>
+              <strong>{item.title}</strong>
+              <span>{item.artist}</span>
+              <span>{item.note}</span>
+            </>
+          );
           return (
-            <li key={item.title}>
-              <Link href={item.href}>
-                <Sleeve kind="row" src={matched ? postCover(matched) : null} alt="" />
-                <em>0{index + 1}</em>
-                <strong>{item.title}</strong>
-                <span>{item.artist}</span>
-                <span>{item.note}</span>
-              </Link>
+            <li key={`${item.title}-${index}`}>
+              {external ? (
+                <a href={item.href} target="_blank" rel="noopener noreferrer">
+                  {content}
+                </a>
+              ) : (
+                <Link href={item.href}>{content}</Link>
+              )}
             </li>
           );
         })}

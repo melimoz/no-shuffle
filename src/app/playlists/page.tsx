@@ -14,6 +14,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Playlists",
   description: "Indie Remix, Turn Up, and Vintage BIRP. Melissa Shain’s Spotify playlists, plus guest mixes she has posted.",
+  alternates: { canonical: "/playlists" },
 };
 
 export default async function PlaylistsPage() {

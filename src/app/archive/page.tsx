@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Archive",
   description: "The original Shizz w/ MMbizz posts by Melissa Shain, November 6, 2009 through February 20, 2011, with the dates left alone.",
+  alternates: { canonical: "/archive" },
 };
 
 export default async function ArchivePage() {

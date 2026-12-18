@@ -210,7 +210,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       ...copyBody(body),
     };
   }
-  if (kind === "videos") {
+  if (kind === "videos" || kind === "favorites") {
     return { items: Array.isArray(body.items) ? body.items : [] };
   }
   if (kind === "pinned") {
@@ -226,7 +226,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
 }
 
 export function docIdOk(id: string) {
-  return /^(post|song|listicle):[A-Za-z0-9-]{1,80}$|^about$|^pinned$|^lead$|^settings$|^videos$/.test(id);
+  return /^(post|song|listicle):[A-Za-z0-9-]{1,80}$|^about$|^pinned$|^lead$|^settings$|^videos$|^favorites$/.test(id);
 }
 
 export function slugOk(slug: string) {

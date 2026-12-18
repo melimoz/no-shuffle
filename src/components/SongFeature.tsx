@@ -19,7 +19,7 @@ export function SongFeature({
 }: {
   song: PresentedSong;
   recent?: PresentedSong[];
-  level?: "h1" | "h2";
+  level?: "h1" | "h2" | "h3";
   recentHeading?: string;
   recentLink?: string;
 }) {

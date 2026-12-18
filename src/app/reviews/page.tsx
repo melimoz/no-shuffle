@@ -10,6 +10,7 @@ import { publishedListicles, publishedPosts, publishedSiteSettings } from "@/lib
 export const metadata: Metadata = {
   title: "Reviews",
   description: "2026 reviews, opinions, essays, and the Best Ofs from No Shuffle.",
+  alternates: { canonical: "/reviews" },
 };
 
 export const dynamic = "force-dynamic";

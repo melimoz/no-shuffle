@@ -33,7 +33,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const about = await publishedAbout();
-  return { title: "About", description: about.description };
+  return { title: "About", description: about.description, alternates: { canonical: "/about" } };
 }
 
 export default async function AboutPage() {
