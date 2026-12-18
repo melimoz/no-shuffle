@@ -1,4 +1,5 @@
 import { Player } from "./Player";
+import { AUTHOR } from "@/lib/author";
 import { formatStamp } from "@/lib/format";
 import type { PresentedSong } from "@/lib/content";
 
@@ -9,6 +10,7 @@ export function SongFeature({ song, level = "h2" }: { song: PresentedSong; level
       <div className="hero-copy scrap">
         <div className="tape" aria-hidden="true" />
         <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
+        <p className="byline">{AUTHOR}</p>
         <p className="kicker">
           {song.artist} · {song.year} · {song.list}
         </p>

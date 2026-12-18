@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AUTHOR } from "@/lib/author";
 import { ARCHIVE, getArchivePost } from "@/lib/archive";
 import { formatStamp } from "@/lib/format";
 
@@ -28,7 +29,7 @@ export default async function ArchivePostPage({ params }: { params: Promise<{ sl
   return (
     <article className="page">
       <p className="kicker">
-        <Link href="/archive">Archive</Link> · {formatStamp(post.date)} · The Shizz w/ MMbizz
+        <Link href="/archive">Archive</Link> · {AUTHOR} · {formatStamp(post.date)} · The Shizz w/ MMbizz
       </p>
       <h1 className="page-title">{post.title}</h1>
       {post.categories.length > 0 ? (

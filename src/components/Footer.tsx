@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { AUTHOR } from "@/lib/author";
 
 export function Footer() {
   return (
     <footer className="colophon">
       <div>
         <p className="kicker">Colophon</p>
-        <p>Words and Guitar. Melissa, still. No custom domain yet, which is very on-brand for me.</p>
+        <p>Words and Guitar. {AUTHOR}, still. No custom domain yet, which is very on-brand for me.</p>
       </div>
       <div>
         <p className="kicker">What’s here</p>

@@ -4,7 +4,7 @@ import { recentSongs } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Song of the Day",
-  description: "A daily track from Melissa’s 2025 and 2026 lists, with the real Spotify page.",
+  description: "A daily track from Melissa Shain’s 2025 and 2026 lists, with the real Spotify page.",
 };
 
 export const dynamic = "force-dynamic";

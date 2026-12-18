@@ -5,7 +5,7 @@ import { SpotifyEmbed } from "@/components/SpotifyEmbed";
 
 export const metadata: Metadata = {
   title: "Listicles",
-  description: "Melissa’s ranked year lists: Best of 2026 So Far, Best of 2025, and Best of 2024.",
+  description: "Melissa Shain’s ranked year lists: Best of 2026 So Far, Best of 2025, and Best of 2024.",
 };
 
 export default function ListiclesPage() {

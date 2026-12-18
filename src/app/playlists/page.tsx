@@ -7,7 +7,7 @@ import { PLAYLIST_PIECES } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Playlists",
-  description: "Indie Remix and Turn Up, Melissa’s Spotify playlists, plus a box to test your own embed link.",
+  description: "Indie Remix and Turn Up, Melissa Shain’s Spotify playlists, plus a box to test your own embed link.",
 };
 
 export default function PlaylistsPage() {
@@ -31,7 +31,7 @@ export default function PlaylistsPage() {
           <div className="playlist-card">
             <div className="playlist-copy">
               <p className="kicker">
-                Melissa’s playlist · {piece.trackCount} tracks
+                Melissa Shain’s playlist · {piece.trackCount} tracks
               </p>
               <h2>
                 <Link href={piece.path}>{piece.title}</Link>

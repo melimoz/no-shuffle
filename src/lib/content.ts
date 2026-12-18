@@ -1,4 +1,5 @@
 import raw from "@/data/melissa-playlists.json";
+import { AUTHOR } from "./author";
 import { isoFromDayNumber, utcDayNumber } from "./format";
 import { mediaLinks, type Media, type ServiceLink } from "./embeds";
 
@@ -400,7 +401,7 @@ export const POSTS: Post[] = [
     dek: "Best of 2026 So Far is crowded with bands who still think a riff is an argument.",
     category: "opinion",
     date: "2026-12-07",
-    artist: "Melissa",
+    artist: AUTHOR,
     work: "Best of 2026 So Far",
     tags: ["2026", "Opinion", "Guitars", "The list"],
     rating: { verdict: "ON REPEAT", skips: null },
@@ -429,7 +430,7 @@ export const POSTS: Post[] = [
     dek: "Indie Remix and Turn Up are the argument. Old songs, new hands, and a room that should be louder.",
     category: "opinion",
     date: "2026-12-06",
-    artist: "Melissa",
+    artist: AUTHOR,
     work: "Indie Remix & Turn Up",
     tags: ["Opinion", "Indie Remix", "Turn Up", "Night"],
     rating: { verdict: "ON REPEAT", skips: null },
@@ -458,7 +459,7 @@ export const POSTS: Post[] = [
     dek: "Best of 2026 So Far is forty-six songs and a moving target. Number one, today, is still Grace Ives.",
     category: "essays",
     date: "2026-12-05",
-    artist: "Melissa",
+    artist: AUTHOR,
     work: "The year, still open",
     tags: ["Essay", "2026", "Lists", "The Shizz"],
     rating: { verdict: "ON REPEAT", skips: null },

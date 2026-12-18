@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AUTHOR } from "@/lib/author";
 
 const STICKERS = [
   "Grace Ives",
@@ -101,17 +102,18 @@ const ALSO_LOVED = [
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Melissa on Words and Guitar. The Best Of lists are the current rotation. Last.fm is the long archive, scrobbling since April 22, 2010.",
+    "Melissa Shain on Words and Guitar. The Best Of lists are the current rotation. Last.fm is the long archive, scrobbling since April 22, 2010.",
 };
 
 export default function AboutPage() {
   return (
     <div className="page">
+      <p className="kicker">{AUTHOR}</p>
       <h1 className="page-title">About</h1>
       <div className="about-grid">
         <div className="prose">
           <p>
-            Hey, it’s Melissa. From 2009 to 2013 I kept a music blog called The Shizz w/ MMbizz. Song of the day,
+            Hey, it’s Melissa Shain. From 2009 to 2013 I kept a music blog called The Shizz w/ MMbizz. Song of the day,
             reviews, <Link href="/listicles">year-end lists</Link>, the occasional essay, and a poll if I wanted to be told I was wrong.
             The old posts are in the <Link href="/archive">archive</Link>, dates and all. Some of them say “roflkopter.” I am leaving that alone.
           </p>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Player } from "@/components/Player";
 import { Rating } from "@/components/Rating";
+import { AUTHOR } from "@/lib/author";
 import { CATEGORY_LABEL, POSTS, getPost, neighbors, readingMinutes } from "@/lib/content";
 import { mediaLinks } from "@/lib/embeds";
 import { formatStamp } from "@/lib/format";
@@ -32,7 +33,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
   return (
     <article className="page">
       <p className="kicker">
-        <Link href="/reviews">Reviews</Link> · {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)} ·{" "}
+        <Link href="/reviews">Reviews</Link> · {AUTHOR} · {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)} ·{" "}
         {readingMinutes(post)} min
       </p>
       <div className="article-grid">

@@ -1,4 +1,5 @@
 import raw from "@/data/melissa-playlists.json";
+import { AUTHOR } from "./author";
 import type { FeedEntry } from "./content";
 import { trackHref, type CatalogTrack } from "./tracks";
 
@@ -142,7 +143,7 @@ function base(key: string, kind: "listicle" | "playlist", slug: string, date: st
   const tracks = loadTracks(list, lock);
   assertEnds(tracks, lock);
   const path = kind === "listicle" ? `/listicles/${slug}` : `/playlists/${slug}`;
-  return { key, slug, path, kind, title: list.title, subtitle: "Melissa", date, stamp, id: list.id, url: list.url, embedUrl: list.embed_url, trackCount: list.track_count, tracks };
+  return { key, slug, path, kind, title: list.title, subtitle: AUTHOR, date, stamp, id: list.id, url: list.url, embedUrl: list.embed_url, trackCount: list.track_count, tracks };
 }
 
 function bestOf2026(): CatalogPiece {
