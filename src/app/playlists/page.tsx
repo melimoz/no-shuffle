@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Playlists",
-  description: "Curated Spotify and Apple Music playlists by Melissa Shain, plus reader guest mixes.",
+  description: "Playlists by Melissa Shain on Spotify and Apple Music, plus guest mixes from readers.",
   alternates: { canonical: "/playlists" },
 };
 

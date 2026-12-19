@@ -213,8 +213,8 @@ function bestOf2026(): CatalogPiece {
     dek: `${piece.trackCount} songs, ranked top to bottom, led by ${titled(one)}.`,
     pull: "If I don’t restart it, it doesn’t get number one.",
     paragraphs: [
-      `${titled(one)} holds number one because I hit restart before the next track even has a chance. Behind her in the top ten: ${artists(piece.tracks, 2, 10)}, bouncing straight between sharp guitar riffs and sticky pop without picking a single lane.`,
-      `The full run stretches to ${piece.trackCount} songs, sequenced in the exact order I actually listen to them. Think something down at 40 belongs higher, or noticed a glaring omission? [Nominate a song](/submit) and make your case.`,
+      `${titled(one)} holds number one because I hit restart before the next track even has a chance. Behind her in the top ten: ${artists(piece.tracks, 2, 10)}, jumping between loud guitars and pop without picking a lane.`,
+      `The full run stretches to ${piece.trackCount} songs, sequenced in the exact order I actually listen to them. Think something at 40 belongs higher, or I missed a big one? [Send it in](/submit).`,
     ],
   };
 }
@@ -227,7 +227,7 @@ function bestOf2025(): CatalogPiece {
     dek: `${piece.trackCount} songs from 2025, locked in with ${titled(one)} at the top.`,
     pull: "This one is closed. I promised to leave it alone.",
     paragraphs: [
-      `${titled(one)} took 2025 for how hard it leans into the noise without ever losing its heart. Right behind it in the top ten: ${artists(piece.tracks, 2, 10)}, a wild mix of fuzz, hooks, and late-night growers.`,
+      `${titled(one)} took 2025 because it gets loud without losing the song. Behind it in the top ten: ${artists(piece.tracks, 2, 10)}.`,
       `All ${piece.trackCount} tracks are locked in order below. Search for a favorite, press play from the top, or jump straight to the deep cuts in the back half.`,
     ],
   };
@@ -242,7 +242,7 @@ function bestOf2024(): CatalogPiece {
     pull: "I ranked the songs I played again. That’s the method.",
     paragraphs: [
       `2024 had plenty of glossy pop moments, and ${titled(one)} is the one that actually survived every drive and every mood. Trailing right behind her in the top ten: ${artists(piece.tracks, 2, 10)}.`,
-      `A chorus here, a grudge there, fifty tracks deep from start to finish without losing steam after track fifteen.`,
+      `Fifty songs, and it holds up past track fifteen.`,
     ],
   };
 }
@@ -256,7 +256,7 @@ function bestOf2023(): CatalogPiece {
     dek: `${piece.trackCount} songs from 2023, kicked off by ${titled(one)}.`,
     pull: "Loud guitars up top, bruised torch songs right underneath.",
     paragraphs: [
-      `${titled(one)} opens 2023 at full volume, followed closely by Youth Lagoon, Yazmin Lacey, and Lana Del Rey at four. After that the list refuses to sit still, weaving through ${artists(piece.tracks, 5, 10)}.`,
+      `${titled(one)} opens 2023 at full volume, followed closely by Youth Lagoon, Yazmin Lacey, and Lana Del Rey at four. After that it jumps through ${artists(piece.tracks, 5, 10)}.`,
       `It runs fifty tracks wide all the way down to ${titled(last)} at the close.`,
     ],
   };

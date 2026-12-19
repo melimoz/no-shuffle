@@ -14,7 +14,7 @@ export function GuestMixes({ mixes, heading, invite }: { mixes: GuestMix[]; head
             <article key={mix.id} className="guest-card scrap">
               <div>
                 <h3>{mix.title}</h3>
-                <p className="curator">Curated by {mix.name}</p>
+                <p className="curator">Mix by {mix.name}</p>
                 <p className="pitch">{mix.pitch}</p>
               </div>
               <SpotifyEmbed title={`${mix.title} on Spotify`} src={mix.embedUrl} height={352} />

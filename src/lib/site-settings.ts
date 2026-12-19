@@ -43,7 +43,7 @@ export const COPY_DEFAULTS = {
   playlistsKicker: "My mixes",
   playlistsTitle: "Playlists",
   playlistsIntro:
-    "Themed mixes built for specific moods: remixes with an opinion, late-night dance floors, and late-2000s indie blog nostalgia, plus mixes sent in by readers.",
+    "Mixes I put in order myself: remixes, late-night dance floors, and a lot of late-2000s blog nostalgia. Readers send in their own, too.",
   playlistsLinkHeading: "Your link",
   playlistsPasteKicker: "Test an embed",
   playlistsPasteHeading: "Paste a link. See it in the zine.",
@@ -86,7 +86,7 @@ export const COPY_DEFAULTS = {
   playlistTeaseKicker: "Playlists",
   playlistTeaseHeading: "Sequenced mixes",
   playlistTeaseCopy:
-    "Hand-sequenced mixes for late nights, remixes that actually transform the song, and blog-era nostalgia, plus reader guest mixes.",
+    "Mixes I put in order myself: late nights, remixes that earn it, and blog-era nostalgia. Readers send in guest mixes, too.",
   playlistTeaseLink: "All playlists",
   playlistTeaseNominate: "[Nominate a song](/submit) if I missed one.",
   homeSotdHeading: "On Rotation",
@@ -105,7 +105,7 @@ export const COPY_DEFAULTS = {
   ledgerHeading: "The old ledger",
   ledgerKicker: "All-time top 20, blog era included",
   ledgerIntro:
-    "115,455 scrobbles since April 22, 2010, skewed toward the original blog. A multi-year lapse, and a habit of not always scrobbling now, means this chart remembers 2011 louder than it hears 2026.",
+    "115,455 scrobbles since April 22, 2010, mostly from the original blog years. I stopped scrobbling for a long stretch and still forget to, so this chart knows 2011 better than 2026.",
   ledgerScrobbles: "115,455",
   ledgerArtists: "5,120",
   ledgerSince: "April 22, 2010",

@@ -103,7 +103,7 @@ export function SubmitHub({
       return;
     }
     form.reset();
-    setMixNote("Got it. Melissa reviews every submitted mix personally before posting.");
+    setMixNote("Got it. I listen to every mix before it goes up.");
   }
 
   async function cosign(id: string) {

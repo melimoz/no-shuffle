@@ -33,7 +33,7 @@ const EMPTY: Record<Exclude<ReviewFilter, "all">, string> = {
   albums: "No album or EP reviews yet.",
   songs: "No song reviews yet.",
   live: "No live show reviews yet.",
-  news: "No news dispatches yet.",
+  news: "No news yet.",
   writing: "No essays or opinions yet.",
 };
 
