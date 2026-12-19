@@ -3,9 +3,18 @@ import { sql } from "./db";
 
 export const MEDIA_SLOTS = ["about-photo", "author-avatar"] as const;
 export type MediaSlot = (typeof MEDIA_SLOTS)[number];
+const POST_PHOTO_ID = /^post-[a-f0-9]{12}$/;
 
 export function isMediaSlot(value: string): value is MediaSlot {
   return (MEDIA_SLOTS as readonly string[]).includes(value);
+}
+
+export function isPostPhotoId(value: string) {
+  return POST_PHOTO_ID.test(value);
+}
+
+export function isStoredMediaId(value: string) {
+  return isMediaSlot(value) || isPostPhotoId(value);
 }
 
 function asBytes(value: unknown): Uint8Array | null {
@@ -18,7 +27,8 @@ function asBytes(value: unknown): Uint8Array | null {
   return null;
 }
 
-export async function saveSiteMedia(id: MediaSlot, bytes: Uint8Array) {
+export async function saveSiteMedia(id: string, bytes: Uint8Array) {
+  if (!isStoredMediaId(id)) throw new Error("Invalid media ID");
   await sql(
     `insert into site_media (id, content_type, bytes, updated_at)
      values ($1, 'image/jpeg', $2, now())
@@ -28,7 +38,7 @@ export async function saveSiteMedia(id: MediaSlot, bytes: Uint8Array) {
 }
 
 export async function readSiteMedia(id: string) {
-  if (!isMediaSlot(id)) return null;
+  if (!isStoredMediaId(id)) return null;
   const rows = await sql<{ content_type: string; bytes: unknown }>(
     "select content_type, bytes from site_media where id = $1",
     [id],

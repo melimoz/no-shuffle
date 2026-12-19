@@ -632,6 +632,45 @@ export function StudioEditor({
     setPhotoNote("");
   }
 
+  async function uploadPostPhoto(file: File | undefined, field: "image" | "cover") {
+    if (!file) return;
+    if (file.size > 8_000_000) {
+      setPhotoNote("That file is too big. Use one under 8 MB.");
+      return;
+    }
+    setPhotoBusy(true);
+    setPhotoNote("");
+    const data = new FormData();
+    data.set("slot", "post-photo");
+    data.set("file", file);
+    const response = await fetch("/api/studio/media", { method: "POST", body: data });
+    const result = (await response.json().catch(() => null)) as { error?: string; src?: string } | null;
+    setPhotoBusy(false);
+    if (!response.ok || !result?.src) {
+      setPhotoNote(result?.error ?? "Couldn’t store that photo.");
+      return;
+    }
+    if (field === "image") {
+      replace(
+        {
+          ...current,
+          body: {
+            ...current.body,
+            image: result.src,
+            imageCredit: "",
+            imageLicense: "",
+            imageLicenseUrl: "",
+            imagePage: "",
+          },
+        },
+        true,
+      );
+    } else {
+      replace({ ...current, body: { ...current.body, cover: result.src } }, true);
+    }
+    setPhotoNote("Photo uploaded. Click Save to put it on the site.");
+  }
+
   function addSong() {
     if (dirty && !window.confirm("You have unsaved changes. Start a new song anyway?")) return;
     const draft: Item = {
@@ -1151,6 +1190,20 @@ export function StudioEditor({
                   >
                     {photoBusy ? "Searching..." : "Find Wikimedia photo"}
                   </button>
+                  <label className="inline-button" htmlFor="live-photo-upload">
+                    {photoBusy ? "Uploading..." : "Upload a photo"}
+                  </label>
+                  <input
+                    id="live-photo-upload"
+                    className="site-file"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      event.target.value = "";
+                      void uploadPostPhoto(file, "image");
+                    }}
+                  />
                   {String(body.image ?? "").trim() ? (
                     <button type="button" className="inline-button" onClick={clearArtistPhoto}>
                       Clear photo
@@ -1160,7 +1213,7 @@ export function StudioEditor({
                 <p className="hint">
                   {photoNote || "Leave blank to auto-populate an open-licensed artist photo from Wikimedia Commons or Openverse when you save."}
                 </p>
-                {/^https:\/\//.test(String(body.image ?? "").trim()) ? (
+                {/^(https:\/\/|\/api\/site-media\/post-[a-f0-9]{12}$)/.test(String(body.image ?? "").trim()) ? (
                   <div className="artist-photo-current">
                     <img className="song-cover-preview" src={String(body.image).trim()} alt="" />
                     {String(body.imageCredit ?? "").trim() || String(body.imageLicense ?? "").trim() ? (
@@ -1312,6 +1365,20 @@ export function StudioEditor({
                   >
                     {photoBusy ? "Searching..." : "Find Wikimedia photo"}
                   </button>
+                  <label className="inline-button" htmlFor="news-photo-upload">
+                    {photoBusy ? "Uploading..." : "Upload a photo"}
+                  </label>
+                  <input
+                    id="news-photo-upload"
+                    className="site-file"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      event.target.value = "";
+                      void uploadPostPhoto(file, "image");
+                    }}
+                  />
                   {String(body.image ?? "").trim() ? (
                     <button type="button" className="inline-button" onClick={clearArtistPhoto}>
                       Clear photo
@@ -1322,7 +1389,7 @@ export function StudioEditor({
                   {photoNote ||
                     "News posts don’t get a verdict stamp. Leave photo blank to use Spotify artwork, YouTube thumbnail, or auto-fill an open-licensed artist photo on save."}
                 </p>
-                {/^https:\/\//.test(String(body.image ?? "").trim()) ? (
+                {/^(https:\/\/|\/api\/site-media\/post-[a-f0-9]{12}$)/.test(String(body.image ?? "").trim()) ? (
                   <div className="artist-photo-current">
                     <img className="song-cover-preview" src={String(body.image).trim()} alt="" />
                     {String(body.imageCredit ?? "").trim() || String(body.imageLicense ?? "").trim() ? (
@@ -1400,13 +1467,43 @@ export function StudioEditor({
             {String(body.category ?? "review") !== "live" && String(body.category ?? "review") !== "news" ? (
               <>
                 <Field
-                  label="Artwork URL (optional)"
+                  label="Artwork or photo (optional)"
                   value={String(body.cover ?? "")}
                   onChange={(value) => update("cover", value)}
-                  placeholder="Auto-filled from Spotify on save"
+                  placeholder="Auto-filled from Spotify on save, or upload a photo"
                 />
-                <p className="hint">Leave Artwork or Apple Music blank to auto-fill when you save.</p>
-                {/^https:\/\//.test(String(body.cover ?? "").trim()) ? (
+                <div className="artist-photo-tools">
+                  <label className="inline-button" htmlFor="post-cover-upload">
+                    {photoBusy ? "Uploading..." : "Upload a photo"}
+                  </label>
+                  <input
+                    id="post-cover-upload"
+                    className="site-file"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      event.target.value = "";
+                      void uploadPostPhoto(file, "cover");
+                    }}
+                  />
+                  {String(body.cover ?? "").trim() ? (
+                    <button
+                      type="button"
+                      className="inline-button"
+                      onClick={() => {
+                        replace({ ...current, body: { ...current.body, cover: "" } }, true);
+                        setPhotoNote("");
+                      }}
+                    >
+                      Clear photo
+                    </button>
+                  ) : null}
+                </div>
+                <p className="hint">
+                  {photoNote || "Leave Artwork or Apple Music blank to auto-fill from Spotify when you save, or upload your own photo."}
+                </p>
+                {/^(https:\/\/|\/api\/site-media\/post-[a-f0-9]{12}$)/.test(String(body.cover ?? "").trim()) ? (
                   <img className="song-cover-preview" src={String(body.cover).trim()} alt="" />
                 ) : null}
               </>

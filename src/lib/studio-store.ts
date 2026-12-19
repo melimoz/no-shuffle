@@ -47,6 +47,13 @@ function httpsUrl(value: unknown, max = 500) {
   return url.toString();
 }
 
+function imageOrUploadUrl(value: unknown, max = 500) {
+  const raw = text(value, max);
+  if (!raw) return "";
+  if (/^\/api\/site-media\/post-[a-f0-9]{12}$/.test(raw)) return raw;
+  return httpsUrl(raw, max);
+}
+
 function appleUrlFrom(value: unknown, allowKinds?: EmbedKind[]) {
   const link = appleLinkFrom(value, allowKinds);
   return link ? link.open : "";
@@ -212,12 +219,12 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       newsActionUrl: httpsUrl(body.newsActionUrl, 500),
       newsActionLabel: text(body.newsActionLabel, 60),
       youtubeId: youtubeId(body.youtubeUrl || body.youtubeId),
-      image: httpsUrl(body.image, 500),
+      image: imageOrUploadUrl(body.image, 500),
       imageCredit: plain(body.imageCredit, 120),
       imageLicense: plain(body.imageLicense, 60),
       imageLicenseUrl: httpsUrl(body.imageLicenseUrl, 300),
       imagePage: httpsUrl(body.imagePage, 500),
-      cover: httpsUrl(body.cover, 500),
+      cover: imageOrUploadUrl(body.cover, 500),
     };
   }
   if (kind === "song") {

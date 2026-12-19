@@ -6,8 +6,7 @@ import { CommentThread } from "@/components/CommentThread";
 import { Player } from "@/components/Player";
 import { ProseBlocks } from "@/components/ProseBlocks";
 import { Rating } from "@/components/Rating";
-import { LiveFrame, Sleeve } from "@/components/Sleeve";
-import { PHOTOS } from "@/lib/artwork";
+import { Sleeve } from "@/components/Sleeve";
 import { AUTHOR } from "@/lib/author";
 import { pieceMark, postCover, POSTS, readingMinutes, reviewFormat, visibleRating } from "@/lib/content";
 import { publishedNeighbors, publishedPost } from "@/lib/published";
@@ -119,7 +118,6 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
           {formatStamp(post.date)} · {readingMinutes(post)} min
         </span>
       </p>
-      {post.category === "essays" ? <LiveFrame photo={PHOTOS.essay} /> : null}
       <div className="article-grid">
         <div>
           <h1 className="page-title">{post.title}</h1>

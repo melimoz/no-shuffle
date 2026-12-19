@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readSiteMedia } from "@/lib/site-media";
+import { isPostPhotoId, readSiteMedia } from "@/lib/site-media";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   return new NextResponse(Buffer.from(bytes), {
     headers: {
       "content-type": "image/jpeg",
-      "cache-control": "private, no-store",
+      "cache-control": isPostPhotoId(id) ? "public, max-age=31536000, immutable" : "private, no-store",
       "x-content-type-options": "nosniff",
     },
   });
