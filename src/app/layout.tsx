@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import type { ReactNode } from "react";
 import { Anton, IBM_Plex_Mono, Instrument_Sans, Newsreader } from "next/font/google";
 import { Footer } from "@/components/Footer";
@@ -105,6 +106,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             />
           </div>
         </div>
+        <Script
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          type="module"
+          data-cf-beacon='{"token": "cf2275df0811475cb631bac67ea2a866"}'
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
