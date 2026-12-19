@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const piece = (await publishedListicles()).find((item) => item.slug === slug);
   if (!piece) return { title: "Missing from the list" };
-  const cover = coverFromUri(piece.tracks[0]?.uri);
+  const cover = piece.cover ?? coverFromUri(piece.tracks[0]?.uri);
   return {
     title: piece.title,
     description: piece.dek,

@@ -4116,3 +4116,96 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   text-transform: uppercase;
   color: var(--muted);
 }
+
+/* Archive tabs and Monthly Mixes shelf (2006-2013) */
+.archive-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.9rem 0 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.archive-tabs button {
+  padding: 0.48rem 0.85rem;
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.archive-tabs button[aria-selected="true"] {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--paper);
+}
+.monthly-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-top: 0.75rem;
+}
+.monthly-card {
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+}
+.monthly-card.is-open {
+  grid-column: 1 / -1;
+  border-color: var(--moss-deep);
+}
+.monthly-head {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  align-items: center;
+  text-align: left;
+  padding: 0.7rem 0.85rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.monthly-card.is-open .monthly-head {
+  background: var(--moss-pale);
+}
+.monthly-year {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--moss-deep);
+}
+.monthly-head strong {
+  font-family: var(--black);
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+.monthly-action {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--moss-deep);
+}
+.monthly-note {
+  padding: 0 0.85rem 0.65rem;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.monthly-player {
+  padding: 0.75rem 0.85rem 0.85rem;
+}
+.monthly-link {
+  margin-top: 0.45rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+@media (max-width: 640px) {
+  .monthly-grid {
+    grid-template-columns: 1fr;
+  }
+}

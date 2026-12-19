@@ -9,7 +9,7 @@ import { SpotifyEmbed } from "@/components/SpotifyEmbed";
 
 export const metadata: Metadata = {
   title: "Best Of",
-  description: "Melissa Shain’s ranked year lists, 2018 through 2026.",
+  description: "Melissa Shain’s ranked year lists, 2011 through 2026.",
   alternates: { canonical: "/listicles" },
 };
 
@@ -19,14 +19,16 @@ export default async function ListiclesPage() {
   const [settings, listicles] = await Promise.all([publishedSiteSettings(), publishedListicles()]);
   const [lead, ...rest] = listicles;
   const first = lead.tracks[0];
+  const leadCover = lead.cover ?? coverFromUri(first?.uri);
 
   return (
     <div className="page">
       <PageIntro kicker={settings.listiclesKicker} title={settings.listiclesTitle} lede={settings.listiclesIntro} />
       <article className="card lead listicle-lead">
-        <Sleeve src={coverFromUri(first.uri)} alt={`${first.artist} - ${first.title}`} />
+        <Sleeve src={leadCover} alt={first ? `${first.artist} - ${first.title}` : lead.title} />
         <p className="kicker">
-          {lead.trackCount} tracks · No. 1 {first.artist}
+          {lead.trackCount > 0 ? `${lead.trackCount} tracks` : "Year list"}
+          {first ? ` · No. 1 ${first.artist}` : ""}
         </p>
         <h2>
           <Link href={lead.path}>{lead.title}</Link>
@@ -53,27 +55,34 @@ export default async function ListiclesPage() {
         </div>
       </article>
       <div className="card-grid gap-top">
-        {rest.map((piece) => (
-          <article key={piece.slug} className="card">
-            <Sleeve src={coverFromUri(piece.tracks[0].uri)} alt={`${piece.tracks[0].artist} - ${piece.tracks[0].title}`} />
-            <p className="kicker">
-              {piece.trackCount} tracks · No. 1 {piece.tracks[0].artist}
-            </p>
-            <h2>
-              <Link href={piece.path}>{piece.title}</Link>
-            </h2>
-            <p className="byline">
-              {piece.tracks[0].artist} - {piece.tracks[0].title}
-            </p>
-            <p>{piece.dek}</p>
-            <div className="card-foot">
-              <p className="year-mark">{piece.stamp}</p>
-              <Link className="text-link" href={piece.path}>
-                The full ranking
-              </Link>
-            </div>
-          </article>
-        ))}
+        {rest.map((piece) => {
+          const track = piece.tracks[0];
+          const cover = piece.cover ?? coverFromUri(track?.uri);
+          return (
+            <article key={piece.slug} className="card">
+              <Sleeve src={cover} alt={track ? `${track.artist} - ${track.title}` : piece.title} />
+              <p className="kicker">
+                {piece.trackCount > 0 ? `${piece.trackCount} tracks` : "Archive year list"}
+                {track ? ` · No. 1 ${track.artist}` : ""}
+              </p>
+              <h2>
+                <Link href={piece.path}>{piece.title}</Link>
+              </h2>
+              {track ? (
+                <p className="byline">
+                  {track.artist} - {track.title}
+                </p>
+              ) : null}
+              <p>{piece.dek}</p>
+              <div className="card-foot">
+                <p className="year-mark">{piece.stamp}</p>
+                <Link className="text-link" href={piece.path}>
+                  The full ranking
+                </Link>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </div>
   );

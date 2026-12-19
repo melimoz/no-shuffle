@@ -376,6 +376,30 @@ function turnUp(): CatalogPiece {
   };
 }
 
+function archiveListicle(year: "2011" | "2012", id: string): CatalogPiece {
+  return {
+    key: `best_of_${year}`,
+    slug: `best-of-${year}`,
+    path: `/listicles/best-of-${year}`,
+    kind: "listicle",
+    title: `Best of ${year}`,
+    subtitle: AUTHOR,
+    dek: `Archive-era year list from ${year}, pulled straight from Spotify.`,
+    date: `${year}-12-18`,
+    stamp: year,
+    id,
+    url: `https://open.spotify.com/playlist/${id}`,
+    embedUrl: `https://open.spotify.com/embed/playlist/${id}`,
+    trackCount: 0,
+    tracks: [],
+    pull: `Straight from the ${year} archive, left as I made it.`,
+    paragraphs: [
+      `This one is from ${year}, right around the original blog era. It sits here alongside the newer year lists so you can hear what was on repeat back then.`,
+      `The Spotify embed has the full playlist in order, and the tracklist below syncs automatically from Spotify.`,
+    ],
+  };
+}
+
 export const LISTICLES: CatalogPiece[] = [
   bestOf2026(),
   bestOf2025(),
@@ -385,6 +409,8 @@ export const LISTICLES: CatalogPiece[] = [
   bestOf2021(),
   bestOf2020(),
   bestOf2018(),
+  archiveListicle("2012", "7HnoCOSbATitWKWT3gNmur"),
+  archiveListicle("2011", "2bPr0OKTXAo3bvRPTP7yWE"),
 ];
 export const PLAYLIST_PIECES: CatalogPiece[] = [indieRemix(), turnUp(), vintageBirp()];
 export const BEST_OF_2026 = LISTICLES[0];
@@ -396,10 +422,10 @@ export const LISTICLE_FEED: FeedEntry[] = LISTICLES.map((piece) => ({
   dek: piece.dek,
   category: "listicles",
   date: piece.date,
-  artist: piece.tracks[0].artist,
-  work: piece.tracks[0].title,
+  artist: piece.tracks[0]?.artist ?? "",
+  work: piece.tracks[0]?.title ?? "",
   rating: { verdict: "ON REPEAT", skips: null },
-  cover: coverFromUri(piece.tracks[0].uri),
+  cover: piece.cover ?? coverFromUri(piece.tracks[0]?.uri),
 }));
 
 export function getListicle(slug: string) {
