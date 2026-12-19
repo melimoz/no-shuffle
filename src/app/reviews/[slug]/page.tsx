@@ -183,7 +183,20 @@ export default async function ReviewPage({
                 <img className="live-photo" src={artistPhoto.src} alt={artistPhoto.alt} />
                 {hasPhotoCredit ? (
                   <figcaption className="live-photo-credit">
-                    {artistPhoto.credit ? <>Photo: {artistPhoto.credit}</> : "Artist photo"}
+                    {artistPhoto.credit ? (
+                      <>
+                        Photo:{" "}
+                        {artistPhoto.page && !artistPhoto.license ? (
+                          <a href={artistPhoto.page} target="_blank" rel="noopener noreferrer">
+                            {artistPhoto.credit}
+                          </a>
+                        ) : (
+                          artistPhoto.credit
+                        )}
+                      </>
+                    ) : (
+                      "Artist photo"
+                    )}
                     {artistPhoto.license ? (
                       <>
                         {" · "}
@@ -196,7 +209,7 @@ export default async function ReviewPage({
                         )}
                       </>
                     ) : null}
-                    {artistPhoto.page ? (
+                    {artistPhoto.page && (artistPhoto.license || !artistPhoto.credit) ? (
                       <>
                         {" · "}
                         <a href={artistPhoto.page} target="_blank" rel="noopener noreferrer">
@@ -208,7 +221,23 @@ export default async function ReviewPage({
                 ) : null}
               </figure>
             ) : showSideCover && cover ? (
-              <Sleeve src={cover} alt={bylineLabel || post.title} />
+              post.imageCredit ? (
+                <figure className="live-figure">
+                  <Sleeve src={cover} alt={bylineLabel || post.title} />
+                  <figcaption className="live-photo-credit">
+                    Photo:{" "}
+                    {post.imagePage ? (
+                      <a href={post.imagePage} target="_blank" rel="noopener noreferrer">
+                        {post.imageCredit}
+                      </a>
+                    ) : (
+                      post.imageCredit
+                    )}
+                  </figcaption>
+                </figure>
+              ) : (
+                <Sleeve src={cover} alt={bylineLabel || post.title} />
+              )
             ) : null}
             <div className="article-top-copy">
               <p className="lede">{post.dek}</p>
