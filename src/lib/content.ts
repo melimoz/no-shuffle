@@ -528,7 +528,7 @@ export const POSTS: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "Every couple of years somebody declares guitar music finished, and every time my year-end playlist disagrees. Look down Best of 2026 and guitars are half of it: Westside Cowboy’s “Can't See,” Ratboys’ sprawling “Light Night Mountains All That,” Courtney Barnett’s “One Thing At A Time,” feeble little horse’s blown-out “Dior,” two cuts from Man/Woman/Chainsaw, and Friko’s “Necessary.”",
+        text: "Every couple of years somebody declares guitar music finished, and every time my year-end playlist disagrees. Look down Best of 2026 and guitars are half of it: Westside Cowboy’s “Can't See,” Ratboys’ six-minute “Light Night Mountains All That,” Courtney Barnett’s “One Thing At A Time,” feeble little horse’s blown-out “Dior,” two cuts from Man/Woman/Chainsaw, and Friko’s “Necessary.”",
       },
       {
         type: "quote",
@@ -648,7 +648,7 @@ const SONGS: Song[] = [
     list: "Best of 2025",
     tags: ["2025", "No. 1", "Wednesday"],
     commentary: [
-      "The track that took number one on my 2025 list and still hits just as hard a year later. Wednesday lean all the way into the fuzz and never blink.",
+      "Number one on my 2025 list, and I still play it a year later.",
       "Even with a whole new year of music piled up, this one still refuses to leave heavy rotation.",
     ],
     spotifyId: "5b7XNPJbJV5ncuFGoh9ZJy",
@@ -660,7 +660,7 @@ const SONGS: Song[] = [
     list: "Best of 2025",
     tags: ["2025", "No. 2", "Geese"],
     commentary: [
-      "Geese landed right behind Wednesday on my 2025 list with “Islands of Men,” all swagger, jagged rhythm, and restless energy.",
+      "Number two on my 2025 list, right behind Wednesday.",
       "Play it back-to-back with Wednesday if you want to hear the two halves of my favorite guitar year in recent memory.",
     ],
     spotifyId: "75DUBuQSZ5fXbp7GHbTmTV",
@@ -673,7 +673,7 @@ const SONGS: Song[] = [
     tags: ["2025", "No. 3", "Japanese Breakfast"],
     commentary: [
       "From For Melancholy Brunettes (& sad women), “Picture Window” is Michelle Zauner at her sharpest: “All of my ghosts are real,” sung like she means every word.",
-      "A quieter pick than most of my top five, and somehow one of the loudest emotionally.",
+      "Quieter than the rest of my top five, and it hits just as hard.",
     ],
     spotifyId: "02olsPYJypEE0IyuaGS4K4",
   },
@@ -685,7 +685,7 @@ const SONGS: Song[] = [
     tags: ["2025", "No. 4", "This Is Lorelei"],
     commentary: [
       "Before “The Kid With the Crown” arrived in 2026, “Mouth Man” was the This Is Lorelei track I could not stop replaying all through 2025.",
-      "Hooky, slightly sideways, and proof of how effortlessly Nate Amos writes earworms when he’s in the pocket.",
+      "Catchy, a little weird, and one of Nate Amos’s best hooks.",
     ],
     spotifyId: "3SMjpCRt2hBDIPtaccOtLH",
   },
@@ -696,8 +696,8 @@ const SONGS: Song[] = [
     list: "Best of 2026 So Far",
     tags: ["2026", "No. 8", "Courtney Barnett"],
     commentary: [
-      "Off Creature of Habit, Courtney Barnett turns a simple piece of advice into both a joke and a mantra, delivered with her trademark deadpan ease.",
-      "Unfussy guitars, zero clutter, and one of the easiest tracks to leave on repeat all afternoon.",
+      "Off Creature of Habit, Courtney Barnett takes a plain piece of advice and delivers it completely deadpan.",
+      "Simple guitars and easy to leave on repeat.",
     ],
     spotifyId: "0De0E4C9D2wU46wW8D38kx",
   },
@@ -708,8 +708,8 @@ const SONGS: Song[] = [
     list: "Best of 2026 So Far",
     tags: ["2026", "No. 9", "Aldous Harding"],
     commentary: [
-      "Built around one unforgettable line about dogs in big thick coats belonging to people just trying to help, “Coats” is pure Aldous Harding: funny, eerie, and strangely moving.",
-      "It rewards a second and third listen more than almost anything else in my 2026 rotation.",
+      "One line about dogs in big thick coats belonging to people just trying to help. Funny, weird, and a little sad.",
+      "Gets better on the second and third listen.",
     ],
     spotifyId: "2ck5LysJdg1BbMqaLzr0XT",
   },
