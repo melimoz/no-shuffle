@@ -17,14 +17,66 @@ export function SongFeature({
   level = "h2",
   recentHeading = "Recent songs of the day",
   recentLink = "Archive \u2197",
+  compact = false,
 }: {
   song: PresentedSong;
   recent?: PresentedSong[];
   level?: "h1" | "h2" | "h3";
   recentHeading?: string;
   recentLink?: string;
+  compact?: boolean;
 }) {
   const Title = level;
+  if (compact) {
+    const [first] = song.commentary;
+    return (
+      <>
+        <article className="hero hero-compact">
+          <div className="hero-copy scrap sotd-copy">
+            <div className="tape" aria-hidden="true" />
+            <div className="sotd-cover">
+              <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
+            </div>
+            <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
+            <p className="kicker">
+              {song.artist} · {song.year} · {song.list}
+            </p>
+            <Title>{song.title}</Title>
+            {first ? (
+              <p className="sotd-blurb">
+                <RichText text={first} />
+              </p>
+            ) : null}
+            {song.commentary.length > 1 ? (
+              <p className="sotd-more">
+                <Link href="/song-of-the-day">Read the rest ↗</Link>
+              </p>
+            ) : null}
+          </div>
+          <div className="sotd-side">
+            <Player title={song.title} kind={song.kind ?? "track"} spotify={song.spotify} apple={song.apple} bandcamp={song.bandcamp} eager />
+          </div>
+        </article>
+        {recent.length > 0 ? (
+          <nav className="sotd-strip" aria-label={recentHeading}>
+            <span className="sotd-strip-label">Earlier</span>
+            <ul>
+              {recent.slice(0, 3).map((item) => (
+                <li key={item.iso}>
+                  <Link href={`/song-of-the-day#${item.iso}`}>
+                    <strong>{item.title}</strong> <em>{item.artist}</em>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link className="sotd-strip-all" href="/song-of-the-day">
+              {recentLink}
+            </Link>
+          </nav>
+        ) : null}
+      </>
+    );
+  }
   return (
     <article className="hero">
       <div className="hero-copy scrap sotd-copy">

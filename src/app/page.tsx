@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Rating } from "@/components/Rating";
 import { PinnedPhoto } from "@/components/PinnedPhoto";
 import { Sleeve } from "@/components/Sleeve";
+import { ScrollRail } from "@/components/ScrollRail";
 import { HomepageLead } from "@/components/HomepageLead";
 import { SongFeature } from "@/components/SongFeature";
 import { coverFromUri } from "@/lib/artwork";
@@ -22,20 +23,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-function leadExcerpt(post: Post) {
-  const paragraph = post.blocks.find((block) => block.type === "p")?.text ?? post.dek;
-  const sentences = paragraph.match(/[^.!?]+[.!?]+/g);
-  if (!sentences || sentences.length < 2) return post.dek;
-  return sentences.slice(0, 3).join(" ").trim();
-}
-
 type HomeCard = {
   key: string;
   href: string;
   title: string;
   byline: string;
   dek: string;
-  feature: string;
   cover: string | null;
   alt: string;
   rating: RatingValue | null;
@@ -62,7 +55,6 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
           title: post.title,
           byline,
           dek: post.dek,
-          feature: leadExcerpt(post),
           cover: postCover(post),
           alt: byline || post.title,
           rating: visibleRating(post),
@@ -82,7 +74,6 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
         title: piece.title,
         byline: `${piece.tracks[0].artist} - ${piece.tracks[0].title}`,
         dek: piece.dek,
-        feature: piece.dek,
         cover: coverFromUri(piece.tracks[0].uri),
         alt: `${piece.tracks[0].artist} - ${piece.tracks[0].title}`,
         rating: null,
@@ -115,9 +106,9 @@ export default async function HomePage() {
   const [song, ...recentSongs] = recentList;
   const lyric = lyricForDay(lyrics, day);
   const skip = homepageLead.kind === "post" ? `post:${homepageLead.post.slug}` : `listicle:${homepageLead.piece.slug}`;
-  const [lead, ...rest] = latelyCards(posts, listicles, skip);
+  const lately = latelyCards(posts, listicles, skip);
   const watching = shelf.find((video) => video.shelf !== "favorites") ?? shelf[0];
-  const latestPlaylists = playlists.slice(0, 3);
+  const latestPlaylists = playlists.slice(0, 9);
 
   return (
     <div className="page">
@@ -132,44 +123,17 @@ export default async function HomePage() {
         level="h3"
         recentHeading={settings.homeRecentHeading}
         recentLink={settings.homeRecentLink}
+        compact
       />
-      <div className="desk-pair">
-        <PinnedPhoto photo={pinned} />
-        <LyricStrip entry={lyric} />
-      </div>
       <div className="section-head">
         <h2>{settings.latelyHeading}</h2>
         <Link href="/reviews">{settings.latelyLink}</Link>
       </div>
-      <div className="lately">
-        {lead ? (
-          <article className={lead.mark.record ? "card lately-feature is-record" : "card lately-feature"}>
-            {lead.cover ? <Sleeve src={lead.cover} alt={lead.alt} /> : null}
-            <div className="lately-copy">
-              <p className="piece-row">
-                <PieceBadge mark={lead.mark} />
-                <span className="piece-when">{lead.when}</span>
-              </p>
-              {lead.live ? <p className="live-meta">{formatLiveLine(lead.live)}</p> : null}
-              {lead.newsLine ? <p className="live-meta">{lead.newsLine}</p> : null}
-              <h3>
-                <Link href={lead.href}>{lead.title}</Link>
-              </h3>
-              {lead.byline ? <p className="byline">{lead.byline}</p> : null}
-              <p>{lead.feature}</p>
-              <div className="card-foot">
-                {lead.rating ? <Rating rating={lead.rating} compact /> : null}
-                <Link className="text-link" href={lead.href}>
-                  Read it
-                </Link>
-              </div>
-            </div>
-          </article>
-        ) : null}
-        <div className="lately-row">
-          {rest.map((item) => (
-            <article key={item.key} className={item.mark.record ? "card is-record" : "card"}>
-              {item.cover ? <Sleeve src={item.cover} alt={item.alt} /> : null}
+      <div className="lately-compact">
+        {lately.map((item) => (
+          <article key={item.key} className={item.mark.record ? "card lately-mini is-record" : "card lately-mini"}>
+            {item.cover ? <Sleeve src={item.cover} alt={item.alt} /> : null}
+            <div className="lately-mini-body">
               <p className="piece-row">
                 <PieceBadge mark={item.mark} />
                 <span className="piece-when">{item.when}</span>
@@ -180,38 +144,42 @@ export default async function HomePage() {
                 <Link href={item.href}>{item.title}</Link>
               </h3>
               {item.byline ? <p className="byline">{item.byline}</p> : null}
-              <p>{item.dek}</p>
+              <p className="lately-mini-dek">{item.dek}</p>
               <div className="card-foot">
                 {item.rating ? <Rating rating={item.rating} compact /> : null}
                 <Link className="text-link" href={item.href}>
                   Read it
                 </Link>
               </div>
-            </article>
-          ))}
-        </div>
+            </div>
+          </article>
+        ))}
       </div>
       {latestPlaylists.length > 0 ? (
         <section className="home-playlists" aria-labelledby="home-playlists-heading">
-          <div className="home-playlists-head">
-            <div>
-              <p className="sticker">{settings.playlistTeaseKicker}</p>
-              <h2 id="home-playlists-heading">
-                {settings.playlistTeaseHeading === "Indie Remix. Turn Up. Vintage BIRP."
-                  ? "Sequenced mixes"
-                  : settings.playlistTeaseHeading}
-              </h2>
-              {settings.playlistTeaseCopy ? (
-                <p className="home-playlists-copy">
-                  <RichText text={settings.playlistTeaseCopy} />
-                </p>
-              ) : null}
-            </div>
-            <Link className="tease-cta-primary" href="/playlists">
-              {settings.playlistTeaseLink}
-            </Link>
-          </div>
-          <div className="home-playlists-grid">
+          <ScrollRail
+            label="playlists"
+            intro={
+              <>
+                <p className="sticker">{settings.playlistTeaseKicker}</p>
+                <h2 id="home-playlists-heading">
+                  {settings.playlistTeaseHeading === "Indie Remix. Turn Up. Vintage BIRP."
+                    ? "Sequenced mixes"
+                    : settings.playlistTeaseHeading}
+                </h2>
+                {settings.playlistTeaseCopy ? (
+                  <p className="home-playlists-copy">
+                    <RichText text={settings.playlistTeaseCopy} />
+                  </p>
+                ) : null}
+              </>
+            }
+            actions={
+              <Link className="tease-cta-primary" href="/playlists">
+                {settings.playlistTeaseLink}
+              </Link>
+            }
+          >
             {latestPlaylists.map((piece) => {
               const cover = piece.cover || (piece.tracks[0] ? coverFromUri(piece.tracks[0].uri) : null);
               return (
@@ -241,7 +209,7 @@ export default async function HomePage() {
                 </Link>
               );
             })}
-          </div>
+          </ScrollRail>
           <div className="home-playlists-foot">
             <p>Got a track or a full sequence I should hear?</p>
             <div className="playlist-tease-actions">
@@ -255,6 +223,10 @@ export default async function HomePage() {
           </div>
         </section>
       ) : null}
+      <div className="desk-pair is-compact">
+        <PinnedPhoto photo={pinned} />
+        <LyricStrip entry={lyric} />
+      </div>
       {watching ? (
         <Link className="now-watching home-now-watching" href="/videos">
           {videoThumb(watching) ? <img src={videoThumb(watching)} alt="" /> : <div className="video-fallback">Video</div>}
