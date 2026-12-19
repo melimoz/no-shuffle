@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "News",
-  description: "Album announcements, tour dates, new singles, and dispatches from No Shuffle.",
+  description: "Album announcements, tour dates, and new singles.",
   alternates: { canonical: "/news" },
 };
 
@@ -23,13 +23,13 @@ export default async function NewsPage() {
       <PageIntro
         kicker="Dispatches"
         title="News"
-        lede="Album announcements, tour dates, new singles, and whatever else is worth clearing a calendar for."
+        lede="Album announcements, tour dates, and new singles."
       />
       <p className="tag-back-row">
         <Link href="/reviews">All reviews &amp; writing</Link>
       </p>
       {posts.length === 0 ? (
-        <p className="empty">No news dispatches yet. Check back when somebody announces a record or a tour.</p>
+        <p className="empty">No news yet. I'll post when somebody announces a record or a tour.</p>
       ) : (
         <div className="card-grid">
           {posts.map((post) => {

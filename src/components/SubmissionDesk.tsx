@@ -113,7 +113,7 @@ function MixList({
             <strong>{item.title}</strong>
             <time dateTime={item.createdAt}>{formatCommentWhen(item.createdAt)}</time>
           </p>
-          <p className="nom-credit">Curated by {item.name}</p>
+          <p className="nom-credit">Sent in by {item.name}</p>
           <p>
             <a href={item.spotifyUrl} target="_blank" rel="noopener noreferrer">
               Open in Spotify
