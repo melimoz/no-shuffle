@@ -4,13 +4,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AuthorByline } from "@/components/AuthorByline";
 import { CommentThread } from "@/components/CommentThread";
+import { CopyLinkButton } from "@/components/CopyLinkButton";
 import { Player } from "@/components/Player";
 import { ProseBlocks } from "@/components/ProseBlocks";
 import { Rating } from "@/components/Rating";
 import { Sleeve } from "@/components/Sleeve";
 import { AUTHOR } from "@/lib/author";
 import { pieceMark, postCover, POSTS, readingMinutes, reviewFormat, visibleRating } from "@/lib/content";
-import { previewPost, publishedNeighbors, publishedPost } from "@/lib/published";
+import { previewPost, publishedNeighbors, publishedPost, publishedPosts, publishedSongOnDay } from "@/lib/published";
 import { readerScale } from "@/lib/comment-types";
 import { mediaLinks } from "@/lib/embeds";
 import { formatStamp } from "@/lib/format";
@@ -78,7 +79,27 @@ export default async function ReviewPage({
     preview === "1" && (await sessionValid(readStudioCookie((await headers()).get("cookie"))));
   const post = isPreview ? await previewPost(slug) : await publishedPost(slug);
   if (!post) notFound();
-  const { newer, older } = await publishedNeighbors(slug);
+  const [{ newer, older }, allPosts, todaySong] = await Promise.all([
+    publishedNeighbors(slug),
+    publishedPosts(),
+    publishedSongOnDay(),
+  ]);
+  const tagSet = new Set(post.tags.map((t) => t.toLowerCase()));
+  const artistKey = post.artist.trim().toLowerCase();
+  const related = allPosts
+    .filter((other) => other.slug !== post.slug)
+    .map((other) => {
+      let score = 0;
+      for (const tag of other.tags) {
+        if (tagSet.has(tag.toLowerCase())) score += 2;
+      }
+      if (artistKey && other.artist.trim().toLowerCase() === artistKey) score += 3;
+      if (other.category === post.category) score += 1;
+      return { post: other, score };
+    })
+    .sort((a, b) => b.score - a.score || b.post.date.localeCompare(a.post.date))
+    .slice(0, 3)
+    .map((entry) => entry.post);
   const media = post.media ? mediaLinks(post.media) : null;
   const cover = postCover(post);
   const bylineLabel = [post.artist, post.work].filter(Boolean).join(" - ");
@@ -312,6 +333,36 @@ export default async function ReviewPage({
               <p className="kicker">Tags</p>
               <TagList tags={post.tags} />
             </>
+          ) : null}
+          <div className="side-section">
+            <CopyLinkButton url={`${SITE_ORIGIN}/reviews/${post.slug}`} />
+          </div>
+          {related.length ? (
+            <div className="side-section">
+              <p className="kicker">Related reading</p>
+              <ul className="side-related">
+                {related.map((item) => (
+                  <li key={item.slug}>
+                    <Link href={`/reviews/${item.slug}`}>{item.title}</Link>
+                    <span className="side-meta">
+                      {pieceMark(item).label} · {formatStamp(item.date)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {todaySong ? (
+            <div className="side-section">
+              <p className="kicker">On rotation</p>
+              <Link href="/song-of-the-day" className="side-rotation">
+                <Sleeve kind="row" src={todaySong.cover} alt="" />
+                <span className="side-rotation-copy">
+                  <strong>{todaySong.title}</strong>
+                  <span>{todaySong.artist}</span>
+                </span>
+              </Link>
+            </div>
           ) : null}
         </aside>
       </div>
