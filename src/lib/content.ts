@@ -4,6 +4,7 @@ import { AUTHOR } from "./author";
 import { albumSkips, isoFromDayNumber, pacificDayNumber, utcDayNumber } from "./format";
 import { mediaLinks, type Media, type ServiceLink } from "./embeds";
 import type { Verdict } from "./verdicts";
+import { ARCHIVE_DRAFTS } from "./archive-drafts";
 
 export type { Verdict };
 
@@ -63,6 +64,7 @@ export type Post = {
   heroCaption?: string;
   featureLayout?: boolean;
   dropCap?: boolean;
+  status?: "draft" | "published";
 };
 
 export type FeedEntry = {
@@ -602,6 +604,7 @@ export const POSTS: Post[] = [
       },
     ],
   },
+  ...ARCHIVE_DRAFTS,
 ];
 
 const SONG_ANCHOR = utcDayNumber(new Date(Date.UTC(2026, 11, 18)));
