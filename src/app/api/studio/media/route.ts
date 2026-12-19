@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import sharp from "sharp";
 import { rateLimited, rejectCrossSite, trustedAddress } from "@/lib/http";
@@ -28,7 +29,8 @@ export async function POST(request: Request) {
   const form = await request.formData().catch(() => null);
   if (!form) return NextResponse.json({ error: "Choose an image file." }, { status: 400 });
   const slot = String(form.get("slot") ?? "");
-  if (!isMediaSlot(slot)) {
+  const isPostUpload = slot === "post-photo";
+  if (!isMediaSlot(slot) && !isPostUpload) {
     return NextResponse.json({ error: "That photo slot is not on the site." }, { status: 400 });
   }
   const file = form.get("file");
@@ -51,6 +53,7 @@ export async function POST(request: Request) {
   if (output.length < 32 || output.length > 1_200_000) {
     return NextResponse.json({ error: "That photo is still too heavy after resizing." }, { status: 413 });
   }
-  await saveSiteMedia(slot, output);
-  return NextResponse.json({ ok: true, src: `/api/site-media/${slot}` });
+  const id = isPostUpload ? `post-${randomBytes(6).toString("hex")}` : slot;
+  await saveSiteMedia(id, output);
+  return NextResponse.json({ ok: true, src: `/api/site-media/${id}` });
 }

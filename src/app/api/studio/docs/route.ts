@@ -128,7 +128,7 @@ export async function PUT(request: Request) {
       newsActionUrl?: unknown;
     };
     if (typeof raw?.cover === "string" && raw.cover.trim() && !("cover" in body && body.cover)) {
-      return NextResponse.json({ error: "The artwork link has to be an https URL." }, { status: 400 });
+      return NextResponse.json({ error: "The artwork link has to be an https URL or an uploaded photo." }, { status: 400 });
     }
     if (typeof raw?.appleUrl === "string" && raw.appleUrl.trim() && !("appleUrl" in body && body.appleUrl)) {
       return NextResponse.json({ error: "That Apple Music link has to be a music.apple.com song, album, or playlist URL." }, { status: 400 });
