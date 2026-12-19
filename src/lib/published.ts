@@ -239,7 +239,7 @@ export function postEdit(post: Post): PostEdit {
     spotifyUrl,
     appleUrl: post.media?.appleUrl ?? appleMusicFor(post.media?.spotifyId) ?? "",
     bandcampUrl: post.media?.bandcampUrl ?? "",
-    status: "published",
+    status: post.status ?? "published",
     ...liveFields(post.live ?? post.news ?? {}),
     newsKeyDate: post.news?.keyDate ?? "",
     newsLabel: post.news?.labelOrTour ?? "",
@@ -486,7 +486,7 @@ export async function publishedPosts() {
   const entries: { post: Post; row: StudioRow | null }[] = [];
   for (const post of POSTS) {
     const row = map.get(`post:${post.slug}`) ?? null;
-    if (isDeleted(row) || isDraft(row)) continue;
+    if (isDeleted(row) || isDraft(row) || (!row && post.status === "draft")) continue;
     if (!row) entries.push({ post, row: null });
     else entries.push({ post: postFromEdit(row.body as PostEdit, post, post.slug), row });
   }

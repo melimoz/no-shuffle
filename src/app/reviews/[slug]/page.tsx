@@ -22,7 +22,7 @@ import { readStudioCookie, sessionValid } from "@/lib/studio-auth";
 import { SITE_NAME, SITE_ORIGIN } from "@/lib/site";
 
 export function generateStaticParams() {
-  return POSTS.map((post) => ({ slug: post.slug }));
+  return POSTS.filter((post) => post.status !== "draft").map((post) => ({ slug: post.slug }));
 }
 
 export const dynamic = "force-dynamic";
