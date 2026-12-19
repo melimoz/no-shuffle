@@ -3869,3 +3869,31 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
     height: 120px;
   }
 }
+
+/* Song of the Day archive: keep sleeve, title, and Play on one row on mobile */
+@media (max-width: 860px) {
+  .archive-item > button {
+    grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+    gap: 0.35rem 0.65rem;
+    align-items: center;
+  }
+  .archive-item > button > .archive-date {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    font-size: 0.7rem;
+  }
+  .archive-item > button > .sleeve {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .archive-item > button > span:not(.archive-date):not(.archive-action) {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+  }
+  .archive-item > button > .archive-action {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: center;
+  }
+}
