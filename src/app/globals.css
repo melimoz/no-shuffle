@@ -3303,6 +3303,25 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   color: var(--moss);
 }
 
+/* Flush-left article headline above top-aligned photo + dek, and flush sidebar pills */
+.article-top {
+  align-items: start;
+  gap: 1.05rem;
+  margin-top: 0.85rem;
+  margin-bottom: 1rem;
+}
+.article-top-plain {
+  margin-top: 0.55rem;
+  margin-bottom: 1rem;
+}
+.article-top-copy .lede {
+  margin-top: 0;
+}
+.side-card ul.tags,
+.side-card ul.side-tags {
+  padding-left: 0;
+}
+
 @media (max-width: 720px) {
   .live-figure {
     max-width: min(100%, 320px);

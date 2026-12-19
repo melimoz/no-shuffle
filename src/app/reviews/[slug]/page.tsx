@@ -122,7 +122,8 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
       {post.category === "essays" ? <LiveFrame photo={PHOTOS.essay} /> : null}
       <div className="article-grid">
         <div>
-          <div className={cover || artistPhoto ? "article-top" : undefined}>
+          <h1 className="page-title">{post.title}</h1>
+          <div className={cover || artistPhoto ? "article-top" : "article-top-plain"}>
             {artistPhoto ? (
               <figure className="live-figure">
                 <img className="live-photo" src={artistPhoto.src} alt={artistPhoto.alt} />
@@ -155,8 +156,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
             ) : cover ? (
               <Sleeve src={cover} alt={bylineLabel || post.title} />
             ) : null}
-            <div>
-              <h1 className="page-title">{post.title}</h1>
+            <div className="article-top-copy">
               <p className="lede">{post.dek}</p>
               {bylineLabel ? <p className="byline">{bylineLabel}</p> : null}
               <AuthorByline />
