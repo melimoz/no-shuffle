@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { appleMusicFor, fetchAppleMusicUrl } from "@/lib/apple-music";
+import { fetchArtistPhoto } from "@/lib/artist-photo";
 import { coverFor, coverFromUri } from "@/lib/artwork";
 import { LISTICLES, PLAYLIST_PIECES } from "@/lib/catalog";
 import { POSTS, seedSongs } from "@/lib/content";
@@ -8,7 +9,18 @@ import { rejectCrossSite } from "@/lib/http";
 import { fetchSpotifyCover } from "@/lib/spotify-artwork";
 import { readStudioCookie, sessionValid, studioPassword } from "@/lib/studio-auth";
 import { isSiteImageSrc } from "@/lib/site-settings";
-import { deleteDoc, docIdOk, getDoc, normalizeDoc, recordRevision, saveDoc, slugOk, spotifyFrom, spotifyPlaylistFrom } from "@/lib/studio-store";
+import {
+  deleteDoc,
+  docIdOk,
+  getDoc,
+  normalizeDoc,
+  recordRevision,
+  saveDoc,
+  slugOk,
+  spotifyAnyFrom,
+  spotifyFrom,
+  spotifyPlaylistFrom,
+} from "@/lib/studio-store";
 import { normalizeVideoItems } from "@/lib/videos";
 
 export const dynamic = "force-dynamic";
@@ -113,24 +125,30 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "The artwork link has to be an https URL." }, { status: 400 });
     }
     if (typeof raw?.appleUrl === "string" && raw.appleUrl.trim() && !("appleUrl" in body && body.appleUrl)) {
-      return NextResponse.json({ error: "That Apple Music link has to be a music.apple.com song or album URL." }, { status: 400 });
+      return NextResponse.json({ error: "That Apple Music link has to be a music.apple.com song, album, or playlist URL." }, { status: 400 });
     }
     if (typeof raw?.bandcampUrl === "string" && raw.bandcampUrl.trim() && !("bandcampUrl" in body && body.bandcampUrl)) {
       return NextResponse.json({ error: "That Bandcamp link has to be an https://...bandcamp.com URL." }, { status: 400 });
     }
     const postBody = body as {
+      category: string;
       title: string;
       artist: string;
       work: string;
       spotifyUrl: string;
       appleUrl: string;
       cover: string;
+      image: string;
+      imageCredit: string;
+      imageLicense: string;
+      imageLicenseUrl: string;
+      imagePage: string;
     };
-    const spotify = spotifyFrom(postBody.spotifyUrl);
+    const spotify = spotifyAnyFrom(postBody.spotifyUrl);
     const existing = await getDoc(id).catch(() => null);
     const seedPost = seeded ? POSTS.find((post) => post.slug === slug) ?? null : null;
     const prevSpotify =
-      spotifyFrom(existing?.body?.spotifyUrl)?.id || seedPost?.media?.spotifyId || "";
+      spotifyAnyFrom(existing?.body?.spotifyUrl)?.id || seedPost?.media?.spotifyId || "";
     const prevCover =
       typeof existing?.body?.cover === "string" && existing.body.cover
         ? existing.body.cover
@@ -146,12 +164,18 @@ export async function PUT(request: Request) {
     const spotifyChanged = Boolean(prevSpotify && spotify?.id && prevSpotify !== spotify.id);
     const keepingOldCover = Boolean(prevCover && postBody.cover === prevCover);
     const keepingOldApple = Boolean(prevApple && postBody.appleUrl === prevApple);
-    const needCover = Boolean(spotify?.id && (!postBody.cover || (spotifyChanged && keepingOldCover)));
-    const needApple = Boolean(spotify?.id && (!postBody.appleUrl || (spotifyChanged && keepingOldApple)));
-    if (spotify?.id && (needCover || needApple)) {
-      const [resolvedCover, resolvedApple] = await Promise.all([
-        needCover ? fetchSpotifyCover(spotify.kind, spotify.id) : Promise.resolve(null),
-        needApple
+    const isLive = postBody.category === "live";
+    const needCover = Boolean(!isLive && spotify?.id && (!postBody.cover || (spotifyChanged && keepingOldCover)));
+    const needApple = Boolean(
+      spotify?.id &&
+        (spotify.kind === "track" || spotify.kind === "album") &&
+        (!postBody.appleUrl || (spotifyChanged && keepingOldApple)),
+    );
+    const needLivePhoto = Boolean(isLive && !postBody.image && postBody.artist);
+    if (needCover || needApple || needLivePhoto) {
+      const [resolvedCover, resolvedApple, resolvedPhoto] = await Promise.all([
+        needCover && spotify ? fetchSpotifyCover(spotify.kind, spotify.id) : Promise.resolve(null),
+        needApple && spotify && (spotify.kind === "track" || spotify.kind === "album")
           ? fetchAppleMusicUrl({
               kind: spotify.kind,
               artist: postBody.artist,
@@ -159,9 +183,17 @@ export async function PUT(request: Request) {
               spotifyId: spotify.id,
             })
           : Promise.resolve(null),
+        needLivePhoto ? fetchArtistPhoto(postBody.artist) : Promise.resolve(null),
       ]);
       if (needCover) postBody.cover = resolvedCover ?? "";
       if (needApple) postBody.appleUrl = resolvedApple ?? "";
+      if (needLivePhoto && resolvedPhoto) {
+        postBody.image = resolvedPhoto.src;
+        postBody.imageCredit = resolvedPhoto.credit;
+        postBody.imageLicense = resolvedPhoto.license;
+        postBody.imageLicenseUrl = resolvedPhoto.licenseUrl;
+        postBody.imagePage = resolvedPhoto.page;
+      }
     }
   }
   if (kind === "song") {

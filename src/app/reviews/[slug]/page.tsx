@@ -13,8 +13,9 @@ import { pieceMark, postCover, POSTS, readingMinutes, reviewFormat, visibleRatin
 import { publishedNeighbors, publishedPost } from "@/lib/published";
 import { readerScale } from "@/lib/comment-types";
 import { mediaLinks } from "@/lib/embeds";
-import { formatLiveLine, formatStamp } from "@/lib/format";
+import { formatStamp } from "@/lib/format";
 import { PieceBadge } from "@/components/PieceBadge";
+import { TagList } from "@/components/TagList";
 
 import { SITE_NAME, SITE_ORIGIN } from "@/lib/site";
 
@@ -42,7 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: post.dek,
       publishedTime: post.date,
       authors: [AUTHOR],
-      images: cover ? [{ url: cover, alt: `${post.artist} - ${post.work}` }] : undefined,
+      images: cover ? [{ url: cover, alt: [post.artist, post.work].filter(Boolean).join(" - ") || post.title }] : undefined,
     },
     twitter: {
       card: "summary_large_image",
@@ -60,6 +61,18 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
   const { newer, older } = await publishedNeighbors(slug);
   const media = post.media ? mediaLinks(post.media) : null;
   const cover = postCover(post);
+  const bylineLabel = [post.artist, post.work].filter(Boolean).join(" - ");
+  const isLive = post.category === "live";
+  const showDateFormatted =
+    post.live?.showDate && /^\d{4}-\d{2}-\d{2}$/.test(post.live.showDate) ? formatStamp(post.live.showDate) : "";
+  const hasShowBill = Boolean(
+    isLive &&
+      post.live &&
+      (post.live.venue || post.live.city || showDateFormatted || post.live.opener),
+  );
+  const hasLiveCredit = Boolean(
+    isLive && post.live?.image && (post.live.imageCredit || post.live.imageLicense || post.live.imagePage),
+  );
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -86,26 +99,111 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
       <div className="article-grid">
         <div>
           <div className={cover || post.live?.image ? "article-top" : undefined}>
-            {post.category === "live" && post.live?.image ? (
-              <img
-                className="live-photo"
-                src={post.live.image}
-                alt={post.live.venue ? `${post.artist} live at ${post.live.venue}` : `${post.artist} live`}
-              />
+            {isLive && post.live?.image ? (
+              <figure className="live-figure">
+                <img
+                  className="live-photo"
+                  src={post.live.image}
+                  alt={post.live.venue ? `${post.artist} live at ${post.live.venue}` : `${post.artist} live`}
+                />
+                {hasLiveCredit ? (
+                  <figcaption className="live-photo-credit">
+                    {post.live.imageCredit ? <>Photo: {post.live.imageCredit}</> : "Artist photo"}
+                    {post.live.imageLicense ? (
+                      <>
+                        {" · "}
+                        {post.live.imageLicenseUrl ? (
+                          <a href={post.live.imageLicenseUrl} target="_blank" rel="noopener noreferrer">
+                            {post.live.imageLicense}
+                          </a>
+                        ) : (
+                          post.live.imageLicense
+                        )}
+                      </>
+                    ) : null}
+                    {post.live.imagePage ? (
+                      <>
+                        {" · "}
+                        <a href={post.live.imagePage} target="_blank" rel="noopener noreferrer">
+                          Source
+                        </a>
+                      </>
+                    ) : null}
+                  </figcaption>
+                ) : null}
+              </figure>
             ) : cover ? (
-              <Sleeve src={cover} alt={`${post.artist} - ${post.work}`} />
+              <Sleeve src={cover} alt={bylineLabel || post.title} />
             ) : null}
             <div>
               <h1 className="page-title">{post.title}</h1>
-              {post.category === "live" && post.live ? <p className="live-meta">{formatLiveLine(post.live)}</p> : null}
               <p className="lede">{post.dek}</p>
-              <p className="byline">
-                {post.artist} - {post.work}
-              </p>
+              {bylineLabel ? <p className="byline">{bylineLabel}</p> : null}
               <AuthorByline />
             </div>
           </div>
-          {media ? <Player title={media.title} kind={media.kind} spotify={media.spotify} apple={media.apple} bandcamp={media.bandcamp} eager /> : null}
+          {hasShowBill && post.live ? (
+            <section className="live-bill" aria-label="Show details">
+              <div className="live-bill-head">
+                <span className="live-bill-stamp">Show details</span>
+                {post.artist ? <span className="live-bill-artist">{post.artist}</span> : null}
+              </div>
+              <dl className="live-bill-grid">
+                {post.live.venue ? (
+                  <div>
+                    <dt>Venue</dt>
+                    <dd>{post.live.venue}</dd>
+                  </div>
+                ) : null}
+                {post.live.city ? (
+                  <div>
+                    <dt>City</dt>
+                    <dd>{post.live.city}</dd>
+                  </div>
+                ) : null}
+                {showDateFormatted ? (
+                  <div>
+                    <dt>Show date</dt>
+                    <dd>
+                      <time dateTime={post.live.showDate}>{showDateFormatted}</time>
+                    </dd>
+                  </div>
+                ) : null}
+                {post.live.opener ? (
+                  <div>
+                    <dt>Opener</dt>
+                    <dd>{post.live.opener}</dd>
+                  </div>
+                ) : null}
+              </dl>
+            </section>
+          ) : null}
+          {media ? (
+            isLive ? (
+              <section className="live-setlist" aria-labelledby="live-setlist-heading">
+                <h2 id="live-setlist-heading" className="setlist-heading">
+                  {media.kind === "playlist" ? "Setlist" : "Listen"}
+                </h2>
+                <Player
+                  title={media.title || (media.kind === "playlist" ? `${post.artist} setlist` : post.title)}
+                  kind={media.kind}
+                  spotify={media.spotify}
+                  apple={media.apple}
+                  bandcamp={media.bandcamp}
+                  eager
+                />
+              </section>
+            ) : (
+              <Player
+                title={media.title || post.title}
+                kind={media.kind}
+                spotify={media.spotify}
+                apple={media.apple}
+                bandcamp={media.bandcamp}
+                eager
+              />
+            )
+          ) : null}
           <div className="prose">
             {post.blocks.map((block, index) =>
               block.type === "quote" ? (
@@ -122,12 +220,12 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
         </div>
         <aside className="scrap side-card">
           {visibleRating(post) ? <Rating detail rating={visibleRating(post)!} /> : null}
-          <p className="kicker">Tags</p>
-          <ul className="tags">
-            {post.tags.map((tag) => (
-              <li key={tag}>{tag}</li>
-            ))}
-          </ul>
+          {post.tags.length ? (
+            <>
+              <p className="kicker">Tags</p>
+              <TagList tags={post.tags} />
+            </>
+          ) : null}
         </aside>
       </div>
       <div className="more-row">

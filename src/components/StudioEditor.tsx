@@ -147,6 +147,11 @@ export function StudioEditor({
     "Site & Homepage": true,
   });
   const [confirmDeleteId, setConfirmDeleteId] = useState("");
+  const [photoMatches, setPhotoMatches] = useState<
+    { src: string; credit: string; license: string; licenseUrl: string; page: string; source: string }[]
+  >([]);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoNote, setPhotoNote] = useState("");
 
   function groupForKey(itemKey: string) {
     if (itemKey === "settings" || itemKey === "lead" || itemKey === "pinned" || itemKey === "favorites" || itemKey === "about") {
@@ -170,6 +175,8 @@ export function StudioEditor({
     setStatus("");
     setDraftSlug("");
     setSlugTouched(false);
+    setPhotoMatches([]);
+    setPhotoNote("");
     const group = groupForKey(next);
     setOpenGroups((prev) => ({ ...prev, [group]: true }));
   }
@@ -532,10 +539,81 @@ export function StudioEditor({
         showDate: "",
         opener: "",
         image: "",
+        imageCredit: "",
+        imageLicense: "",
+        imageLicenseUrl: "",
+        imagePage: "",
       },
     };
     setPosts((items) => [draft, ...items.filter((item) => item.id !== "draft-post")]);
     selectKey("draft-post", { force: true });
+  }
+
+  async function findArtistPhoto() {
+    const artist = String(current.body.artist ?? "").trim();
+    if (!artist) {
+      setPhotoNote("Type an artist name above first.");
+      return;
+    }
+    setPhotoBusy(true);
+    setPhotoNote("Searching Wikimedia Commons & Openverse...");
+    try {
+      const response = await fetch(`/api/studio/artist-photo?artist=${encodeURIComponent(artist)}`);
+      const data = (await response.json().catch(() => ({}))) as {
+        photos?: { src: string; credit: string; license: string; licenseUrl: string; page: string; source: string }[];
+        error?: string;
+      };
+      if (!response.ok) {
+        setPhotoMatches([]);
+        setPhotoNote(data.error ?? "Could not look up artist photos right now.");
+        return;
+      }
+      const list = Array.isArray(data.photos) ? data.photos : [];
+      setPhotoMatches(list);
+      if (list.length === 0) {
+        setPhotoNote(`No open-licensed photo found for ${artist} yet. You can paste any https:// photo URL above.`);
+      } else {
+        setPhotoNote(`Found ${list.length} open-licensed ${list.length === 1 ? "photo" : "photos"} for ${artist}. Click one to use it.`);
+      }
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
+  function applyArtistPhoto(photo: { src: string; credit: string; license: string; licenseUrl: string; page: string }) {
+    replace(
+      {
+        ...current,
+        body: {
+          ...current.body,
+          image: photo.src,
+          imageCredit: photo.credit,
+          imageLicense: photo.license,
+          imageLicenseUrl: photo.licenseUrl,
+          imagePage: photo.page,
+        },
+      },
+      true,
+    );
+    setPhotoNote("Photo selected. Click Save to publish.");
+  }
+
+  function clearArtistPhoto() {
+    replace(
+      {
+        ...current,
+        body: {
+          ...current.body,
+          image: "",
+          imageCredit: "",
+          imageLicense: "",
+          imageLicenseUrl: "",
+          imagePage: "",
+        },
+      },
+      true,
+    );
+    setPhotoNote("");
   }
 
   function addSong() {
@@ -992,7 +1070,83 @@ export function StudioEditor({
                   placeholder="YYYY-MM-DD"
                 />
                 <Field label="Opener" value={String(body.opener ?? "")} onChange={(value) => update("opener", value)} placeholder="Support act" />
-                <Field label="Photo" value={String(body.image ?? "")} onChange={(value) => update("image", value)} placeholder="https://" />
+                <Field
+                  label="Photo (optional)"
+                  value={String(body.image ?? "")}
+                  onChange={(value) => {
+                    replace(
+                      {
+                        ...current,
+                        body: {
+                          ...current.body,
+                          image: value,
+                          imageCredit: "",
+                          imageLicense: "",
+                          imageLicenseUrl: "",
+                          imagePage: "",
+                        },
+                      },
+                      true,
+                    );
+                  }}
+                  placeholder="Auto-filled from Wikimedia Commons on save, or paste https://"
+                />
+                <div className="artist-photo-tools">
+                  <button
+                    type="button"
+                    className="inline-button"
+                    onClick={findArtistPhoto}
+                    disabled={photoBusy}
+                  >
+                    {photoBusy ? "Searching..." : "Find Wikimedia photo"}
+                  </button>
+                  {String(body.image ?? "").trim() ? (
+                    <button type="button" className="inline-button" onClick={clearArtistPhoto}>
+                      Clear photo
+                    </button>
+                  ) : null}
+                </div>
+                <p className="hint">
+                  {photoNote || "Leave blank to auto-populate an open-licensed artist photo from Wikimedia Commons or Openverse when you save."}
+                </p>
+                {/^https:\/\//.test(String(body.image ?? "").trim()) ? (
+                  <div className="artist-photo-current">
+                    <img className="song-cover-preview" src={String(body.image).trim()} alt="" />
+                    {String(body.imageCredit ?? "").trim() || String(body.imageLicense ?? "").trim() ? (
+                      <p className="hint">
+                        {[
+                          String(body.imageCredit ?? "").trim() ? `Photo: ${String(body.imageCredit).trim()}` : "",
+                          String(body.imageLicense ?? "").trim(),
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+                {photoMatches.length > 0 ? (
+                  <div className="artist-photo-grid" role="list" aria-label="Open-licensed artist photo matches">
+                    {photoMatches.map((photo) => {
+                      const active = String(body.image ?? "").trim() === photo.src;
+                      return (
+                        <button
+                          key={photo.page}
+                          type="button"
+                          className={active ? "artist-photo-pick is-selected" : "artist-photo-pick"}
+                          onClick={() => applyArtistPhoto(photo)}
+                        >
+                          <img src={photo.src} alt={`${String(body.artist ?? "Artist")} (${photo.license})`} />
+                          <span>
+                            <strong>{photo.credit}</strong>
+                            <em>
+                              {photo.license} · {photo.source}
+                            </em>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : null}
                 <label>
                   Verdict
                   <select
@@ -1049,12 +1203,25 @@ export function StudioEditor({
               <p className="hint">Essays and opinions don’t get a verdict stamp.</p>
             )}
             <Field label="Tags" value={Array.isArray(body.tags) ? body.tags.join(", ") : String(body.tags ?? "")} onChange={(value) => update("tags", value)} />
-            <Field label="Spotify link" value={String(body.spotifyUrl ?? "")} onChange={(value) => update("spotifyUrl", value)} />
+            <Field
+              label={String(body.category ?? "review") === "live" ? "Spotify link (setlist playlist, track, or album)" : "Spotify link"}
+              value={String(body.spotifyUrl ?? "")}
+              onChange={(value) => update("spotifyUrl", value)}
+              placeholder={
+                String(body.category ?? "review") === "live"
+                  ? "https://open.spotify.com/playlist/..."
+                  : "https://open.spotify.com/track/... or /album/..."
+              }
+            />
             <Field
               label="Apple Music link (optional)"
               value={String(body.appleUrl ?? "")}
               onChange={(value) => update("appleUrl", value)}
-              placeholder="Auto-matched on save (or paste music.apple.com URL)"
+              placeholder={
+                String(body.category ?? "review") === "live"
+                  ? "https://music.apple.com/us/playlist/... (optional)"
+                  : "Auto-matched on save (or paste music.apple.com URL)"
+              }
             />
             <Field
               label="Bandcamp link (optional)"
