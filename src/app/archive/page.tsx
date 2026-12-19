@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Archive",
-  description: "The original Shizz w/ MMbizz posts (2009-2011) and monthly Spotify mixes (2006-2012) by Melissa Shain.",
+  description: "The original Shizz w/ MMbizz posts (2009-2012) and monthly Spotify mixes (2006-2012) by Melissa Shain.",
   alternates: { canonical: "/archive" },
 };
 
