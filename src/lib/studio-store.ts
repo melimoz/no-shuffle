@@ -225,6 +225,8 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       imageLicenseUrl: httpsUrl(body.imageLicenseUrl, 300),
       imagePage: httpsUrl(body.imagePage, 500),
       cover: imageOrUploadUrl(body.cover, 500),
+      heroImage: imageOrUploadUrl(body.heroImage, 500),
+      heroCaption: text(body.heroCaption, 240),
     };
   }
   if (kind === "song") {

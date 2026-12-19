@@ -59,6 +59,8 @@ export type Post = {
   news?: NewsDetails;
   format?: ReviewFormat;
   cover?: string;
+  heroImage?: string;
+  heroCaption?: string;
 };
 
 export type FeedEntry = {

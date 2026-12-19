@@ -632,7 +632,7 @@ export function StudioEditor({
     setPhotoNote("");
   }
 
-  async function uploadPostPhoto(file: File | undefined, field: "image" | "cover") {
+  async function uploadPostPhoto(file: File | undefined, field: "image" | "cover" | "heroImage") {
     if (!file) return;
     if (file.size > 8_000_000) {
       setPhotoNote("That file is too big. Use one under 8 MB.");
@@ -665,10 +665,37 @@ export function StudioEditor({
         },
         true,
       );
+    } else if (field === "heroImage") {
+      replace({ ...current, body: { ...current.body, heroImage: result.src } }, true);
     } else {
       replace({ ...current, body: { ...current.body, cover: result.src } }, true);
     }
     setPhotoNote("Photo uploaded. Click Save to put it on the site.");
+  }
+
+  async function insertBodyPhoto(file: File | undefined) {
+    if (!file) return;
+    if (file.size > 8_000_000) {
+      setPhotoNote("That file is too big. Use one under 8 MB.");
+      return;
+    }
+    setPhotoBusy(true);
+    setPhotoNote("");
+    const data = new FormData();
+    data.set("slot", "post-photo");
+    data.set("file", file);
+    const response = await fetch("/api/studio/media", { method: "POST", body: data });
+    const result = (await response.json().catch(() => null)) as { error?: string; src?: string } | null;
+    setPhotoBusy(false);
+    if (!response.ok || !result?.src) {
+      setPhotoNote(result?.error ?? "Couldn’t store that photo.");
+      return;
+    }
+    const existing = lines(current.body.paragraphs).trimEnd();
+    const snippet = `![Caption](${result.src})`;
+    const next = existing ? `${existing}\n\n${snippet}` : snippet;
+    replace({ ...current, body: { ...current.body, paragraphs: next } }, true);
+    setPhotoNote("Photo added to the end of Body. Move that line anywhere between paragraphs and edit the caption.");
   }
 
   function addSong() {
@@ -1508,6 +1535,49 @@ export function StudioEditor({
                 ) : null}
               </>
             ) : null}
+            <Field
+              label="Large hero photo on top (optional)"
+              value={String(body.heroImage ?? "")}
+              onChange={(value) => update("heroImage", value)}
+              placeholder="Leave blank for no banner, or upload a photo"
+            />
+            <div className="artist-photo-tools">
+              <label className="inline-button" htmlFor="post-hero-upload">
+                {photoBusy ? "Uploading..." : "Upload hero photo"}
+              </label>
+              <input
+                id="post-hero-upload"
+                className="site-file"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  void uploadPostPhoto(file, "heroImage");
+                }}
+              />
+              {String(body.heroImage ?? "").trim() ? (
+                <button
+                  type="button"
+                  className="inline-button"
+                  onClick={() => {
+                    replace({ ...current, body: { ...current.body, heroImage: "", heroCaption: "" } }, true);
+                    setPhotoNote("");
+                  }}
+                >
+                  Clear hero photo
+                </button>
+              ) : null}
+            </div>
+            {/^(https:\/\/|\/api\/site-media\/post-[a-f0-9]{12}$)/.test(String(body.heroImage ?? "").trim()) ? (
+              <img className="site-photo-preview" src={String(body.heroImage).trim()} alt="" />
+            ) : null}
+            <Field
+              label="Hero caption (optional)"
+              value={String(body.heroCaption ?? "")}
+              onChange={(value) => update("heroCaption", value)}
+              placeholder="Shown underneath the large hero photo"
+            />
             <Field label="Pull quote" value={String(body.quote ?? "")} onChange={(value) => update("quote", value)} area />
             <Field
               label="Body"
@@ -1516,6 +1586,25 @@ export function StudioEditor({
               area
               links
             />
+            <div className="artist-photo-tools">
+              <label className="inline-button" htmlFor="post-body-photo-upload">
+                {photoBusy ? "Uploading..." : "Insert photo into body"}
+              </label>
+              <input
+                id="post-body-photo-upload"
+                className="site-file"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  void insertBodyPhoto(file);
+                }}
+              />
+            </div>
+            <p className="hint">
+              Uploads a photo and adds a <code>![Caption](url)</code> line to the end of Body. Move it between any two paragraphs and edit the caption.
+            </p>
           </>
         ) : null}
         {kind === "song" ? (

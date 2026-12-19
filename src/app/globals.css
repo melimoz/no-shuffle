@@ -3921,3 +3921,33 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   .listicle-lead > p:not(.kicker) { grid-column: 1 / -1; }
   .listicle-lead > h2 { grid-column: 1 / -1; }
 }
+
+/* Optional large hero photo and inline body figures on articles */
+.hero-figure {
+  margin: 0.75rem 0 1.25rem;
+}
+.hero-figure img {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  object-fit: cover;
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+}
+.prose-figure {
+  margin: 1.25rem 0;
+}
+.prose-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+}
+.prose-caption {
+  margin-top: 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--muted);
+}

@@ -61,6 +61,8 @@ export type PostEdit = {
   imageLicenseUrl?: string;
   imagePage?: string;
   cover?: string;
+  heroImage?: string;
+  heroCaption?: string;
 };
 
 export type SongEdit = {
@@ -243,6 +245,8 @@ export function postEdit(post: Post): PostEdit {
     newsActionLabel: post.news?.actionLabel ?? "",
     youtubeId: post.news?.youtubeId ?? "",
     cover: post.cover ?? coverFor(post.media?.spotifyId) ?? "",
+    heroImage: post.heroImage ?? "",
+    heroCaption: post.heroCaption ?? "",
   };
 }
 
@@ -319,6 +323,8 @@ export function postFromEdit(edit: PostEdit, seed: Post | null, slug: string): P
     live: live ? show : undefined,
     news: news ? dispatch : undefined,
     cover: edit.cover || seed?.cover || undefined,
+    heroImage: edit.heroImage || seed?.heroImage || undefined,
+    heroCaption: edit.heroCaption || seed?.heroCaption || undefined,
   };
 }
 

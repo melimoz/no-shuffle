@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const post = await publishedPost(slug);
   if (!post) return { title: "That one isn’t here" };
-  const cover = postCover(post);
+  const cover = post.heroImage || postCover(post);
   const url = `${SITE_ORIGIN}/reviews/${post.slug}`;
   return {
     title: post.title,
@@ -118,6 +118,12 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
           {formatStamp(post.date)} · {readingMinutes(post)} min
         </span>
       </p>
+      {post.heroImage ? (
+        <figure className="hero-figure">
+          <img src={post.heroImage} alt={post.heroCaption || post.title} />
+          {post.heroCaption ? <figcaption className="prose-caption">{post.heroCaption}</figcaption> : null}
+        </figure>
+      ) : null}
       <div className="article-grid">
         <div>
           <h1 className="page-title">{post.title}</h1>
