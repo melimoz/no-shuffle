@@ -8,9 +8,9 @@ const LINKS = [
   { href: "/listicles", label: "Best Of" },
   { href: "/song-of-the-day", label: "On Rotation" },
   { href: "/playlists", label: "Playlists" },
-  { href: "/submit", label: "Submit" },
   { href: "/videos", label: "Videos" },
   { href: "/archive", label: "Archive" },
+  { href: "/about", label: "About" },
 ];
 
 function current(path: string, href: string) {
@@ -46,8 +46,8 @@ export function Header({ slogan }: { slogan: string }) {
             </Link>
           ))}
         </div>
-        <Link className="nav-about" href="/about" aria-current={current(path, "/about") ? "page" : undefined}>
-          About
+        <Link className="nav-submit" href="/submit" aria-current={current(path, "/submit") ? "page" : undefined}>
+          Submit
         </Link>
       </nav>
     </header>

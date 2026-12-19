@@ -309,12 +309,83 @@ export async function getDoc(id: string): Promise<StudioRow | null> {
   return row ? { ...row, body: asBody(row.body) } : null;
 }
 
+export type StudioRevision = {
+  id: string;
+  docId: string;
+  kind: string;
+  slug: string;
+  body: Record<string, unknown>;
+  savedAt: string;
+};
+
+const MAX_REVISIONS_PER_DOC = 20;
+
+export async function recordRevision(row: StudioRow) {
+  if ((row.body as { deleted?: unknown })?.deleted === true) return;
+  try {
+    await sql(
+      `insert into studio_revisions (doc_id, kind, slug, body)
+       values ($1, $2, $3, $4::jsonb)`,
+      [row.id, row.kind, row.slug, JSON.stringify(row.body)],
+    );
+    await sql(
+      `delete from studio_revisions
+       where doc_id = $1
+         and id not in (
+           select id from studio_revisions
+           where doc_id = $1
+           order by id desc
+           limit $2
+         )`,
+      [row.id, MAX_REVISIONS_PER_DOC],
+    );
+  } catch {
+    // Do not block saving if revision table is unavailable
+  }
+}
+
+export async function listRevisions(docId: string, limit = MAX_REVISIONS_PER_DOC): Promise<StudioRevision[]> {
+  if (!docIdOk(docId)) return [];
+  try {
+    const rows = await sql<{
+      id: string | number;
+      doc_id: string;
+      kind: string;
+      slug: string;
+      body: unknown;
+      saved_at: Date | string;
+    }>(
+      `select id, doc_id, kind, slug, body, saved_at
+       from studio_revisions
+       where doc_id = $1
+       order by id desc
+       limit $2`,
+      [docId, Math.max(1, Math.min(MAX_REVISIONS_PER_DOC, limit))],
+    );
+    return rows.map((row) => ({
+      id: String(row.id),
+      docId: row.doc_id,
+      kind: row.kind,
+      slug: row.slug,
+      body: asBody(row.body),
+      savedAt: row.saved_at instanceof Date ? row.saved_at.toISOString() : String(row.saved_at),
+    }));
+  } catch {
+    return [];
+  }
+}
+
 export async function saveDoc(row: { id: string; kind: string; slug: string; body: Record<string, unknown>; seeded: boolean }) {
+  const nextJson = JSON.stringify(row.body);
+  const existing = await getDoc(row.id).catch(() => null);
+  if (existing && JSON.stringify(existing.body) !== nextJson) {
+    await recordRevision(existing);
+  }
   await sql(
     `insert into studio_docs (id, kind, slug, body, seeded, updated_at)
      values ($1, $2, $3, $4::jsonb, $5, now())
      on conflict (id) do update set kind = $2, slug = $3, body = $4::jsonb, seeded = $5, updated_at = now()`,
-    [row.id, row.kind, row.slug, JSON.stringify(row.body), row.seeded],
+    [row.id, row.kind, row.slug, nextJson, row.seeded],
   );
 }
 

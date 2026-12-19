@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ArchiveList } from "@/components/ArchiveList";
 import { CommentThread } from "@/components/CommentThread";
 import { PageIntro } from "@/components/PageIntro";
@@ -18,6 +19,9 @@ export default async function SongPage() {
     <div className="page">
       <PageIntro kicker={settings.rotationKicker} title={settings.rotationTitle} lede={settings.rotationIntro} />
       <ArchiveList songs={songs} />
+      <p className="sotd-nudge">
+        Got a track that belongs in the rotation? <Link href="/submit">Nominate a song</Link>
+      </p>
       <CommentThread target="sotd:page" />
     </div>
   );

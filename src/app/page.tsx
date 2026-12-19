@@ -14,7 +14,7 @@ import { formatLiveLine, formatStamp, pacificDayNumber } from "@/lib/format";
 import { lyricForDay } from "@/lib/lyric-types";
 import { listLyrics } from "@/lib/lyrics";
 import { byNewest } from "@/lib/order";
-import { publishedFavorites, publishedLead, publishedListicles, publishedPinned, publishedPosts, publishedRecentSongs, publishedSiteSettings, publishedSongOnDay, publishedVideos } from "@/lib/published";
+import { publishedFavorites, publishedLead, publishedListicles, publishedPinned, publishedPosts, publishedRecentSongs, publishedSiteSettings, publishedVideos } from "@/lib/published";
 import type { Metadata } from "next";
 import { RichText } from "@/components/RichText";
 export const dynamic = "force-dynamic";
@@ -91,18 +91,19 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
 
 export default async function HomePage() {
   const day = pacificDayNumber();
-  const song = await publishedSongOnDay(day);
-  const recentSongs = (await publishedRecentSongs(5, day)).slice(1);
-  const posts = await publishedPosts();
-  const pinned = await publishedPinned();
-  const lyric = lyricForDay(await listLyrics(), pacificDayNumber());
-  const listicles = await publishedListicles();
-  const [homepageLead, settings, shelf, favorites] = await Promise.all([
+  const [recentList, posts, pinned, lyrics, listicles, homepageLead, settings, shelf, favorites] = await Promise.all([
+    publishedRecentSongs(5, day),
+    publishedPosts(),
+    publishedPinned(),
+    listLyrics(),
+    publishedListicles(),
     publishedLead(),
     publishedSiteSettings(),
     publishedVideos(),
     publishedFavorites(),
   ]);
+  const [song, ...recentSongs] = recentList;
+  const lyric = lyricForDay(lyrics, day);
   const skip = homepageLead.kind === "post" ? `post:${homepageLead.post.slug}` : `listicle:${homepageLead.piece.slug}`;
   const [lead, ...rest] = latelyCards(posts, listicles, skip);
   const watching = shelf.find((video) => video.shelf !== "favorites") ?? shelf[0];
@@ -235,12 +236,17 @@ export default async function HomePage() {
         <p>
           <RichText text={settings.playlistTeaseCopy} />
         </p>
-        <p>
-          <Link href="/playlists">{settings.playlistTeaseLink}</Link>
-        </p>
-        <p>
-          <RichText text={settings.playlistTeaseNominate} />
-        </p>
+        <div className="playlist-tease-actions">
+          <Link className="tease-cta-primary" href="/playlists">
+            {settings.playlistTeaseLink}
+          </Link>
+          <Link className="tease-cta-secondary" href="/submit">
+            Nominate a song
+          </Link>
+          <Link className="tease-cta-secondary" href="/submit?tab=mix">
+            Send a mix
+          </Link>
+        </div>
       </aside>
     </div>
   );

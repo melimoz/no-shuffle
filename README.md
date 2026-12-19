@@ -1,8 +1,8 @@
 # No Shuffle
 
-Melissa Shain’s 2026 revival of The Shizz w/ MMbizz: Song of the Day, reviews, playlists, and the 2009–2011 archive.
+Melissa Shain’s indie music zine (`noshuffle.net`): Song of the Day, album and track reviews, Best Of lists, playlists, videos, reader submissions, and the archive from The Shizz w/ MMbizz.
 
-Indie, alt, and classic rock. Sharp, funny, zero pretension. The pages are a black-and-white newsprint layout with acid green, electric blue, and highlighter yellow.
+Built in the cool Emerald Press palette (`#f7f9f8` paper, `#0f1412` ink, `#0c1a16` forest, `#059669` moss, `#136f68` deep teal) with Newsreader, Instrument Sans, Anton, and IBM Plex Mono.
 
 ## Run it
 
@@ -11,16 +11,17 @@ npm install
 npm run dev
 ```
 
-Poll votes are stored in Postgres when `DATABASE_URL` is set (that’s what the published app uses). On this machine, without that variable, the same code uses a local PGlite database in `.pglite/` so votes survive reloads during development.
+Studio edits, revision history, comments, reader submissions, and subscribers are stored in Postgres when `DATABASE_URL` is set (what the live deployment uses). Locally without `DATABASE_URL`, the app uses an embedded PGlite database in `.pglite/`.
 
 ```bash
 npm run build
 npm start
 ```
 
-## What’s in the issue
+## What’s inside
 
-- Song of the Day, rotating daily, with Spotify and Apple Music players and a week of recent picks
-- Reviews, opinion, throwbacks, essays, and ranked listicles
-- Melissa’s Spotify playlists, Indie Remix and Turn Up, plus a box to paste your own link
-- Polls with one vote per browser, stored in the database
+- **On Rotation (Song of the Day):** rotating daily tracks with Spotify / Apple Music player toggle, Bandcamp links, and recent picks
+- **Reviews & Essays:** album, EP, song, and live show reviews with playlist keeper verdicts
+- **Best Of & Playlists:** ranked year lists (2018-2026), Melissa’s mixes, and reader-submitted mixes
+- **Submit & Comments:** reader song nominations with cosigns, guest mix pitches, and threaded comments
+- **Studio (`/studio`):** password-protected CMS (`STUDIO_PASSWORD`) with rich-text formatting, Draft/Published status, automatic Spotify artwork & Apple Music matching, and version history

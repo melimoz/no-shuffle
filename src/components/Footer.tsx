@@ -3,12 +3,13 @@ import { FollowBox } from "@/components/FollowBox";
 
 const LINKS = [
   { href: "/reviews", label: "Reviews" },
+  { href: "/listicles", label: "Best Of" },
+  { href: "/song-of-the-day", label: "On Rotation" },
   { href: "/playlists", label: "Playlists" },
+  { href: "/videos", label: "Videos" },
   { href: "/submit", label: "Submit" },
   { href: "/archive", label: "Archive" },
   { href: "/about", label: "About" },
-  { href: "/rss.xml", label: "RSS" },
-  { href: "/studio", label: "Studio" },
 ];
 
 export function Footer({
@@ -47,7 +48,11 @@ export function Footer({
         </div>
         <div className="foot-bar">
           <p>{signoff}</p>
-          <p>noshuffle.net</p>
+          <p className="foot-bar-right">
+            <a href="/rss.xml">RSS</a>
+            <span aria-hidden="true"> · </span>
+            <span>noshuffle.net</span>
+          </p>
         </div>
       </div>
     </footer>

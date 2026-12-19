@@ -123,7 +123,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
         <aside className="scrap side-card">
           {visibleRating(post) ? <Rating detail rating={visibleRating(post)!} /> : null}
           <p className="kicker">Tags</p>
-          <ul>
+          <ul className="tags">
             {post.tags.map((tag) => (
               <li key={tag}>{tag}</li>
             ))}

@@ -313,12 +313,61 @@ export function StudioEditor({
     setDraftSlug("");
     setSlugTouched(false);
     setConfirmDeleteId("");
+    setRevTick((n) => n + 1);
     setStatus(nextBody.status === "draft" ? "Saved as draft. Hidden from the live site." : "Saved. The live page has it.");
   }
 
+  type RevisionItem = { id: string; savedAt: string; body: Record<string, unknown> };
+  const [revisions, setRevisions] = useState<RevisionItem[]>([]);
+  const [revTick, setRevTick] = useState(0);
   const isFormView = !["trash", "favorites", "videos", "lyrics", "subscribers", "comments", "submissions"].includes(key);
   const saveRef = useRef(save);
   saveRef.current = save;
+
+  useEffect(() => {
+    if (!isFormView || current.id.startsWith("draft")) {
+      setRevisions([]);
+      return;
+    }
+    let cancelled = false;
+    fetch(`/api/studio/revisions?id=${encodeURIComponent(current.id)}`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { revisions?: RevisionItem[] } | null) => {
+        if (!cancelled) setRevisions(Array.isArray(data?.revisions) ? data.revisions : []);
+      })
+      .catch(() => {
+        if (!cancelled) setRevisions([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [current.id, isFormView, revTick]);
+
+  function formatRevisionTime(iso: string) {
+    const parsed = new Date(iso);
+    if (Number.isNaN(parsed.getTime())) return iso.slice(0, 16);
+    return parsed.toLocaleString("en-US", {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  }
+
+  function applyRevision(value: string) {
+    if (!value) return;
+    if (value === "__builtin__") {
+      if (!window.confirm("Revert to the original built-in version? Your current version will be saved in Version history.")) {
+        return;
+      }
+      void revert();
+      return;
+    }
+    const found = revisions.find((rev) => rev.id === value);
+    if (!found) return;
+    replace({ ...current, body: { ...current.body, ...found.body } }, true);
+    setStatus(`Loaded version from ${formatRevisionTime(found.savedAt)}. Review and click Save to restore.`);
+  }
 
   useEffect(() => {
     if (!dirty) return;
@@ -1199,10 +1248,34 @@ export function StudioEditor({
               Discard draft
             </button>
           ) : null}
-          {current.seeded && current.custom && !current.id.startsWith("draft") ? (
-            <button type="button" onClick={() => void revert()} disabled={pending}>
-              Revert to default
-            </button>
+          {!current.id.startsWith("draft") && (revisions.length > 0 || (current.seeded && current.custom)) ? (
+            <select
+              className="studio-history-select"
+              aria-label="Version history"
+              value=""
+              disabled={pending}
+              onChange={(event) => {
+                const chosen = event.target.value;
+                event.target.value = "";
+                applyRevision(chosen);
+              }}
+            >
+              <option value="">
+                {revisions.length > 0 ? `Version history (${revisions.length} saved)` : "Version history"}
+              </option>
+              {revisions.map((rev) => {
+                const snippet = String(rev.body.title || rev.body.note || "").trim().slice(0, 32);
+                return (
+                  <option key={rev.id} value={rev.id}>
+                    {formatRevisionTime(rev.savedAt)}
+                    {snippet ? ` · ${snippet}` : ""}
+                  </option>
+                );
+              })}
+              {current.seeded && current.custom ? (
+                <option value="__builtin__">Original built-in version</option>
+              ) : null}
+            </select>
           ) : null}
           {(kind === "post" || kind === "song" || kind === "playlist") && !current.id.startsWith("draft") ? (
             confirmDeleteId === current.id ? (

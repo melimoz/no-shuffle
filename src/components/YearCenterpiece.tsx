@@ -29,15 +29,14 @@ export function YearCenterpiece({ piece, heading }: { piece: CatalogPiece; headi
                 Read the Best Of
               </Link>
             </div>
-            <p className="centerpiece-also">
-              Also ranked:{" "}
-              {others.map((item, index) => (
-                <span key={item.slug}>
-                  {index > 0 ? " · " : null}
-                  <Link href={item.path}>{item.title}</Link>
-                </span>
+            <div className="centerpiece-also">
+              <span>Also ranked:</span>
+              {others.map((item) => (
+                <Link key={item.slug} href={item.path}>
+                  {item.title}
+                </Link>
               ))}
-            </p>
+            </div>
           </div>
           {piece.apple ? (
             <Player
