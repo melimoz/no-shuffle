@@ -137,16 +137,24 @@ export default async function ReviewPage({
         }
       : null;
   const hasPhotoCredit = Boolean(artistPhoto && (artistPhoto.credit || artistPhoto.license || artistPhoto.page));
+  const schemaImage = post.heroImage || cover || "/images/og-default.png";
+  const absSchemaImage = schemaImage.startsWith("/") ? `${SITE_ORIGIN}${schemaImage}` : schemaImage;
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
     "@type": isNews ? "NewsArticle" : "BlogPosting",
     headline: post.title,
     description: post.dek,
     datePublished: post.date,
+    dateModified: post.date,
     author: { "@type": "Person", name: AUTHOR, url: `${SITE_ORIGIN}/about` },
-    publisher: { "@type": "Organization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: `${SITE_ORIGIN}/`,
+      logo: { "@type": "ImageObject", url: `${SITE_ORIGIN}/icon.png` },
+    },
     mainEntityOfPage: `${SITE_ORIGIN}/reviews/${post.slug}`,
-    image: cover ? [cover] : undefined,
+    image: [absSchemaImage],
     keywords: post.tags.join(", ") || undefined,
   }).replace(/</g, "\\u003c");
 
