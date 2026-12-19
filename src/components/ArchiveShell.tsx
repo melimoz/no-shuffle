@@ -26,6 +26,9 @@ export function ArchiveShell({
   const [tab, setTab] = useState<"posts" | "mixes">("posts");
   const minYear = mixes.length ? Math.min(...mixes.map((m) => m.year)) : 2006;
   const maxYear = mixes.length ? Math.max(...mixes.map((m) => m.year)) : 2012;
+  const postYears = posts.map((p) => Number(p.date.slice(0, 4))).filter((y) => !Number.isNaN(y));
+  const postsMinYear = postYears.length ? Math.min(...postYears) : 2009;
+  const postsMaxYear = postYears.length ? Math.max(...postYears) : 2012;
 
   return (
     <>
@@ -36,7 +39,7 @@ export function ArchiveShell({
           aria-selected={tab === "posts"}
           onClick={() => setTab("posts")}
         >
-          Posts (2009-2011) · {posts.length}
+          Posts ({postsMinYear}-{postsMaxYear}) · {posts.length}
         </button>
         {mixes.length ? (
           <button
