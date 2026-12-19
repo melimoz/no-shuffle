@@ -3896,8 +3896,9 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
     grid-row: 2;
     align-self: center;
   }
+}
 
-/* Best Of: lead card pairs the cover with its copy instead of stacking it */
+/* Best Of: lead card pairs the cover with its copy side by side */
 .listicle-lead {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
