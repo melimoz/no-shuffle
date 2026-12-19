@@ -189,7 +189,7 @@ export function StudioEditor({
   }
 
   const groups = [
-    { label: "Site & Homepage", items: [lead, pinned, favorites, settings, about] },
+    { label: "Site & Homepage", items: [lead, pinned, settings, about] },
     { label: "Articles", items: posts },
     { label: "Songs of the Day", items: songs },
     { label: "Playlists", items: playlists },

@@ -14,7 +14,7 @@ import { formatLiveLine, formatStamp, pacificDayNumber } from "@/lib/format";
 import { lyricForDay } from "@/lib/lyric-types";
 import { listLyrics } from "@/lib/lyrics";
 import { byNewest } from "@/lib/order";
-import { publishedFavorites, publishedLead, publishedListicles, publishedPinned, publishedPosts, publishedRecentSongs, publishedSiteSettings, publishedVideos } from "@/lib/published";
+import { publishedLead, publishedListicles, publishedPinned, publishedPlaylists, publishedPosts, publishedRecentSongs, publishedSiteSettings, publishedVideos } from "@/lib/published";
 import type { Metadata } from "next";
 import { RichText } from "@/components/RichText";
 export const dynamic = "force-dynamic";
@@ -101,7 +101,7 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
 
 export default async function HomePage() {
   const day = pacificDayNumber();
-  const [recentList, posts, pinned, lyrics, listicles, homepageLead, settings, shelf, favorites] = await Promise.all([
+  const [recentList, posts, pinned, lyrics, listicles, homepageLead, settings, shelf, playlists] = await Promise.all([
     publishedRecentSongs(5, day),
     publishedPosts(),
     publishedPinned(),
@@ -110,13 +110,14 @@ export default async function HomePage() {
     publishedLead(),
     publishedSiteSettings(),
     publishedVideos(),
-    publishedFavorites(),
+    publishedPlaylists(),
   ]);
   const [song, ...recentSongs] = recentList;
   const lyric = lyricForDay(lyrics, day);
   const skip = homepageLead.kind === "post" ? `post:${homepageLead.post.slug}` : `listicle:${homepageLead.piece.slug}`;
   const [lead, ...rest] = latelyCards(posts, listicles, skip);
   const watching = shelf.find((video) => video.shelf !== "favorites") ?? shelf[0];
+  const latestPlaylists = playlists.slice(0, 3);
 
   return (
     <div className="page">
@@ -136,21 +137,6 @@ export default async function HomePage() {
         <PinnedPhoto photo={pinned} />
         <LyricStrip entry={lyric} />
       </div>
-      {watching ? (
-        <Link className="now-watching" href="/videos">
-          {videoThumb(watching) ? <img src={videoThumb(watching)} alt="" /> : <div className="video-fallback">Video</div>}
-          <div>
-            <p className="kicker">{settings.nowWatchingKicker}</p>
-            <h2>
-              {watching.artist} - {watching.title}
-            </h2>
-            <p>
-              <RichText text={settings.nowWatchingBlurb} />
-            </p>
-            <span>{settings.nowWatchingCta}</span>
-          </div>
-        </Link>
-      ) : null}
       <div className="section-head">
         <h2>{settings.latelyHeading}</h2>
         <Link href="/reviews">{settings.latelyLink}</Link>
@@ -205,61 +191,85 @@ export default async function HomePage() {
           ))}
         </div>
       </div>
-      <div className="section-head">
-        <h2>{settings.houseFavorites}</h2>
-        <Link href="/song-of-the-day">{settings.houseLink}</Link>
-      </div>
-      {settings.houseFavoritesCopy ? (
-        <p className="lede">
-          <RichText text={settings.houseFavoritesCopy} />
-        </p>
+      {latestPlaylists.length > 0 ? (
+        <section className="home-playlists" aria-labelledby="home-playlists-heading">
+          <div className="home-playlists-head">
+            <div>
+              <p className="sticker">{settings.playlistTeaseKicker}</p>
+              <h2 id="home-playlists-heading">
+                {settings.playlistTeaseHeading === "Indie Remix. Turn Up. Vintage BIRP."
+                  ? "Sequenced mixes"
+                  : settings.playlistTeaseHeading}
+              </h2>
+              {settings.playlistTeaseCopy ? (
+                <p className="home-playlists-copy">
+                  <RichText text={settings.playlistTeaseCopy} />
+                </p>
+              ) : null}
+            </div>
+            <Link className="tease-cta-primary" href="/playlists">
+              {settings.playlistTeaseLink}
+            </Link>
+          </div>
+          <div className="home-playlists-grid">
+            {latestPlaylists.map((piece) => {
+              const cover = piece.cover || (piece.tracks[0] ? coverFromUri(piece.tracks[0].uri) : null);
+              return (
+                <Link key={piece.slug} className="home-playlist-card" href={piece.path}>
+                  <div className="home-playlist-art">
+                    {cover ? (
+                      <Sleeve src={cover} alt={piece.title} />
+                    ) : (
+                      <div className="home-playlist-fallback" aria-hidden="true">
+                        <span>{piece.stamp}</span>
+                      </div>
+                    )}
+                  </div>
+                  <p className="home-playlist-meta">
+                    <span className="home-playlist-stamp">{piece.stamp}</span>
+                    {piece.trackCount > 0 ? (
+                      <span className="home-playlist-count">{piece.trackCount} tracks</span>
+                    ) : (
+                      <span className="home-playlist-count">{formatStamp(piece.date)}</span>
+                    )}
+                  </p>
+                  <h3>{piece.title}</h3>
+                  <p className="home-playlist-dek">{piece.dek}</p>
+                  <p className="home-playlist-cta">
+                    {piece.tracks.length > 0 ? "Listen & search tracklist →" : "Open playlist →"}
+                  </p>
+                </Link>
+              );
+            })}
+          </div>
+          <div className="home-playlists-foot">
+            <p>Got a track or a full sequence I should hear?</p>
+            <div className="playlist-tease-actions">
+              <Link className="tease-cta-secondary" href="/submit">
+                Nominate a song
+              </Link>
+              <Link className="tease-cta-secondary" href="/submit?tab=mix">
+                Send a mix
+              </Link>
+            </div>
+          </div>
+        </section>
       ) : null}
-      <ol className="tally">
-        {favorites.map((item, index) => {
-          const slug = item.href.startsWith("/reviews/") ? item.href.slice("/reviews/".length).split(/[?#]/)[0] : "";
-          const matched = slug ? posts.find((post) => post.slug === slug) : undefined;
-          const cover = item.cover || (matched ? postCover(matched) : null);
-          const external = item.href.startsWith("https://");
-          const content = (
-            <>
-              <Sleeve kind="row" src={cover} alt="" />
-              <em>{String(index + 1).padStart(2, "0")}</em>
-              <strong>{item.title}</strong>
-              <span>{item.artist}</span>
-              <span>{item.note}</span>
-            </>
-          );
-          return (
-            <li key={`${item.title}-${index}`}>
-              {external ? (
-                <a href={item.href} target="_blank" rel="noopener noreferrer">
-                  {content}
-                </a>
-              ) : (
-                <Link href={item.href}>{content}</Link>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-      <aside className="playlist-tease">
-        <p className="sticker">{settings.playlistTeaseKicker}</p>
-        <h2>{settings.playlistTeaseHeading}</h2>
-        <p>
-          <RichText text={settings.playlistTeaseCopy} />
-        </p>
-        <div className="playlist-tease-actions">
-          <Link className="tease-cta-primary" href="/playlists">
-            {settings.playlistTeaseLink}
-          </Link>
-          <Link className="tease-cta-secondary" href="/submit">
-            Nominate a song
-          </Link>
-          <Link className="tease-cta-secondary" href="/submit?tab=mix">
-            Send a mix
-          </Link>
-        </div>
-      </aside>
+      {watching ? (
+        <Link className="now-watching home-now-watching" href="/videos">
+          {videoThumb(watching) ? <img src={videoThumb(watching)} alt="" /> : <div className="video-fallback">Video</div>}
+          <div>
+            <p className="kicker">{settings.nowWatchingKicker}</p>
+            <h2>
+              {watching.artist} - {watching.title}
+            </h2>
+            <p>
+              <RichText text={settings.nowWatchingBlurb} />
+            </p>
+            <span>{settings.nowWatchingCta}</span>
+          </div>
+        </Link>
+      ) : null}
     </div>
   );
 }
