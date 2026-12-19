@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmbedLab } from "@/components/EmbedLab";
 import { GuestMixes } from "@/components/GuestMixes";
 import { PageIntro } from "@/components/PageIntro";
 import { Player } from "@/components/Player";
@@ -13,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Playlists",
-  description: "Indie Remix, Turn Up, and Vintage BIRP. Melissa Shain’s Spotify playlists, plus guest mixes she has posted.",
+  description: "Curated Spotify and Apple Music playlists by Melissa Shain, plus reader guest mixes.",
   alternates: { canonical: "/playlists" },
 };
 
@@ -83,10 +82,6 @@ export default async function PlaylistsPage() {
         </article>
       ))}
       <GuestMixes mixes={guestMixes} heading={settings.guestMixesHeading} invite={settings.guestMixesInvite} />
-      <div className="section-head">
-        <h2>{settings.playlistsLinkHeading}</h2>
-      </div>
-      <EmbedLab kicker={settings.playlistsPasteKicker} heading={settings.playlistsPasteHeading} copy={settings.playlistsPasteCopy} />
     </div>
   );
 }

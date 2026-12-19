@@ -210,11 +210,11 @@ function bestOf2026(): CatalogPiece {
   const one = at(piece.tracks, 1);
   return {
     ...piece,
-    dek: `${piece.trackCount} songs, and the year isn’t even done. Number one is ${titled(one)}, because I restart it. Did I miss yours? I probably did. Sorry!`,
+    dek: `${piece.trackCount} songs, ranked top to bottom, led by ${titled(one)}.`,
     pull: "If I don’t restart it, it doesn’t get number one.",
     paragraphs: [
-      `This is a ranking. ${titled(one)} is number one because I hit play again before the next song even has a chance. The rest of the top ten, in the order I actually put them: ${artists(piece.tracks, 2, 10)}. Some of those are guitar songs and some are pop songs, and I’m not going to pretend they belong in one sentence.`,
-      `Then there are ${piece.trackCount - 10} more, because I kept going. Eleven still counts. ${piece.trackCount} still counts. The player is the playlist. The list under it is the same order, every track, and you can click them. If your favorite is at 40, that doesn’t mean I forgot it. It means 39 other songs happened to me first. Nominate the song if you disagree, ok?`,
+      `${titled(one)} holds number one because I hit restart before the next track even has a chance. Behind her in the top ten: ${artists(piece.tracks, 2, 10)}, bouncing straight between sharp guitar riffs and sticky pop without picking a single lane.`,
+      `The full run stretches to ${piece.trackCount} songs, sequenced in the exact order I actually listen to them. Think something down at 40 belongs higher, or noticed a glaring omission? [Nominate a song](/submit) and make your case.`,
     ],
   };
 }
@@ -224,11 +224,11 @@ function bestOf2025(): CatalogPiece {
   const one = at(piece.tracks, 1);
   return {
     ...piece,
-    dek: `${piece.trackCount} songs from a year I can finally stop editing. Number one is ${titled(one)}.`,
+    dek: `${piece.trackCount} songs from 2025, locked in with ${titled(one)} at the top.`,
     pull: "This one is closed. I promised to leave it alone.",
     paragraphs: [
-      `${titled(one)} is number one. I kept coming back to how hard it leans in. Right behind it: ${artists(piece.tracks, 2, 10)}. That’s a lot of different songs to love in one year, which is what I wanted the list to do.`,
-      `${piece.trackCount} tracks, one through ${piece.trackCount}, my order. Scroll it, search it, or just press play. If something at the bottom should have been number four, tell me the song title. “You forgot a band” is not a note I can use.`,
+      `${titled(one)} took 2025 for how hard it leans into the noise without ever losing its heart. Right behind it in the top ten: ${artists(piece.tracks, 2, 10)}, a wild mix of fuzz, hooks, and late-night growers.`,
+      `All ${piece.trackCount} tracks are locked in order below. Search for a favorite, press play from the top, or jump straight to the deep cuts in the back half.`,
     ],
   };
 }
@@ -238,11 +238,11 @@ function bestOf2024(): CatalogPiece {
   const one = at(piece.tracks, 1);
   return {
     ...piece,
-    dek: `${piece.trackCount} songs from 2024. Number one is ${titled(one)}, which I kept putting back on.`,
+    dek: `${piece.trackCount} songs from 2024, opening with ${titled(one)}.`,
     pull: "I ranked the songs I played again. That’s the method.",
     paragraphs: [
-      `${titled(one)} is number one. 2024 had a lot of shiny objects and I liked plenty of them, but this is the one that survived the car. The rest of the top ten: ${artists(piece.tracks, 2, 10)}. A chorus here, a grudge there. You know how a year actually sounds.`,
-      `It runs to ${piece.trackCount} because I didn’t get bored at 15. Same order as the Spotify playlist. Number ${piece.trackCount} made it on purpose.`,
+      `2024 had plenty of glossy pop moments, and ${titled(one)} is the one that actually survived every drive and every mood. Trailing right behind her in the top ten: ${artists(piece.tracks, 2, 10)}.`,
+      `A chorus here, a grudge there, fifty tracks deep from start to finish without losing steam after track fifteen.`,
     ],
   };
 }
@@ -253,11 +253,11 @@ function bestOf2023(): CatalogPiece {
   const last = at(piece.tracks, piece.trackCount);
   return {
     ...piece,
-    dek: `${piece.trackCount} songs from 2023. Number one is ${titled(one)}.`,
-    pull: "I closed the year on the song I kept putting back on.",
+    dek: `${piece.trackCount} songs from 2023, kicked off by ${titled(one)}.`,
+    pull: "Loud guitars up top, bruised torch songs right underneath.",
     paragraphs: [
-      `${titled(one)} is number one. The next two are Youth Lagoon and Yazmin Lacey, and Lana Del Rey is four. After that the list stops pretending it has one lane: ${artists(piece.tracks, 5, 10)}.`,
-      `${piece.trackCount} tracks, same order as the playlist. Number ${piece.trackCount} is ${titled(last)}.`,
+      `${titled(one)} opens 2023 at full volume, followed closely by Youth Lagoon, Yazmin Lacey, and Lana Del Rey at four. After that the list refuses to sit still, weaving through ${artists(piece.tracks, 5, 10)}.`,
+      `It runs fifty tracks wide all the way down to ${titled(last)} at the close.`,
     ],
   };
 }
@@ -269,11 +269,11 @@ function bestOf2022(): CatalogPiece {
   const last = at(piece.tracks, piece.trackCount);
   return {
     ...piece,
-    dek: `${piece.trackCount} songs. Number one is ${titled(one)}. Beyoncé is number two, on purpose.`,
+    dek: `${piece.trackCount} songs from an oversized music year, pairing ${titled(one)} with Beyoncé right behind it.`,
     pull: "I was not done at forty, so the list is sixty-seven.",
     paragraphs: [
-      `${titled(one)} is number one. ${titled(two)} is right under it. The rest of the top ten: ${artists(piece.tracks, 3, 10)}. Grace Ives is in there, a few years before Dance With Me.`,
-      `It runs to ${piece.trackCount}. Same order as the Spotify playlist. Number ${piece.trackCount} is ${titled(last)}.`,
+      `Opening a year with ${titled(one)} and sliding straight into ${titled(two)} says pretty much everything about how 2022 sounded in my headphones. Rounding out the top ten: ${artists(piece.tracks, 3, 10)}, including an early Grace Ives cut a few years before “Dance With Me.”`,
+      `I couldn’t cut this one down to fifty, so all ${piece.trackCount} tracks stayed, ending on ${titled(last)}.`,
     ],
   };
 }
@@ -284,11 +284,11 @@ function bestOf2021(): CatalogPiece {
   const last = at(piece.tracks, piece.trackCount);
   return {
     ...piece,
-    dek: `${piece.trackCount} songs. Number one is ${titled(one)}, which was everywhere that summer and stayed sharp.`,
-    pull: "Chaise Longue first. Then the rest of what I played.",
+    dek: `${piece.trackCount} songs from 2021, led by ${titled(one)} when it was everywhere and still sharp.`,
+    pull: "Chaise Longue first. Then everything else that woke the year back up.",
     paragraphs: [
-      `${titled(one)} is number one. Fake Fruit is next, then Mannequin Pussy, Japanese Breakfast, and Crumb. The rest of the top ten: ${artists(piece.tracks, 6, 10)}. The Marías are down at twenty-two.`,
-      `${piece.trackCount} tracks, my order. Number ${piece.trackCount} is ${titled(last)}.`,
+      `${titled(one)} felt like the exact jolt 2021 needed, and right behind Wet Leg sit Fake Fruit, Mannequin Pussy, Japanese Breakfast, and Crumb, followed by ${artists(piece.tracks, 6, 10)}.`,
+      `Sharp guitars, big choruses, and a few dreamy detours (The Marías show up at twenty-two) all the way through to ${titled(last)}.`,
     ],
   };
 }
@@ -300,11 +300,11 @@ function bestOf2020(): CatalogPiece {
   const last = at(piece.tracks, piece.trackCount);
   return {
     ...piece,
-    dek: `${piece.trackCount} songs from a year spent inside. Number one is ${titled(one)}.`,
-    pull: "I ranked what I actually played while the year stayed in.",
+    dek: `${piece.trackCount} songs from a year spent indoors, anchored by ${titled(one)}.`,
+    pull: "What actually kept me company while the walls stayed put.",
     paragraphs: [
-      `${titled(one)} is number one. ${titled(two)} is number two. The rest of the top ten: ${artists(piece.tracks, 3, 10)}.`,
-      `Fifty songs, counted through. Number ${piece.trackCount} is ${titled(last)}. The player and the list are the same order.`,
+      `No record defined 2020 quite like Fetch the Bolt Cutters, so ${titled(one)} takes number one with ${titled(two)} right underneath. The rest of the top ten brings together ${artists(piece.tracks, 3, 10)}.`,
+      `Fifty tracks that carried a strange, quiet year from spring all the way to ${titled(last)}.`,
     ],
   };
 }
@@ -315,11 +315,11 @@ function bestOf2018(): CatalogPiece {
   const last = at(piece.tracks, piece.trackCount);
   return {
     ...piece,
-    dek: `${piece.trackCount} songs. Number one is ${titled(one)}. Mitski is on it twice.`,
-    pull: "Speedy Ortiz first. Then the rest of what I played.",
+    dek: `${piece.trackCount} songs from 2018, opening with ${titled(one)} and a double dose of Mitski.`,
+    pull: "Speedy Ortiz up front, guitars and grooves all the way down.",
     paragraphs: [
-      `${titled(one)} is number one. Jay Som, SALES, and The Internet are the next three. The top ten: ${artists(piece.tracks, 2, 10)}.`,
-      `${piece.trackCount} tracks. Number ${piece.trackCount} is ${titled(last)}. Same order as the playlist.`,
+      `${titled(one)} kicks off the oldest year in the Best Of drawer, trailed immediately by Jay Som, SALES, and The Internet, with ${artists(piece.tracks, 5, 10)} filling out the top ten.`,
+      `Thirty-nine tracks that still hold up nearly a decade later, closing out on ${titled(last)}.`,
     ],
   };
 }
@@ -335,11 +335,11 @@ function vintageBirp(): CatalogPiece {
   const last = at(piece.tracks, piece.trackCount);
   return {
     ...piece,
-    dek: `${piece.trackCount} songs from the BIRP years. It opens with ${titled(one)}.`,
-    pull: "BIRP was the list that showed up when the month changed.",
+    dek: `${piece.trackCount} late-2000s indie blog classics from the BIRP years, opening with ${titled(one)}.`,
+    pull: "BIRP was the playlist that showed up like clockwork when the month flipped.",
     paragraphs: [
-      `Blalock’s Indie Rock Playlist, BIRP, was a monthly indie list in the late 2000s and early 2010s. People sent it around. Vintage BIRP is my playlist from that world, in the order I still play it. Number one is ${titled(one)}. Then ${titled(second)}, Surfer Blood, and ${titled(fourth)}.`,
-      `Further in: ${titled(beirut)}, ${titled(viceroy)}, ${titled(radar)}. It ends on ${titled(last)}. ${piece.trackCount} tracks. The player is the playlist. The list under it is the same order.`,
+      `If you were trading MP3s in the late 2000s and early 2010s, you knew Blalock’s Indie Rock Playlist. Vintage BIRP pulls together the songs from that era I still reach for, starting with ${titled(one)}, ${titled(second)}, Surfer Blood, and ${titled(fourth)}.`,
+      `Dig deeper and you hit ${titled(beirut)}, ${titled(viceroy)}, and ${titled(radar)}, before closing on ${titled(last)}. Pure indie-blog muscle memory.`,
     ],
   };
 }
@@ -351,11 +351,11 @@ function indieRemix(): CatalogPiece {
   const gossip = at(piece.tracks, 9);
   return {
     ...piece,
-    dek: `${piece.trackCount} tracks. It opens with ${titled(one)}. I like hearing a song I already know get answered by somebody else.`,
+    dek: `${piece.trackCount} remixes that actually transform the original, opening with ${titled(one)}.`,
     pull: "A remix has to answer the song. Otherwise it’s just the song, longer.",
     paragraphs: [
-      `I like a remix when it has an opinion. ${titled(one)} is a nice way to walk into ${piece.trackCount} of them, lights already low. ${titled(two)} is right behind it. That’s an old favorite with someone else’s hands on it, which is either rude or the whole fun. Both, usually.`,
-      `${titled(gossip)} is sitting at number nine and it’s the one I point at when someone asks what this playlist is for. You can know a song by heart and still want the night version. I’m not going to summarize all ${piece.trackCount}. The order below is the playlist. Press play.`,
+      `I love a remix with an opinion. ${titled(one)} sets the tone with the lights already low, and ${titled(two)} jumps right in after it: an old favorite pulled apart and rewired by somebody else’s hands.`,
+      `${titled(gossip)} at number nine is the exact thesis statement for the whole ${piece.trackCount}-track run. Even when you know a song by heart, sometimes you want the midnight version.`,
     ],
   };
 }
@@ -367,11 +367,11 @@ function turnUp(): CatalogPiece {
   const floor = at(piece.tracks, 6);
   return {
     ...piece,
-    dek: `${piece.trackCount} songs for when the room should be louder. Number one is ${titled(one)}.`,
+    dek: `${piece.trackCount} songs for when the room needs to get louder, kicking off with ${titled(one)}.`,
     pull: "Turn Up is for the part of the night when talking is optional.",
     paragraphs: [
-      `Some playlists are for staring out a bus window. Turn Up is not that. It starts where it should: ${titled(one)}. Then ${artists(piece.tracks, 2, 4)}. Hot Chip shows up twice, because ${titled(over)} and ${titled(floor)} are two different sentences and I wanted both.`,
-      `After that: ${artists(piece.tracks, 7, 12)}. It’s a dance playlist with a long memory. ${piece.trackCount} tracks, my order, all of them under the player. I fussed over the entrance. The rest is you, dancing, hopefully not the sneeze-jump. (That’s a 7th grade story. It’s in the archive.)`,
+      `Some playlists are for staring out a bus window; Turn Up is the exact opposite. It opens where it should with ${titled(one)}, rolls through ${artists(piece.tracks, 2, 4)}, and gives Hot Chip two slots because ${titled(over)} and ${titled(floor)} hit completely different nerves.`,
+      `Keep going and you hit ${artists(piece.tracks, 7, 12)}: a dance floor with a long blog-era memory. I fussed over the opening sequence. The rest is you, dancing, hopefully not the sneeze-jump. (That’s a 7th grade story. It’s in the archive.)`,
     ],
   };
 }

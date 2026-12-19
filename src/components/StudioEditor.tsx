@@ -5,8 +5,8 @@ import { BackupDesk } from "@/components/BackupDesk";
 import { CommentModeration } from "@/components/CommentModeration";
 import { FavoritesDesk } from "@/components/FavoritesDesk";
 import { LyricBank } from "@/components/LyricBank";
+import { ProseBlocks } from "@/components/ProseBlocks";
 import { Rating } from "@/components/Rating";
-import { RichText } from "@/components/RichText";
 import { SubmissionDesk } from "@/components/SubmissionDesk";
 import { SiteCopyFields } from "@/components/SiteCopyFields";
 import { SubscriberList } from "@/components/SubscriberList";
@@ -538,6 +538,11 @@ export function StudioEditor({
         city: "",
         showDate: "",
         opener: "",
+        newsKeyDate: "",
+        newsLabel: "",
+        newsActionUrl: "",
+        newsActionLabel: "",
+        youtubeId: "",
         image: "",
         imageCredit: "",
         imageLicense: "",
@@ -1042,6 +1047,7 @@ export function StudioEditor({
               <select value={String(body.category ?? "review")} onChange={(event) => update("category", event.target.value)}>
                 <option value="review">Review</option>
                 <option value="live">Live</option>
+                <option value="news">News</option>
                 <option value="opinion">Opinion</option>
                 <option value="essays">Essay</option>
               </select>
@@ -1199,12 +1205,129 @@ export function StudioEditor({
                   onChange={(tags) => update("sideTags", tags)}
                 />
               </>
+            ) : String(body.category ?? "review") === "news" ? (
+              <>
+                <Field
+                  label="Key date (optional)"
+                  value={String(body.newsKeyDate ?? "")}
+                  onChange={(value) => update("newsKeyDate", value)}
+                  placeholder="Out Oct 16, 2026 or Tickets on sale Fri"
+                />
+                <Field
+                  label="Label or tour (optional)"
+                  value={String(body.newsLabel ?? "")}
+                  onChange={(value) => update("newsLabel", value)}
+                  placeholder="Matador Records or North American Fall Tour"
+                />
+                <Field
+                  label="Action link URL (optional)"
+                  value={String(body.newsActionUrl ?? "")}
+                  onChange={(value) => update("newsActionUrl", value)}
+                  placeholder="https://... (tickets, pre-order, or official announcement)"
+                />
+                <Field
+                  label="Action button label (optional)"
+                  value={String(body.newsActionLabel ?? "")}
+                  onChange={(value) => update("newsActionLabel", value)}
+                  placeholder="Tour dates & tickets"
+                />
+                <Field
+                  label="YouTube video or teaser (optional)"
+                  value={String(body.youtubeUrl || body.youtubeId || "")}
+                  onChange={(value) => update("youtubeUrl", value)}
+                  placeholder="https://www.youtube.com/watch?v=..."
+                />
+                <Field
+                  label="Artist or press photo (optional)"
+                  value={String(body.image ?? "")}
+                  onChange={(value) => {
+                    replace(
+                      {
+                        ...current,
+                        body: {
+                          ...current.body,
+                          image: value,
+                          imageCredit: "",
+                          imageLicense: "",
+                          imageLicenseUrl: "",
+                          imagePage: "",
+                        },
+                      },
+                      true,
+                    );
+                  }}
+                  placeholder="Auto-filled from Spotify, YouTube, or Wikimedia Commons on save"
+                />
+                <div className="artist-photo-tools">
+                  <button
+                    type="button"
+                    className="inline-button"
+                    onClick={findArtistPhoto}
+                    disabled={photoBusy}
+                  >
+                    {photoBusy ? "Searching..." : "Find Wikimedia photo"}
+                  </button>
+                  {String(body.image ?? "").trim() ? (
+                    <button type="button" className="inline-button" onClick={clearArtistPhoto}>
+                      Clear photo
+                    </button>
+                  ) : null}
+                </div>
+                <p className="hint">
+                  {photoNote ||
+                    "News posts don’t get a verdict stamp. Leave photo blank to use Spotify artwork, YouTube thumbnail, or auto-fill an open-licensed artist photo on save."}
+                </p>
+                {/^https:\/\//.test(String(body.image ?? "").trim()) ? (
+                  <div className="artist-photo-current">
+                    <img className="song-cover-preview" src={String(body.image).trim()} alt="" />
+                    {String(body.imageCredit ?? "").trim() || String(body.imageLicense ?? "").trim() ? (
+                      <p className="hint">
+                        {[
+                          String(body.imageCredit ?? "").trim() ? `Photo: ${String(body.imageCredit).trim()}` : "",
+                          String(body.imageLicense ?? "").trim(),
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+                {photoMatches.length > 0 ? (
+                  <div className="artist-photo-grid" role="list" aria-label="Open-licensed artist photo matches">
+                    {photoMatches.map((photo) => {
+                      const active = String(body.image ?? "").trim() === photo.src;
+                      return (
+                        <button
+                          key={photo.page}
+                          type="button"
+                          className={active ? "artist-photo-pick is-selected" : "artist-photo-pick"}
+                          onClick={() => applyArtistPhoto(photo)}
+                        >
+                          <img src={photo.src} alt={`${String(body.artist ?? "Artist")} (${photo.license})`} />
+                          <span>
+                            <strong>{photo.credit}</strong>
+                            <em>
+                              {photo.license} · {photo.source}
+                            </em>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </>
             ) : (
               <p className="hint">Essays and opinions don’t get a verdict stamp.</p>
             )}
             <Field label="Tags" value={Array.isArray(body.tags) ? body.tags.join(", ") : String(body.tags ?? "")} onChange={(value) => update("tags", value)} />
             <Field
-              label={String(body.category ?? "review") === "live" ? "Spotify link (setlist playlist, track, or album)" : "Spotify link"}
+              label={
+                String(body.category ?? "review") === "live"
+                  ? "Spotify link (setlist playlist, track, or album)"
+                  : String(body.category ?? "review") === "news"
+                    ? "Spotify link (lead single, album, or playlist - optional)"
+                    : "Spotify link"
+              }
               value={String(body.spotifyUrl ?? "")}
               onChange={(value) => update("spotifyUrl", value)}
               placeholder={
@@ -1229,7 +1352,7 @@ export function StudioEditor({
               onChange={(value) => update("bandcampUrl", value)}
               placeholder="https://artist.bandcamp.com/..."
             />
-            {String(body.category ?? "review") !== "live" ? (
+            {String(body.category ?? "review") !== "live" && String(body.category ?? "review") !== "news" ? (
               <>
                 <Field
                   label="Artwork URL (optional)"
@@ -1593,6 +1716,24 @@ function placeLink(value: string, start: number, end: number) {
   };
 }
 
+function placeList(value: string, start: number, end: number) {
+  const lineStart = value.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
+  const rawLineEnd = value.indexOf("\n", end);
+  const lineEnd = rawLineEnd === -1 ? value.length : rawLineEnd;
+  const segment = value.slice(lineStart, lineEnd);
+  const rows = segment.split("\n");
+  const allBulleted = rows.every((line) => !line.trim() || /^-\s+/.test(line.trim()));
+  const updated = rows
+    .map((line) => {
+      if (!line.trim()) return line;
+      if (allBulleted) return line.replace(/^(\s*)-\s+/, "$1");
+      return `- ${line.trim()}`;
+    })
+    .join("\n");
+  const next = `${value.slice(0, lineStart)}${updated}${value.slice(lineEnd)}`;
+  return { next, from: lineStart, to: lineStart + updated.length };
+}
+
 function Field({
   label,
   value,
@@ -1637,6 +1778,13 @@ function Field({
     applyEdit(placeLink(value, start, end));
   }
 
+  function addList() {
+    const node = areaRef.current;
+    const start = node?.selectionStart ?? value.length;
+    const end = node?.selectionEnd ?? start;
+    applyEdit(placeList(value, start, end));
+  }
+
   function onAreaKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
     if (!links || !(event.metaKey || event.ctrlKey)) return;
     const key = event.key.toLowerCase();
@@ -1669,6 +1817,9 @@ function Field({
             <button type="button" className="fmt-btn" title="Strikethrough" onClick={() => format("~~", "struck text")}>
               <del>S</del>
             </button>
+            <button type="button" className="fmt-btn" title="Bullet list (great for tour dates & tracklists)" onClick={addList}>
+              • List
+            </button>
             <button type="button" className="link-add" title="Add link (Cmd/Ctrl+K)" onClick={addLink}>
               Link
             </button>
@@ -1681,18 +1832,14 @@ function Field({
               {preview ? "Edit" : "Preview"}
             </button>
           </div>
-          <p className="hint">Highlight text for Bold, Italic, Strike, or Link.</p>
+          <p className="hint">Highlight text for Bold, Italic, Strike, List, or Link.</p>
         </div>
       ) : null}
       {area ? (
         links && preview ? (
           <div className="prose studio-preview">
             {previewParagraphs.length ? (
-              previewParagraphs.map((paragraph, index) => (
-                <p key={`${index}-${paragraph.slice(0, 24)}`}>
-                  <RichText text={paragraph} />
-                </p>
-              ))
+              <ProseBlocks blocks={previewParagraphs.map((text) => ({ type: "p", text }))} />
             ) : (
               <p className="hint">Nothing written yet.</p>
             )}

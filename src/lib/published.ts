@@ -11,6 +11,7 @@ import {
   seedSongs,
   type Category,
   type LiveShow,
+  type NewsDetails,
   type Post,
   type Song,
   type Verdict,
@@ -47,6 +48,11 @@ export type PostEdit = {
   city: string;
   showDate: string;
   opener: string;
+  newsKeyDate?: string;
+  newsLabel?: string;
+  newsActionUrl?: string;
+  newsActionLabel?: string;
+  youtubeId?: string;
   image: string;
   imageCredit?: string;
   imageLicense?: string;
@@ -158,6 +164,21 @@ function liveFields(
   };
 }
 
+function newsFields(body: Partial<PostEdit>): NewsDetails {
+  return {
+    keyDate: body.newsKeyDate ?? "",
+    labelOrTour: body.newsLabel ?? "",
+    actionUrl: body.newsActionUrl ?? "",
+    actionLabel: body.newsActionLabel ?? "",
+    youtubeId: body.youtubeId ?? "",
+    image: body.image ?? "",
+    imageCredit: body.imageCredit ?? "",
+    imageLicense: body.imageLicense ?? "",
+    imageLicenseUrl: body.imageLicenseUrl ?? "",
+    imagePage: body.imagePage ?? "",
+  };
+}
+
 function storedFormat(body: { format?: string; spotifyUrl?: string }): PostEdit["format"] {
   if (body.format === "album" || body.format === "ep" || body.format === "song") return body.format;
   return body.spotifyUrl?.includes("/album/") ? "album" : "song";
@@ -165,19 +186,25 @@ function storedFormat(body: { format?: string; spotifyUrl?: string }): PostEdit[
 
 function coercePost(body: PostEdit): PostEdit {
   const live = body.category === "live";
-  const rating = ratingFrom(String(body.verdict ?? ""), live ? "" : body.skips, live ? [] : body.sideTags);
-  const verdict = live ? (isVerdict(String(body.verdict ?? "")) ? body.verdict : "") : rating.verdict;
+  const unrated = body.category === "news" || body.category === "opinion" || body.category === "essays";
+  const rating = ratingFrom(String(body.verdict ?? ""), live || unrated ? "" : body.skips, live || unrated ? [] : body.sideTags);
+  const verdict = unrated ? "" : live ? (isVerdict(String(body.verdict ?? "")) ? body.verdict : "") : rating.verdict;
   return {
     ...body,
     ...liveFields(body),
+    newsKeyDate: body.newsKeyDate ?? "",
+    newsLabel: body.newsLabel ?? "",
+    newsActionUrl: body.newsActionUrl ?? "",
+    newsActionLabel: body.newsActionLabel ?? "",
+    youtubeId: body.youtubeId ?? "",
     appleUrl: body.appleUrl ?? "",
     bandcampUrl: body.bandcampUrl ?? "",
     status: body.status === "draft" ? "draft" : "published",
     cover: body.cover ?? "",
     format: storedFormat(body),
     verdict,
-    skips: live ? "" : (body.skips ?? ""),
-    sideTags: live ? [] : rating.sideTags,
+    skips: live || unrated ? "" : (body.skips ?? ""),
+    sideTags: live || unrated ? [] : rating.sideTags,
     paragraphs: legacyVerdictProse(String(body.verdict ?? ""), body.paragraphs ?? []),
   };
 }
@@ -206,7 +233,12 @@ export function postEdit(post: Post): PostEdit {
     appleUrl: post.media?.appleUrl ?? appleMusicFor(post.media?.spotifyId) ?? "",
     bandcampUrl: post.media?.bandcampUrl ?? "",
     status: "published",
-    ...liveFields(post.live ?? {}),
+    ...liveFields(post.live ?? post.news ?? {}),
+    newsKeyDate: post.news?.keyDate ?? "",
+    newsLabel: post.news?.labelOrTour ?? "",
+    newsActionUrl: post.news?.actionUrl ?? "",
+    newsActionLabel: post.news?.actionLabel ?? "",
+    youtubeId: post.news?.youtubeId ?? "",
     cover: post.cover ?? coverFor(post.media?.spotifyId) ?? "",
   };
 }
@@ -255,10 +287,15 @@ export function postFromEdit(edit: PostEdit, seed: Post | null, slug: string): P
     if (index === 0 && edit.quote) blocks.push({ type: "quote", text: edit.quote });
   });
   const live = edit.category === "live";
-  const rating = live
-    ? { verdict: isVerdict(edit.verdict) ? edit.verdict : null, skips: null, sideTags: [] }
-    : ratingFrom(edit.verdict, edit.skips, edit.sideTags);
+  const news = edit.category === "news";
+  const unrated = news || edit.category === "opinion" || edit.category === "essays";
+  const rating = unrated
+    ? { verdict: null, skips: null, sideTags: [] }
+    : live
+      ? { verdict: isVerdict(edit.verdict) ? edit.verdict : null, skips: null, sideTags: [] }
+      : ratingFrom(edit.verdict, edit.skips, edit.sideTags);
   const show: LiveShow = liveFields(edit);
+  const dispatch: NewsDetails = newsFields(edit);
   return {
     slug,
     title: edit.title,
@@ -277,6 +314,7 @@ export function postFromEdit(edit: PostEdit, seed: Post | null, slug: string): P
       title: edit.work || edit.title,
     }),
     live: live ? show : undefined,
+    news: news ? dispatch : undefined,
     cover: edit.cover || seed?.cover || undefined,
   };
 }
@@ -323,6 +361,7 @@ async function resolvePostCover(post: Post, row: StudioRow | null): Promise<Post
   let next = post;
   const media = next.media;
   const isLive = next.category === "live";
+  const isNews = next.category === "news";
   const needCover =
     !isLive &&
     !next.cover &&
@@ -338,10 +377,15 @@ async function resolvePostCover(post: Post, row: StudioRow | null): Promise<Post
       !next.media.appleUrl &&
       next.artist,
   );
-  const needLivePhoto = Boolean(row && isLive && !next.live?.image && next.artist);
-  if (!needCover && !needApple && !needLivePhoto) return next;
+  const needArtistPhoto = Boolean(
+    row &&
+      next.artist &&
+      ((isLive && !next.live?.image) ||
+        (isNews && !next.news?.image && !next.cover && !media?.spotifyId && !next.news?.youtubeId)),
+  );
+  if (!needCover && !needApple && !needArtistPhoto) return next;
 
-  const [cover, appleUrl, livePhoto] = await Promise.all([
+  const [cover, appleUrl, artistPhoto] = await Promise.all([
     needCover && media?.spotifyId ? fetchSpotifyCover(media.kind, media.spotifyId) : Promise.resolve(null),
     needApple && next.media?.spotifyId && (next.media.kind === "track" || next.media.kind === "album")
       ? fetchAppleMusicUrl({
@@ -351,7 +395,7 @@ async function resolvePostCover(post: Post, row: StudioRow | null): Promise<Post
           spotifyId: next.media.spotifyId,
         })
       : Promise.resolve(null),
-    needLivePhoto ? fetchArtistPhoto(next.artist) : Promise.resolve(null),
+    needArtistPhoto ? fetchArtistPhoto(next.artist) : Promise.resolve(null),
   ]);
 
   let changed = false;
@@ -369,26 +413,40 @@ async function resolvePostCover(post: Post, row: StudioRow | null): Promise<Post
       changed = true;
     }
   }
-  if (livePhoto && next.live) {
-    next = {
-      ...next,
-      live: {
-        ...next.live,
-        image: livePhoto.src,
-        imageCredit: livePhoto.credit,
-        imageLicense: livePhoto.license,
-        imageLicenseUrl: livePhoto.licenseUrl,
-        imagePage: livePhoto.page,
-      },
-    };
+  if (artistPhoto) {
+    if (next.live) {
+      next = {
+        ...next,
+        live: {
+          ...next.live,
+          image: artistPhoto.src,
+          imageCredit: artistPhoto.credit,
+          imageLicense: artistPhoto.license,
+          imageLicenseUrl: artistPhoto.licenseUrl,
+          imagePage: artistPhoto.page,
+        },
+      };
+    } else if (next.news) {
+      next = {
+        ...next,
+        news: {
+          ...next.news,
+          image: artistPhoto.src,
+          imageCredit: artistPhoto.credit,
+          imageLicense: artistPhoto.license,
+          imageLicenseUrl: artistPhoto.licenseUrl,
+          imagePage: artistPhoto.page,
+        },
+      };
+    }
     if (row) {
       row.body = {
         ...row.body,
-        image: livePhoto.src,
-        imageCredit: livePhoto.credit,
-        imageLicense: livePhoto.license,
-        imageLicenseUrl: livePhoto.licenseUrl,
-        imagePage: livePhoto.page,
+        image: artistPhoto.src,
+        imageCredit: artistPhoto.credit,
+        imageLicense: artistPhoto.license,
+        imageLicenseUrl: artistPhoto.licenseUrl,
+        imagePage: artistPhoto.page,
       };
       changed = true;
     }
@@ -771,6 +829,7 @@ export async function studioCatalog() {
         bandcampUrl: edit.bandcampUrl,
       });
       const isLive = edit.category === "live";
+      const isNews = edit.category === "news";
       let cover = edit.cover || coverFor(media?.spotifyId) || "";
       let appleUrl = edit.appleUrl || appleMusicFor(media?.spotifyId) || "";
       let image = edit.image || "";
@@ -782,8 +841,12 @@ export async function studioCatalog() {
       const needApple = Boolean(
         !appleUrl && media?.spotifyId && (media.kind === "track" || media.kind === "album") && edit.artist,
       );
-      const needLivePhoto = Boolean(isLive && !image && edit.artist);
-      if (needCover || needApple || needLivePhoto) {
+      const needArtistPhoto = Boolean(
+        edit.artist &&
+          !image &&
+          (isLive || (isNews && !cover && !media?.spotifyId && !edit.youtubeId)),
+      );
+      if (needCover || needApple || needArtistPhoto) {
         const [resolvedCover, resolvedApple, resolvedPhoto] = await Promise.all([
           needCover && media?.spotifyId ? fetchSpotifyCover(media.kind, media.spotifyId) : Promise.resolve(null),
           needApple && media?.spotifyId && (media.kind === "track" || media.kind === "album")
@@ -794,7 +857,7 @@ export async function studioCatalog() {
                 spotifyId: media.spotifyId,
               })
             : Promise.resolve(null),
-          needLivePhoto ? fetchArtistPhoto(edit.artist) : Promise.resolve(null),
+          needArtistPhoto ? fetchArtistPhoto(edit.artist) : Promise.resolve(null),
         ]);
         let changed = false;
         if (resolvedCover) {

@@ -13,6 +13,7 @@ const FILTERS = [
   { id: "albums", label: "Albums" },
   { id: "songs", label: "Songs" },
   { id: "live", label: "Live" },
+  { id: "news", label: "News" },
   { id: "writing", label: "Essays & Opinions" },
 ] as const;
 
@@ -21,6 +22,7 @@ type ReviewFilter = (typeof FILTERS)[number]["id"];
 function matches(post: FeedEntry, filter: ReviewFilter) {
   if (filter === "all") return true;
   if (filter === "live") return post.category === "live";
+  if (filter === "news") return post.category === "news";
   if (filter === "writing") return post.category === "essays" || post.category === "opinion";
   const format: ReviewFormat = post.format ?? "song";
   if (filter === "albums") return post.category === "review" && (format === "album" || format === "ep");
@@ -31,6 +33,7 @@ const EMPTY: Record<Exclude<ReviewFilter, "all">, string> = {
   albums: "No album or EP reviews yet.",
   songs: "No song reviews yet.",
   live: "No live show reviews yet.",
+  news: "No news dispatches yet.",
   writing: "No essays or opinions yet.",
 };
 
@@ -60,20 +63,24 @@ export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
             const href = post.href ?? `/reviews/${post.slug}`;
             const mark = pieceMark(post);
             const liveLine = post.category === "live" && post.live ? formatLiveLine(post.live) : "";
+            const newsLine =
+              post.category === "news" && post.news
+                ? [post.news.keyDate, post.news.labelOrTour].filter(Boolean).join(" · ")
+                : "";
+            const byline = [post.artist, post.work].filter(Boolean).join(" - ");
             return (
               <article key={post.slug} className={mark.record ? "card is-record" : "card"}>
-                {post.cover ? <Sleeve src={post.cover} alt={`${post.artist} - ${post.work}`} /> : null}
+                {post.cover ? <Sleeve src={post.cover} alt={byline || post.title} /> : null}
                 <p className="piece-row">
                   <PieceBadge mark={mark} />
                   <span className="piece-when">{formatStamp(post.date)}</span>
                 </p>
                 {liveLine ? <p className="live-meta">{liveLine}</p> : null}
+                {newsLine ? <p className="live-meta">{newsLine}</p> : null}
                 <h2>
                   <Link href={href}>{post.title}</Link>
                 </h2>
-                <p className="byline">
-                  {post.artist} - {post.work}
-                </p>
+                {byline ? <p className="byline">{byline}</p> : null}
                 <p>{post.dek}</p>
                 <div className="card-foot">
                   {post.category === "review" || (post.category === "live" && post.rating.verdict) ? (

@@ -13,7 +13,7 @@ export type StudioRow = {
   seeded: boolean;
 };
 
-const CATEGORIES = new Set(["review", "live", "opinion", "essays"]);
+const CATEGORIES = new Set(["review", "live", "news", "opinion", "essays"]);
 
 function text(value: unknown, max: number) {
   if (typeof value !== "string") return "";
@@ -151,8 +151,9 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
   if (kind === "post") {
     const category = CATEGORIES.has(text(body.category, 20)) ? text(body.category, 20) : "review";
     const live = category === "live";
+    const unrated = category === "news" || category === "opinion" || category === "essays";
     const rawVerdict = text(body.verdict, 40);
-    const rating = ratingFrom(rawVerdict, live ? "" : text(body.skips, 24), live ? [] : body.sideTags);
+    const rating = ratingFrom(rawVerdict, live || unrated ? "" : text(body.skips, 24), live || unrated ? [] : body.sideTags);
     const spotify = spotifyAnyFrom(body.spotifyUrl);
     return {
       title: text(body.title, 140) || "Untitled",
@@ -161,10 +162,10 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       artist: text(body.artist, 80),
       work: text(body.work, 120),
       tags: tags(body.tags),
-      verdict: live ? (isVerdict(rawVerdict) ? rawVerdict : "") : rating.verdict,
-      skips: live ? "" : (rating.skips ?? ""),
-      sideTags: live ? [] : rating.sideTags,
-      paragraphs: paragraphs(body.paragraphs, 12, 2500),
+      verdict: unrated ? "" : live ? (isVerdict(rawVerdict) ? rawVerdict : "") : rating.verdict,
+      skips: live || unrated ? "" : (rating.skips ?? ""),
+      sideTags: live || unrated ? [] : rating.sideTags,
+      paragraphs: paragraphs(body.paragraphs, 40, 2500),
       quote: text(body.quote, 400),
       category,
       format:
@@ -181,6 +182,11 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       city: text(body.city, 80),
       showDate: dateOk(body.showDate),
       opener: text(body.opener, 80),
+      newsKeyDate: text(body.newsKeyDate, 80),
+      newsLabel: text(body.newsLabel, 100),
+      newsActionUrl: httpsUrl(body.newsActionUrl, 500),
+      newsActionLabel: text(body.newsActionLabel, 60),
+      youtubeId: youtubeId(body.youtubeUrl || body.youtubeId),
       image: httpsUrl(body.image, 500),
       imageCredit: plain(body.imageCredit, 120),
       imageLicense: plain(body.imageLicense, 60),
