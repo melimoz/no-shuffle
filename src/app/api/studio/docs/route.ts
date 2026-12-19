@@ -120,7 +120,12 @@ export async function PUT(request: Request) {
   }
   const seeded = isSeed(kind, slug);
   if (kind === "post") {
-    const raw = payload?.body as { cover?: unknown; appleUrl?: unknown; bandcampUrl?: unknown };
+    const raw = payload?.body as {
+      cover?: unknown;
+      appleUrl?: unknown;
+      bandcampUrl?: unknown;
+      newsActionUrl?: unknown;
+    };
     if (typeof raw?.cover === "string" && raw.cover.trim() && !("cover" in body && body.cover)) {
       return NextResponse.json({ error: "The artwork link has to be an https URL." }, { status: 400 });
     }
@@ -130,6 +135,9 @@ export async function PUT(request: Request) {
     if (typeof raw?.bandcampUrl === "string" && raw.bandcampUrl.trim() && !("bandcampUrl" in body && body.bandcampUrl)) {
       return NextResponse.json({ error: "That Bandcamp link has to be an https://...bandcamp.com URL." }, { status: 400 });
     }
+    if (typeof raw?.newsActionUrl === "string" && raw.newsActionUrl.trim() && !("newsActionUrl" in body && body.newsActionUrl)) {
+      return NextResponse.json({ error: "The announcement link has to be an https URL." }, { status: 400 });
+    }
     const postBody = body as {
       category: string;
       title: string;
@@ -137,6 +145,7 @@ export async function PUT(request: Request) {
       work: string;
       spotifyUrl: string;
       appleUrl: string;
+      youtubeId: string;
       cover: string;
       image: string;
       imageCredit: string;
@@ -165,14 +174,19 @@ export async function PUT(request: Request) {
     const keepingOldCover = Boolean(prevCover && postBody.cover === prevCover);
     const keepingOldApple = Boolean(prevApple && postBody.appleUrl === prevApple);
     const isLive = postBody.category === "live";
+    const isNews = postBody.category === "news";
     const needCover = Boolean(!isLive && spotify?.id && (!postBody.cover || (spotifyChanged && keepingOldCover)));
     const needApple = Boolean(
       spotify?.id &&
         (spotify.kind === "track" || spotify.kind === "album") &&
         (!postBody.appleUrl || (spotifyChanged && keepingOldApple)),
     );
-    const needLivePhoto = Boolean(isLive && !postBody.image && postBody.artist);
-    if (needCover || needApple || needLivePhoto) {
+    const needArtistPhoto = Boolean(
+      postBody.artist &&
+        !postBody.image &&
+        (isLive || (isNews && !spotify?.id && !postBody.cover && !postBody.youtubeId)),
+    );
+    if (needCover || needApple || needArtistPhoto) {
       const [resolvedCover, resolvedApple, resolvedPhoto] = await Promise.all([
         needCover && spotify ? fetchSpotifyCover(spotify.kind, spotify.id) : Promise.resolve(null),
         needApple && spotify && (spotify.kind === "track" || spotify.kind === "album")
@@ -183,11 +197,11 @@ export async function PUT(request: Request) {
               spotifyId: spotify.id,
             })
           : Promise.resolve(null),
-        needLivePhoto ? fetchArtistPhoto(postBody.artist) : Promise.resolve(null),
+        needArtistPhoto ? fetchArtistPhoto(postBody.artist) : Promise.resolve(null),
       ]);
       if (needCover) postBody.cover = resolvedCover ?? "";
       if (needApple) postBody.appleUrl = resolvedApple ?? "";
-      if (needLivePhoto && resolvedPhoto) {
+      if (needArtistPhoto && resolvedPhoto) {
         postBody.image = resolvedPhoto.src;
         postBody.imageCredit = resolvedPhoto.credit;
         postBody.imageLicense = resolvedPhoto.license;

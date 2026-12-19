@@ -30,6 +30,7 @@ export default async function ReviewsPage() {
     rating: visibleRating(post) ?? { verdict: null, skips: null },
     cover: postCover(post),
     live: post.category === "live" ? post.live : undefined,
+    news: post.category === "news" ? post.news : undefined,
     format: post.category === "review" ? reviewFormat(post) ?? "song" : undefined,
   });
   const writing = byNewest(written.filter((post) => post.category !== "listicles").map(fromPost));

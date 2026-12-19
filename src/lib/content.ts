@@ -7,9 +7,9 @@ import type { Verdict } from "./verdicts";
 
 export type { Verdict };
 
-export type Category = "review" | "live" | "opinion" | "essays" | "listicles";
+export type Category = "review" | "live" | "news" | "opinion" | "essays" | "listicles";
 export type ReviewFormat = "album" | "ep" | "song";
-export type PieceTone = "album" | "song" | "live" | "essay";
+export type PieceTone = "album" | "song" | "live" | "news" | "essay";
 export type PieceMark = { label: string; tone: PieceTone; record: boolean };
 
 export type LiveShow = {
@@ -17,6 +17,19 @@ export type LiveShow = {
   city: string;
   showDate: string;
   opener: string;
+  image: string;
+  imageCredit?: string;
+  imageLicense?: string;
+  imageLicenseUrl?: string;
+  imagePage?: string;
+};
+
+export type NewsDetails = {
+  keyDate: string;
+  labelOrTour: string;
+  actionUrl: string;
+  actionLabel: string;
+  youtubeId: string;
   image: string;
   imageCredit?: string;
   imageLicense?: string;
@@ -43,6 +56,7 @@ export type Post = {
   blocks: Block[];
   media?: Media;
   live?: LiveShow;
+  news?: NewsDetails;
   format?: ReviewFormat;
   cover?: string;
 };
@@ -59,6 +73,7 @@ export type FeedEntry = {
   rating: Rating;
   cover?: string | null;
   live?: LiveShow;
+  news?: NewsDetails;
   format?: ReviewFormat;
 };
 
@@ -106,6 +121,7 @@ export const CATEGORIES: { id: "all" | Category; label: string }[] = [
   { id: "all", label: "Everything" },
   { id: "review", label: "Reviews" },
   { id: "live", label: "Live" },
+  { id: "news", label: "News" },
   { id: "opinion", label: "Opinion" },
   { id: "essays", label: "Essays" },
   { id: "listicles", label: "Best Of" },
@@ -114,13 +130,21 @@ export const CATEGORIES: { id: "all" | Category; label: string }[] = [
 export const CATEGORY_LABEL: Record<Category, string> = {
   review: "Review",
   live: "Live",
+  news: "News",
   opinion: "Opinion",
   essays: "Essay",
   listicles: "Best Of",
 };
 
-export function postCover(post: Pick<Post, "category" | "live" | "media" | "cover">) {
+export function postCover(post: Pick<Post, "category" | "live" | "news" | "media" | "cover">) {
   if (post.category === "live" && post.live?.image) return post.live.image;
+  if (post.category === "news") {
+    if (post.news?.image) return post.news.image;
+    const art = post.cover || coverFor(post.media?.spotifyId);
+    if (art) return art;
+    if (post.news?.youtubeId) return `https://i.ytimg.com/vi/${post.news.youtubeId}/hqdefault.jpg`;
+    return null;
+  }
   return post.cover || coverFor(post.media?.spotifyId);
 }
 
@@ -140,6 +164,7 @@ export function pieceMark(post: {
   media?: { kind?: string } | null;
 }): PieceMark {
   if (post.category === "live") return { label: "Live", tone: "live", record: false };
+  if (post.category === "news") return { label: "News", tone: "news", record: false };
   if (post.category === "essays") return { label: "Essay", tone: "essay", record: false };
   if (post.category === "opinion") return { label: "Opinion", tone: "essay", record: false };
   if (post.category === "listicles") return { label: "Best Of", tone: "essay", record: false };

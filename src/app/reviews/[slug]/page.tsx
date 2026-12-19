@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { AuthorByline } from "@/components/AuthorByline";
 import { CommentThread } from "@/components/CommentThread";
 import { Player } from "@/components/Player";
+import { ProseBlocks } from "@/components/ProseBlocks";
 import { Rating } from "@/components/Rating";
-import { RichText } from "@/components/RichText";
 import { LiveFrame, Sleeve } from "@/components/Sleeve";
 import { PHOTOS } from "@/lib/artwork";
 import { AUTHOR } from "@/lib/author";
@@ -63,6 +63,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
   const cover = postCover(post);
   const bylineLabel = [post.artist, post.work].filter(Boolean).join(" - ");
   const isLive = post.category === "live";
+  const isNews = post.category === "news";
   const showDateFormatted =
     post.live?.showDate && /^\d{4}-\d{2}-\d{2}$/.test(post.live.showDate) ? formatStamp(post.live.showDate) : "";
   const hasShowBill = Boolean(
@@ -70,12 +71,34 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
       post.live &&
       (post.live.venue || post.live.city || showDateFormatted || post.live.opener),
   );
-  const hasLiveCredit = Boolean(
-    isLive && post.live?.image && (post.live.imageCredit || post.live.imageLicense || post.live.imagePage),
+  const hasNewsCard = Boolean(
+    isNews &&
+      post.news &&
+      (post.news.keyDate || post.news.labelOrTour || post.news.actionUrl),
   );
+  const artistPhoto = isLive && post.live?.image
+    ? {
+        src: post.live.image,
+        alt: post.live.venue ? `${post.artist} live at ${post.live.venue}` : `${post.artist} live`,
+        credit: post.live.imageCredit,
+        license: post.live.imageLicense,
+        licenseUrl: post.live.imageLicenseUrl,
+        page: post.live.imagePage,
+      }
+    : isNews && post.news?.image
+      ? {
+          src: post.news.image,
+          alt: post.artist ? `${post.artist}` : post.title,
+          credit: post.news.imageCredit,
+          license: post.news.imageLicense,
+          licenseUrl: post.news.imageLicenseUrl,
+          page: post.news.imagePage,
+        }
+      : null;
+  const hasPhotoCredit = Boolean(artistPhoto && (artistPhoto.credit || artistPhoto.license || artistPhoto.page));
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
-    "@type": "BlogPosting",
+    "@type": isNews ? "NewsArticle" : "BlogPosting",
     headline: post.title,
     description: post.dek,
     datePublished: post.date,
@@ -92,39 +115,36 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
       <p className="piece-row">
         <PieceBadge mark={pieceMark(post)} />
         <span className="piece-when">
-          <Link href="/reviews">Reviews</Link> · {AUTHOR} · {formatStamp(post.date)} · {readingMinutes(post)} min
+          <Link href={isNews ? "/news" : "/reviews"}>{isNews ? "All news" : "Reviews"}</Link> · {AUTHOR} ·{" "}
+          {formatStamp(post.date)} · {readingMinutes(post)} min
         </span>
       </p>
       {post.category === "essays" ? <LiveFrame photo={PHOTOS.essay} /> : null}
       <div className="article-grid">
         <div>
-          <div className={cover || post.live?.image ? "article-top" : undefined}>
-            {isLive && post.live?.image ? (
+          <div className={cover || artistPhoto ? "article-top" : undefined}>
+            {artistPhoto ? (
               <figure className="live-figure">
-                <img
-                  className="live-photo"
-                  src={post.live.image}
-                  alt={post.live.venue ? `${post.artist} live at ${post.live.venue}` : `${post.artist} live`}
-                />
-                {hasLiveCredit ? (
+                <img className="live-photo" src={artistPhoto.src} alt={artistPhoto.alt} />
+                {hasPhotoCredit ? (
                   <figcaption className="live-photo-credit">
-                    {post.live.imageCredit ? <>Photo: {post.live.imageCredit}</> : "Artist photo"}
-                    {post.live.imageLicense ? (
+                    {artistPhoto.credit ? <>Photo: {artistPhoto.credit}</> : "Artist photo"}
+                    {artistPhoto.license ? (
                       <>
                         {" · "}
-                        {post.live.imageLicenseUrl ? (
-                          <a href={post.live.imageLicenseUrl} target="_blank" rel="noopener noreferrer">
-                            {post.live.imageLicense}
+                        {artistPhoto.licenseUrl ? (
+                          <a href={artistPhoto.licenseUrl} target="_blank" rel="noopener noreferrer">
+                            {artistPhoto.license}
                           </a>
                         ) : (
-                          post.live.imageLicense
+                          artistPhoto.license
                         )}
                       </>
                     ) : null}
-                    {post.live.imagePage ? (
+                    {artistPhoto.page ? (
                       <>
                         {" · "}
-                        <a href={post.live.imagePage} target="_blank" rel="noopener noreferrer">
+                        <a href={artistPhoto.page} target="_blank" rel="noopener noreferrer">
                           Source
                         </a>
                       </>
@@ -178,6 +198,50 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
               </dl>
             </section>
           ) : null}
+          {hasNewsCard && post.news ? (
+            <section className="news-card" aria-label="Announcement details">
+              <div className="news-card-meta">
+                <span className="news-card-kicker">Announcement</span>
+                <dl className="news-card-facts">
+                  {post.news.keyDate ? (
+                    <div>
+                      <dt>When</dt>
+                      <dd>{post.news.keyDate}</dd>
+                    </div>
+                  ) : null}
+                  {post.news.labelOrTour ? (
+                    <div>
+                      <dt>Details</dt>
+                      <dd>{post.news.labelOrTour}</dd>
+                    </div>
+                  ) : null}
+                </dl>
+              </div>
+              {post.news.actionUrl ? (
+                <a
+                  className="news-card-cta"
+                  href={post.news.actionUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {post.news.actionLabel || "More info"}
+                </a>
+              ) : null}
+            </section>
+          ) : null}
+          {isNews && post.news?.youtubeId ? (
+            <div className="news-video">
+              <div className="bezel">
+                <iframe
+                  src={`https://www.youtube.com/embed/${post.news.youtubeId}`}
+                  title={`${post.title} video`}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+              </div>
+            </div>
+          ) : null}
           {media ? (
             isLive ? (
               <section className="live-setlist" aria-labelledby="live-setlist-heading">
@@ -205,17 +269,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
             )
           ) : null}
           <div className="prose">
-            {post.blocks.map((block, index) =>
-              block.type === "quote" ? (
-                <blockquote key={`${index}-${block.text.slice(0, 24)}`} className="pull">
-                  <RichText text={block.text} />
-                </blockquote>
-              ) : (
-                <p key={`${index}-${block.text.slice(0, 24)}`}>
-                  <RichText text={block.text} />
-                </p>
-              ),
-            )}
+            <ProseBlocks blocks={post.blocks} />
           </div>
         </div>
         <aside className="scrap side-card">

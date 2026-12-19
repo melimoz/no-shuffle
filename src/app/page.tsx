@@ -40,30 +40,39 @@ type HomeCard = {
   alt: string;
   rating: RatingValue | null;
   live: LiveShow | null;
+  newsLine: string;
   when: string;
   mark: PieceMark;
 };
 
 function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
   const cards = [
-    ...posts.map((post) => ({
-      date: post.date,
-      category: post.category,
-      card: {
-        key: `post:${post.slug}`,
-        href: `/reviews/${post.slug}`,
-        title: post.title,
-        byline: `${post.artist} - ${post.work}`,
-        dek: post.dek,
-        feature: leadExcerpt(post),
-        cover: postCover(post),
-        alt: `${post.artist} - ${post.work}`,
-        rating: visibleRating(post),
-        live: post.category === "live" ? post.live ?? null : null,
-        when: formatStamp(post.date),
-        mark: pieceMark(post),
-      } satisfies HomeCard,
-    })),
+    ...posts.map((post) => {
+      const byline = [post.artist, post.work].filter(Boolean).join(" - ");
+      const newsLine =
+        post.category === "news" && post.news
+          ? [post.news.keyDate, post.news.labelOrTour].filter(Boolean).join(" · ")
+          : "";
+      return {
+        date: post.date,
+        category: post.category,
+        card: {
+          key: `post:${post.slug}`,
+          href: `/reviews/${post.slug}`,
+          title: post.title,
+          byline,
+          dek: post.dek,
+          feature: leadExcerpt(post),
+          cover: postCover(post),
+          alt: byline || post.title,
+          rating: visibleRating(post),
+          live: post.category === "live" ? post.live ?? null : null,
+          newsLine,
+          when: formatStamp(post.date),
+          mark: pieceMark(post),
+        } satisfies HomeCard,
+      };
+    }),
     ...listicles.map((piece) => ({
       date: piece.date,
       category: "listicles" as const,
@@ -78,6 +87,7 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
         alt: `${piece.tracks[0].artist} - ${piece.tracks[0].title}`,
         rating: null,
         live: null,
+        newsLine: "",
         when: formatStamp(piece.date),
         mark: pieceMark({ category: "listicles" }),
       } satisfies HomeCard,
@@ -155,10 +165,11 @@ export default async function HomePage() {
                 <span className="piece-when">{lead.when}</span>
               </p>
               {lead.live ? <p className="live-meta">{formatLiveLine(lead.live)}</p> : null}
+              {lead.newsLine ? <p className="live-meta">{lead.newsLine}</p> : null}
               <h3>
                 <Link href={lead.href}>{lead.title}</Link>
               </h3>
-              <p className="byline">{lead.byline}</p>
+              {lead.byline ? <p className="byline">{lead.byline}</p> : null}
               <p>{lead.feature}</p>
               <div className="card-foot">
                 {lead.rating ? <Rating rating={lead.rating} compact /> : null}
@@ -178,10 +189,11 @@ export default async function HomePage() {
                 <span className="piece-when">{item.when}</span>
               </p>
               {item.live ? <p className="live-meta">{formatLiveLine(item.live)}</p> : null}
+              {item.newsLine ? <p className="live-meta">{item.newsLine}</p> : null}
               <h3>
                 <Link href={item.href}>{item.title}</Link>
               </h3>
-              <p className="byline">{item.byline}</p>
+              {item.byline ? <p className="byline">{item.byline}</p> : null}
               <p>{item.dek}</p>
               <div className="card-foot">
                 {item.rating ? <Rating rating={item.rating} compact /> : null}
