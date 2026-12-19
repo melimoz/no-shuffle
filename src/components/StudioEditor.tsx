@@ -152,6 +152,8 @@ export function StudioEditor({
   >([]);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoNote, setPhotoNote] = useState("");
+  const [trackSyncBusy, setTrackSyncBusy] = useState(false);
+  const [trackSyncNote, setTrackSyncNote] = useState("");
 
   function groupForKey(itemKey: string) {
     if (itemKey === "settings" || itemKey === "lead" || itemKey === "pinned" || itemKey === "favorites" || itemKey === "about") {
@@ -177,6 +179,7 @@ export function StudioEditor({
     setSlugTouched(false);
     setPhotoMatches([]);
     setPhotoNote("");
+    setTrackSyncNote("");
     const group = groupForKey(next);
     setOpenGroups((prev) => ({ ...prev, [group]: true }));
   }
@@ -314,6 +317,14 @@ export function StudioEditor({
     }
     if ((kind === "post" || kind === "playlist") && body?.body && (body.body.status === "draft" || body.body.status === "published")) {
       nextBody.status = body.body.status;
+    }
+    if (kind === "playlist" && body?.body) {
+      if (Array.isArray(body.body.tracks)) {
+        nextBody.tracks = body.body.tracks;
+      }
+      if (typeof body.body.trackCount === "number" && body.body.trackCount > 0) {
+        nextBody.trackCount = body.body.trackCount;
+      }
     }
     replace({ ...item, custom: true, body: nextBody });
     setDirty(false);
@@ -669,10 +680,44 @@ export function StudioEditor({
         cover: "",
         pull: "",
         paragraphs: "",
+        tracks: [],
       },
     };
     setPlaylists((items) => [draft, ...items.filter((item) => item.id !== "draft-playlist")]);
     selectKey("draft-playlist", { force: true });
+  }
+
+  async function syncPlaylistTracks() {
+    const url = String(current.body.spotifyUrl ?? "").trim();
+    if (!url) {
+      setTrackSyncNote("Paste a Spotify playlist link above first.");
+      return;
+    }
+    setTrackSyncBusy(true);
+    setTrackSyncNote("Syncing tracklist from Spotify...");
+    try {
+      const response = await fetch(`/api/studio/playlist-tracks?url=${encodeURIComponent(url)}`);
+      const data = (await response.json().catch(() => ({}))) as {
+        tracks?: { rank: number; title: string; artist: string; uri: string; href: string }[];
+        trackCount?: number;
+        cover?: string | null;
+        error?: string;
+      };
+      if (!response.ok || !Array.isArray(data.tracks) || data.tracks.length === 0) {
+        setTrackSyncNote(data.error ?? "Could not pull tracks from Spotify. Make sure the playlist is public.");
+        return;
+      }
+      const nextBody = {
+        ...current.body,
+        tracks: data.tracks,
+        trackCount: data.trackCount ?? data.tracks.length,
+        ...(data.cover && !String(current.body.cover ?? "").trim() ? { cover: data.cover } : {}),
+      };
+      replace({ ...current, body: nextBody }, true);
+      setTrackSyncNote(`Synced ${data.tracks.length} tracks from Spotify. Click Save to publish.`);
+    } finally {
+      setTrackSyncBusy(false);
+    }
   }
 
   const body = current.body;
@@ -1490,6 +1535,49 @@ export function StudioEditor({
               onChange={(value) => update("spotifyUrl", value)}
               placeholder="https://open.spotify.com/playlist/..."
             />
+            {(() => {
+              const syncedTracks = Array.isArray(body.tracks)
+                ? (body.tracks as { rank?: number; title?: string; artist?: string }[])
+                : [];
+              return (
+                <div className="studio-track-sync">
+                  <div className="artist-photo-tools">
+                    <button
+                      type="button"
+                      className="inline-button"
+                      onClick={syncPlaylistTracks}
+                      disabled={trackSyncBusy}
+                    >
+                      {trackSyncBusy ? "Syncing..." : "Sync tracklist from Spotify"}
+                    </button>
+                    {syncedTracks.length > 0 ? (
+                      <span className="studio-track-count">
+                        {syncedTracks.length} {syncedTracks.length === 1 ? "track" : "tracks"} synced
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="hint">
+                    {trackSyncNote ||
+                      (syncedTracks.length > 0
+                        ? "Searchable tracklist is ready. Click Sync anytime you update the playlist in Spotify."
+                        : "Auto-syncs the searchable tracklist from Spotify when you save (up to 100 tracks).")}
+                  </p>
+                  {syncedTracks.length > 0 ? (
+                    <details className="studio-track-preview">
+                      <summary>Preview synced tracklist ({syncedTracks.length})</summary>
+                      <ol>
+                        {syncedTracks.map((track, idx) => (
+                          <li key={`${track.rank ?? idx + 1}-${track.title ?? ""}-${idx}`}>
+                            <strong>{track.title || "Untitled"}</strong>
+                            {track.artist ? <span> · {track.artist}</span> : null}
+                          </li>
+                        ))}
+                      </ol>
+                    </details>
+                  ) : null}
+                </div>
+              );
+            })()}
             <Field
               label="Apple Music playlist link (optional)"
               value={String(body.appleUrl ?? "")}

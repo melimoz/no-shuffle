@@ -118,14 +118,14 @@ export function RankedTracks({
           {picks.length > 0 ? (
             <ol className="rank-picks">
               {picks.map((track) => (
-                <Pick key={track.uri} track={track} />
+                <Pick key={`${track.rank}-${track.uri}`} track={track} />
               ))}
             </ol>
           ) : null}
           {liner.length > 0 ? (
             <ol className="liner-notes">
               {liner.map((track) => (
-                <Liner key={track.uri} track={track} />
+                <Liner key={`${track.rank}-${track.uri}`} track={track} />
               ))}
             </ol>
           ) : null}

@@ -22,9 +22,11 @@ import { isoFromDayNumber, pacificDayNumber } from "./format";
 import { byNewest } from "./order";
 import { resolveSiteSettings, settingsForm, type SiteSettingsInput } from "./site-settings";
 import { fetchSpotifyCover } from "./spotify-artwork";
+import { fetchSpotifyPlaylistTracks } from "./spotify-playlist";
 import { seedFavorites, type HouseFavorite } from "./favorites";
 import { seedVideos, type ShelfVideo } from "./videos";
-import { listDocs, saveDoc, spotifyPlaylistFrom, type StudioRow } from "./studio-store";
+import { listDocs, normalizePlaylistTracks, saveDoc, spotifyPlaylistFrom, type StudioRow } from "./studio-store";
+import type { CatalogTrack } from "./tracks";
 
 export type PostEdit = {
   title: string;
@@ -101,6 +103,7 @@ export type PlaylistEdit = {
   status?: "published" | "draft";
   cover: string;
   trackCount: number;
+  tracks?: CatalogTrack[];
 };
 
 const DEFAULT_LEAD = "listicle:best-of-2026-so-far";
@@ -640,6 +643,7 @@ function playlistEdit(piece: CatalogPiece): PlaylistEdit {
     status: "published",
     cover: piece.cover ?? (piece.tracks[0] ? coverFromUri(piece.tracks[0].uri) ?? "" : ""),
     trackCount: piece.trackCount,
+    tracks: piece.tracks,
   };
 }
 
@@ -648,7 +652,8 @@ function playlistFromEdit(edit: PlaylistEdit, seed: CatalogPiece | null, slug: s
   const spotifyId = edit.spotifyId || parsed?.id || seed?.id || "";
   if (!spotifyId) return null;
   const spotifyChanged = Boolean(seed && spotifyId !== seed.id);
-  const tracks = seed && !spotifyChanged ? seed.tracks : [];
+  const storedTracks = normalizePlaylistTracks(edit.tracks);
+  const tracks = storedTracks.length > 0 ? storedTracks : seed && !spotifyChanged ? seed.tracks : [];
   const rawCount = typeof edit.trackCount === "number" ? edit.trackCount : Number(edit.trackCount || 0);
   const trackCount =
     Number.isFinite(rawCount) && rawCount > 0 ? Math.round(rawCount) : tracks.length;
@@ -676,15 +681,44 @@ function playlistFromEdit(edit: PlaylistEdit, seed: CatalogPiece | null, slug: s
   };
 }
 
-async function resolvePlaylistCover(piece: CatalogPiece, row: StudioRow | null): Promise<CatalogPiece> {
-  if (piece.cover || (piece.tracks[0] && coverFromUri(piece.tracks[0].uri))) return piece;
-  const cover = await fetchSpotifyCover("playlist", piece.id);
-  if (!cover) return piece;
-  if (row) {
-    row.body = { ...row.body, cover };
+async function resolvePlaylistData(piece: CatalogPiece, row: StudioRow | null): Promise<CatalogPiece> {
+  let next = piece;
+  const needTracks = Boolean(row && next.tracks.length === 0 && next.id);
+  const needCover = Boolean(!next.cover && !(next.tracks[0] && coverFromUri(next.tracks[0].uri)) && next.id);
+  if (!needTracks && !needCover) return next;
+
+  let changed = false;
+  if (needTracks) {
+    const synced = await fetchSpotifyPlaylistTracks(next.id);
+    if (synced?.tracks.length) {
+      const nextCount = next.trackCount > 0 ? next.trackCount : synced.tracks.length;
+      const nextCover = next.cover || synced.cover || undefined;
+      next = { ...next, tracks: synced.tracks, trackCount: nextCount, cover: nextCover };
+      if (row) {
+        row.body = {
+          ...row.body,
+          tracks: synced.tracks,
+          trackCount: nextCount,
+          ...(nextCover ? { cover: nextCover } : {}),
+        };
+        changed = true;
+      }
+    }
+  }
+  if (!next.cover && !(next.tracks[0] && coverFromUri(next.tracks[0].uri)) && next.id) {
+    const cover = await fetchSpotifyCover("playlist", next.id);
+    if (cover) {
+      next = { ...next, cover };
+      if (row) {
+        row.body = { ...row.body, cover };
+        changed = true;
+      }
+    }
+  }
+  if (row && changed) {
     await saveDoc({ ...row, body: row.body }).catch(() => undefined);
   }
-  return { ...piece, cover };
+  return next;
 }
 
 export async function publishedPlaylists() {
@@ -706,7 +740,7 @@ export async function publishedPlaylists() {
     const piece = playlistFromEdit(row.body as PlaylistEdit, null, row.slug);
     if (piece) entries.unshift({ piece, row });
   }
-  const resolved = await Promise.all(entries.map(({ piece, row }) => resolvePlaylistCover(piece, row)));
+  const resolved = await Promise.all(entries.map(({ piece, row }) => resolvePlaylistData(piece, row)));
   return [...resolved].sort((left, right) => (left.date === right.date ? 0 : left.date < right.date ? 1 : -1));
 }
 
@@ -1018,6 +1052,8 @@ export async function studioCatalog() {
     }
     const saved = row?.body as PlaylistEdit | undefined;
     const base = playlistEdit(piece);
+    const savedTracks = normalizePlaylistTracks(saved?.tracks);
+    const savedSpotifyId = saved?.spotifyId || spotifyPlaylistFrom(saved?.spotifyUrl)?.id || base.spotifyId;
     const body: PlaylistEdit = saved
       ? {
           ...base,
@@ -1026,6 +1062,7 @@ export async function studioCatalog() {
           cover: saved.cover || base.cover,
           appleUrl: saved.appleUrl || "",
           status: saved.status === "draft" ? "draft" : "published",
+          tracks: savedTracks.length ? savedTracks : savedSpotifyId === base.spotifyId ? base.tracks : [],
         }
       : base;
     playlists.push({
@@ -1043,12 +1080,29 @@ export async function studioCatalog() {
       const edit = row.body as PlaylistEdit;
       const spotifyId = edit.spotifyId || spotifyPlaylistFrom(edit.spotifyUrl)?.id || "";
       let cover = edit.cover || "";
+      let tracks = normalizePlaylistTracks(edit.tracks);
+      let trackCount =
+        typeof edit.trackCount === "number" && edit.trackCount > 0 ? edit.trackCount : tracks.length;
+      let changed = false;
+      if (!tracks.length && spotifyId) {
+        const synced = await fetchSpotifyPlaylistTracks(spotifyId);
+        if (synced?.tracks.length) {
+          tracks = synced.tracks;
+          if (!trackCount) trackCount = synced.tracks.length;
+          if (!cover && synced.cover) cover = synced.cover;
+          row.body = { ...row.body, tracks, trackCount, ...(cover ? { cover } : {}) };
+          changed = true;
+        }
+      }
       if (!cover && spotifyId) {
         cover = (await fetchSpotifyCover("playlist", spotifyId)) ?? "";
         if (cover) {
           row.body = { ...row.body, cover };
-          await saveDoc({ ...row, body: row.body }).catch(() => undefined);
+          changed = true;
         }
+      }
+      if (changed) {
+        await saveDoc({ ...row, body: row.body }).catch(() => undefined);
       }
       return {
         id: row.id,
@@ -1060,6 +1114,8 @@ export async function studioCatalog() {
           ...edit,
           spotifyId,
           cover,
+          trackCount,
+          tracks,
           appleUrl: edit.appleUrl || "",
           status: edit.status === "draft" ? ("draft" as const) : ("published" as const),
         },
