@@ -43,13 +43,13 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: SITE_NAME,
     description: SITE_DESCRIPTION,
-    images: [{ url: "/images/melissa-bk-bridge.jpg", alt: "No Shuffle by Melissa Shain" }],
+    images: [{ url: "/images/og-default.png", width: 1200, height: 630, alt: "No Shuffle - noshuffle.net" }],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_NAME,
     description: SITE_DESCRIPTION,
-    images: ["/images/melissa-bk-bridge.jpg"],
+    images: ["/images/og-default.png"],
   },
   alternates: {
     types: {
