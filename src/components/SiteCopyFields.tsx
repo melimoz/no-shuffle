@@ -141,14 +141,10 @@ export function SiteCopyFields({
           <CopyField label="Recent songs link" value={text("homeRecentLink")} onChange={(value) => update("homeRecentLink", value)} />
           <CopyField label="Lately heading" value={text("latelyHeading")} onChange={(value) => update("latelyHeading", value)} />
           <CopyField label="Lately link" value={text("latelyLink")} onChange={(value) => update("latelyLink", value)} />
-          <CopyField label="House favorites label" value={text("houseFavorites")} onChange={(value) => update("houseFavorites", value)} />
-          <CopyField label="House favorites copy" value={text("houseFavoritesCopy")} onChange={(value) => update("houseFavoritesCopy", value)} area links />
-          <CopyField label="House favorites link" value={text("houseLink")} onChange={(value) => update("houseLink", value)} />
-          <CopyField label="Playlist box label" value={text("playlistTeaseKicker")} onChange={(value) => update("playlistTeaseKicker", value)} />
-          <CopyField label="Playlist box heading" value={text("playlistTeaseHeading")} onChange={(value) => update("playlistTeaseHeading", value)} />
-          <CopyField label="Playlist box copy" value={text("playlistTeaseCopy")} onChange={(value) => update("playlistTeaseCopy", value)} area links />
-          <CopyField label="Playlist box link" value={text("playlistTeaseLink")} onChange={(value) => update("playlistTeaseLink", value)} />
-          <CopyField label="Playlist box nominate line" value={text("playlistTeaseNominate")} onChange={(value) => update("playlistTeaseNominate", value)} area links />
+          <CopyField label="Playlists shelf label" value={text("playlistTeaseKicker")} onChange={(value) => update("playlistTeaseKicker", value)} />
+          <CopyField label="Playlists shelf heading" value={text("playlistTeaseHeading")} onChange={(value) => update("playlistTeaseHeading", value)} />
+          <CopyField label="Playlists shelf intro" value={text("playlistTeaseCopy")} onChange={(value) => update("playlistTeaseCopy", value)} area links />
+          <CopyField label="Playlists shelf link" value={text("playlistTeaseLink")} onChange={(value) => update("playlistTeaseLink", value)} />
         </Fold>
         <Fold title="About header">
           <p className="hint">The bio itself stays in About, so a save here does not touch it.</p>

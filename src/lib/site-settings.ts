@@ -84,10 +84,10 @@ export const COPY_DEFAULTS = {
   houseFavoritesCopy: "",
   houseLink: "Daily archive",
   playlistTeaseKicker: "Playlists",
-  playlistTeaseHeading: "Indie Remix. Turn Up. Vintage BIRP.",
+  playlistTeaseHeading: "Sequenced mixes",
   playlistTeaseCopy:
-    "Sequenced mixes for late nights, remixes that actually transform the song, and blog-era nostalgia, plus reader guest mixes.",
-  playlistTeaseLink: "Open the drawer",
+    "Hand-sequenced mixes for late nights, remixes that actually transform the song, and blog-era nostalgia, plus reader guest mixes.",
+  playlistTeaseLink: "All playlists",
   playlistTeaseNominate: "[Nominate a song](/submit) if I missed one.",
   homeSotdHeading: "On Rotation",
   homeSotdLink: "Song of the Day",

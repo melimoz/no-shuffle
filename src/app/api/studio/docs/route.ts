@@ -7,6 +7,7 @@ import { POSTS, seedSongs } from "@/lib/content";
 import { normalizeFavoriteItems } from "@/lib/favorites";
 import { rejectCrossSite } from "@/lib/http";
 import { fetchSpotifyCover } from "@/lib/spotify-artwork";
+import { fetchSpotifyPlaylistTracks } from "@/lib/spotify-playlist";
 import { readStudioCookie, sessionValid, studioPassword } from "@/lib/studio-auth";
 import { isSiteImageSrc } from "@/lib/site-settings";
 import {
@@ -285,7 +286,13 @@ export async function PUT(request: Request) {
     if (typeof raw?.appleUrl === "string" && raw.appleUrl.trim() && !("appleUrl" in body && body.appleUrl)) {
       return NextResponse.json({ error: "That Apple Music link has to be a music.apple.com playlist URL." }, { status: 400 });
     }
-    const playlistBody = body as { spotifyId: string; spotifyUrl: string; cover: string };
+    const playlistBody = body as {
+      spotifyId: string;
+      spotifyUrl: string;
+      cover: string;
+      trackCount: number;
+      tracks: { rank: number; title: string; artist: string; uri: string; href: string }[];
+    };
     if (!seeded && !playlistBody.spotifyId) {
       return NextResponse.json({ error: "A new playlist needs a Spotify playlist link." }, { status: 400 });
     }
@@ -304,7 +311,24 @@ export async function PUT(request: Request) {
           : "";
     const spotifyChanged = Boolean(prevSpotifyId && playlistBody.spotifyId && prevSpotifyId !== playlistBody.spotifyId);
     const keepingOldCover = Boolean(prevCover && playlistBody.cover === prevCover);
-    if (playlistBody.spotifyId && (!playlistBody.cover || (spotifyChanged && keepingOldCover))) {
+    const needTracks = Boolean(
+      playlistBody.spotifyId &&
+        (spotifyChanged || (!playlistBody.tracks.length && !seedPiece)),
+    );
+    const needCover = Boolean(playlistBody.spotifyId && (!playlistBody.cover || (spotifyChanged && keepingOldCover)));
+    if (needTracks) {
+      const synced = await fetchSpotifyPlaylistTracks(playlistBody.spotifyId, { forceRefresh: spotifyChanged });
+      if (synced?.tracks.length) {
+        playlistBody.tracks = synced.tracks;
+        if (!playlistBody.trackCount || spotifyChanged) {
+          playlistBody.trackCount = synced.tracks.length;
+        }
+        if (needCover && synced.cover) {
+          playlistBody.cover = synced.cover;
+        }
+      }
+    }
+    if (needCover && !playlistBody.cover && playlistBody.spotifyId) {
       const resolved = await fetchSpotifyCover("playlist", playlistBody.spotifyId);
       playlistBody.cover = resolved ?? "";
     }

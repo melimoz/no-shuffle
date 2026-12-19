@@ -146,6 +146,31 @@ function trackCountValue(value: unknown) {
   return Math.min(1000, Math.round(num));
 }
 
+export function normalizePlaylistTracks(value: unknown) {
+  if (!Array.isArray(value)) return [];
+  const out: { rank: number; title: string; artist: string; uri: string; href: string }[] = [];
+  for (const row of value.slice(0, 300)) {
+    if (!row || typeof row !== "object") continue;
+    const item = row as Record<string, unknown>;
+    const title = text(item.title, 160);
+    const artist = text(item.artist, 160);
+    const rawUri = text(item.uri, 120);
+    const rawHref = text(item.href, 300);
+    const idFromUri = /^spotify:track:([A-Za-z0-9]{10,40})$/.exec(rawUri)?.[1];
+    const idFromHref = /open\.spotify\.com\/track\/([A-Za-z0-9]{10,40})/.exec(rawHref)?.[1];
+    const trackId = idFromUri || idFromHref;
+    if (!title || !trackId) continue;
+    out.push({
+      rank: out.length + 1,
+      title,
+      artist: artist || "Unknown Artist",
+      uri: `spotify:track:${trackId}`,
+      href: `https://open.spotify.com/track/${trackId}`,
+    });
+  }
+  return out;
+}
+
 export function normalizeDoc(kind: string, slug: string, input: unknown) {
   const body = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
   if (kind === "post") {
@@ -227,6 +252,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
   }
   if (kind === "playlist") {
     const spotify = spotifyPlaylistFrom(body.spotifyUrl);
+    const tracks = normalizePlaylistTracks(body.tracks);
     return {
       title: text(body.title, 140) || "Untitled",
       dek: text(body.dek, 600),
@@ -240,7 +266,8 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       appleUrl: appleUrlFrom(body.appleUrl, ["playlist"]),
       status: body.status === "draft" ? "draft" : "published",
       cover: httpsUrl(body.cover, 500),
-      trackCount: trackCountValue(body.trackCount),
+      trackCount: trackCountValue(body.trackCount) || tracks.length,
+      tracks,
     };
   }
   if (kind === "lead") {
