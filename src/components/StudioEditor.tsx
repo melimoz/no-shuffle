@@ -698,6 +698,34 @@ export function StudioEditor({
     setPhotoNote("Photo added to the end of Body. Move that line anywhere between paragraphs and edit the caption.");
   }
 
+  function insertBodySnippet(snippet: string, note: string) {
+    const existing = lines(current.body.paragraphs).trimEnd();
+    const next = existing ? `${existing}\n\n${snippet}` : snippet;
+    replace({ ...current, body: { ...current.body, paragraphs: next } }, true);
+    setPhotoNote(note);
+  }
+
+  function insertBodyYoutube() {
+    const raw = window.prompt("Paste a YouTube URL or 11-character video ID:");
+    if (!raw) return;
+    const trimmed = raw.trim();
+    let id = "";
+    if (/^[A-Za-z0-9_-]{11}$/.test(trimmed)) {
+      id = trimmed;
+    } else {
+      const m = trimmed.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+      if (m) id = m[1];
+    }
+    if (!id) {
+      setPhotoNote("Couldn’t read a YouTube video ID from that link.");
+      return;
+    }
+    insertBodySnippet(
+      `{{youtube:${id}}}`,
+      "YouTube clip added to the end of Body. Move that line anywhere between paragraphs.",
+    );
+  }
+
   function addSong() {
     if (dirty && !window.confirm("You have unsaved changes. Start a new song anyway?")) return;
     const draft: Item = {
@@ -1027,6 +1055,11 @@ export function StudioEditor({
             ) : null}
           </div>
           <div className="studio-sticky-actions">
+            {current.href && kind === "post" && !current.id.startsWith("draft") ? (
+              <a href={`${current.href}?preview=1`} target="_blank" rel="noreferrer">
+                {isSavedDraft ? "Preview draft" : "Preview"}
+              </a>
+            ) : null}
             {current.href && !isSavedDraft && !current.id.startsWith("draft") ? (
               <a href={current.href} target="_blank" rel="noreferrer">
                 View live
@@ -1578,7 +1611,30 @@ export function StudioEditor({
               onChange={(value) => update("heroCaption", value)}
               placeholder="Shown underneath the large hero photo"
             />
+            <div className="artist-photo-tools">
+              <label className="studio-check">
+                <input
+                  type="checkbox"
+                  checked={Boolean(body.featureLayout)}
+                  onChange={(event) =>
+                    replace({ ...current, body: { ...current.body, featureLayout: event.target.checked } }, true)
+                  }
+                />
+                <span>Feature layout (centered headline, wider hero photo)</span>
+              </label>
+              <label className="studio-check">
+                <input
+                  type="checkbox"
+                  checked={Boolean(body.dropCap)}
+                  onChange={(event) =>
+                    replace({ ...current, body: { ...current.body, dropCap: event.target.checked } }, true)
+                  }
+                />
+                <span>Drop cap on first paragraph</span>
+              </label>
+            </div>
             <Field label="Pull quote" value={String(body.quote ?? "")} onChange={(value) => update("quote", value)} area />
+            <p className="hint">Shown after paragraph 1. Or leave blank and put <code>&gt; quote</code> anywhere in Body.</p>
             <Field
               label="Body"
               value={lines(body.paragraphs)}
@@ -1601,9 +1657,30 @@ export function StudioEditor({
                   void insertBodyPhoto(file);
                 }}
               />
+              <button
+                type="button"
+                className="inline-button"
+                onClick={() => insertBodySnippet("## Subheading", "Subheading added to the end of Body. Move it where you want.")}
+              >
+                Insert subheading
+              </button>
+              <button
+                type="button"
+                className="inline-button"
+                onClick={() => insertBodySnippet("> Pull quote", "Pull quote added to the end of Body. Move it where you want.")}
+              >
+                Insert pull quote
+              </button>
+              <button
+                type="button"
+                className="inline-button"
+                onClick={insertBodyYoutube}
+              >
+                Insert YouTube clip
+              </button>
             </div>
             <p className="hint">
-              Uploads a photo and adds a <code>![Caption](url)</code> line to the end of Body. Move it between any two paragraphs and edit the caption.
+              Body supports <code>## Subheading</code>, <code>&gt; Pull quote</code>, <code>![Caption](url)</code>, and <code>{`{{youtube:ID}}`}</code> on their own lines.
             </p>
           </>
         ) : null}
@@ -1856,6 +1933,11 @@ export function StudioEditor({
                 Delete
               </button>
             )
+          ) : null}
+          {current.href && kind === "post" && !current.id.startsWith("draft") ? (
+            <a href={`${current.href}?preview=1`} target="_blank" rel="noreferrer">
+              {isSavedDraft ? "Preview draft" : "Preview"}
+            </a>
           ) : null}
           {current.href && !isSavedDraft && !current.id.startsWith("draft") ? (
             <a href={current.href} target="_blank" rel="noreferrer">

@@ -63,6 +63,8 @@ export type PostEdit = {
   cover?: string;
   heroImage?: string;
   heroCaption?: string;
+  featureLayout?: boolean;
+  dropCap?: boolean;
 };
 
 export type SongEdit = {
@@ -247,6 +249,8 @@ export function postEdit(post: Post): PostEdit {
     cover: post.cover ?? coverFor(post.media?.spotifyId) ?? "",
     heroImage: post.heroImage ?? "",
     heroCaption: post.heroCaption ?? "",
+    featureLayout: Boolean(post.featureLayout),
+    dropCap: Boolean(post.dropCap),
   };
 }
 
@@ -325,6 +329,8 @@ export function postFromEdit(edit: PostEdit, seed: Post | null, slug: string): P
     cover: edit.cover || seed?.cover || undefined,
     heroImage: edit.heroImage || seed?.heroImage || undefined,
     heroCaption: edit.heroCaption || seed?.heroCaption || undefined,
+    featureLayout: Boolean(edit.featureLayout ?? seed?.featureLayout),
+    dropCap: Boolean(edit.dropCap ?? seed?.dropCap),
   };
 }
 
@@ -495,6 +501,15 @@ export async function publishedPosts() {
 export async function publishedPost(slug: string) {
   const posts = await publishedPosts();
   return posts.find((post) => post.slug === slug) ?? null;
+}
+
+export async function previewPost(slug: string) {
+  const map = byId(await docsOrEmpty());
+  const row = map.get(`post:${slug}`) ?? null;
+  if (isDeleted(row)) return null;
+  const seed = POSTS.find((post) => post.slug === slug) ?? null;
+  if (!row) return seed;
+  return postFromEdit(row.body as PostEdit, seed, slug);
 }
 
 export async function publishedNeighbors(slug: string) {

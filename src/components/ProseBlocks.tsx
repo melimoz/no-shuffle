@@ -4,11 +4,18 @@ import type { Block } from "@/lib/content";
 type RenderChunk =
   | { type: "p"; text: string }
   | { type: "quote"; text: string }
+  | { type: "h2"; text: string }
+  | { type: "h3"; text: string }
   | { type: "image"; alt: string; src: string }
+  | { type: "youtube"; id: string }
   | { type: "list"; items: string[] };
 
 const BULLET_LINE = /^(?:[-•]|\*(?!\*))\s+(.+)$/;
 const IMAGE_LINE = /^!\[([^\]]*)\]\(((?:https:\/\/[^)\s]+|\/api\/site-media\/post-[a-f0-9]{12}))\)$/;
+const YOUTUBE_LINE = /^\{\{youtube:([A-Za-z0-9_-]{11})\}\}$/;
+const H2_LINE = /^##\s+(.+)$/;
+const H3_LINE = /^###\s+(.+)$/;
+const QUOTE_LINE = /^>\s+(.+)$/;
 
 function groupBlocks(blocks: Block[]): RenderChunk[] {
   const chunks: RenderChunk[] = [];
@@ -21,6 +28,26 @@ function groupBlocks(blocks: Block[]): RenderChunk[] {
     const imgMatch = IMAGE_LINE.exec(trimmed);
     if (imgMatch) {
       chunks.push({ type: "image", alt: imgMatch[1].trim(), src: imgMatch[2] });
+      continue;
+    }
+    const ytMatch = YOUTUBE_LINE.exec(trimmed);
+    if (ytMatch) {
+      chunks.push({ type: "youtube", id: ytMatch[1] });
+      continue;
+    }
+    const h3Match = H3_LINE.exec(trimmed);
+    if (h3Match) {
+      chunks.push({ type: "h3", text: h3Match[1].trim() });
+      continue;
+    }
+    const h2Match = H2_LINE.exec(trimmed);
+    if (h2Match) {
+      chunks.push({ type: "h2", text: h2Match[1].trim() });
+      continue;
+    }
+    const quoteMatch = QUOTE_LINE.exec(trimmed);
+    if (quoteMatch) {
+      chunks.push({ type: "quote", text: quoteMatch[1].trim() });
       continue;
     }
     const match = BULLET_LINE.exec(trimmed);
@@ -36,11 +63,26 @@ function groupBlocks(blocks: Block[]): RenderChunk[] {
   return chunks;
 }
 
-export function ProseBlocks({ blocks }: { blocks: Block[] }) {
+export function ProseBlocks({ blocks, dropCap = false }: { blocks: Block[]; dropCap?: boolean }) {
   const chunks = groupBlocks(blocks);
+  let usedDropCap = false;
   return (
     <>
       {chunks.map((chunk, index) => {
+        if (chunk.type === "h2") {
+          return (
+            <h2 key={`h2-${index}-${chunk.text.slice(0, 20)}`} className="prose-h2">
+              <RichText text={chunk.text} />
+            </h2>
+          );
+        }
+        if (chunk.type === "h3") {
+          return (
+            <h3 key={`h3-${index}-${chunk.text.slice(0, 20)}`} className="prose-h3">
+              <RichText text={chunk.text} />
+            </h3>
+          );
+        }
         if (chunk.type === "quote") {
           return (
             <blockquote key={`q-${index}-${chunk.text.slice(0, 24)}`} className="pull">
@@ -56,6 +98,19 @@ export function ProseBlocks({ blocks }: { blocks: Block[] }) {
             </figure>
           );
         }
+        if (chunk.type === "youtube") {
+          return (
+            <div key={`yt-${index}-${chunk.id}`} className="prose-video">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${chunk.id}`}
+                title="Embedded video"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+          );
+        }
         if (chunk.type === "list") {
           return (
             <ul key={`l-${index}-${chunk.items[0]?.slice(0, 20) ?? ""}`} className="prose-list">
@@ -67,8 +122,13 @@ export function ProseBlocks({ blocks }: { blocks: Block[] }) {
             </ul>
           );
         }
+        const applyDropCap = dropCap && !usedDropCap;
+        if (applyDropCap) usedDropCap = true;
         return (
-          <p key={`p-${index}-${chunk.text.slice(0, 24)}`}>
+          <p
+            key={`p-${index}-${chunk.text.slice(0, 24)}`}
+            className={applyDropCap ? "has-drop-cap" : undefined}
+          >
             <RichText text={chunk.text} />
           </p>
         );

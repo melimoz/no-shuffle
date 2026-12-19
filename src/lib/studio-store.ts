@@ -227,6 +227,8 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       cover: imageOrUploadUrl(body.cover, 500),
       heroImage: imageOrUploadUrl(body.heroImage, 500),
       heroCaption: text(body.heroCaption, 240),
+      featureLayout: body.featureLayout === true || body.featureLayout === "true",
+      dropCap: body.dropCap === true || body.dropCap === "true",
     };
   }
   if (kind === "song") {

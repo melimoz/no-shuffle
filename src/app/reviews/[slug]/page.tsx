@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AuthorByline } from "@/components/AuthorByline";
@@ -9,12 +10,13 @@ import { Rating } from "@/components/Rating";
 import { Sleeve } from "@/components/Sleeve";
 import { AUTHOR } from "@/lib/author";
 import { pieceMark, postCover, POSTS, readingMinutes, reviewFormat, visibleRating } from "@/lib/content";
-import { publishedNeighbors, publishedPost } from "@/lib/published";
+import { previewPost, publishedNeighbors, publishedPost } from "@/lib/published";
 import { readerScale } from "@/lib/comment-types";
 import { mediaLinks } from "@/lib/embeds";
 import { formatStamp } from "@/lib/format";
 import { PieceBadge } from "@/components/PieceBadge";
 import { TagList } from "@/components/TagList";
+import { readStudioCookie, sessionValid } from "@/lib/studio-auth";
 
 import { SITE_NAME, SITE_ORIGIN } from "@/lib/site";
 
@@ -25,15 +27,25 @@ export function generateStaticParams() {
 export const dynamic = "force-dynamic";
 export const dynamicParams = true;
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ preview?: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
-  const post = await publishedPost(slug);
+  const { preview } = await searchParams;
+  const isPreview =
+    preview === "1" && (await sessionValid(readStudioCookie((await headers()).get("cookie"))));
+  const post = isPreview ? await previewPost(slug) : await publishedPost(slug);
   if (!post) return { title: "That one isn’t here" };
   const cover = post.heroImage || postCover(post);
   const url = `${SITE_ORIGIN}/reviews/${post.slug}`;
   return {
     title: post.title,
     description: post.dek,
+    robots: isPreview ? { index: false, follow: false } : undefined,
     alternates: { canonical: `/reviews/${post.slug}` },
     openGraph: {
       type: "article",
@@ -53,9 +65,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function ReviewPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ReviewPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ preview?: string }>;
+}) {
   const { slug } = await params;
-  const post = await publishedPost(slug);
+  const { preview } = await searchParams;
+  const isPreview =
+    preview === "1" && (await sessionValid(readStudioCookie((await headers()).get("cookie"))));
+  const post = isPreview ? await previewPost(slug) : await publishedPost(slug);
   if (!post) notFound();
   const { newer, older } = await publishedNeighbors(slug);
   const media = post.media ? mediaLinks(post.media) : null;
@@ -108,9 +129,17 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
     keywords: post.tags.join(", ") || undefined,
   }).replace(/</g, "\\u003c");
 
+  const isFeature = Boolean(post.featureLayout);
+  const showSideCover = Boolean(artistPhoto || (cover && !(isFeature && post.heroImage)));
+
   return (
-    <article className="page">
+    <article className={isFeature ? "page is-feature" : "page"}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      {isPreview ? (
+        <p className="preview-banner">
+          Draft preview. Only visible while signed into <Link href="/studio">Studio</Link>.
+        </p>
+      ) : null}
       <p className="piece-row">
         <PieceBadge mark={pieceMark(post)} />
         <span className="piece-when">
@@ -127,7 +156,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
       <div className="article-grid">
         <div>
           <h1 className="page-title">{post.title}</h1>
-          <div className={cover || artistPhoto ? "article-top" : "article-top-plain"}>
+          <div className={showSideCover ? "article-top" : "article-top-plain"}>
             {artistPhoto ? (
               <figure className="live-figure">
                 <img className="live-photo" src={artistPhoto.src} alt={artistPhoto.alt} />
@@ -157,7 +186,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
                   </figcaption>
                 ) : null}
               </figure>
-            ) : cover ? (
+            ) : showSideCover && cover ? (
               <Sleeve src={cover} alt={bylineLabel || post.title} />
             ) : null}
             <div className="article-top-copy">
@@ -273,7 +302,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
             )
           ) : null}
           <div className="prose">
-            <ProseBlocks blocks={post.blocks} />
+            <ProseBlocks blocks={post.blocks} dropCap={Boolean(post.dropCap)} />
           </div>
         </div>
         <aside className="scrap side-card">
