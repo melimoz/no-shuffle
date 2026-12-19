@@ -3592,3 +3592,280 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 
 
 
+
+/* Homepage rework: compact On Rotation, compact Lately, Playlists slider, compact Pinned + Lyric */
+.hero-compact {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 1.1rem;
+  align-items: start;
+}
+.hero-compact .sotd-copy {
+  height: auto;
+  padding: 0.85rem 1rem 0.8rem;
+}
+.hero-compact .sotd-cover {
+  width: 104px;
+  margin: 0 1rem 0.35rem 0;
+}
+.hero-compact .sotd-cover .sleeve {
+  width: 104px;
+  padding: 4px;
+}
+.hero-compact .sotd-cover .sleeve img,
+.hero-compact .sotd-cover .sleeve.is-fallback {
+  width: 94px;
+  height: 94px;
+}
+.hero-compact .sticker {
+  margin-bottom: 0.3rem;
+}
+.hero-compact .kicker {
+  margin: 0;
+}
+.hero-compact .hero-copy h3 {
+  margin: 0.15rem 0 0.35rem;
+  font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+}
+.sotd-blurb {
+  margin: 0 0 0.3rem;
+  font-size: 0.98rem;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sotd-more {
+  margin: 0;
+  clear: both;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hero-compact .sotd-side {
+  height: auto;
+  justify-content: flex-start;
+}
+.sotd-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  margin: 0.7rem 0 0;
+  padding: 0.5rem 0.85rem;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+.sotd-strip-label,
+.sotd-strip-all {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--moss-deep);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.sotd-strip-all {
+  margin-left: auto;
+}
+.sotd-strip ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sotd-strip li a {
+  color: inherit;
+  text-decoration: none;
+}
+.sotd-strip li a:hover strong {
+  color: var(--moss-deep);
+}
+.sotd-strip em {
+  color: var(--muted);
+}
+
+.lately-compact {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.lately-mini {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.7rem;
+}
+.lately-mini > .sleeve {
+  flex: 0 0 76px;
+  width: 76px;
+  max-width: 76px;
+  margin: 0;
+  padding: 3px;
+}
+.lately-mini-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  align-self: stretch;
+}
+.lately-mini h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.2;
+}
+.lately-mini .byline {
+  font-size: 0.7rem;
+}
+.lately-mini-dek {
+  font-size: 0.88rem;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lately-mini .card-foot {
+  margin-top: auto;
+  padding-top: 0.2rem;
+}
+
+.home-playlists-grid {
+  display: flex;
+  gap: 0.95rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 2px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mint) transparent;
+}
+.home-playlists-grid:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+.home-playlist-card {
+  flex: 0 0 calc((100% - 1.9rem) / 3);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.rail-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.rail-arrows {
+  display: flex;
+  gap: 0.35rem;
+}
+.rail-arrows button {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid rgba(247, 249, 248, 0.55);
+  font-family: var(--mono);
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.rail-arrows button:hover:not(:disabled),
+.rail-arrows button:focus-visible {
+  background: var(--paper);
+  color: var(--forest);
+}
+.rail-arrows button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.desk-pair.is-compact {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin: 1.5rem 0 1.4rem;
+}
+.is-compact .pinned {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  column-gap: 0.85rem;
+  align-content: start;
+  padding: 0.6rem;
+}
+.is-compact .pinned img {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  height: 150px;
+  object-fit: cover;
+}
+.is-compact .pinned .kicker {
+  grid-column: 2;
+  margin: 0 0 0.25rem;
+}
+.is-compact .pinned-note {
+  grid-column: 2;
+  margin: 0 0 0.3rem;
+  font-size: 0.96rem;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.is-compact .pinned figcaption {
+  grid-column: 2;
+  font-size: 0.64rem;
+  align-self: end;
+}
+.is-compact .lyric-band {
+  padding: 0.9rem 1.1rem 0.85rem;
+}
+.is-compact .lyric-quote {
+  margin: 0.45rem 0 0.6rem;
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+}
+.is-compact .lyric-quote::before {
+  font-size: 1.6rem;
+  margin-bottom: 0.2rem;
+}
+.is-compact .lyric-credit {
+  font-size: 0.92rem;
+}
+
+@media (max-width: 960px) {
+  .lately-compact {
+    grid-template-columns: 1fr;
+  }
+  .hero-compact {
+    grid-template-columns: 1fr;
+  }
+  .desk-pair.is-compact {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 860px) {
+  .home-playlist-card {
+    flex-basis: calc((100% - 0.95rem) / 2);
+  }
+}
+@media (max-width: 560px) {
+  .home-playlist-card {
+    flex-basis: 78%;
+  }
+  .rail-actions {
+    flex-wrap: wrap;
+  }
+  .is-compact .pinned {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+  .is-compact .pinned img {
+    height: 120px;
+  }
+}
