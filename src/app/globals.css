@@ -4032,19 +4032,29 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   padding-top: 0.85rem;
   border-top: 1px solid var(--line);
 }
-.side-copy-btn {
-  width: 100%;
-  padding: 0.42rem 0.65rem;
+.side-share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+.side-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.34rem 0.58rem;
   border: 1px solid var(--moss-deep);
   background: transparent;
   color: var(--moss-deep);
   font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
+  font-size: 0.69rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  text-decoration: none;
   cursor: pointer;
+  line-height: 1.2;
 }
-.side-copy-btn:hover {
+.side-share-btn:hover {
   background: var(--moss-deep);
   color: var(--paper);
 }

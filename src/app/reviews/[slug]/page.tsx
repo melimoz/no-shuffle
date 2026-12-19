@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AuthorByline } from "@/components/AuthorByline";
 import { CommentThread } from "@/components/CommentThread";
-import { CopyLinkButton } from "@/components/CopyLinkButton";
+import { ShareBar } from "@/components/ShareBar";
 import { Player } from "@/components/Player";
 import { ProseBlocks } from "@/components/ProseBlocks";
 import { Rating } from "@/components/Rating";
@@ -335,7 +335,8 @@ export default async function ReviewPage({
             </>
           ) : null}
           <div className="side-section">
-            <CopyLinkButton url={`${SITE_ORIGIN}/reviews/${post.slug}`} />
+            <p className="kicker">Share</p>
+            <ShareBar url={`${SITE_ORIGIN}/reviews/${post.slug}`} title={post.title} />
           </div>
           {related.length ? (
             <div className="side-section">
