@@ -630,22 +630,37 @@ export async function publishedAllSongs() {
 
 export async function publishedListicles() {
   const map = byId(await docsOrEmpty());
-  const pieces = LISTICLES.map((piece) => {
-    const row = map.get(`listicle:${piece.slug}`);
-    if (!row) return piece;
-    const edit = row.body as ListicleEdit;
-    const apple = appleLinkFrom(edit.appleUrl, ["playlist"]);
-    return {
-      ...piece,
-      title: edit.title || piece.title,
-      dek: edit.dek || piece.dek,
-      pull: edit.pull || piece.pull,
-      paragraphs: edit.paragraphs?.length ? edit.paragraphs : piece.paragraphs,
-      date: cleanDate(edit.date, piece.date),
-      appleUrl: apple ? apple.open : undefined,
-      apple,
-    } satisfies CatalogPiece;
-  });
+  const pieces = await Promise.all(
+    LISTICLES.map(async (piece) => {
+      const row = map.get(`listicle:${piece.slug}`);
+      const edit = row?.body as ListicleEdit | undefined;
+      const apple = edit ? appleLinkFrom(edit.appleUrl, ["playlist"]) : undefined;
+      let next: CatalogPiece = edit
+        ? {
+            ...piece,
+            title: edit.title || piece.title,
+            dek: edit.dek || piece.dek,
+            pull: edit.pull || piece.pull,
+            paragraphs: edit.paragraphs?.length ? edit.paragraphs : piece.paragraphs,
+            date: cleanDate(edit.date, piece.date),
+            appleUrl: apple ? apple.open : undefined,
+            apple,
+          }
+        : piece;
+      if (!next.tracks.length && next.id) {
+        const synced = await fetchSpotifyPlaylistTracks(next.id).catch(() => null);
+        if (synced) {
+          next = {
+            ...next,
+            tracks: synced.tracks.length ? synced.tracks : next.tracks,
+            trackCount: synced.tracks.length || next.trackCount,
+            cover: next.cover || synced.cover || undefined,
+          };
+        }
+      }
+      return next;
+    }),
+  );
   return [...pieces].sort((left, right) => (left.date === right.date ? 0 : left.date < right.date ? 1 : -1));
 }
 
