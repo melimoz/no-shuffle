@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { publishedAbout, publishedSiteSettings } from "@/lib/published";
+import { AUTHOR_EMAIL, SITE_EMAIL } from "@/lib/site";
 
 const LASTFM = "https://www.last.fm/user/mmbizz";
 
@@ -52,6 +53,10 @@ export default async function AboutPage() {
           <blockquote className="pull">
             <RichText text={settings.pull} />
           </blockquote>
+          <p className="byline">
+            Write to Melissa at <a href={`mailto:${AUTHOR_EMAIL}`}>{AUTHOR_EMAIL}</a>, or general notes to{" "}
+            <a href={`mailto:${SITE_EMAIL}`}>{SITE_EMAIL}</a>.
+          </p>
         </div>
         <figure className="about-photo">
           <img src={settings.aboutPhoto} alt={settings.aboutPhotoAlt} width={1400} height={1050} />
