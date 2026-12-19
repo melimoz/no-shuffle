@@ -99,7 +99,7 @@ export const VIDEOS: MusicVideo[] = [
     id: "lkA9hWpqNKw",
     artist: "Swapmeet",
     title: "I Know!",
-    note: "Last on the video list, exclamation point included, because the song insists. Did I miss the video you wanted? I probably did. Sorry!",
+    note: "Closing out the 2026 video shelf, exclamation point included, because the song insists on it.",
   },
 ];
 

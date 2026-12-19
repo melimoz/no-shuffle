@@ -101,10 +101,6 @@ export function SiteCopyFields({
           <CopyField label="Kicker" value={text("playlistsKicker")} onChange={(value) => update("playlistsKicker", value)} />
           <CopyField label="Heading" value={text("playlistsTitle")} onChange={(value) => update("playlistsTitle", value)} />
           <CopyField label="Intro" value={text("playlistsIntro")} onChange={(value) => update("playlistsIntro", value)} area links />
-          <CopyField label="Your link heading" value={text("playlistsLinkHeading")} onChange={(value) => update("playlistsLinkHeading", value)} />
-          <CopyField label="Paste box label" value={text("playlistsPasteKicker")} onChange={(value) => update("playlistsPasteKicker", value)} />
-          <CopyField label="Paste box heading" value={text("playlistsPasteHeading")} onChange={(value) => update("playlistsPasteHeading", value)} />
-          <CopyField label="Paste box copy" value={text("playlistsPasteCopy")} onChange={(value) => update("playlistsPasteCopy", value)} area links />
           <CopyField label="Guest mixes heading" value={text("guestMixesHeading")} onChange={(value) => update("guestMixesHeading", value)} />
           <CopyField label="Guest mixes invite" value={text("guestMixesInvite")} onChange={(value) => update("guestMixesInvite", value)} area links />
         </Fold>
