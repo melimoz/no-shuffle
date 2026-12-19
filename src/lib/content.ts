@@ -18,6 +18,10 @@ export type LiveShow = {
   showDate: string;
   opener: string;
   image: string;
+  imageCredit?: string;
+  imageLicense?: string;
+  imageLicenseUrl?: string;
+  imagePage?: string;
 };
 
 export type Block =
@@ -774,7 +778,11 @@ export function presentSong(song: Song, day: number): PresentedSong {
     ...song,
     kind: song.kind ?? "track",
     iso: isoFromDayNumber(day),
-    spotify: links.spotify,
+    spotify: links.spotify ?? {
+      embed: "",
+      open: "",
+      credit: "Spotify",
+    },
     apple: links.apple,
     bandcamp: links.bandcamp,
     cover: song.cover || coverFor(song.spotifyId),

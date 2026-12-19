@@ -41,7 +41,7 @@ export function HomepageLead({
             <p className="lede">{post.dek}</p>
             <div className="centerpiece-foot">
               <p className="byline">
-                {post.artist} - {post.work}
+                {[post.artist, post.work].filter(Boolean).join(" - ")}
               </p>
               {visibleRating(post) ? <Rating rating={visibleRating(post)!} compact /> : null}
               <Link className="centerpiece-cta" href={`/reviews/${post.slug}`}>

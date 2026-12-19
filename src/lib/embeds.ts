@@ -81,7 +81,7 @@ export function appleLinkFrom(input: unknown, allowKinds?: EmbedKind[]): Service
 export type Media = {
   kind: EmbedKind;
   title: string;
-  spotifyId: string;
+  spotifyId?: string;
   appleKind?: "song" | "album" | "playlist";
   appleId?: string;
   appleSlug?: string;
@@ -90,14 +90,17 @@ export type Media = {
 };
 
 export function mediaLinks(media: Media) {
-  if (!/^[A-Za-z0-9]{10,40}$/.test(media.spotifyId)) {
-    throw new Error("Catalog Spotify id is not usable");
+  let spotify: ServiceLink | null = null;
+  if (media.spotifyId) {
+    if (!/^[A-Za-z0-9]{10,40}$/.test(media.spotifyId)) {
+      throw new Error("Catalog Spotify id is not usable");
+    }
+    spotify = {
+      embed: spotifyEmbed(media.kind, media.spotifyId),
+      open: spotifyOpen(media.kind, media.spotifyId),
+      credit: "Spotify",
+    };
   }
-  const spotify: ServiceLink = {
-    embed: spotifyEmbed(media.kind, media.spotifyId),
-    open: spotifyOpen(media.kind, media.spotifyId),
-    credit: "Spotify",
-  };
   const bandcamp = parseBandcampUrl(media.bandcampUrl);
   const appleBits = [media.appleKind, media.appleId, media.appleSlug].filter(Boolean);
   if (appleBits.length === 0) {

@@ -124,6 +124,14 @@ export function spotifyFrom(value: unknown) {
   return { kind: parsed.kind, id: parsed.open.split("/").pop() ?? "" };
 }
 
+export function spotifyAnyFrom(value: unknown) {
+  const raw = text(value, 300);
+  if (!raw) return null;
+  const parsed = parseEmbed(raw);
+  if ("error" in parsed || parsed.service !== "spotify") return null;
+  return { kind: parsed.kind, id: parsed.open.split("/").pop() ?? "", url: parsed.open };
+}
+
 export function spotifyPlaylistFrom(value: unknown) {
   const raw = text(value, 300);
   if (!raw) return null;
@@ -145,7 +153,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
     const live = category === "live";
     const rawVerdict = text(body.verdict, 40);
     const rating = ratingFrom(rawVerdict, live ? "" : text(body.skips, 24), live ? [] : body.sideTags);
-    const spotify = spotifyFrom(body.spotifyUrl);
+    const spotify = spotifyAnyFrom(body.spotifyUrl);
     return {
       title: text(body.title, 140) || "Untitled",
       dek: text(body.dek, 500),
@@ -166,7 +174,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
             ? "album"
             : "song",
       spotifyUrl: httpsUrl(body.spotifyUrl, 300),
-      appleUrl: appleUrlFrom(body.appleUrl, ["track", "album"]),
+      appleUrl: appleUrlFrom(body.appleUrl, ["track", "album", "playlist"]),
       bandcampUrl: bandcampUrlFrom(body.bandcampUrl),
       status: body.status === "draft" ? "draft" : "published",
       venue: text(body.venue, 80),
@@ -174,6 +182,10 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       showDate: dateOk(body.showDate),
       opener: text(body.opener, 80),
       image: httpsUrl(body.image, 500),
+      imageCredit: plain(body.imageCredit, 120),
+      imageLicense: plain(body.imageLicense, 60),
+      imageLicenseUrl: httpsUrl(body.imageLicenseUrl, 300),
+      imagePage: httpsUrl(body.imagePage, 500),
       cover: httpsUrl(body.cover, 500),
     };
   }

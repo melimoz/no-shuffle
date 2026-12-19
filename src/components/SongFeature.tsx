@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Player } from "./Player";
 import { RichText } from "./RichText";
 import { Sleeve } from "./Sleeve";
+import { TagList } from "./TagList";
 import { AUTHOR } from "@/lib/author";
 import { formatStamp } from "@/lib/format";
 import type { PresentedSong } from "@/lib/content";
@@ -49,11 +50,7 @@ export function SongFeature({
             </a>
           </p>
         ) : null}
-        <ul className="tags">
-          {song.tags.map((tag) => (
-            <li key={tag}>{tag}</li>
-          ))}
-        </ul>
+        <TagList tags={song.tags} />
       </div>
       <div className="sotd-side">
         <Player title={song.title} kind={song.kind ?? "track"} spotify={song.spotify} apple={song.apple} bandcamp={song.bandcamp} eager />

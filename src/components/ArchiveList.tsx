@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Player } from "./Player";
 import { RichText } from "./RichText";
 import { Sleeve } from "./Sleeve";
+import { TagList } from "./TagList";
 import { formatStamp } from "@/lib/format";
 import type { PresentedSong } from "@/lib/content";
 
@@ -53,11 +54,7 @@ export function ArchiveList({ songs }: { songs: PresentedSong[] }) {
                     </a>
                   </p>
                 ) : null}
-                <ul className="tags">
-                  {song.tags.map((tag) => (
-                    <li key={tag}>{tag}</li>
-                  ))}
-                </ul>
+                <TagList tags={song.tags} />
                 <Player title={song.title} kind={song.kind ?? "track"} spotify={song.spotify} apple={song.apple} bandcamp={song.bandcamp} eager={index === 0} />
               </div>
             ) : null}

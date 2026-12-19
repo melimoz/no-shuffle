@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AuthorByline } from "@/components/AuthorByline";
 import { RichText } from "@/components/RichText";
 import { CommentThread } from "@/components/CommentThread";
+import { TagList } from "@/components/TagList";
 import { AUTHOR } from "@/lib/author";
 import { ARCHIVE, getArchivePost } from "@/lib/archive";
 import { formatStamp } from "@/lib/format";
@@ -61,13 +62,7 @@ export default async function ArchivePostPage({ params }: { params: Promise<{ sl
       </p>
       <h1 className="page-title">{post.title}</h1>
       <AuthorByline />
-      {post.categories.length > 0 ? (
-        <ul className="tags">
-          {post.categories.map((category) => (
-            <li key={category.slug}>{category.name}</li>
-          ))}
-        </ul>
-      ) : null}
+      <TagList tags={post.categories} />
       <div className="prose archive-prose">
         {post.blocks.map((block, index) =>
           block.type === "img" ? (

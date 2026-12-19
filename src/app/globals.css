@@ -2983,3 +2983,235 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   cursor: pointer;
 }
 
+/* Live music review header, show details card, and Setlist player */
+.live-figure {
+  margin: 0;
+  max-width: 260px;
+}
+.live-figure .live-photo {
+  width: 100%;
+}
+.live-photo-credit {
+  margin-top: 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.live-photo-credit a {
+  color: var(--moss-deep);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.live-photo-credit a:hover {
+  color: var(--ink);
+}
+.live-bill {
+  margin: 1.25rem 0 1.4rem;
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+}
+.live-bill-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  padding: 0.45rem 0.85rem;
+  background: var(--forest);
+  color: var(--paper);
+  border-bottom: 1px solid var(--ink);
+}
+.live-bill-stamp {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mint);
+}
+.live-bill-artist {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--paper);
+}
+.live-bill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  margin: 0;
+}
+.live-bill-grid > div {
+  padding: 0.7rem 0.85rem;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.live-bill-grid dt {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--moss-deep);
+  margin: 0 0 0.22rem;
+}
+.live-bill-grid dd {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.live-setlist {
+  margin: 1.25rem 0 1.5rem;
+}
+.setlist-heading {
+  margin: 0 0 0.55rem;
+  padding-bottom: 0.32rem;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--moss-deep);
+}
+.prose blockquote.pull {
+  clear: left;
+}
+
+/* Clickable tag pills and /tags pages */
+.tags li:has(> a) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.tags li > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  border: 1px solid var(--green);
+  padding: 0.18rem 0.48rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--green);
+  background: transparent;
+  text-decoration: none;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.tags li > a:hover,
+.tags li > a:focus-visible {
+  background: var(--moss);
+  color: #fff;
+  border-color: var(--moss-deep);
+}
+.sotd-copy .tags li:has(> a) {
+  padding: 0;
+  border: 0;
+}
+.sotd-copy .tags li > a {
+  font-size: 0.66rem;
+  padding: 0.12rem 0.36rem;
+}
+.tag-directory {
+  margin-top: 1.2rem;
+  gap: 0.5rem;
+}
+.tag-directory li > a {
+  padding: 0.34rem 0.62rem;
+  font-size: 0.76rem;
+}
+.tag-count {
+  font-size: 0.68rem;
+  opacity: 0.75;
+}
+.tag-back-row {
+  margin: -0.4rem 0 1.2rem;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tag-back-row a {
+  color: var(--moss-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tag-section {
+  margin-top: 1.8rem;
+}
+
+/* Studio Wikimedia/Openverse artist photo picker */
+.artist-photo-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: -0.2rem;
+}
+.artist-photo-current {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.artist-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.6rem;
+  margin: 0.35rem 0 0.6rem;
+}
+.artist-photo-pick {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  cursor: pointer;
+  overflow: hidden;
+}
+.artist-photo-pick:hover {
+  border-color: var(--moss);
+}
+.artist-photo-pick.is-selected {
+  border: 2px solid var(--moss);
+  background: var(--moss-pale);
+}
+.artist-photo-pick img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  background: var(--paper-2);
+}
+.artist-photo-pick span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  padding: 0.4rem 0.5rem;
+}
+.artist-photo-pick strong {
+  font-size: 0.74rem;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.artist-photo-pick em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  color: var(--muted);
+}
+
+@media (max-width: 720px) {
+  .live-figure {
+    max-width: min(100%, 320px);
+  }
+  .live-bill-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+

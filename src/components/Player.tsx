@@ -23,7 +23,7 @@ function readStoredService(): "spotify" | "apple" {
 export function Player({
   title,
   kind,
-  spotify,
+  spotify = null,
   apple = null,
   bandcamp = null,
   height,
@@ -31,7 +31,7 @@ export function Player({
 }: {
   title: string;
   kind: EmbedKind;
-  spotify: ServiceLink;
+  spotify?: ServiceLink | null;
   apple?: ServiceLink | null;
   bandcamp?: string | null;
   height?: number;
@@ -66,15 +66,29 @@ export function Player({
     window.dispatchEvent(new CustomEvent(SERVICE_EVENT, { detail: next }));
   }
 
-  const active = service === "apple" && apple ? apple : spotify;
+  const active = service === "apple" && apple ? apple : spotify ?? apple;
+  if (!active) {
+    if (!bandcamp) return null;
+    return (
+      <div className="player">
+        <div className="service-toggle" role="group" aria-label={`Listen to ${title}`}>
+          <a className="bandcamp-link" href={bandcamp} target="_blank" rel="noopener noreferrer">
+            Listen on Bandcamp
+          </a>
+        </div>
+      </div>
+    );
+  }
   const activeService: "spotify" | "apple" = active === apple ? "apple" : "spotify";
 
   return (
     <div className="player">
       <div className="service-toggle" role="group" aria-label={`Listen to ${title}`}>
-        <button type="button" aria-pressed={active === spotify} onClick={() => choose("spotify")}>
-          Spotify
-        </button>
+        {spotify ? (
+          <button type="button" aria-pressed={active === spotify} onClick={() => choose("spotify")}>
+            Spotify
+          </button>
+        ) : null}
         {apple ? (
           <button type="button" aria-pressed={active === apple} onClick={() => choose("apple")}>
             Apple Music
