@@ -8,7 +8,7 @@ import { rejectCrossSite } from "@/lib/http";
 import { fetchSpotifyCover } from "@/lib/spotify-artwork";
 import { readStudioCookie, sessionValid, studioPassword } from "@/lib/studio-auth";
 import { isSiteImageSrc } from "@/lib/site-settings";
-import { deleteDoc, docIdOk, getDoc, normalizeDoc, saveDoc, slugOk, spotifyFrom, spotifyPlaylistFrom } from "@/lib/studio-store";
+import { deleteDoc, docIdOk, getDoc, normalizeDoc, recordRevision, saveDoc, slugOk, spotifyFrom, spotifyPlaylistFrom } from "@/lib/studio-store";
 import { normalizeVideoItems } from "@/lib/videos";
 
 export const dynamic = "force-dynamic";
@@ -280,6 +280,10 @@ export async function DELETE(request: Request) {
       await saveDoc({ id, kind, slug, body: { deleted: true }, seeded: true });
       return NextResponse.json({ ok: true, deleted: true, restorable: true });
     }
+  }
+  if (mode === "revert") {
+    const existing = await getDoc(id).catch(() => null);
+    if (existing) await recordRevision(existing);
   }
   await deleteDoc(id);
   return NextResponse.json({ ok: true, deleted: mode === "delete" });

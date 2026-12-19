@@ -107,7 +107,12 @@ export function RankedTracks({
         </p>
       </div>
       {shown.length === 0 ? (
-        <p className="empty">Nothing matches. Clear the search.</p>
+        <p className="empty">
+          Nothing matches.{" "}
+          <button type="button" className="empty-clear" onClick={() => setQuery("")}>
+            Clear the search
+          </button>
+        </p>
       ) : (
         <div className="rank-groups">
           {picks.length > 0 ? (

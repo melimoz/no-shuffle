@@ -90,6 +90,9 @@ export function Player({
         ) : null}
       </div>
       <div className="bezel">
+        <span className="bezel-loading" aria-hidden="true">
+          Loading {active.credit} player...
+        </span>
         <iframe
           key={active.embed}
           src={active.embed}

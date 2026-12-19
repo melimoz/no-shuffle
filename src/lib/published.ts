@@ -126,9 +126,9 @@ export function pinnedSeed(): PinnedEdit {
   };
 }
 
-function docsOrEmpty() {
+const docsOrEmpty = cache(async function docsOrEmpty() {
   return listDocs().catch(() => [] as StudioRow[]);
-}
+});
 
 function byId(rows: StudioRow[]) {
   return new Map(rows.map((row) => [row.id, row]));

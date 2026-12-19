@@ -11,6 +11,9 @@ export function SpotifyEmbed({
 }) {
   return (
     <div className="bezel">
+      <span className="bezel-loading" aria-hidden="true">
+        Loading Spotify player...
+      </span>
       <iframe
         src={src}
         title={title}
