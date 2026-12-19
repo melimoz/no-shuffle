@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { PageIntro } from "@/components/PageIntro";
 import { SubmitHub } from "@/components/SubmitHub";
 import { publishedPlaylists, publishedSiteSettings } from "@/lib/published";
+import { SITE_EMAIL } from "@/lib/site";
 import { listNominations } from "@/lib/submissions";
 import { nominationTargetsFor } from "@/lib/submission-types";
 import { isVoterId, VOTER_COOKIE } from "@/lib/voter";
@@ -37,6 +38,10 @@ export default async function SubmitPage({ searchParams }: { searchParams: Promi
         mixBlurb={settings.mixBlurb}
         boardHeading={settings.nominationBoard}
       />
+      <p className="sotd-nudge">
+        For press, pitches, or anything that doesn&apos;t fit a form, email{" "}
+        <a href={`mailto:${SITE_EMAIL}`}>{SITE_EMAIL}</a>.
+      </p>
     </div>
   );
 }

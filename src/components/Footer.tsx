@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FollowBox } from "@/components/FollowBox";
-import { SOCIAL_LINKS } from "@/lib/site";
+import { SITE_EMAIL, SOCIAL_LINKS } from "@/lib/site";
 
 const LINKS = [
   { href: "/reviews", label: "Reviews" },
@@ -38,6 +38,9 @@ export function Footer({
               </Link>
             </p>
             <p className="foot-tag">{tagline}</p>
+            <p className="foot-tag">
+              <a href={`mailto:${SITE_EMAIL}`}>{SITE_EMAIL}</a>
+            </p>
           </div>
           <nav className="foot-nav" aria-label="Footer">
             {LINKS.map((link) => (
