@@ -3869,3 +3869,27 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
     height: 120px;
   }
 }
+
+/* Best Of: lead card pairs the cover with its copy instead of stacking it */
+.listicle-lead {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  column-gap: 1.4rem;
+  align-items: start;
+}
+.listicle-lead > .sleeve { grid-column: 1; grid-row: 1 / span 4; margin: 0; max-width: 200px; }
+.listicle-lead > .kicker,
+.listicle-lead > h2,
+.listicle-lead > p { grid-column: 2; }
+.listicle-lead > h2 { margin: 0.1rem 0 0.4rem; }
+.listicle-lead > .bezel,
+.listicle-lead > .player,
+.listicle-lead > .card-foot { grid-column: 1 / -1; }
+.listicle-lead > .bezel,
+.listicle-lead > .player { margin-top: 0.9rem; }
+@media (max-width: 640px) {
+  .listicle-lead { grid-template-columns: 96px minmax(0, 1fr); column-gap: 0.8rem; }
+  .listicle-lead > .sleeve { max-width: 96px; grid-row: 1 / span 2; }
+  .listicle-lead > p:not(.kicker) { grid-column: 1 / -1; }
+  .listicle-lead > h2 { grid-column: 1 / -1; }
+}
