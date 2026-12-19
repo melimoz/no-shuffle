@@ -214,7 +214,7 @@ export const POSTS: Post[] = [
   {
     slug: "lost-weekend",
     title: "REVIEW: Phoebe Bridgers - Lost Weekend",
-    dek: "Great production choices and one real standout in “Bobby,” but I just haven’t wanted to revisit the album.",
+    dek: "The production is great and “Bobby” is a keeper, but I haven’t wanted to play the album again.",
     category: "review",
     date: "2026-12-18",
     artist: "Phoebe Bridgers",
@@ -233,14 +233,14 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "Great craft, one real keeper in “Bobby,” and zero urge to revisit the whole thing. BACKGROUND.",
+        text: "Well made, one real keeper in “Bobby,” and no urge to go back. BACKGROUND.",
       },
     ],
   },
   {
     slug: "dance-with-me",
     title: "Grace Ives - Dance With Me",
-    dek: "The track sitting at the top of my 2026 playlist because I keep restarting it before the next song even starts.",
+    dek: "The top of my 2026 playlist, because I keep restarting it before the next song starts.",
     category: "review",
     date: "2026-12-18",
     artist: "Grace Ives",
@@ -266,7 +266,7 @@ export const POSTS: Post[] = [
   {
     slug: "cant-see",
     title: "Westside Cowboy - Can't See",
-    dek: "Two minutes of sharp guitars, a surprise conga breakdown, and zero wasted motion.",
+    dek: "Two minutes, a conga breakdown, and then it's over.",
     category: "review",
     date: "2026-12-17",
     artist: "Westside Cowboy",
@@ -292,7 +292,7 @@ export const POSTS: Post[] = [
   {
     slug: "light-night-mountains-all-that",
     title: "Ratboys - Light Night Mountains All That",
-    dek: "Nearly six minutes of patient guitars and Chris Walla on piano, earning every second of its runtime.",
+    dek: "Almost six minutes with Chris Walla on piano, and I wouldn't cut any of it.",
     category: "review",
     date: "2026-12-16",
     artist: "Ratboys",
@@ -303,7 +303,7 @@ export const POSTS: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "Julia Steiner called “Light Night Mountains All That” Ratboys’ wormhole jam, and tucked third on Singin’ to an Empty Chair, it completely earns the nickname. With Chris Walla sitting in on piano, the track stretches out across nearly six minutes without ever feeling padded.",
+        text: "Julia Steiner called “Light Night Mountains All That” Ratboys’ wormhole jam, and tucked third on Singin’ to an Empty Chair, it earns the nickname. Chris Walla sits in on piano, and it runs almost six minutes without feeling padded.",
       },
       {
         type: "quote",
@@ -311,14 +311,14 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "Most of my favorite songs this year hit fast and get out quick. This one opens a side door and lets the guitars and piano breathe, turning an album about somebody missing into something wide open and oddly comforting. Best heard with headphones and nowhere else to be for six minutes.",
+        text: "Most of my favorite songs this year hit fast and get out quick. This one opens a side door and lets the guitars and piano breathe. On an album about somebody missing, it's the track that feels like a window opening. Play it with headphones when you have six minutes.",
       },
     ],
   },
   {
     slug: "one-thing-at-a-time",
     title: "Courtney Barnett - One Thing At A Time",
-    dek: "Dry wit, steady guitars, and the kind of conversational chorus only Courtney Barnett can land.",
+    dek: "A chorus that sounds like something she'd say to you at a bar, and she says it deadpan.",
     category: "review",
     date: "2026-12-15",
     artist: "Courtney Barnett",
@@ -329,18 +329,18 @@ export const POSTS: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "Sitting right in the middle of Creature of Habit after “Site Unseen,” “One Thing At A Time” does what Courtney Barnett has always done best: turning a mundane piece of advice into something half joke, half survival guide.",
+        text: "Sitting right in the middle of Creature of Habit after “Site Unseen,” “One Thing At A Time” does what Courtney Barnett has always done best: it takes a boring piece of advice and makes it funny.",
       },
       {
         type: "p",
-        text: "Compared to the louder guitar tracks crowding my 2026 playlist, this one never has to raise its voice to hold the room. The rhythm stays loose and unhurried, the phrasing stays razor sharp, and every time it comes up I end up letting it play all the way through.",
+        text: "Compared to the louder guitar tracks crowding my 2026 playlist, this one doesn't get loud, and it doesn't need to. The rhythm is loose, the phrasing is sharp, and whenever it comes up I let it play all the way through.",
       },
     ],
   },
   {
     slug: "coats",
     title: "Aldous Harding - Coats",
-    dek: "Quietly unsettling, darkly funny, and built around one lyric I still cannot shake.",
+    dek: "One lyric about dogs in coats that I can't stop thinking about.",
     category: "review",
     date: "2026-12-14",
     artist: "Aldous Harding",
@@ -351,7 +351,7 @@ export const POSTS: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "Aldous Harding always writes like the room is slightly the wrong temperature on purpose. On “Coats,” she delivers a single offhand image that lands like an entire short story about well-meaning care that misses the mark.",
+        text: "Aldous Harding always writes like the room is slightly the wrong temperature on purpose. On “Coats,” she drops one throwaway image about people trying to help and getting it a little wrong.",
       },
       {
         type: "quote",
@@ -359,14 +359,14 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "It is a true grower: understated on the first pass, sticky by the third, and weird enough that you never quite finish unpacking it. That sad, funny image stays stuck in my head long after the track fades out.",
+        text: "Nothing on the first listen. By the third I was stuck on it, and I still haven't worked out the whole thing. That sad, funny image follows me around.",
       },
     ],
   },
   {
     slug: "persona",
     title: "Charli xcx - Persona",
-    dek: "Two and a half minutes of crisp, self-aware pop that cuts straight through a guitar-heavy year.",
+    dek: "Two and a half minutes of pop in a year that's mostly guitars.",
     category: "review",
     date: "2026-12-13",
     artist: "Charli xcx",
@@ -377,7 +377,7 @@ export const POSTS: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "Track nine on Music, Fashion, Film, “Persona” clocks in at two minutes and thirty-seven seconds and wastes zero time explaining the wink in its title. Charli xcx has been writing about being watched and projected onto for years, and here she distills all of it into a sleek, fast hook.",
+        text: "Track nine on Music, Fashion, Film, “Persona” runs two minutes and thirty-seven seconds and doesn't explain the joke in its title. Charli xcx has been writing about being watched for years, and this is the short version.",
       },
       {
         type: "quote",
@@ -385,14 +385,14 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "It sits right in the middle of a run of loud guitar bands on my 2026 list (alongside “Out of Myself” further down), and it wakes up the whole sequence every time it hits.",
+        text: "It sits right in the middle of a run of loud guitar bands on my 2026 list (alongside “Out of Myself” further down), and it perks the whole list up every time it comes on.",
       },
     ],
   },
   {
     slug: "sledge",
     title: "Sylvan Esso - Sledge",
-    dek: "Anxious, propulsive synth-pop built out of a rough year and wired for late-night headphones.",
+    dek: "Anxious synth-pop from a rough year, best heard walking home at night.",
     category: "review",
     date: "2026-12-12",
     artist: "Sylvan Esso",
@@ -403,18 +403,18 @@ export const POSTS: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "Pulled from Ow ∞ on their own label Psychic Hotline, “Sledge” came out of a heavy stretch shaped by Hurricane Helene and the Los Angeles fires. Sylvan Esso channel that dread into a tight, pulsing groove that balances tension and release without losing the beat.",
+        text: "Pulled from Ow ∞ on their own label Psychic Hotline, “Sledge” came out of a heavy stretch shaped by Hurricane Helene and the Los Angeles fires. Sylvan Esso turn that dread into a groove you can still dance to.",
       },
       {
         type: "p",
-        text: "Amelia Meath’s vocal cuts clean over Nick Sanborn’s low-end thump, making it the kind of late-night track that hits just as hard walking home with headphones as it does on a loud sound system.",
+        text: "Amelia Meath’s vocal cuts clean over Nick Sanborn’s low-end thump, It works in headphones on the walk home and it works loud.",
       },
     ],
   },
   {
     slug: "dior",
     title: "feeble little horse - Dior",
-    dek: "Fuzzy, hooky, and loud on purpose, pairing blown-out guitars with a deadpan punchline.",
+    dek: "Blown-out guitars and a deadpan punchline.",
     category: "review",
     date: "2026-12-11",
     artist: "feeble little horse",
@@ -425,7 +425,7 @@ export const POSTS: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "The band themselves described “Dior” (off May’s bitknot) as catchy as hell and loud as hell, and honestly that sums it up better than any critic could. The guitars sound like they are leaning right against a blown speaker while the melody stays ridiculously sticky.",
+        text: "The band themselves described “Dior” (off May’s bitknot) as catchy as hell and loud as hell, and I can't improve on that. The guitars sound like they're leaning on a blown speaker, and the melody sticks anyway.",
       },
       {
         type: "quote",
@@ -433,14 +433,14 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "Across bitknot, feeble little horse poke at shopping, feeds, and the tiny embarrassment of wanting nice things. “Dior” puts the joke and the fuzz in the exact same punch, and every time it wraps up I immediately want another pass.",
+        text: "Across bitknot, feeble little horse poke at shopping, feeds, and the small embarrassment of wanting nice things. “Dior” is the joke and the fuzz at once, and when it ends I start it again.",
       },
     ],
   },
   {
     slug: "nosedive",
     title: "Man/Woman/Chainsaw - Nosedive",
-    dek: "Chaotic, urgent indie rock that earned the band not one but two spots in my 2026 rotation.",
+    dek: "Two songs on my 2026 list, and I don't double-list a band by accident.",
     category: "review",
     date: "2026-12-10",
     artist: "Man/Woman/Chainsaw",
@@ -451,7 +451,7 @@ export const POSTS: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "Man/Woman/Chainsaw ended up on my 2026 playlist twice, first with “Nosedive” and again further down with “Only Girl.” That only happens when a band grabs you by the collar on the first song and keeps pulling.",
+        text: "Man/Woman/Chainsaw ended up on my 2026 playlist twice, first with “Nosedive” and again further down with “Only Girl.” That only happens when a band is this good from the first song on.",
       },
       {
         type: "quote",
@@ -459,14 +459,14 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "“Nosedive” is sharp, slightly feral, and full of sudden turns that keep you leaning forward. Start here, and if it clicks, jump straight to “Only Girl” next.",
+        text: "“Nosedive” is sharp, a little feral, and keeps changing direction on you. Start here, and if it clicks, jump straight to “Only Girl” next.",
       },
     ],
   },
   {
     slug: "the-kid-with-the-crown",
     title: "This Is Lorelei - The Kid With the Crown",
-    dek: "The loose, scuffed-up early single that still stands out as my favorite moment from The Singer in My Band.",
+    dek: "The loose, rough early single, still my favorite thing on The Singer in My Band.",
     category: "review",
     date: "2026-12-09",
     artist: "This Is Lorelei",
@@ -477,7 +477,7 @@ export const POSTS: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "Nate Amos called “The Kid With the Crown” the untied shoelace The Singer in My Band needed, choosing to keep an early take instead of polishing the charm out of it. Paired with a demolition derby video, it is the lightest, most effortless hook on his Matador debut.",
+        text: "Nate Amos called “The Kid With the Crown” the untied shoelace The Singer in My Band needed, choosing to keep an early take instead of polishing the charm out of it. Paired with a demolition derby video, it's the lightest hook on his Matador debut.",
       },
       {
         type: "quote",
@@ -492,7 +492,7 @@ export const POSTS: Post[] = [
   {
     slug: "ill-change-for-you",
     title: "Mitski - I'll Change for You",
-    dek: "Lush strings, flute, and vibraphone wrapping around one of the most devastatingly plain lines Mitski has written.",
+    dek: "Strings, flute, and vibraphone around one of the plainest, saddest lines Mitski has written.",
     category: "review",
     date: "2026-12-08",
     artist: "Mitski",
@@ -503,7 +503,7 @@ export const POSTS: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "Released ahead of Nothing’s About to Happen to Me, “I'll Change for You” dresses a bruising confession in warm strings, piano, flute, and vibraphone. The arrangement feels nostalgic and soft-focused right up until the central line hits you square in the chest.",
+        text: "Released ahead of Nothing’s About to Happen to Me, “I'll Change for You” puts a painful confession in warm strings, piano, flute, and vibraphone. It all sounds soft and nostalgic until the main line shows up.",
       },
       {
         type: "quote",
@@ -511,14 +511,14 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "In a year full of noisy guitars and fast pop singles, Mitski slows the whole room down just by saying the quiet, slightly terrifying part out loud. It gets heavier, and better, every time it comes back around.",
+        text: "In a year full of noisy guitars and fast pop singles, Mitski slows everything down to say one plain, scary thing. It gets heavier, and better, every time it comes back around.",
       },
     ],
   },
   {
     slug: "the-guitars-came-back",
     title: "The Guitars Are Still Running the List",
-    dek: "From Manchester post-punk to six-minute Chicago jams, 2026 is full of bands treating a riff like a thesis.",
+    dek: "2026 has a lot of good guitar bands, from Manchester post-punk to six-minute Chicago jams, and they sound nothing alike.",
     category: "opinion",
     date: "2026-12-07",
     artist: AUTHOR,
@@ -528,7 +528,7 @@ export const POSTS: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "Every couple of years somebody declares guitar music finished, and every time my year-end playlist quietly disagrees. Looking down Best of 2026, guitars are holding up half the house: Westside Cowboy’s “Can't See,” Ratboys’ sprawling “Light Night Mountains All That,” Courtney Barnett’s “One Thing At A Time,” feeble little horse’s blown-out “Dior,” two cuts from Man/Woman/Chainsaw, and Friko’s “Necessary.”",
+        text: "Every couple of years somebody declares guitar music finished, and every time my year-end playlist disagrees. Look down Best of 2026 and guitars are half of it: Westside Cowboy’s “Can't See,” Ratboys’ sprawling “Light Night Mountains All That,” Courtney Barnett’s “One Thing At A Time,” feeble little horse’s blown-out “Dior,” two cuts from Man/Woman/Chainsaw, and Friko’s “Necessary.”",
       },
       {
         type: "quote",
@@ -536,14 +536,14 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "None of these bands belong to one tidy scene. Westside Cowboy are a young Manchester band cutting two-minute sprints, Ratboys are six albums deep in Chicago with Chris Walla on piano, and feeble little horse are weaponizing noise-pop with a wink. Grace Ives and Charli xcx still keep the pop pulse front and center, which makes the loud guitar runs hit even harder right next to them.",
+        text: "None of these bands belong to one tidy scene. Westside Cowboy are a young Manchester band cutting two-minute sprints, Ratboys are six albums deep in Chicago with Chris Walla on piano, and feeble little horse are doing noise-pop with a wink. Grace Ives and Charli xcx keep the pop in the mix, and the loud guitar songs sound better next to them.",
       },
     ],
   },
   {
     slug: "remix-night",
     title: "The Night Edit Has a Playlist",
-    dek: "Why Indie Remix and Turn Up are my favorite late-night drawers when a song deserves a second life.",
+    dek: "Indie Remix and Turn Up are where I go late at night when a song deserves a second life.",
     category: "opinion",
     date: "2026-12-06",
     artist: AUTHOR,
@@ -561,7 +561,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "Turn Up is the companion drawer for the part of the night when talking becomes optional. It kicks off with Azealia Banks’ “212,” rolls through Disclosure, Four Tet, and CSS’s “Let's Make Love and Listen to Death From Above,” and gives Hot Chip two slots because “Over And Over” and “Ready For The Floor” are two different kinds of magic.",
+        text: "Turn Up is the companion mix for the part of the night when nobody's talking anymore. It kicks off with Azealia Banks’ “212,” rolls through Disclosure, Four Tet, and CSS’s “Let's Make Love and Listen to Death From Above,” and gives Hot Chip two slots because “Over And Over” and “Ready For The Floor” are two very different songs.",
       },
       {
         type: "p",
@@ -582,7 +582,7 @@ export const POSTS: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "From 2009 to 2013 I kept a music blog called The Shizz w/ MMbizz: Song of the Day, album reviews, year-end lists, and the occasional rant. No Shuffle is that same obsession updated for now, with one change in how I listen: I don’t wait until New Year’s Eve to figure out what the year sounded like. I rank songs while they are still hitting, and let the list shift whenever something better knocks an old favorite down a peg.",
+        text: "From 2009 to 2013 I kept a music blog called The Shizz w/ MMbizz: Song of the Day, album reviews, year-end lists, and the occasional rant. No Shuffle is that same obsession updated for now, with one change in how I listen: I don’t wait until New Year’s Eve to figure out what the year sounded like. I rank songs while they are still hitting, and let the list change when something new beats an old favorite.",
       },
       {
         type: "p",
@@ -594,7 +594,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "p",
-        text: "Everything on the site follows that same rule. Song reviews get a verdict stamp; full albums and EPs also get a keeper count so you know how much of the record actually stuck. If you think I missed something obvious, the [Submit](/submit) page is always open.",
+        text: "Everything on the site follows that same rule. Song reviews get a verdict stamp; full albums and EPs also get a keeper count so you can see how much of the record stuck. If you think I missed something obvious, [send it in](/submit).",
       },
     ],
   },
