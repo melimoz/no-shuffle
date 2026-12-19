@@ -137,16 +137,24 @@ export default async function ReviewPage({
         }
       : null;
   const hasPhotoCredit = Boolean(artistPhoto && (artistPhoto.credit || artistPhoto.license || artistPhoto.page));
+  const schemaImage = post.heroImage || cover || "/images/og-default.png";
+  const absSchemaImage = schemaImage.startsWith("/") ? `${SITE_ORIGIN}${schemaImage}` : schemaImage;
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
     "@type": isNews ? "NewsArticle" : "BlogPosting",
     headline: post.title,
     description: post.dek,
     datePublished: post.date,
+    dateModified: post.date,
     author: { "@type": "Person", name: AUTHOR, url: `${SITE_ORIGIN}/about` },
-    publisher: { "@type": "Organization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: `${SITE_ORIGIN}/`,
+      logo: { "@type": "ImageObject", url: `${SITE_ORIGIN}/icon.png` },
+    },
     mainEntityOfPage: `${SITE_ORIGIN}/reviews/${post.slug}`,
-    image: cover ? [cover] : undefined,
+    image: [absSchemaImage],
     keywords: post.tags.join(", ") || undefined,
   }).replace(/</g, "\\u003c");
 
@@ -183,7 +191,20 @@ export default async function ReviewPage({
                 <img className="live-photo" src={artistPhoto.src} alt={artistPhoto.alt} />
                 {hasPhotoCredit ? (
                   <figcaption className="live-photo-credit">
-                    {artistPhoto.credit ? <>Photo: {artistPhoto.credit}</> : "Artist photo"}
+                    {artistPhoto.credit ? (
+                      <>
+                        Photo:{" "}
+                        {artistPhoto.page && !artistPhoto.license ? (
+                          <a href={artistPhoto.page} target="_blank" rel="noopener noreferrer">
+                            {artistPhoto.credit}
+                          </a>
+                        ) : (
+                          artistPhoto.credit
+                        )}
+                      </>
+                    ) : (
+                      "Artist photo"
+                    )}
                     {artistPhoto.license ? (
                       <>
                         {" · "}
@@ -196,7 +217,7 @@ export default async function ReviewPage({
                         )}
                       </>
                     ) : null}
-                    {artistPhoto.page ? (
+                    {artistPhoto.page && (artistPhoto.license || !artistPhoto.credit) ? (
                       <>
                         {" · "}
                         <a href={artistPhoto.page} target="_blank" rel="noopener noreferrer">
@@ -208,7 +229,23 @@ export default async function ReviewPage({
                 ) : null}
               </figure>
             ) : showSideCover && cover ? (
-              <Sleeve src={cover} alt={bylineLabel || post.title} />
+              post.imageCredit ? (
+                <figure className="live-figure">
+                  <Sleeve src={cover} alt={bylineLabel || post.title} />
+                  <figcaption className="live-photo-credit">
+                    Photo:{" "}
+                    {post.imagePage ? (
+                      <a href={post.imagePage} target="_blank" rel="noopener noreferrer">
+                        {post.imageCredit}
+                      </a>
+                    ) : (
+                      post.imageCredit
+                    )}
+                  </figcaption>
+                </figure>
+              ) : (
+                <Sleeve src={cover} alt={bylineLabel || post.title} />
+              )
             ) : null}
             <div className="article-top-copy">
               <p className="lede">{post.dek}</p>

@@ -60,6 +60,8 @@ export type Post = {
   news?: NewsDetails;
   format?: ReviewFormat;
   cover?: string;
+  imageCredit?: string;
+  imagePage?: string;
   heroImage?: string;
   heroCaption?: string;
   featureLayout?: boolean;

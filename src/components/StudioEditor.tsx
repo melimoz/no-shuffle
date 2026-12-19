@@ -1288,6 +1288,18 @@ export function StudioEditor({
                     ) : null}
                   </div>
                 ) : null}
+                <Field
+                  label="Photo credit (optional)"
+                  value={String(body.imageCredit ?? "")}
+                  onChange={(value) => update("imageCredit", value)}
+                  placeholder="Photographer name or source"
+                />
+                <Field
+                  label="Photo credit link (optional)"
+                  value={String(body.imagePage ?? "")}
+                  onChange={(value) => update("imagePage", value)}
+                  placeholder="https://... (links the credit)"
+                />
                 {photoMatches.length > 0 ? (
                   <div className="artist-photo-grid" role="list" aria-label="Open-licensed artist photo matches">
                     {photoMatches.map((photo) => {
@@ -1464,6 +1476,18 @@ export function StudioEditor({
                     ) : null}
                   </div>
                 ) : null}
+                <Field
+                  label="Photo credit (optional)"
+                  value={String(body.imageCredit ?? "")}
+                  onChange={(value) => update("imageCredit", value)}
+                  placeholder="Photographer name or source"
+                />
+                <Field
+                  label="Photo credit link (optional)"
+                  value={String(body.imagePage ?? "")}
+                  onChange={(value) => update("imagePage", value)}
+                  placeholder="https://... (links the credit)"
+                />
                 {photoMatches.length > 0 ? (
                   <div className="artist-photo-grid" role="list" aria-label="Open-licensed artist photo matches">
                     {photoMatches.map((photo) => {
@@ -1552,7 +1576,10 @@ export function StudioEditor({
                       type="button"
                       className="inline-button"
                       onClick={() => {
-                        replace({ ...current, body: { ...current.body, cover: "" } }, true);
+                        replace(
+                          { ...current, body: { ...current.body, cover: "", imageCredit: "", imagePage: "" } },
+                          true,
+                        );
                         setPhotoNote("");
                       }}
                     >
@@ -1566,6 +1593,18 @@ export function StudioEditor({
                 {/^(https:\/\/|\/api\/site-media\/post-[a-f0-9]{12}$)/.test(String(body.cover ?? "").trim()) ? (
                   <img className="song-cover-preview" src={String(body.cover).trim()} alt="" />
                 ) : null}
+                <Field
+                  label="Photo credit (optional)"
+                  value={String(body.imageCredit ?? "")}
+                  onChange={(value) => update("imageCredit", value)}
+                  placeholder="Photographer name or source"
+                />
+                <Field
+                  label="Photo credit link (optional)"
+                  value={String(body.imagePage ?? "")}
+                  onChange={(value) => update("imagePage", value)}
+                  placeholder="https://... (links the credit)"
+                />
               </>
             ) : null}
             <Field
