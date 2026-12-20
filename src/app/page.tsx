@@ -65,24 +65,28 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
         } satisfies HomeCard,
       };
     }),
-    ...listicles.map((piece) => ({
-      date: piece.date,
-      category: "listicles" as const,
-      card: {
-        key: `listicle:${piece.slug}`,
-        href: piece.path,
-        title: piece.title,
-        byline: `${piece.tracks[0].artist} - ${piece.tracks[0].title}`,
-        dek: piece.dek,
-        cover: coverFromUri(piece.tracks[0].uri),
-        alt: `${piece.tracks[0].artist} - ${piece.tracks[0].title}`,
-        rating: null,
-        live: null,
-        newsLine: "",
-        when: formatStamp(piece.date),
-        mark: pieceMark({ category: "listicles" }),
-      } satisfies HomeCard,
-    })),
+    ...listicles.map((piece) => {
+      const first = piece.tracks[0];
+      const byline = first ? `${first.artist} - ${first.title}` : piece.subtitle;
+      return {
+        date: piece.date,
+        category: "listicles" as const,
+        card: {
+          key: `listicle:${piece.slug}`,
+          href: piece.path,
+          title: piece.title,
+          byline,
+          dek: piece.dek,
+          cover: piece.cover ?? coverFromUri(first?.uri),
+          alt: first ? `${first.artist} - ${first.title}` : piece.title,
+          rating: null,
+          live: null,
+          newsLine: "",
+          when: formatStamp(piece.date),
+          mark: pieceMark({ category: "listicles" }),
+        } satisfies HomeCard,
+      };
+    }),
   ];
   return byNewest(cards)
     .map((item) => item.card)

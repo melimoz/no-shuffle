@@ -67,6 +67,12 @@ function toSpotifyUri(rawUri: unknown, rawId?: unknown): string | null {
   return null;
 }
 
+function validDurationMs(value: unknown): number | undefined {
+  if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
+  const rounded = Math.round(value);
+  return rounded > 0 && rounded < 7_200_000 ? rounded : undefined;
+}
+
 type RawEmbedTrack = {
   title?: unknown;
   name?: unknown;
@@ -75,6 +81,8 @@ type RawEmbedTrack = {
   uri?: unknown;
   uid?: unknown;
   id?: unknown;
+  duration?: unknown;
+  duration_ms?: unknown;
 };
 
 type RawEmbedEntity = {
@@ -138,12 +146,14 @@ export function parseEmbedPlaylistHtml(html: string): SyncedPlaylist | null {
     const artist = cleanSpaces(item.subtitle, 160) || artistFromArray;
     const uri = toSpotifyUri(item.uri, item.id);
     if (!title || !uri) continue;
+    const durationMs = validDurationMs(item.duration ?? item.duration_ms);
     tracks.push({
       rank: tracks.length + 1,
       title,
       artist: artist || "Unknown Artist",
       uri,
       href: trackHref(uri),
+      ...(durationMs ? { durationMs } : {}),
     });
     if (tracks.length >= MAX_TRACKS) break;
   }
@@ -180,7 +190,7 @@ async function fetchViaWebApi(spotifyId: string): Promise<SyncedPlaylist | null>
     if (!token) return null;
 
     const metaRes = await fetch(
-      `https://api.spotify.com/v1/playlists/${spotifyId}?fields=name,images,tracks(items(track(id,name,uri,artists(name))),next)`,
+      `https://api.spotify.com/v1/playlists/${spotifyId}?fields=name,images,tracks(items(track(id,name,uri,duration_ms,artists(name))),next)`,
       {
         headers: { authorization: `Bearer ${token}` },
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
@@ -189,7 +199,7 @@ async function fetchViaWebApi(spotifyId: string): Promise<SyncedPlaylist | null>
     );
     if (!metaRes.ok) return null;
     type ApiTrackItem = {
-      track?: { id?: string; name?: string; uri?: string; artists?: { name?: string }[] } | null;
+      track?: { id?: string; name?: string; uri?: string; duration_ms?: number; artists?: { name?: string }[] } | null;
     };
     type ApiPage = {
       items?: ApiTrackItem[];
@@ -213,12 +223,14 @@ async function fetchViaWebApi(spotifyId: string): Promise<SyncedPlaylist | null>
           .join(", ");
         const uri = toSpotifyUri(track.uri, track.id);
         if (!title || !uri) continue;
+        const durationMs = validDurationMs(track.duration_ms);
         tracks.push({
           rank: tracks.length + 1,
           title,
           artist: artist || "Unknown Artist",
           uri,
           href: trackHref(uri),
+          ...(durationMs ? { durationMs } : {}),
         });
         if (tracks.length >= MAX_TRACKS) break;
       }

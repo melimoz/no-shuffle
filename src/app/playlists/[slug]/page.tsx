@@ -4,7 +4,7 @@ import { CatalogArticle } from "@/components/CatalogArticle";
 import { coverFromUri } from "@/lib/artwork";
 import { AUTHOR } from "@/lib/author";
 import { PLAYLIST_PIECES, pieceNeighbors } from "@/lib/catalog";
-import { publishedPlaylist, publishedPlaylists } from "@/lib/published";
+import { enrichPlaylistRuntime, publishedPlaylist, publishedPlaylists } from "@/lib/published";
 import { SITE_NAME, SITE_ORIGIN } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -44,8 +44,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function PlaylistArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const playlists = await publishedPlaylists();
-  const piece = playlists.find((item) => item.slug === slug);
-  if (!piece) notFound();
+  const found = playlists.find((item) => item.slug === slug);
+  if (!found) notFound();
+  const piece = await enrichPlaylistRuntime(found);
   const { newer, older } = pieceNeighbors(playlists, slug);
   const cover = piece.cover || coverFromUri(piece.tracks[0]?.uri);
   const jsonLd = JSON.stringify({

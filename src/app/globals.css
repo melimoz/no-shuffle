@@ -4209,3 +4209,207 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
     grid-template-columns: 1fr;
   }
 }
+
+/* Screen-reader only label helper */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Header search toggle and expandable search bar */
+.nav-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: 0.55rem;
+  flex: none;
+}
+.nav-actions .nav-submit {
+  margin-left: 0;
+}
+.nav-search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  min-height: 32px;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid rgba(247, 249, 248, 0.24);
+  background: transparent;
+  color: var(--paper);
+  cursor: pointer;
+}
+.nav-search-btn:hover,
+.nav-search-btn.is-active {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.mast-search {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.65rem 0 0.75rem;
+}
+.mast-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.52rem 0.75rem;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  background: rgba(247, 249, 248, 0.08);
+  color: var(--paper);
+  font-family: var(--serif);
+  font-size: 0.98rem;
+}
+.mast-search input::placeholder {
+  color: rgba(247, 249, 248, 0.55);
+}
+.mast-search input:focus {
+  outline: 2px solid var(--moss);
+  outline-offset: 1px;
+}
+.mast-search button {
+  flex: none;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--moss-deep);
+  background: var(--moss);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.mast-search button:hover {
+  background: var(--moss-deep);
+}
+@media (max-width: 900px) {
+  .nav-actions {
+    margin-left: 0;
+    padding: 0.25rem 0 0.35rem;
+  }
+}
+
+/* Playlist sidebar Opener / Closer / Runtime details */
+.side-track-title {
+  margin: 0.2rem 0 0.1rem;
+  line-height: 1.3;
+}
+.side-runtime {
+  margin: 0.2rem 0 0;
+  font-family: var(--black);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Site-wide /search page */
+.search-page-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.search-page-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.02rem;
+}
+.search-page-form button {
+  flex: none;
+  padding: 0.65rem 1.15rem;
+  border: 1px solid var(--moss-deep);
+  background: var(--moss);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.search-page-form button:hover {
+  background: var(--moss-deep);
+}
+.search-suggestions {
+  margin-top: 1.1rem;
+}
+.search-suggestions .filter-row {
+  margin-top: 0.45rem;
+}
+.search-summary {
+  margin: 0.75rem 0 0.9rem;
+}
+.search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.search-hit {
+  min-width: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+  overflow-wrap: anywhere;
+}
+.search-hit-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.25rem;
+}
+.search-badge {
+  display: inline-block;
+  padding: 0.14rem 0.42rem;
+  border: 1px solid var(--moss-deep);
+  background: var(--moss-pale);
+  color: var(--moss-deep);
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.search-date {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.search-hit h2 {
+  margin: 0.15rem 0 0.25rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.search-hit h2 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.search-hit h2 a:hover {
+  color: var(--moss-deep);
+  text-decoration: underline;
+}
+.search-snippet {
+  margin: 0.35rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+@media (max-width: 520px) {
+  .search-page-form {
+    flex-direction: column;
+  }
+}
