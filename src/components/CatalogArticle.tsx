@@ -3,6 +3,7 @@ import { AuthorByline } from "@/components/AuthorByline";
 import { coverFromUri } from "@/lib/artwork";
 import type { CatalogPiece } from "@/lib/catalog";
 import { formatStamp } from "@/lib/format";
+import { totalRuntime } from "@/lib/tracks";
 import { CommentThread } from "./CommentThread";
 import { Player } from "./Player";
 import { RichText } from "./RichText";
@@ -22,6 +23,8 @@ export function CatalogArticle({
   older: CatalogPiece | null;
 }) {
   const first = piece.tracks[0];
+  const last = piece.tracks.length > 1 ? piece.tracks[piece.tracks.length - 1] : null;
+  const runtime = totalRuntime(piece.tracks, piece.trackCount);
   const cover = piece.cover || (first ? coverFromUri(first.uri) : null);
   const caption = piece.kind === "listicle" ? "tracks, ranked" : "tracks, her order";
   const spotify = { embed: piece.embedUrl, open: piece.url, credit: "Spotify" };
@@ -31,6 +34,7 @@ export function CatalogArticle({
       <p className="kicker">
         <Link href={crumb.href}>{crumb.label}</Link> · {formatStamp(piece.date)}
         {piece.trackCount > 0 ? ` · ${piece.trackCount} tracks` : ""}
+        {runtime ? ` · ${runtime}` : ""}
       </p>
       <div className="article-grid">
         <div>
@@ -72,28 +76,47 @@ export function CatalogArticle({
             <Sleeve src={cover} alt={first ? `${first.artist} - ${first.title}` : piece.title} />
           ) : null}
           {first ? (
-            <>
+            <div className="side-section">
               <p className="kicker">{piece.kind === "playlist" ? "Opener" : "Number one"}</p>
-              <p>
+              <p className="side-track-title">
                 <a href={first.href} target="_blank" rel="noopener noreferrer">
                   {first.title}
                 </a>
               </p>
               <p className="byline">{first.artist}</p>
-            </>
+            </div>
           ) : null}
-          <p>
-            <a href={piece.url} target="_blank" rel="noopener noreferrer">
-              Open in Spotify
-            </a>
-          </p>
-          {piece.apple ? (
-            <p>
-              <a href={piece.apple.open} target="_blank" rel="noopener noreferrer">
-                Open in Apple Music
+          {piece.kind === "playlist" && last ? (
+            <div className="side-section">
+              <p className="kicker">Closer</p>
+              <p className="side-track-title">
+                <a href={last.href} target="_blank" rel="noopener noreferrer">
+                  {last.title}
+                </a>
+              </p>
+              <p className="byline">{last.artist}</p>
+            </div>
+          ) : null}
+          {runtime ? (
+            <div className="side-section">
+              <p className="kicker">Runtime</p>
+              <p className="side-runtime">{runtime}</p>
+            </div>
+          ) : null}
+          <div className="side-section">
+            <p className="side-track-title">
+              <a href={piece.url} target="_blank" rel="noopener noreferrer">
+                Open in Spotify
               </a>
             </p>
-          ) : null}
+            {piece.apple ? (
+              <p className="side-track-title">
+                <a href={piece.apple.open} target="_blank" rel="noopener noreferrer">
+                  Open in Apple Music
+                </a>
+              </p>
+            ) : null}
+          </div>
         </aside>
       </div>
       {piece.tracks.length > 0 ? (

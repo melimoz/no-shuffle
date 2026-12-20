@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArchiveBrowser } from "./ArchiveBrowser";
 import { MonthlyMixes, type MonthlyMix } from "./MonthlyMixes";
 
@@ -24,6 +24,10 @@ export function ArchiveShell({
   mixes: MonthlyMix[];
 }) {
   const [tab, setTab] = useState<"posts" | "mixes">("posts");
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("tab") === "mixes" && mixes.length) setTab("mixes");
+  }, [mixes.length]);
   const minYear = mixes.length ? Math.min(...mixes.map((m) => m.year)) : 2006;
   const maxYear = mixes.length ? Math.max(...mixes.map((m) => m.year)) : 2012;
   const postYears = posts.map((p) => Number(p.date.slice(0, 4))).filter((y) => !Number.isNaN(y));

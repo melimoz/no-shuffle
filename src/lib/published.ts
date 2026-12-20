@@ -787,6 +787,36 @@ export async function publishedPlaylist(slug: string) {
   return playlists.find((piece) => piece.slug === slug) ?? null;
 }
 
+export async function enrichPlaylistRuntime(piece: CatalogPiece): Promise<CatalogPiece> {
+  if (!piece.id || !piece.tracks.length) return piece;
+  const hasDurations = piece.tracks.some((t) => typeof t.durationMs === "number" && t.durationMs > 0);
+  if (hasDurations) return piece;
+
+  const synced = await fetchSpotifyPlaylistTracks(piece.id).catch(() => null);
+  if (!synced?.tracks.length) return piece;
+
+  const byUri = new Map<string, number>();
+  for (const track of synced.tracks) {
+    if (typeof track.durationMs === "number" && track.durationMs > 0) {
+      byUri.set(track.uri, track.durationMs);
+    }
+  }
+  if (byUri.size === 0) return piece;
+
+  const updatedTracks = piece.tracks.map((track) => {
+    const durationMs = byUri.get(track.uri);
+    return durationMs ? { ...track, durationMs } : track;
+  });
+
+  const map = byId(await docsOrEmpty());
+  const row = map.get(`playlist:${piece.slug}`);
+  if (row) {
+    await saveDoc({ ...row, body: { ...row.body, tracks: updatedTracks } }).catch(() => undefined);
+  }
+
+  return { ...piece, tracks: updatedTracks };
+}
+
 export async function publishedLead() {
   const map = byId(await docsOrEmpty());
   const raw = map.get("lead")?.body?.target;

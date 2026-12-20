@@ -155,7 +155,7 @@ function trackCountValue(value: unknown) {
 
 export function normalizePlaylistTracks(value: unknown) {
   if (!Array.isArray(value)) return [];
-  const out: { rank: number; title: string; artist: string; uri: string; href: string }[] = [];
+  const out: { rank: number; title: string; artist: string; uri: string; href: string; durationMs?: number }[] = [];
   for (const row of value.slice(0, 300)) {
     if (!row || typeof row !== "object") continue;
     const item = row as Record<string, unknown>;
@@ -167,12 +167,15 @@ export function normalizePlaylistTracks(value: unknown) {
     const idFromHref = /open\.spotify\.com\/track\/([A-Za-z0-9]{10,40})/.exec(rawHref)?.[1];
     const trackId = idFromUri || idFromHref;
     if (!title || !trackId) continue;
+    const rawDuration = typeof item.durationMs === "number" ? Math.round(item.durationMs) : 0;
+    const durationMs = Number.isFinite(rawDuration) && rawDuration > 0 && rawDuration < 7_200_000 ? rawDuration : undefined;
     out.push({
       rank: out.length + 1,
       title,
       artist: artist || "Unknown Artist",
       uri: `spotify:track:${trackId}`,
       href: `https://open.spotify.com/track/${trackId}`,
+      ...(durationMs ? { durationMs } : {}),
     });
   }
   return out;

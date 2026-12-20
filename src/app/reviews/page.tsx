@@ -42,10 +42,10 @@ export default async function ReviewsPage() {
       dek: piece.dek,
       category: "listicles" as const,
       date: piece.date,
-      artist: piece.tracks[0].artist,
-      work: piece.tracks[0].title,
+      artist: piece.tracks[0]?.artist ?? "",
+      work: piece.tracks[0]?.title ?? "",
       rating: { verdict: "ON REPEAT" as const, skips: null },
-      cover: coverFromUri(piece.tracks[0].uri),
+      cover: piece.cover ?? coverFromUri(piece.tracks[0]?.uri),
     })),
     ...written.filter((post) => post.category === "listicles").map(fromPost),
   ]);
