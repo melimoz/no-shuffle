@@ -10,6 +10,7 @@ export const VERDICT_CLASS: Record<Verdict, string> = {
   "BOOK THE FLIGHT": "verdict-top",
   "DON'T MISS": "verdict-playlist",
   "WORTH THE TICKET": "verdict-spin",
+  "JUST OK": "verdict-bg",
   "COULD'VE SKIPPED": "verdict-skip",
 };
 
