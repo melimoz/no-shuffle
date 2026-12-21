@@ -11,7 +11,7 @@ import { videoThumb } from "@/lib/videos";
 import { pieceMark, postCover, visibleRating, type LiveShow, type PieceMark, type Post, type Rating as RatingValue } from "@/lib/content";
 import { PieceBadge } from "@/components/PieceBadge";
 import { LyricStrip } from "@/components/LyricStrip";
-import { formatLiveLine, formatStamp, pacificDayNumber } from "@/lib/format";
+import { formatStamp, pacificDayNumber } from "@/lib/format";
 import { lyricForDay } from "@/lib/lyric-types";
 import { listLyrics } from "@/lib/lyrics";
 import { byNewest } from "@/lib/order";
@@ -146,8 +146,6 @@ export default async function HomePage() {
                 <Link href={item.href}>{item.title}</Link>
               </h3>
               {item.byline ? <p className="byline">{item.byline}</p> : null}
-              {item.live ? <p className="live-meta">{formatLiveLine(item.live)}</p> : null}
-              {item.newsLine ? <p className="live-meta">{item.newsLine}</p> : null}
               <p className="lately-mini-dek">{item.dek}</p>
               <div className="card-foot">
                 {item.rating ? <Rating rating={item.rating} compact /> : null}
