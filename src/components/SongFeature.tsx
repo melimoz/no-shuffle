@@ -41,52 +41,71 @@ export function SongFeature({
     return (
       <>
         <article className="hero hero-compact" style={{ gridTemplateColumns: "1fr" }}>
-          <div className="hero-copy scrap sotd-copy">
+          <div
+            className="hero-copy scrap sotd-copy"
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "1rem 2rem",
+            }}
+          >
             <div className="tape" aria-hidden="true" />
-            <div className="sotd-cover">
-              <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
-            </div>
-            <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
-            <p className="kicker">
-              {song.year} · {song.list}
-            </p>
-            <Title>
-              “{song.title}”{" "}
-              <span className="sotd-artist" style={{ fontWeight: 400, opacity: 0.78 }}>
-                {song.artist}
-              </span>
-            </Title>
-            {first ? (
-              <p className="sotd-blurb">
-                <RichText text={first} />
+            <div style={{ flex: "1 1 360px", minWidth: 0 }}>
+              <div className="sotd-cover">
+                <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
+              </div>
+              <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
+              <p className="kicker">
+                {song.year} · {song.list}
               </p>
-            ) : null}
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                gap: "0.6rem 0.9rem",
-                marginTop: "0.9rem",
-              }}
-            >
-              {links.map((item) => (
-                <a
-                  key={item.label}
-                  className="tease-cta-secondary"
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {item.label} ↗
-                </a>
-              ))}
-              {song.commentary.length > 1 ? (
-                <Link className="text-link" href="/song-of-the-day">
-                  Read the rest ↗
-                </Link>
+              <Title>
+                “{song.title}”{" "}
+                <span className="sotd-artist" style={{ fontWeight: 400, opacity: 0.78 }}>
+                  {song.artist}
+                </span>
+              </Title>
+              {first ? (
+                <p className="sotd-blurb" style={{ maxWidth: "56ch" }}>
+                  <RichText text={first} />
+                </p>
               ) : null}
             </div>
+            {links.length > 0 || song.commentary.length > 1 ? (
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "stretch",
+                  gap: "0.5rem",
+                  flex: "0 0 190px",
+                  minWidth: "170px",
+                }}
+              >
+                {links.map((item) => (
+                  <a
+                    key={item.label}
+                    className="tease-cta-secondary"
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ textAlign: "center", justifyContent: "center" }}
+                  >
+                    {item.label} ↗
+                  </a>
+                ))}
+                {song.commentary.length > 1 ? (
+                  <Link
+                    className="text-link"
+                    href="/song-of-the-day"
+                    style={{ textAlign: "center", marginTop: "0.15rem", fontSize: "0.85rem" }}
+                  >
+                    Read the rest ↗
+                  </Link>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         </article>
         {recent.length > 0 ? (
