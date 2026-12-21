@@ -46,15 +46,63 @@ export function ArchiveList({ songs }: { songs: PresentedSong[] }) {
                     <RichText text={paragraph} />
                   </p>
                 ))}
-                {song.youtubeId ? (
-                  <p>
-                    <a href={`https://www.youtube.com/watch?v=${song.youtubeId}`} target="_blank" rel="noopener noreferrer">
-                      Watch the video
-                    </a>
-                  </p>
-                ) : null}
                 <TagList tags={song.tags} />
-                <Player title={song.title} kind={song.kind ?? "track"} spotify={song.spotify} apple={song.apple} bandcamp={song.bandcamp} eager={index === 0} />
+                {song.youtubeId ? (
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                      gap: "1rem",
+                      alignItems: "start",
+                      marginTop: "0.75rem",
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <Player
+                        title={song.title}
+                        kind={song.kind ?? "track"}
+                        spotify={song.spotify}
+                        apple={song.apple}
+                        bandcamp={song.bandcamp}
+                        eager={index === 0}
+                      />
+                    </div>
+                    <div
+                      style={{
+                        position: "relative",
+                        width: "100%",
+                        aspectRatio: "16 / 9",
+                        border: "1px solid var(--line)",
+                        background: "#000",
+                        overflow: "hidden",
+                      }}
+                    >
+                      <iframe
+                        src={`https://www.youtube-nocookie.com/embed/${song.youtubeId}`}
+                        title={`${song.title} video`}
+                        loading="lazy"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          width: "100%",
+                          height: "100%",
+                          border: 0,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <Player
+                    title={song.title}
+                    kind={song.kind ?? "track"}
+                    spotify={song.spotify}
+                    apple={song.apple}
+                    bandcamp={song.bandcamp}
+                    eager={index === 0}
+                  />
+                )}
               </div>
             ) : null}
           </li>
