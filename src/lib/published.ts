@@ -116,7 +116,7 @@ function cleanDate(value: string | undefined, fallback: string) {
   return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : fallback;
 }
 export type AboutEdit = { description: string; pull: string; paragraphs: string[] };
-export type PinnedEdit = { src: string; alt: string; note: string; credit: string; creditUrl: string };
+export type PinnedEdit = { src: string; alt: string; note: string; credit: string; creditUrl: string; target?: string };
 
 const ABOUT_SEED: AboutEdit = {
   description:
@@ -141,6 +141,7 @@ export function pinnedSeed(): PinnedEdit {
     note: PINNED_NOTE,
     credit: `${photo.artist}. Photo: ${photo.photographer}. ${photo.license}`,
     creditUrl: photo.page,
+    target: "",
   };
 }
 
@@ -885,12 +886,51 @@ export async function publishedPinned() {
   const seed = pinnedSeed();
   if (!row) return { ...seed, custom: false };
   const edit = row.body as PinnedEdit;
+  const rawTarget = typeof edit.target === "string" ? edit.target.trim() : "";
+  if (rawTarget && /^(post|listicle):[a-z0-9-]{1,80}$/.test(rawTarget)) {
+    const [kind, slug] = rawTarget.split(":");
+    if (kind === "post") {
+      const post = (await publishedPosts()).find((item) => item.slug === slug);
+      if (post) {
+        return {
+          src: edit.src || post.cover || post.live?.image || post.news?.image || seed.src,
+          alt: edit.alt || post.title,
+          note: edit.note || post.dek || "",
+          credit: edit.credit || seed.credit,
+          creditUrl: edit.creditUrl || seed.creditUrl,
+          target: rawTarget,
+          href: `/reviews/${post.slug}`,
+          title: post.title,
+          meta: [post.artist, post.date].filter(Boolean).join(" · "),
+          custom: true,
+        };
+      }
+    } else if (kind === "listicle") {
+      const piece = (await publishedListicles()).find((item) => item.slug === slug);
+      if (piece) {
+        const firstCover = piece.cover || (piece.tracks[0] ? coverFromUri(piece.tracks[0].uri) : null);
+        return {
+          src: edit.src || firstCover || seed.src,
+          alt: edit.alt || piece.title,
+          note: edit.note || piece.dek || "",
+          credit: edit.credit || seed.credit,
+          creditUrl: edit.creditUrl || seed.creditUrl,
+          target: rawTarget,
+          href: piece.path,
+          title: piece.title,
+          meta: [piece.subtitle, piece.date].filter(Boolean).join(" · "),
+          custom: true,
+        };
+      }
+    }
+  }
   return {
     src: edit.src || seed.src,
     alt: edit.alt || seed.alt,
     note: edit.note || seed.note,
     credit: edit.credit || seed.credit,
     creditUrl: edit.creditUrl || seed.creditUrl,
+    target: rawTarget,
     custom: true,
   };
 }
