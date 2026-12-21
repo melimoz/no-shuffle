@@ -24,7 +24,7 @@ export function SongFeature({
   recent = [],
   level = "h2",
   recentHeading = "Recent songs of the day",
-  recentLink = "Archive \u2197",
+  recentLink = "Archive \u2197\uFE0E",
   compact = false,
 }: {
   song: PresentedSong;
@@ -41,18 +41,9 @@ export function SongFeature({
     return (
       <>
         <article className="hero hero-compact" style={{ gridTemplateColumns: "1fr" }}>
-          <div
-            className="hero-copy scrap sotd-copy"
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "1rem 2rem",
-            }}
-          >
+          <div className="hero-copy scrap sotd-copy sotd-compact-row">
             <div className="tape" aria-hidden="true" />
-            <div style={{ flex: "1 1 360px", minWidth: 0 }}>
+            <div className="sotd-compact-main">
               <div className="sotd-cover">
                 <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
               </div>
@@ -73,35 +64,21 @@ export function SongFeature({
               ) : null}
             </div>
             {links.length > 0 || song.commentary.length > 1 ? (
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "stretch",
-                  gap: "0.5rem",
-                  flex: "0 0 190px",
-                  minWidth: "170px",
-                }}
-              >
+              <div className="sotd-compact-actions">
                 {links.map((item) => (
                   <a
                     key={item.label}
-                    className="tease-cta-secondary"
+                    className="sotd-btn"
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    style={{ textAlign: "center", justifyContent: "center" }}
                   >
-                    {item.label} ↗
+                    {item.label} {"\u2197\uFE0E"}
                   </a>
                 ))}
                 {song.commentary.length > 1 ? (
-                  <Link
-                    className="text-link"
-                    href="/song-of-the-day"
-                    style={{ textAlign: "center", marginTop: "0.15rem", fontSize: "0.85rem" }}
-                  >
-                    Read the rest ↗
+                  <Link className="sotd-read-more" href="/song-of-the-day">
+                    Read the rest {"\u2197\uFE0E"}
                   </Link>
                 ) : null}
               </div>
