@@ -24,7 +24,7 @@ const serif = Newsreader({
 });
 
 const SITE_DESCRIPTION =
-  "No Shuffle. Melissa Shain’s 2026 revival of The Shizz w/ MMbizz. Songs she actually replays, reviews, Best Of lists, videos, and the 2009-2011 archive.";
+  "Independent music criticism, album and live show reviews, daily song picks, and human-sequenced playlists by Melissa Shain. Music beyond the algorithm.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
