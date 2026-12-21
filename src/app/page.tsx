@@ -126,7 +126,7 @@ export default async function HomePage() {
         {lately.map((item) => (
           <article key={item.key} className={item.mark.record ? "card lately-mini is-record" : "card lately-mini"}>
             {item.cover ? <Sleeve src={item.cover} alt={item.alt} /> : null}
-            <div className="lately-mini-body">
+            <div className="lately-mini-body" style={{ display: "flex", flexDirection: "column", flex: 1 }}>
               <p className="piece-row">
                 <PieceBadge mark={item.mark} />
                 <span className="piece-when">{item.when}</span>
@@ -136,10 +136,36 @@ export default async function HomePage() {
               </h3>
               {item.byline ? <p className="byline">{item.byline}</p> : null}
               <p className="lately-mini-dek">{item.dek}</p>
-              <div className="card-foot">
-                {item.rating ? <Rating rating={item.rating} compact /> : null}
-                <Link className="text-link" href={item.href}>
-                  Read it
+              <div
+                className="card-foot"
+                style={{
+                  marginTop: "auto",
+                  paddingTop: "0.75rem",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "0.75rem",
+                }}
+              >
+                {item.rating ? <Rating rating={item.rating} compact /> : <span />}
+                <Link
+                  href={item.href}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.35rem",
+                    padding: "0.45rem 0.85rem",
+                    background: "var(--moss-deep)",
+                    color: "#fff",
+                    fontSize: "0.72rem",
+                    fontWeight: 700,
+                    letterSpacing: "0.06em",
+                    textTransform: "uppercase",
+                    textDecoration: "none",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Read it →
                 </Link>
               </div>
             </div>
