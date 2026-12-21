@@ -16,6 +16,32 @@ export const metadata: Metadata = {
   alternates: { canonical: "/playlists" },
 };
 
+function formatDurationMs(ms: number): string {
+  const totalMinutes = Math.round(ms / 60000);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  if (hours > 0) return `${hours}h ${minutes}m`;
+  return `${minutes}m`;
+}
+
+function getPlaylistRuntime(piece: Awaited<ReturnType<typeof publishedPlaylists>>[number]): string | null {
+  const data = piece as Record<string, unknown>;
+
+  if (typeof data.runtime === "string" && data.runtime.trim()) return data.runtime.trim();
+  if (typeof data.duration === "string" && data.duration.trim()) return data.duration.trim();
+  if (typeof data.durationMs === "number" && data.durationMs > 0) return formatDurationMs(data.durationMs);
+  if (typeof data.totalDurationMs === "number" && data.totalDurationMs > 0) return formatDurationMs(data.totalDurationMs);
+
+  const totalFromTracks = piece.tracks.reduce((sum, track) => {
+    const t = track as Record<string, unknown>;
+    if (typeof t.durationMs === "number") return sum + t.durationMs;
+    if (typeof t.duration_ms === "number") return sum + t.duration_ms;
+    return sum;
+  }, 0);
+
+  return totalFromTracks > 0 ? formatDurationMs(totalFromTracks) : null;
+}
+
 export default async function PlaylistsPage() {
   const [settings, playlists, guestMixes] = await Promise.all([
     publishedSiteSettings(),
@@ -35,6 +61,7 @@ export default async function PlaylistsPage() {
       {playlists.map((piece, index) => {
         const opener = piece.tracks[0];
         const closer = piece.tracks.length > 1 ? piece.tracks[piece.tracks.length - 1] : null;
+        const runtime = getPlaylistRuntime(piece);
         return (
           <article
             key={piece.slug}
@@ -42,16 +69,18 @@ export default async function PlaylistsPage() {
             className="feature-block"
             data-playlist-id={piece.id}
             style={{
-              borderTop: "2px solid var(--mint, #2ea87e)",
+              borderTop: "2px solid var(--moss-deep)",
               paddingTop: "2rem",
               marginTop: index === 0 ? "1.5rem" : "3rem",
               scrollMarginTop: "1.5rem",
             }}
           >
             <div className="playlist-card" style={{ alignItems: "center" }}>
-              <div className="playlist-copy" style={{ display: "flex", flexDirection: "column", gap: "0.65rem" }}>
+              <div className="playlist-copy" style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
                 <p className="kicker" style={{ margin: 0 }}>
-                  Melissa Shain’s playlist{piece.trackCount > 0 ? ` · ${piece.trackCount} tracks` : ""}
+                  Melissa Shain’s playlist
+                  {piece.trackCount > 0 ? ` · ${piece.trackCount} tracks` : ""}
+                  {runtime ? ` · ${runtime}` : ""}
                 </p>
                 <h2 style={{ margin: 0 }}>
                   <Link href={piece.path} style={{ color: "var(--ink)", textDecoration: "none" }}>
@@ -62,9 +91,9 @@ export default async function PlaylistsPage() {
                 {opener ? (
                   <dl
                     style={{
-                      margin: "0.5rem 0 0",
+                      margin: "0.25rem 0 0",
                       padding: "0.75rem 0.9rem",
-                      borderLeft: "2px solid var(--mint, #2ea87e)",
+                      borderLeft: "2px solid var(--moss-deep)",
                       background: "rgba(0, 0, 0, 0.025)",
                       display: "grid",
                       gap: "0.35rem",
@@ -91,9 +120,6 @@ export default async function PlaylistsPage() {
                     ) : null}
                   </dl>
                 ) : null}
-                <p className="byline" style={{ margin: "0.25rem 0 0" }}>
-                  {piece.subtitle}
-                </p>
                 <div
                   style={{
                     display: "flex",
@@ -109,8 +135,8 @@ export default async function PlaylistsPage() {
                       display: "inline-flex",
                       alignItems: "center",
                       gap: "0.35rem",
-                      padding: "0.5rem 0.95rem",
-                      background: "var(--mint, #2ea87e)",
+                      padding: "0.55rem 1rem",
+                      background: "var(--moss-deep)",
                       color: "#fff",
                       fontSize: "0.78rem",
                       fontWeight: 700,
