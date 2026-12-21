@@ -3,11 +3,14 @@ import { formatKeepers } from "@/lib/format";
 
 export const VERDICT_CLASS: Record<Verdict, string> = {
   "ON REPEAT": "verdict-top",
-  "NO SKIPS": "verdict-album",
   PLAYLISTED: "verdict-playlist",
   "WORTH A SPIN": "verdict-spin",
   BACKGROUND: "verdict-bg",
   "SKIP IT": "verdict-skip",
+  "BOOK THE FLIGHT": "verdict-top",
+  "DON'T MISS": "verdict-playlist",
+  "WORTH THE TICKET": "verdict-spin",
+  "COULD'VE SKIPPED": "verdict-skip",
 };
 
 export function Rating({
