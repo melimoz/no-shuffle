@@ -1,4 +1,4 @@
-import type { Verdict } from "./verdicts";
+import { RECORD_VERDICTS, type Verdict } from "./verdicts";
 
 export type ReaderComment = {
   id: string;
@@ -10,11 +10,8 @@ export type ReaderComment = {
   createdAt: string;
 };
 
-const SONG_SCALE = ["ON REPEAT", "PLAYLISTED", "WORTH A SPIN", "BACKGROUND", "SKIP IT"] as const;
-const ALBUM_SCALE = ["NO SKIPS", "PLAYLISTED", "WORTH A SPIN", "BACKGROUND", "SKIP IT"] as const;
-
-export function readerScale(album: boolean): Verdict[] {
-  return [...(album ? ALBUM_SCALE : SONG_SCALE)];
+export function readerScale(_album: boolean): Verdict[] {
+  return [...RECORD_VERDICTS];
 }
 
 export function commentHref(target: string) {
