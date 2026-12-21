@@ -139,3 +139,5 @@ export function pinnedSeed(): PinnedEdit {
     src: photo.src,
     alt: photo.alt,
     note: PINNED_NOTE,
+};
+}
