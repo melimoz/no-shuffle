@@ -41,9 +41,18 @@ export function SongFeature({
     return (
       <>
         <article className="hero hero-compact" style={{ gridTemplateColumns: "1fr" }}>
-          <div className="hero-copy scrap sotd-copy sotd-compact-row">
+          <div
+            className="hero-copy scrap sotd-copy"
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "1rem 2rem",
+            }}
+          >
             <div className="tape" aria-hidden="true" />
-            <div className="sotd-compact-main">
+            <div style={{ flex: "1 1 360px", minWidth: 0 }}>
               <div className="sotd-cover">
                 <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
               </div>
@@ -64,20 +73,58 @@ export function SongFeature({
               ) : null}
             </div>
             {links.length > 0 || song.commentary.length > 1 ? (
-              <div className="sotd-compact-actions">
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "stretch",
+                  gap: "0.5rem",
+                  flex: "0 0 200px",
+                  minWidth: "180px",
+                }}
+              >
                 {links.map((item) => (
                   <a
                     key={item.label}
-                    className="sotd-btn"
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      minHeight: "40px",
+                      padding: "0.42rem 0.85rem",
+                      border: "1px solid var(--moss-deep)",
+                      background: "var(--paper-2)",
+                      color: "var(--moss-deep)",
+                      fontFamily: "var(--mono)",
+                      fontSize: "0.72rem",
+                      fontWeight: 600,
+                      letterSpacing: "0.08em",
+                      textTransform: "uppercase",
+                      textDecoration: "none",
+                      whiteSpace: "nowrap",
+                    }}
                   >
                     {item.label} {"\u2197\uFE0E"}
                   </a>
                 ))}
                 {song.commentary.length > 1 ? (
-                  <Link className="sotd-read-more" href="/song-of-the-day">
+                  <Link
+                    href="/song-of-the-day"
+                    style={{
+                      textAlign: "center",
+                      marginTop: "0.1rem",
+                      fontFamily: "var(--mono)",
+                      fontSize: "0.72rem",
+                      letterSpacing: "0.08em",
+                      textTransform: "uppercase",
+                      color: "var(--moss-deep)",
+                      textDecoration: "underline",
+                      textUnderlineOffset: "0.2em",
+                    }}
+                  >
                     Read the rest {"\u2197\uFE0E"}
                   </Link>
                 ) : null}
