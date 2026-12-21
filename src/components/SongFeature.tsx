@@ -11,6 +11,14 @@ function dayLabel(iso: string) {
   return formatStamp(iso).replace(/, \d{4}$/, "");
 }
 
+function listenLinks(song: PresentedSong) {
+  const links: { label: string; href: string }[] = [];
+  if (song.spotify) links.push({ label: "Listen on Spotify", href: song.spotify });
+  if (song.apple) links.push({ label: "Apple Music", href: song.apple });
+  if (song.bandcamp) links.push({ label: "Bandcamp", href: song.bandcamp });
+  return links;
+}
+
 export function SongFeature({
   song,
   recent = [],
@@ -29,9 +37,10 @@ export function SongFeature({
   const Title = level;
   if (compact) {
     const [first] = song.commentary;
+    const links = listenLinks(song);
     return (
       <>
-        <article className="hero hero-compact">
+        <article className="hero hero-compact" style={{ gridTemplateColumns: "1fr" }}>
           <div className="hero-copy scrap sotd-copy">
             <div className="tape" aria-hidden="true" />
             <div className="sotd-cover">
@@ -42,21 +51,42 @@ export function SongFeature({
               {song.year} · {song.list}
             </p>
             <Title>
-              “{song.title}” <span className="sotd-artist" style={{ fontWeight: 400, opacity: 0.78 }}>{song.artist}</span>
+              “{song.title}”{" "}
+              <span className="sotd-artist" style={{ fontWeight: 400, opacity: 0.78 }}>
+                {song.artist}
+              </span>
             </Title>
             {first ? (
               <p className="sotd-blurb">
                 <RichText text={first} />
               </p>
             ) : null}
-            {song.commentary.length > 1 ? (
-              <p className="sotd-more">
-                <Link href="/song-of-the-day">Read the rest ↗</Link>
-              </p>
-            ) : null}
-          </div>
-          <div className="sotd-side">
-            <Player title={song.title} kind={song.kind ?? "track"} spotify={song.spotify} apple={song.apple} bandcamp={song.bandcamp} eager />
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: "0.6rem 0.9rem",
+                marginTop: "0.9rem",
+              }}
+            >
+              {links.map((item) => (
+                <a
+                  key={item.label}
+                  className="tease-cta-secondary"
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {item.label} ↗
+                </a>
+              ))}
+              {song.commentary.length > 1 ? (
+                <Link className="text-link" href="/song-of-the-day">
+                  Read the rest ↗
+                </Link>
+              ) : null}
+            </div>
           </div>
         </article>
         {recent.length > 0 ? (
