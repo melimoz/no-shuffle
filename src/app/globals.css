@@ -30,7 +30,7 @@
   --mono: var(--font-mono), "Courier New", ui-monospace, monospace;
 }
 
-- { box-sizing: border-box; }
+* { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
