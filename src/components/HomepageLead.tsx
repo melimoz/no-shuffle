@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Player } from "./Player";
+import { Player, ServiceToggle } from "./Player";
 import { Rating } from "./Rating";
 import { Sleeve } from "./Sleeve";
 import { YearCenterpiece } from "./YearCenterpiece";
@@ -45,11 +45,31 @@ export function HomepageLead({
               </p>
               {visibleRating(post) ? <Rating rating={visibleRating(post)!} compact /> : null}
               <Link className="centerpiece-cta" href={`/reviews/${post.slug}`}>
-                Read it
+                Read it →
               </Link>
             </div>
+            {media ? (
+              <div style={{ marginTop: "1rem" }}>
+                <ServiceToggle
+                  title={media.title}
+                  spotify={media.spotify}
+                  apple={media.apple}
+                  bandcamp={media.bandcamp}
+                />
+              </div>
+            ) : null}
           </div>
-          {media ? <Player title={media.title} kind={media.kind} spotify={media.spotify} apple={media.apple} bandcamp={media.bandcamp} eager /> : null}
+          {media ? (
+            <Player
+              title={media.title}
+              kind={media.kind}
+              spotify={media.spotify}
+              apple={media.apple}
+              bandcamp={media.bandcamp}
+              eager
+              hideToggle
+            />
+          ) : null}
         </div>
       </div>
     </section>
