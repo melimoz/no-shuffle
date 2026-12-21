@@ -122,8 +122,10 @@ function VideoShelf({
                   {videoThumb(video) ? <img src={videoThumb(video)} alt="" /> : <span className="video-fallback">Video</span>}
                   <em>{String(index + 1).padStart(2, "0")}</em>
                 </span>
-                <span className="kicker">{video.artist}</span>
-                {video.tag ? <span className="video-tag">{video.tag}</span> : null}
+                <span className="kicker">
+                  {video.artist}
+                  {video.tag ? <span className="video-tag"> · {video.tag}</span> : null}
+                </span>
                 <strong>{video.title}</strong>
                 <span className="video-note">
                   <RichText text={video.note} />
