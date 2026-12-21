@@ -15,9 +15,9 @@
   --slate-soft: #64748b;
   --charcoal: #1f2937;
   --lime: var(--moss);
-  --green: var(--moss);
+  --green: var(--moss-deep);
   --blue: var(--moss);
-  --blue-deep: var(--moss);
+  --blue-deep: var(--moss-deep);
   --yellow: var(--emerald);
   --gold: var(--mint);
   --mustard: var(--moss);
@@ -30,7 +30,7 @@
   --mono: var(--font-mono), "Courier New", ui-monospace, monospace;
 }
 
-* { box-sizing: border-box; }
+- { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
@@ -42,8 +42,8 @@ body {
   font-size: 1.05rem;
   line-height: 1.5;
 }
-a { color: var(--moss); }
-a:hover { color: var(--moss-deep); }
+a { color: var(--moss-deep); }
+a:hover { color: var(--pine); }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 ::selection { background: var(--moss-pale); color: var(--ink); }
@@ -2213,7 +2213,7 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   font-size: 0.72rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--moss);
+  color: var(--moss-deep);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -2348,7 +2348,7 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 .comment-mod h2 { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 1.35rem; }
 .comment-mod ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.65rem; }
 .comment-mod li { display: grid; gap: 0.35rem; }
-.comment-mod a { color: var(--moss); }
+.comment-mod a { color: var(--moss-deep); }
 .comment-mod button {
   justify-self: start;
   border: 0;
