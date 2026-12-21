@@ -78,7 +78,7 @@ export default async function PlaylistsPage() {
             <div className="playlist-card" style={{ alignItems: "center" }}>
               <div className="playlist-copy" style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
                 <p className="kicker" style={{ margin: 0 }}>
-                  Melissa Shain’s playlist
+                  A No Shuffle playlist
                   {piece.trackCount > 0 ? ` · ${piece.trackCount} tracks` : ""}
                   {runtime ? ` · ${runtime}` : ""}
                 </p>
