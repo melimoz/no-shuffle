@@ -75,12 +75,12 @@ export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
                   <PieceBadge mark={mark} />
                   <span className="piece-when">{formatStamp(post.date)}</span>
                 </p>
-                {liveLine ? <p className="live-meta">{liveLine}</p> : null}
-                {newsLine ? <p className="live-meta">{newsLine}</p> : null}
                 <h2>
                   <Link href={href}>{post.title}</Link>
                 </h2>
                 {byline ? <p className="byline">{byline}</p> : null}
+                {liveLine ? <p className="live-meta">{liveLine}</p> : null}
+                {newsLine ? <p className="live-meta">{newsLine}</p> : null}
                 <p>{post.dek}</p>
                 <div className="card-foot">
                   {post.category === "review" || (post.category === "live" && post.rating.verdict) ? (
