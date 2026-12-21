@@ -32,55 +32,124 @@ export default async function PlaylistsPage() {
           </a>
         ))}
       </div>
-      {playlists.map((piece, index) => (
-        <article key={piece.slug} id={piece.slug} className="feature-block" data-playlist-id={piece.id}>
-          <div className="playlist-card">
-            <div className="playlist-copy">
-              <p className="kicker">
-                Melissa Shain’s playlist{piece.trackCount > 0 ? ` · ${piece.trackCount} tracks` : ""}
-              </p>
-              <h2>
-                <Link href={piece.path}>{piece.title}</Link>
-              </h2>
-              <p>{piece.dek}</p>
-              <p className="byline">{piece.subtitle}</p>
-              <p>
-                <Link className="text-link" href={piece.path}>
-                  Read the piece
-                </Link>
-              </p>
-              <p>
-                <a href={piece.url} target="_blank" rel="noopener noreferrer">
-                  Open in Spotify
-                </a>
-                {piece.apple ? (
-                  <>
-                    {" · "}
-                    <a href={piece.apple.open} target="_blank" rel="noopener noreferrer">
-                      Open in Apple Music
-                    </a>
-                  </>
+      {playlists.map((piece, index) => {
+        const opener = piece.tracks[0];
+        const closer = piece.tracks.length > 1 ? piece.tracks[piece.tracks.length - 1] : null;
+        return (
+          <article
+            key={piece.slug}
+            id={piece.slug}
+            className="feature-block"
+            data-playlist-id={piece.id}
+            style={{
+              borderTop: "2px solid var(--mint, #2ea87e)",
+              paddingTop: "2rem",
+              marginTop: index === 0 ? "1.5rem" : "3rem",
+              scrollMarginTop: "1.5rem",
+            }}
+          >
+            <div className="playlist-card" style={{ alignItems: "center" }}>
+              <div className="playlist-copy" style={{ display: "flex", flexDirection: "column", gap: "0.65rem" }}>
+                <p className="kicker" style={{ margin: 0 }}>
+                  Melissa Shain’s playlist{piece.trackCount > 0 ? ` · ${piece.trackCount} tracks` : ""}
+                </p>
+                <h2 style={{ margin: 0 }}>
+                  <Link href={piece.path} style={{ color: "var(--ink)", textDecoration: "none" }}>
+                    {piece.title}
+                  </Link>
+                </h2>
+                <p style={{ margin: 0 }}>{piece.dek}</p>
+                {opener ? (
+                  <dl
+                    style={{
+                      margin: "0.5rem 0 0",
+                      padding: "0.75rem 0.9rem",
+                      borderLeft: "2px solid var(--mint, #2ea87e)",
+                      background: "rgba(0, 0, 0, 0.025)",
+                      display: "grid",
+                      gap: "0.35rem",
+                      fontSize: "0.85rem",
+                    }}
+                  >
+                    <div style={{ display: "flex", gap: "0.5rem" }}>
+                      <dt style={{ fontWeight: 700, textTransform: "uppercase", fontSize: "0.72rem", letterSpacing: "0.06em", opacity: 0.65, minWidth: "3.75rem" }}>
+                        Opens
+                      </dt>
+                      <dd style={{ margin: 0 }}>
+                        {opener.title} <span style={{ opacity: 0.72 }}>· {opener.artist}</span>
+                      </dd>
+                    </div>
+                    {closer ? (
+                      <div style={{ display: "flex", gap: "0.5rem" }}>
+                        <dt style={{ fontWeight: 700, textTransform: "uppercase", fontSize: "0.72rem", letterSpacing: "0.06em", opacity: 0.65, minWidth: "3.75rem" }}>
+                          Closes
+                        </dt>
+                        <dd style={{ margin: 0 }}>
+                          {closer.title} <span style={{ opacity: 0.72 }}>· {closer.artist}</span>
+                        </dd>
+                      </div>
+                    ) : null}
+                  </dl>
                 ) : null}
-              </p>
+                <p className="byline" style={{ margin: "0.25rem 0 0" }}>
+                  {piece.subtitle}
+                </p>
+                <p style={{ margin: 0 }}>
+                  <Link className="text-link" href={piece.path}>
+                    Read the piece
+                  </Link>
+                </p>
+                <p style={{ margin: 0, fontSize: "0.9rem" }}>
+                  <a href={piece.url} target="_blank" rel="noopener noreferrer">
+                    Open in Spotify
+                  </a>
+                  {piece.apple ? (
+                    <>
+                      {" · "}
+                      <a href={piece.apple.open} target="_blank" rel="noopener noreferrer">
+                        Open in Apple Music
+                      </a>
+                    </>
+                  ) : null}
+                </p>
+              </div>
+              {piece.apple ? (
+                <Player
+                  title={piece.title}
+                  kind="playlist"
+                  spotify={{ embed: piece.embedUrl, open: piece.url, credit: "Spotify" }}
+                  apple={piece.apple}
+                  height={420}
+                  eager={index === 0}
+                />
+              ) : (
+                <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager={index === 0} height={420} />
+              )}
             </div>
-            {piece.apple ? (
-              <Player
-                title={piece.title}
-                kind="playlist"
-                spotify={{ embed: piece.embedUrl, open: piece.url, credit: "Spotify" }}
-                apple={piece.apple}
-                height={420}
-                eager={index === 0}
-              />
-            ) : (
-              <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager={index === 0} height={420} />
-            )}
-          </div>
-          {piece.tracks.length > 0 ? (
-            <RankedTracks tracks={piece.tracks} name={piece.title} heading="The tracklist" level={3} mode="playlist" />
-          ) : null}
-        </article>
-      ))}
+            {piece.tracks.length > 0 ? (
+              <details style={{ marginTop: "1.25rem" }}>
+                <summary
+                  style={{
+                    cursor: "pointer",
+                    fontSize: "0.85rem",
+                    fontWeight: 700,
+                    letterSpacing: "0.06em",
+                    textTransform: "uppercase",
+                    color: "var(--moss-deep)",
+                    padding: "0.5rem 0",
+                    userSelect: "none",
+                  }}
+                >
+                  Show tracklist ({piece.tracks.length} tracks)
+                </summary>
+                <div style={{ marginTop: "0.75rem" }}>
+                  <RankedTracks tracks={piece.tracks} name={piece.title} heading="The tracklist" level={3} mode="playlist" />
+                </div>
+              </details>
+            ) : null}
+          </article>
+        );
+      })}
       <GuestMixes mixes={guestMixes} heading={settings.guestMixesHeading} invite={settings.guestMixesInvite} />
     </div>
   );
