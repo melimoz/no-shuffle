@@ -1210,15 +1210,23 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 .tally a { border-width: 1px; }
 .tally a:hover { background: var(--paper-2); }
 .feature-year { border: 0; box-shadow: none; background: transparent; }
-.centerpiece { background: #136f68; color: var(--paper); border: 0; }
+.centerpiece {
+  background-color: var(--forest);
+  background-image: radial-gradient(rgba(52, 211, 153, 0.14) 0.75px, transparent 0.85px);
+  background-size: 6px 6px;
+  color: var(--paper);
+  border: 1px solid var(--ink);
+  border-top: 3px solid var(--mint);
+  box-shadow: 5px 5px 0 var(--moss-deep);
+}
 .centerpiece a, .centerpiece a:hover { color: var(--paper); }
-.centerpiece a:focus-visible { outline-color: var(--paper); }
+.centerpiece a:focus-visible { outline-color: var(--mint); }
 .centerpiece h2 { color: var(--paper); }
 .centerpiece .lede { color: var(--paper); }
 .centerpiece .byline,
 .centerpiece .sticker,
 .centerpiece .live-meta,
-.centerpiece-also { color: #e6f4ee; border-color: #e6f4ee; }
+.centerpiece-also { color: #e6f4ee; border-color: rgba(52, 211, 153, 0.45); }
 .centerpiece-also a,
 .centerpiece-also a:hover { color: var(--paper); }
 .rank-hero a {
