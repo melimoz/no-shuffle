@@ -61,10 +61,13 @@ export default async function AboutPage() {
               <RichText text={paragraph} />
             </p>
           ))}
-          <blockquote className="pull">
+          <blockquote
+            className="pull"
+            style={{ marginTop: "1.4rem", marginBottom: "1.4rem" }}
+          >
             <RichText text={settings.pull} />
           </blockquote>
-          <p className="byline">
+          <p className="byline" style={{ marginTop: "0.25rem", lineHeight: 1.6 }}>
             Write to Melissa at{" "}
             <a href={`mailto:${AUTHOR_EMAIL}`} style={{ color: "var(--moss-deep)", fontWeight: 600 }}>
               {AUTHOR_EMAIL}
