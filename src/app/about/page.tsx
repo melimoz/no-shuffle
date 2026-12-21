@@ -39,6 +39,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AboutPage() {
   const [about, settings] = await Promise.all([publishedAbout(), publishedSiteSettings()]);
+
+  const normalize = (name: string) => name.trim().toLowerCase();
+  const stickerSet = new Set(settings.stickers.map(normalize));
+  const nowAlsoUnique = settings.nowAlso.filter((name) => !stickerSet.has(normalize(name)));
+  const seenSoFar = new Set([
+    ...stickerSet,
+    ...nowAlsoUnique.map(normalize),
+    ...settings.ledgerChart.map((a) => normalize(a.name)),
+  ]);
+  const ledgerAlsoUnique = settings.ledgerAlso.filter((name) => !seenSoFar.has(normalize(name)));
+
   return (
     <div className="page">
       <p className="kicker">{settings.aboutKicker}</p>
@@ -54,8 +65,15 @@ export default async function AboutPage() {
             <RichText text={settings.pull} />
           </blockquote>
           <p className="byline">
-            Write to Melissa at <a href={`mailto:${AUTHOR_EMAIL}`}>{AUTHOR_EMAIL}</a>, or general notes to{" "}
-            <a href={`mailto:${SITE_EMAIL}`}>{SITE_EMAIL}</a>.
+            Write to Melissa at{" "}
+            <a href={`mailto:${AUTHOR_EMAIL}`} style={{ color: "var(--moss-deep)", fontWeight: 600 }}>
+              {AUTHOR_EMAIL}
+            </a>
+            , or general notes to{" "}
+            <a href={`mailto:${SITE_EMAIL}`} style={{ color: "var(--moss-deep)", fontWeight: 600 }}>
+              {SITE_EMAIL}
+            </a>
+            .
           </p>
         </div>
         <figure className="about-photo">
@@ -81,63 +99,76 @@ export default async function AboutPage() {
         </p>
         <div className="now-grid">
           {NOW.map((item) => (
-            <Link key={item.year} className="now-card" href={item.href}>
+            <Link
+              key={item.year}
+              className="now-card"
+              href={item.href}
+              style={{ display: "flex", flexDirection: "column" }}
+            >
               <span>{item.kicker}</span>
               <em>{item.year}</em>
               <strong>{item.title}</strong>
-              <span>{item.artist}</span>
+              <span style={{ marginTop: "auto", paddingTop: "0.35rem" }}>{item.artist}</span>
             </Link>
           ))}
         </div>
-        <p className="kicker gap-top">{settings.nowAlsoLabel}</p>
-        <ul className="stickers">
-          {settings.nowAlso.map((name) => (
-            <li key={name}>{name}</li>
-          ))}
-        </ul>
+        {nowAlsoUnique.length > 0 ? (
+          <>
+            <p className="kicker gap-top">{settings.nowAlsoLabel}</p>
+            <ul className="stickers">
+              {nowAlsoUnique.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+          </>
+        ) : null}
       </section>
       {settings.ledgerVisible ? (
-      <section className="scrobble" aria-labelledby="scrobble-title">
-        <div className="section-head">
-          <h2 id="scrobble-title">{settings.ledgerHeading}</h2>
-          <a href={LASTFM} target="_blank" rel="noopener noreferrer">
-            last.fm/user/mmbizz
-          </a>
-        </div>
-        <p className="lede">
-          <RichText text={settings.ledgerIntro} />
-        </p>
-        <dl className="scrobble-stats">
-          <div>
-            <dt>Scrobbles</dt>
-            <dd>{settings.ledgerScrobbles}</dd>
+        <section className="scrobble" aria-labelledby="scrobble-title">
+          <div className="section-head">
+            <h2 id="scrobble-title">{settings.ledgerHeading}</h2>
+            <a href={LASTFM} target="_blank" rel="noopener noreferrer">
+              last.fm/user/mmbizz
+            </a>
           </div>
-          <div>
-            <dt>Artists</dt>
-            <dd>{settings.ledgerArtists}</dd>
-          </div>
-          <div>
-            <dt>Since</dt>
-            <dd>{settings.ledgerSince}</dd>
-          </div>
-        </dl>
-        <p className="kicker">{settings.ledgerKicker}</p>
-        <ol className="scrobble-chart">
-          {settings.ledgerChart.map((artist, index) => (
-            <li key={`${artist.name}-${index}`}>
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <strong>{artist.name}</strong>
-              <em>{artist.scrobbles}</em>
-            </li>
-          ))}
-        </ol>
-        <p className="kicker gap-top">{settings.ledgerAlsoLabel}</p>
-        <ul className="stickers">
-          {settings.ledgerAlso.map((name) => (
-            <li key={name}>{name}</li>
-          ))}
-        </ul>
-      </section>
+          <p className="lede">
+            <RichText text={settings.ledgerIntro} />
+          </p>
+          <dl className="scrobble-stats">
+            <div>
+              <dt>Scrobbles</dt>
+              <dd>{settings.ledgerScrobbles}</dd>
+            </div>
+            <div>
+              <dt>Artists</dt>
+              <dd>{settings.ledgerArtists}</dd>
+            </div>
+            <div>
+              <dt>Since</dt>
+              <dd>{settings.ledgerSince}</dd>
+            </div>
+          </dl>
+          <p className="kicker">{settings.ledgerKicker}</p>
+          <ol className="scrobble-chart">
+            {settings.ledgerChart.map((artist, index) => (
+              <li key={`${artist.name}-${index}`}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <strong>{artist.name}</strong>
+                <em>{artist.scrobbles}</em>
+              </li>
+            ))}
+          </ol>
+          {ledgerAlsoUnique.length > 0 ? (
+            <>
+              <p className="kicker gap-top">{settings.ledgerAlsoLabel}</p>
+              <ul className="stickers">
+                {ledgerAlsoUnique.map((name) => (
+                  <li key={name}>{name}</li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </section>
       ) : null}
     </div>
   );
