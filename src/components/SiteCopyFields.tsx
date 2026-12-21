@@ -139,6 +139,10 @@ export function SiteCopyFields({
           <CopyField label="On Rotation link" value={text("homeSotdLink")} onChange={(value) => update("homeSotdLink", value)} />
           <CopyField label="Recent songs heading" value={text("homeRecentHeading")} onChange={(value) => update("homeRecentHeading", value)} />
           <CopyField label="Recent songs link" value={text("homeRecentLink")} onChange={(value) => update("homeRecentLink", value)} />
+          <CopyField label="Currently spinning format" value={text("spinningFormat")} onChange={(value) => update("spinningFormat", value)} />
+          <CopyField label="Currently spinning artist" value={text("spinningArtist")} onChange={(value) => update("spinningArtist", value)} />
+          <CopyField label="Currently spinning album" value={text("spinningAlbum")} onChange={(value) => update("spinningAlbum", value)} />
+          <CopyField label="Currently spinning note" value={text("spinningNote")} onChange={(value) => update("spinningNote", value)} />
           <CopyField label="Lately heading" value={text("latelyHeading")} onChange={(value) => update("latelyHeading", value)} />
           <CopyField label="Lately link" value={text("latelyLink")} onChange={(value) => update("latelyLink", value)} />
           <CopyField label="Playlists shelf label" value={text("playlistTeaseKicker")} onChange={(value) => update("playlistTeaseKicker", value)} />
