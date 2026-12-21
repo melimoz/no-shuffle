@@ -114,10 +114,12 @@ export async function PUT(request: Request) {
   const body = normalizeDoc(kind, slug, payload?.body);
   if (!body) return NextResponse.json({ error: "Nothing to save." }, { status: 400 });
   if (kind === "pinned") {
-    const raw = payload?.body as { src?: unknown };
+    const raw = payload?.body as { src?: unknown; target?: unknown };
     if (typeof raw?.src === "string" && raw.src.trim() && !body.src) {
       return NextResponse.json({ error: "The image has to be an https link." }, { status: 400 });
     }
+    const rawTarget = typeof raw?.target === "string" ? raw.target.trim() : "";
+    (body as Record<string, unknown>).target = /^(post|listicle):[a-z0-9-]{1,80}$/.test(rawTarget) ? rawTarget : "";
   }
   const seeded = isSeed(kind, slug);
   if (kind === "post") {
