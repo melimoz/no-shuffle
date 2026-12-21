@@ -39,9 +39,11 @@ export function SongFeature({
             </div>
             <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
             <p className="kicker">
-              {song.artist} · {song.year} · {song.list}
+              {song.year} · {song.list}
             </p>
-            <Title>{song.title}</Title>
+            <Title>
+              “{song.title}” <span className="sotd-artist" style={{ fontWeight: 400, opacity: 0.78 }}>{song.artist}</span>
+            </Title>
             {first ? (
               <p className="sotd-blurb">
                 <RichText text={first} />
