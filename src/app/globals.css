@@ -4438,3 +4438,90 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   border: 1px solid var(--ink);
   border-top: 3px solid var(--mint);
 }
+/* Archive post sidebar layout */
+.archive-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 2.5rem;
+  align-items: start;
+  margin-top: 1.5rem;
+}
+
+.archive-sidebar {
+  position: sticky;
+  top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.archive-side-card {
+  border: 1px solid rgba(12, 26, 22, 0.14);
+  background: rgba(255, 255, 255, 0.65);
+  padding: 1.1rem 1.2rem;
+}
+
+.archive-side-copy {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.archive-side-link {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--moss-deep);
+  text-decoration: none;
+}
+
+.archive-side-link:hover {
+  text-decoration: underline;
+}
+
+.archive-side-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.6rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.archive-side-list a {
+  color: var(--moss-deep);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.archive-side-list a:hover {
+  text-decoration: underline;
+}
+
+.archive-side-socials {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.archive-side-socials a {
+  color: var(--moss-deep);
+  text-decoration: none;
+}
+
+.archive-side-socials a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 860px) {
+  .archive-layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .archive-sidebar {
+    position: static;
+  }
+}
