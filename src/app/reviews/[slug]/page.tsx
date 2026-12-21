@@ -9,6 +9,7 @@ import { Player } from "@/components/Player";
 import { ProseBlocks } from "@/components/ProseBlocks";
 import { Rating } from "@/components/Rating";
 import { Sleeve } from "@/components/Sleeve";
+import { VerdictKey } from "@/components/VerdictKey";
 import { AUTHOR } from "@/lib/author";
 import { pieceMark, postCover, POSTS, readingMinutes, reviewFormat, visibleRating } from "@/lib/content";
 import { previewPost, publishedNeighbors, publishedPost, publishedPosts, publishedSongOnDay } from "@/lib/published";
@@ -107,6 +108,8 @@ export default async function ReviewPage({
     .join(" - ");
   const isLive = post.category === "live";
   const isNews = post.category === "news";
+  const rating = visibleRating(post);
+  const scaleCategory = post.category === "live" || post.category === "review" ? post.category : null;
   const showDateFormatted =
     post.live?.showDate && /^\d{4}-\d{2}-\d{2}$/.test(post.live.showDate) ? formatStamp(post.live.showDate) : "";
   const hasShowBill = Boolean(
@@ -364,9 +367,16 @@ export default async function ReviewPage({
           <div className="prose">
             <ProseBlocks blocks={post.blocks} dropCap={Boolean(post.dropCap)} />
           </div>
+          {scaleCategory && rating?.verdict ? (
+            <VerdictKey
+              kicker={isLive ? "LIVE SHOW SCALE" : "THE SCALE"}
+              category={scaleCategory}
+              activeVerdict={rating.verdict}
+            />
+          ) : null}
         </div>
         <aside className="scrap side-card">
-          {visibleRating(post) ? <Rating detail rating={visibleRating(post)!} /> : null}
+          {rating ? <Rating detail rating={rating} /> : null}
           {post.tags.length ? (
             <>
               <p className="kicker">Tags</p>
