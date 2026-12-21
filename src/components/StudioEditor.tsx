@@ -136,6 +136,7 @@ export function StudioEditor({
   const [trash, setTrash] = useState<TrashItem[]>(catalog.trash ?? []);
   const [settings, setSettings] = useState(catalog.settings);
   const leadFieldId = useId();
+  const pinnedTargetFieldId = useId();
   const [key, setKey] = useState("pinned");
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
@@ -1151,10 +1152,39 @@ export function StudioEditor({
         ) : null}
         {kind === "pinned" ? (
           <>
-            <Field label="Image URL" value={String(body.src ?? "")} onChange={(value) => update("src", value)} />
-            <Field label="Caption" value={String(body.note ?? "")} onChange={(value) => update("note", value)} area />
-            <Field label="Photo credit" value={String(body.credit ?? "")} onChange={(value) => update("credit", value)} />
-            <Field label="Credit link" value={String(body.creditUrl ?? "")} onChange={(value) => update("creditUrl", value)} />
+            <p className="hint">
+              Pick an article or Best Of list to turn this into a clickable <strong>Back Catalog</strong> spotlight. Leave it set to None to show a plain pinned photo.
+            </p>
+            <div className="studio-field">
+              <label htmlFor={pinnedTargetFieldId}>Linked article (Back Catalog)</label>
+              <select
+                id={pinnedTargetFieldId}
+                value={String(body.target ?? "")}
+                onChange={(event) => update("target", event.target.value)}
+              >
+                <option value="">None (plain pinned photo)</option>
+                <optgroup label="Best Of">
+                  {listicles.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {String(item.body.title || item.slug)} · {String(item.body.date || "")}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Posts">
+                  {posts
+                    .filter((item) => !item.id.startsWith("draft") && item.body.status !== "draft")
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {String(item.body.title || item.slug)} · {String(item.body.date || "")}
+                      </option>
+                    ))}
+                </optgroup>
+              </select>
+            </div>
+            <Field label="Image URL (optional override)" value={String(body.src ?? "")} onChange={(value) => update("src", value)} />
+            <Field label="Caption / note (optional override)" value={String(body.note ?? "")} onChange={(value) => update("note", value)} area />
+            <Field label="Photo credit (plain pinned photo only)" value={String(body.credit ?? "")} onChange={(value) => update("credit", value)} />
+            <Field label="Credit link (plain pinned photo only)" value={String(body.creditUrl ?? "")} onChange={(value) => update("creditUrl", value)} />
             <Field label="Alt text" value={String(body.alt ?? "")} onChange={(value) => update("alt", value)} />
           </>
         ) : null}
