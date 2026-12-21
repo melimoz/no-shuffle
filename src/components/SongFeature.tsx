@@ -13,8 +13,8 @@ function dayLabel(iso: string) {
 
 function listenLinks(song: PresentedSong) {
   const links: { label: string; href: string }[] = [];
-  if (song.spotify) links.push({ label: "Listen on Spotify", href: song.spotify });
-  if (song.apple) links.push({ label: "Apple Music", href: song.apple });
+  if (song.spotify?.open) links.push({ label: "Listen on Spotify", href: song.spotify.open });
+  if (song.apple?.open) links.push({ label: "Apple Music", href: song.apple.open });
   if (song.bandcamp) links.push({ label: "Bandcamp", href: song.bandcamp });
   return links;
 }
