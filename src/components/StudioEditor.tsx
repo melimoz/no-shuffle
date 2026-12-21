@@ -18,7 +18,7 @@ import type { Lyric } from "@/lib/lyric-types";
 import type { GuestMix, Nomination } from "@/lib/submission-types";
 import type { Subscriber } from "@/lib/subscriber-types";
 import { anchorsToMarkdown } from "@/lib/rich-text";
-import { isVerdict, replaceVerdictInProse, SIDE_TAG_PRESETS, VERDICT_NOTES, VERDICTS, type Verdict } from "@/lib/verdicts";
+import { isVerdict, LIVE_VERDICTS, RECORD_VERDICTS, replaceVerdictInProse, SIDE_TAG_PRESETS, VERDICT_NOTES, type Verdict } from "@/lib/verdicts";
 
 type Item = {
   id: string;
@@ -1348,7 +1348,7 @@ export function StudioEditor({
                     }}
                   >
                     <option value="">No stamp</option>
-                    {VERDICTS.map((verdict) => (
+                    {LIVE_VERDICTS.map((verdict) => (
                       <option key={verdict}>{verdict}</option>
                     ))}
                   </select>
@@ -1364,7 +1364,7 @@ export function StudioEditor({
                 <label>
                   Verdict
                   <select value={String(body.verdict ?? "WORTH A SPIN")} onChange={(event) => setVerdict(event.target.value)}>
-                    {VERDICTS.map((verdict) => (
+                    {RECORD_VERDICTS.map((verdict) => (
                       <option key={verdict}>{verdict}</option>
                     ))}
                   </select>
@@ -2227,7 +2227,7 @@ function Field({
               <del>S</del>
             </button>
             <button type="button" className="fmt-btn" title="Bullet list (great for tour dates & tracklists)" onClick={addList}>
-              • List
+- List
             </button>
             <button type="button" className="link-add" title="Add link (Cmd/Ctrl+K)" onClick={addLink}>
               Link
