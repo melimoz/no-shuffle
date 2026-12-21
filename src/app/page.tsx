@@ -118,18 +118,6 @@ export default async function HomePage() {
     <div className="page">
       <HomepageLead lead={homepageLead} heading={settings.leadSubhead} />
       <div className="section-head">
-        <h2>{settings.homeSotdHeading}</h2>
-        <Link href="/song-of-the-day">{settings.homeSotdLink}</Link>
-      </div>
-      <SongFeature
-        song={song}
-        recent={recentSongs}
-        level="h3"
-        recentHeading={settings.homeRecentHeading}
-        recentLink={settings.homeRecentLink}
-        compact
-      />
-      <div className="section-head">
         <h2>{settings.latelyHeading}</h2>
         <Link href="/reviews">{settings.latelyLink}</Link>
       </div>
@@ -157,6 +145,18 @@ export default async function HomePage() {
           </article>
         ))}
       </div>
+      <div className="section-head">
+        <h2>{settings.homeSotdHeading}</h2>
+        <Link href="/song-of-the-day">{settings.homeSotdLink}</Link>
+      </div>
+      <SongFeature
+        song={song}
+        recent={recentSongs}
+        level="h3"
+        recentHeading={settings.homeRecentHeading}
+        recentLink={settings.homeRecentLink}
+        compact
+      />
       {latestPlaylists.length > 0 ? (
         <section className="home-playlists" aria-labelledby="home-playlists-heading">
           <ScrollRail
