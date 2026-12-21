@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
+import { SOCIAL_LINKS } from "@/lib/site";
 
 export function FollowBox({ kicker, heading, blurb }: { kicker: string; heading: string; blurb: string }) {
   const emailId = useId();
@@ -36,6 +37,14 @@ export function FollowBox({ kicker, heading, blurb }: { kicker: string; heading:
       <p className="kicker">{kicker}</p>
       <h2 id="follow-heading">{heading}</h2>
       <p className="follow-rss">
+        {SOCIAL_LINKS.map((link) => (
+          <span key={link.href}>
+            <a href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.label}
+            </a>
+            <span aria-hidden="true"> · </span>
+          </span>
+        ))}
         <Link href="/rss.xml">RSS</Link>
       </p>
       <p>{blurb}</p>
