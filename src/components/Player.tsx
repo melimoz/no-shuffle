@@ -20,23 +20,7 @@ function readStoredService(): "spotify" | "apple" {
   }
 }
 
-export function Player({
-  title,
-  kind,
-  spotify = null,
-  apple = null,
-  bandcamp = null,
-  height,
-  eager = false,
-}: {
-  title: string;
-  kind: EmbedKind;
-  spotify?: ServiceLink | null;
-  apple?: ServiceLink | null;
-  bandcamp?: string | null;
-  height?: number;
-  eager?: boolean;
-}) {
+function useServicePreference() {
   const [service, setService] = useState<"spotify" | "apple">("spotify");
 
   useEffect(() => {
@@ -66,16 +50,85 @@ export function Player({
     window.dispatchEvent(new CustomEvent(SERVICE_EVENT, { detail: next }));
   }
 
+  return { service, choose };
+}
+
+export function ServiceToggle({
+  title,
+  spotify = null,
+  apple = null,
+  bandcamp = null,
+}: {
+  title: string;
+  spotify?: ServiceLink | null;
+  apple?: ServiceLink | null;
+  bandcamp?: string | null;
+}) {
+  const { service, choose } = useServicePreference();
   const active = service === "apple" && apple ? apple : spotify ?? apple;
+
   if (!active) {
     if (!bandcamp) return null;
     return (
+      <div className="service-toggle" role="group" aria-label={`Listen to ${title}`}>
+        <a className="bandcamp-link" href={bandcamp} target="_blank" rel="noopener noreferrer">
+          Listen on Bandcamp
+        </a>
+      </div>
+    );
+  }
+
+  return (
+    <div className="service-toggle" role="group" aria-label={`Listen to ${title}`}>
+      {spotify ? (
+        <button type="button" aria-pressed={active === spotify} onClick={() => choose("spotify")}>
+          Spotify
+        </button>
+      ) : null}
+      {apple ? (
+        <button type="button" aria-pressed={active === apple} onClick={() => choose("apple")}>
+          Apple Music
+        </button>
+      ) : null}
+      <a href={active.open} target="_blank" rel="noopener noreferrer">
+        Open
+      </a>
+      {bandcamp ? (
+        <a className="bandcamp-link" href={bandcamp} target="_blank" rel="noopener noreferrer">
+          Bandcamp
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+export function Player({
+  title,
+  kind,
+  spotify = null,
+  apple = null,
+  bandcamp = null,
+  height,
+  eager = false,
+  hideToggle = false,
+}: {
+  title: string;
+  kind: EmbedKind;
+  spotify?: ServiceLink | null;
+  apple?: ServiceLink | null;
+  bandcamp?: string | null;
+  height?: number;
+  eager?: boolean;
+  hideToggle?: boolean;
+}) {
+  const { service } = useServicePreference();
+
+  const active = service === "apple" && apple ? apple : spotify ?? apple;
+  if (!active) {
+    if (!bandcamp || hideToggle) return null;
+    return (
       <div className="player">
-        <div className="service-toggle" role="group" aria-label={`Listen to ${title}`}>
-          <a className="bandcamp-link" href={bandcamp} target="_blank" rel="noopener noreferrer">
-            Listen on Bandcamp
-          </a>
-        </div>
+        <ServiceToggle title={title} bandcamp={bandcamp} />
       </div>
     );
   }
@@ -83,26 +136,9 @@ export function Player({
 
   return (
     <div className="player">
-      <div className="service-toggle" role="group" aria-label={`Listen to ${title}`}>
-        {spotify ? (
-          <button type="button" aria-pressed={active === spotify} onClick={() => choose("spotify")}>
-            Spotify
-          </button>
-        ) : null}
-        {apple ? (
-          <button type="button" aria-pressed={active === apple} onClick={() => choose("apple")}>
-            Apple Music
-          </button>
-        ) : null}
-        <a href={active.open} target="_blank" rel="noopener noreferrer">
-          Open
-        </a>
-        {bandcamp ? (
-          <a className="bandcamp-link" href={bandcamp} target="_blank" rel="noopener noreferrer">
-            Bandcamp
-          </a>
-        ) : null}
-      </div>
+      {hideToggle ? null : (
+        <ServiceToggle title={title} spotify={spotify} apple={apple} bandcamp={bandcamp} />
+      )}
       <div className="bezel">
         <span className="bezel-loading" aria-hidden="true">
           Loading {active.credit} player...
