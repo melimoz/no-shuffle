@@ -4421,3 +4421,20 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
     flex-direction: column;
   }
 }
+/* Echo hero texture & mint edge accent on key dark blocks */
+.home-playlists {
+  background-color: var(--forest);
+  background-image: radial-gradient(rgba(52, 211, 153, 0.14) 0.75px, transparent 0.85px);
+  background-size: 6px 6px;
+  border: 1px solid var(--ink);
+  border-top: 3px solid var(--mint);
+  box-shadow: 5px 5px 0 var(--moss-deep);
+}
+
+.lyric-band {
+  background-color: var(--forest);
+  background-image: radial-gradient(rgba(52, 211, 153, 0.12) 0.75px, transparent 0.85px);
+  background-size: 6px 6px;
+  border: 1px solid var(--ink);
+  border-top: 3px solid var(--mint);
+}
