@@ -94,24 +94,47 @@ export default async function PlaylistsPage() {
                 <p className="byline" style={{ margin: "0.25rem 0 0" }}>
                   {piece.subtitle}
                 </p>
-                <p style={{ margin: 0 }}>
-                  <Link className="text-link" href={piece.path}>
-                    Read the piece
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: "0.85rem 1.15rem",
+                    marginTop: "0.35rem",
+                  }}
+                >
+                  <Link
+                    href={piece.path}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "0.35rem",
+                      padding: "0.5rem 0.95rem",
+                      background: "var(--mint, #2ea87e)",
+                      color: "#fff",
+                      fontSize: "0.78rem",
+                      fontWeight: 700,
+                      letterSpacing: "0.06em",
+                      textTransform: "uppercase",
+                      textDecoration: "none",
+                    }}
+                  >
+                    Read the piece →
                   </Link>
-                </p>
-                <p style={{ margin: 0, fontSize: "0.9rem" }}>
-                  <a href={piece.url} target="_blank" rel="noopener noreferrer">
-                    Open in Spotify
-                  </a>
-                  {piece.apple ? (
-                    <>
-                      {" · "}
-                      <a href={piece.apple.open} target="_blank" rel="noopener noreferrer">
-                        Open in Apple Music
-                      </a>
-                    </>
-                  ) : null}
-                </p>
+                  <span style={{ fontSize: "0.85rem" }}>
+                    <a href={piece.url} target="_blank" rel="noopener noreferrer">
+                      Open in Spotify
+                    </a>
+                    {piece.apple ? (
+                      <>
+                        {" · "}
+                        <a href={piece.apple.open} target="_blank" rel="noopener noreferrer">
+                          Apple Music
+                        </a>
+                      </>
+                    ) : null}
+                  </span>
+                </div>
               </div>
               {piece.apple ? (
                 <Player
