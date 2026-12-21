@@ -10,6 +10,7 @@ export const LIVE_VERDICTS = [
   "BOOK THE FLIGHT",
   "DON'T MISS",
   "WORTH THE TICKET",
+  "JUST OK",
   "COULD'VE SKIPPED",
 ] as const;
 
@@ -28,6 +29,7 @@ export const VERDICT_NOTES: Record<Verdict, string> = {
   "BOOK THE FLIGHT": "Worth traveling for.",
   "DON'T MISS": "If they’re in your city, go.",
   "WORTH THE TICKET": "Great show, glad I went.",
+  "JUST OK": "Glad to see them, wouldn’t rush back.",
   "COULD'VE SKIPPED": "Off night or didn’t land.",
 };
 
