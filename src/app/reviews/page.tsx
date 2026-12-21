@@ -54,8 +54,15 @@ export default async function ReviewsPage() {
   return (
     <div className="page">
       <PageIntro kicker={settings.reviewsKicker} title={settings.reviewsTitle} lede={settings.reviewsIntro} />
+      <p style={{ margin: "-0.75rem 0 1.25rem", fontSize: "0.9rem" }}>
+        <a href="#stamps" style={{ color: "var(--moss-deep)", fontWeight: 600 }}>
+          How the stamps work ↓
+        </a>
+      </p>
       <ReviewFeed posts={posts} />
-      <VerdictKey kicker={settings.scaleKicker} note={settings.scaleNote} />
+      <div id="stamps" style={{ scrollMarginTop: "1.5rem" }}>
+        <VerdictKey kicker={settings.scaleKicker} note={settings.scaleNote} />
+      </div>
     </div>
   );
 }
