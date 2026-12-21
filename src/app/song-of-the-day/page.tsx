@@ -19,10 +19,12 @@ export default async function SongPage() {
     <div className="page">
       <PageIntro kicker={settings.rotationKicker} title={settings.rotationTitle} lede={settings.rotationIntro} />
       <ArchiveList songs={songs} />
-      <p className="sotd-nudge">
+      <p className="sotd-nudge" style={{ marginTop: "1.75rem" }}>
         Got a track that belongs in the rotation? <Link href="/submit">Nominate a song</Link>
       </p>
-      <CommentThread target="sotd:page" />
+      <div style={{ marginTop: "2.5rem", paddingTop: "2rem", borderTop: "1px solid var(--line)" }}>
+        <CommentThread target="sotd:page" />
+      </div>
     </div>
   );
 }
