@@ -149,21 +149,9 @@ export default async function HomePage() {
               >
                 {item.rating ? <Rating rating={item.rating} compact /> : <span />}
                 <Link
+                  className="text-link"
                   href={item.href}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.35rem",
-                    padding: "0.45rem 0.85rem",
-                    background: "var(--moss-deep)",
-                    color: "#fff",
-                    fontSize: "0.72rem",
-                    fontWeight: 700,
-                    letterSpacing: "0.06em",
-                    textTransform: "uppercase",
-                    textDecoration: "none",
-                    whiteSpace: "nowrap",
-                  }}
+                  style={{ fontWeight: 700, whiteSpace: "nowrap" }}
                 >
                   Read it →
                 </Link>
