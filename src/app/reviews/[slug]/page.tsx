@@ -102,7 +102,9 @@ export default async function ReviewPage({
     .map((entry) => entry.post);
   const media = post.media ? mediaLinks(post.media) : null;
   const cover = postCover(post);
-  const bylineLabel = [post.artist, post.work].filter(Boolean).join(" - ");
+  const bylineLabel = [post.artist, post.work]
+    .filter((part) => part && part.trim().toLowerCase() !== AUTHOR.trim().toLowerCase())
+    .join(" - ");
   const isLive = post.category === "live";
   const isNews = post.category === "news";
   const showDateFormatted =
