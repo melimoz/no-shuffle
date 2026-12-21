@@ -188,12 +188,26 @@ export function StudioEditor({
     setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
   }
 
+ function sortStudioItems(items: Item[], dateField: "date" | "pinDate" = "date") {
+    return [...items].sort((a, b) => {
+      const aDraft = a.id.startsWith("draft") || a.body.status === "draft" ? 1 : 0;
+      const bDraft = b.id.startsWith("draft") || b.body.status === "draft" ? 1 : 0;
+      if (aDraft !== bDraft) return bDraft - aDraft;
+
+      const aDate = String(a.body[dateField] ?? a.body.date ?? "");
+      const bDate = String(b.body[dateField] ?? b.body.date ?? "");
+      if (aDate !== bDate) return bDate.localeCompare(aDate);
+
+      return String(a.body.title ?? a.slug).localeCompare(String(b.body.title ?? b.slug));
+    });
+  }
+
   const groups = [
     { label: "Site & Homepage", items: [lead, pinned, settings, about] },
-    { label: "Articles", items: posts },
-    { label: "Songs of the Day", items: songs },
-    { label: "Playlists", items: playlists },
-    { label: "Best Of", items: listicles },
+    { label: "Articles", items: sortStudioItems(posts, "date") },
+    { label: "Songs of the Day", items: sortStudioItems(songs, "pinDate") },
+    { label: "Playlists", items: sortStudioItems(playlists, "date") },
+    { label: "Best Of", items: sortStudioItems(listicles, "date") },
   ];
   const current =
     settings.id === key
