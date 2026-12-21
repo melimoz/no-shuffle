@@ -142,12 +142,12 @@ export default async function HomePage() {
                 <PieceBadge mark={item.mark} />
                 <span className="piece-when">{item.when}</span>
               </p>
-              {item.live ? <p className="live-meta">{formatLiveLine(item.live)}</p> : null}
-              {item.newsLine ? <p className="live-meta">{item.newsLine}</p> : null}
               <h3>
                 <Link href={item.href}>{item.title}</Link>
               </h3>
               {item.byline ? <p className="byline">{item.byline}</p> : null}
+              {item.live ? <p className="live-meta">{formatLiveLine(item.live)}</p> : null}
+              {item.newsLine ? <p className="live-meta">{item.newsLine}</p> : null}
               <p className="lately-mini-dek">{item.dek}</p>
               <div className="card-foot">
                 {item.rating ? <Rating rating={item.rating} compact /> : null}
