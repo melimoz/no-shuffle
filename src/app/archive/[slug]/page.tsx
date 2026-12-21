@@ -8,7 +8,7 @@ import { TagList } from "@/components/TagList";
 import { AUTHOR } from "@/lib/author";
 import { ARCHIVE, getArchivePost } from "@/lib/archive";
 import { formatStamp } from "@/lib/format";
-import { SITE_NAME, SITE_ORIGIN } from "@/lib/site";
+import { SITE_NAME, SITE_ORIGIN, SOCIAL_LINKS } from "@/lib/site";
 
 export function generateStaticParams() {
   return ARCHIVE.map((post) => ({ slug: post.slug }));
@@ -63,24 +63,75 @@ export default async function ArchivePostPage({ params }: { params: Promise<{ sl
       <h1 className="page-title">{post.title}</h1>
       <AuthorByline />
       <TagList tags={post.categories} />
-      <div className="prose archive-prose">
-        {post.blocks.map((block, index) =>
-          block.type === "img" ? (
-            <figure key={`${block.src}-${index}`}>
-              {/* Original blog images stay on WordPress. The words are the archive. */}
-              <img src={block.src} alt={block.alt || ""} />
-            </figure>
-          ) : (
-            <p key={`${index}-${block.text.slice(0, 24)}`}>
-              <RichText text={block.text} linksOnly />
+
+      <div className="archive-layout">
+        <div className="archive-main">
+          <div className="prose archive-prose">
+            {post.blocks.map((block, index) =>
+              block.type === "img" ? (
+                <figure key={`${block.src}-${index}`}>
+                  {/* Original blog images stay on WordPress. The words are the archive. */}
+                  <img src={block.src} alt={block.alt || ""} />
+                </figure>
+              ) : (
+                <p key={`${index}-${block.text.slice(0, 24)}`}>
+                  <RichText text={block.text} linksOnly />
+                </p>
+              ),
+            )}
+          </div>
+          <p className="more-row">
+            <Link href="/archive">Back to the archive</Link>
+          </p>
+          <CommentThread target={`archive:${post.slug}`} />
+        </div>
+
+        <aside className="archive-sidebar" aria-label="More on No Shuffle">
+          <div className="archive-side-card">
+            <p className="kicker">From the Archive</p>
+            <p className="archive-side-copy">
+              Originally published on The Shizz w/ MMbizz. No Shuffle is {AUTHOR} doing it again with new reviews,
+              daily song picks, and human-sequenced playlists.
             </p>
-          ),
-        )}
+            <Link href="/about" className="archive-side-link">
+              About No Shuffle →
+            </Link>
+          </div>
+
+          <div className="archive-side-card">
+            <p className="kicker">Read Next</p>
+            <ul className="archive-side-list">
+              <li>
+                <Link href="/song-of-the-day">Song of the Day</Link>
+              </li>
+              <li>
+                <Link href="/reviews">Latest Reviews</Link>
+              </li>
+              <li>
+                <Link href="/listicles">Best Of Lists</Link>
+              </li>
+              <li>
+                <Link href="/playlists">Playlists</Link>
+              </li>
+            </ul>
+          </div>
+
+          <div className="archive-side-card">
+            <p className="kicker">Follow</p>
+            <p className="archive-side-socials">
+              {SOCIAL_LINKS.map((link) => (
+                <span key={link.href}>
+                  <a href={link.href} target="_blank" rel="noopener noreferrer">
+                    {link.label}
+                  </a>
+                  <span aria-hidden="true"> · </span>
+                </span>
+              ))}
+              <Link href="/rss.xml">RSS</Link>
+            </p>
+          </div>
+        </aside>
       </div>
-      <p className="more-row">
-        <Link href="/archive">Back to the archive</Link>
-      </p>
-      <CommentThread target={`archive:${post.slug}`} />
     </article>
   );
 }
