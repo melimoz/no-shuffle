@@ -25,14 +25,36 @@ function ScaleList({
             aria-current={isActive ? "true" : undefined}
             style={
               isDimmed
-                ? { opacity: 0.45 }
+                ? { opacity: 0.35, filter: "grayscale(100%)" }
                 : isActive
-                  ? { fontWeight: 600 }
+                  ? {
+                      fontWeight: 600,
+                      background: "rgba(0, 0, 0, 0.04)",
+                      borderLeft: "3px solid currentColor",
+                      padding: "0.4rem 0.65rem",
+                      marginLeft: "-0.8rem",
+                      borderRadius: "2px",
+                    }
                   : undefined
             }
           >
             <p className={`verdict ${VERDICT_CLASS[verdict]}`}>{verdict}</p>
-            <p>{VERDICT_NOTES[verdict]}</p>
+            <p>
+              {VERDICT_NOTES[verdict]}
+              {isActive ? (
+                <span
+                  style={{
+                    marginLeft: "0.55rem",
+                    fontSize: "0.78em",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.06em",
+                    opacity: 0.7,
+                  }}
+                >
+                  ← This review
+                </span>
+              ) : null}
+            </p>
           </li>
         );
       })}
