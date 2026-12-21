@@ -5,6 +5,6 @@ export const AUTHOR_EMAIL = "melissa@noshuffle.net";
 
 export const SOCIAL_LINKS = [
   { label: "Instagram", href: "https://www.instagram.com/no.shuffle/" },
-  { label: "Bluesky", href: "https://bsky.app/profile/noshuffle.bsky.social" },
+  { label: "Bluesky", href: "https://bsky.app/profile/noshuffle.net" },
   { label: "Threads", href: "https://www.threads.com/@no.shuffle" },
 ] as const;
