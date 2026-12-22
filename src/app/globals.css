@@ -4623,7 +4623,7 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
     border-right: none;
   }
 }
-/* Homepage Song of the Day dark header box (matches Show Details / Key Tracks) */
+/* Homepage On Rotation / Song of the Day dark header box */
 .home-sotd-box {
   border: 1px solid rgba(12, 26, 22, 0.18);
   background: rgba(255, 255, 255, 0.72);
@@ -4637,7 +4637,7 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 0.65rem 1.1rem;
+  padding: 0.72rem 1.1rem;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.08em;
@@ -4647,9 +4647,9 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 .home-sotd-head h2 {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: inherit;
 }
@@ -4668,4 +4668,19 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 
 .home-sotd-body {
   padding: 1rem 1.1rem;
+}
+
+.home-sotd-spinning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+  padding: 0.7rem 1.1rem;
+  background: rgba(12, 26, 22, 0.035);
+  border-top: 1px solid rgba(12, 26, 22, 0.12);
+  font-size: 0.9rem;
+}
+
+.home-sotd-spinning-note {
+  opacity: 0.72;
 }
