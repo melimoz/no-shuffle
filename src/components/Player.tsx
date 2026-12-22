@@ -9,7 +9,7 @@ const SERVICE_EVENT = "noshuffle:service-change";
 export function frameHeight(kind: EmbedKind, service: "spotify" | "apple", customHeight?: number) {
   if (typeof customHeight === "number" && customHeight > 0) return customHeight;
   if (kind === "track") return service === "apple" ? 175 : 152;
-  return service === "apple" ? 450 : 380;
+  return service === "apple" ? 480 : 380;
 }
 
 function readStoredService(): "spotify" | "apple" {
