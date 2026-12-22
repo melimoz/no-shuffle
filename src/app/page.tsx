@@ -160,18 +160,22 @@ export default async function HomePage() {
           </article>
         ))}
       </div>
-      <div className="section-head">
-        <h2>{settings.homeSotdHeading}</h2>
-        <Link href="/song-of-the-day">{settings.homeSotdLink}</Link>
-      </div>
-      <SongFeature
-        song={song}
-        recent={recentSongs}
-        level="h3"
-        recentHeading={settings.homeRecentHeading}
-        recentLink={settings.homeRecentLink}
-        compact
-      />
+      <section className="home-sotd-box" aria-labelledby="home-sotd-heading">
+        <div className="home-sotd-head">
+          <h2 id="home-sotd-heading">{settings.homeSotdHeading}</h2>
+          <Link href="/song-of-the-day">{settings.homeSotdLink}</Link>
+        </div>
+        <div className="home-sotd-body">
+          <SongFeature
+            song={song}
+            recent={recentSongs}
+            level="h3"
+            recentHeading={settings.homeRecentHeading}
+            recentLink={settings.homeRecentLink}
+            compact
+          />
+        </div>
+      </section>
       <aside
         aria-label="Currently spinning"
         style={{
