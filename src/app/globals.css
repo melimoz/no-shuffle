@@ -1093,6 +1093,13 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   .hero, .mosaic, .split, .playlist-card, .article-grid, .about-grid, .colophon, .tally, .card-grid, .centerpiece-grid, .rank-ten, .rank-rest, .scrobble-chart, .now-grid, .lately-row {
     grid-template-columns: 1fr;
   }
+  .centerpiece .bezel iframe {
+    height: 260px;
+    max-height: 260px;
+  }
+  .centerpiece .bezel {
+    max-width: 600px;
+  }
   .card.lately-feature { grid-template-columns: 1fr; }
   .lately-feature > .sleeve { width: min(200px, 100%); }
   .side-card { position: static; }
