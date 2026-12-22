@@ -31,7 +31,7 @@ type Item = {
 
 type TrashItem = {
   id: string;
-  kind: "post" | "song" | "playlist";
+  kind: "post" | "song" | "playlist" | "listicle";
   slug: string;
   title: string;
 };
@@ -165,7 +165,7 @@ export function StudioEditor({
     if (itemKey === "draft-post" || itemKey.startsWith("post:")) return "Articles";
     if (itemKey === "draft-song" || itemKey.startsWith("song:")) return "Songs of the Day";
     if (itemKey === "draft-playlist" || itemKey.startsWith("playlist:")) return "Playlists";
-    if (itemKey.startsWith("listicle:")) return "Best Of";
+    if (itemKey === "draft-listicle" || itemKey.startsWith("listicle:")) return "Best Of";
     return "Readers & Tools";
   }
 
@@ -252,7 +252,7 @@ export function StudioEditor({
         const nextWork = field === "work" ? value : String(current.body.work ?? "");
         const nextTitle = field === "title" ? value : String(current.body.title ?? "");
         setDraftSlug(slugify(nextWork || nextTitle));
-      } else if (current.id === "draft-playlist" && field === "title") {
+      } else if ((current.id === "draft-playlist" || current.id === "draft-listicle") && field === "title") {
         setDraftSlug(slugify(value));
       }
     }
@@ -307,11 +307,20 @@ export function StudioEditor({
       const slug = uniqueSlug(preferred, "new-playlist", taken);
       item = { ...item, id: `playlist:${slug}`, slug, href: `/playlists/${slug}` };
     }
+    if (item.id.startsWith("draft-listicle")) {
+      const taken = new Set([
+        ...listicles.map((piece) => piece.slug),
+        ...trash.filter((t) => t.kind === "listicle").map((t) => t.slug),
+      ]);
+      const preferred = draftSlug.trim() || String(item.body.title || "");
+      const slug = uniqueSlug(preferred, "new-best-of", taken);
+      item = { ...item, id: `listicle:${slug}`, slug, href: `/listicles/${slug}` };
+    }
     const kind = item.id.includes(":") ? item.id.split(":")[0] : item.id;
     const payload = { ...item.body };
     if ("paragraphs" in payload) payload.paragraphs = proseForSave(payload.paragraphs);
     if ("commentary" in payload) payload.commentary = proseForSave(payload.commentary, 2);
-    if (kind === "playlist" && Array.isArray(payload.keyTracks)) {
+    if ((kind === "playlist" || kind === "listicle") && Array.isArray(payload.keyTracks)) {
       payload.keyTracks = (payload.keyTracks as KeyTrackRow[])
         .map((row) => ({
           position: Number(row.position) || 0,
@@ -331,7 +340,7 @@ export function StudioEditor({
       return;
     }
     const nextBody: Record<string, unknown> = { ...payload };
-    if ((kind === "song" || kind === "post" || kind === "playlist") && body?.body && typeof body.body.cover === "string") {
+    if ((kind === "song" || kind === "post" || kind === "playlist" || kind === "listicle") && body?.body && typeof body.body.cover === "string") {
       nextBody.cover = body.body.cover;
     }
     if ((kind === "song" || kind === "post" || kind === "playlist" || kind === "listicle") && body?.body && typeof body.body.appleUrl === "string") {
@@ -343,7 +352,7 @@ export function StudioEditor({
     if ((kind === "post" || kind === "playlist") && body?.body && (body.body.status === "draft" || body.body.status === "published")) {
       nextBody.status = body.body.status;
     }
-    if (kind === "playlist" && body?.body) {
+    if ((kind === "playlist" || kind === "listicle") && body?.body) {
       if (Array.isArray(body.body.tracks)) {
         nextBody.tracks = body.body.tracks;
       }
@@ -472,6 +481,81 @@ export function StudioEditor({
       const next = playlists.filter((item) => item.id !== "draft-playlist");
       setPlaylists(next);
       selectKey(next[0]?.id ?? "pinned", { force: true });
+      return;
+    }
+    if (current.id === "draft-listicle") {
+      const next = listicles.filter((item) => item.id !== "draft-listicle");
+      setListicles(next);
+      selectKey(next[0]?.id ?? "pinned", { force: true });
+    }
+  }
+
+  function duplicateCurrent() {
+    if (dirty && !window.confirm("You have unsaved changes. Duplicate this item anyway?")) return;
+    const baseTitle = String(current.body.title ?? "").trim();
+    const copyTitle = baseTitle ? `${baseTitle} (copy)` : "Copy";
+    const copyBody: Record<string, unknown> = {
+      ...current.body,
+      title: copyTitle,
+      date: new Date().toISOString().slice(0, 10),
+    };
+    if (kind === "post") {
+      copyBody.status = "draft";
+      const draft: Item = {
+        id: "draft-post",
+        slug: "",
+        seeded: false,
+        href: "",
+        custom: false,
+        body: copyBody,
+      };
+      setPosts((items) => [draft, ...items.filter((item) => item.id !== "draft-post")]);
+      selectKey("draft-post", { force: true });
+      setStatus("Duplicated as a new draft. Update the title/slug and click Save.");
+      return;
+    }
+    if (kind === "playlist") {
+      copyBody.status = "draft";
+      const draft: Item = {
+        id: "draft-playlist",
+        slug: "",
+        seeded: false,
+        href: "",
+        custom: false,
+        body: copyBody,
+      };
+      setPlaylists((items) => [draft, ...items.filter((item) => item.id !== "draft-playlist")]);
+      selectKey("draft-playlist", { force: true });
+      setStatus("Duplicated as a new draft playlist. Update the title/slug and click Save.");
+      return;
+    }
+    if (kind === "listicle") {
+      const draft: Item = {
+        id: "draft-listicle",
+        slug: "",
+        seeded: false,
+        href: "",
+        custom: false,
+        body: copyBody,
+      };
+      setListicles((items) => [draft, ...items.filter((item) => item.id !== "draft-listicle")]);
+      selectKey("draft-listicle", { force: true });
+      setStatus("Duplicated as a new Best Of draft. Update the title/slug and click Save.");
+      return;
+    }
+    if (kind === "song") {
+      copyBody.pinDate = new Date().toISOString().slice(0, 10);
+      const draft: Item = {
+        id: "draft-song",
+        slug: "",
+        seeded: false,
+        href: "/song-of-the-day",
+        custom: false,
+        body: copyBody,
+      };
+      setSongs((items) => [...items.filter((item) => item.id !== "draft-song"), draft]);
+      selectKey("draft-song", { force: true });
+      setStatus("Duplicated as a new Song of the Day draft. Click Save when ready.");
     }
   }
 
@@ -481,7 +565,7 @@ export function StudioEditor({
       return;
     }
     const itemKind = current.id.split(":")[0];
-    if (itemKind !== "post" && itemKind !== "song" && itemKind !== "playlist") return;
+    if (itemKind !== "post" && itemKind !== "song" && itemKind !== "playlist" && itemKind !== "listicle") return;
     setPending(true);
     setStatus("");
     const response = await fetch("/api/studio/docs", {
@@ -514,6 +598,13 @@ export function StudioEditor({
     if (itemKind === "playlist") {
       const next = playlists.filter((item) => item.id !== current.id);
       setPlaylists(next);
+      setKey(next[0]?.id ?? "pinned");
+      setStatus("Deleted. It is off the live site.");
+      return;
+    }
+    if (itemKind === "listicle") {
+      const next = listicles.filter((item) => item.id !== current.id);
+      setListicles(next);
       setKey(next[0]?.id ?? "pinned");
       setStatus("Deleted. It is off the live site.");
       return;
@@ -625,12 +716,15 @@ export function StudioEditor({
   }
 
   function applyArtistPhoto(photo: { src: string; credit: string; license: string; licenseUrl: string; page: string }) {
+    const isCoverCategory =
+      String(current.body.category ?? "review") !== "live" &&
+      String(current.body.category ?? "review") !== "news";
     replace(
       {
         ...current,
         body: {
           ...current.body,
-          image: photo.src,
+          ...(isCoverCategory ? { cover: photo.src } : { image: photo.src }),
           imageCredit: photo.credit,
           imageLicense: photo.license,
           imageLicenseUrl: photo.licenseUrl,
@@ -660,7 +754,7 @@ export function StudioEditor({
     setPhotoNote("");
   }
 
-  async function uploadPostPhoto(file: File | undefined, field: "image" | "cover" | "heroImage") {
+  async function uploadPostPhoto(file: File | undefined, field: "image" | "cover" | "heroImage" | "src") {
     if (!file) return;
     if (file.size > 8_000_000) {
       setPhotoNote("That file is too big. Use one under 8 MB.");
@@ -695,6 +789,8 @@ export function StudioEditor({
       );
     } else if (field === "heroImage") {
       replace({ ...current, body: { ...current.body, heroImage: result.src } }, true);
+    } else if (field === "src") {
+      replace({ ...current, body: { ...current.body, src: result.src } }, true);
     } else {
       replace({ ...current, body: { ...current.body, cover: result.src } }, true);
     }
@@ -810,6 +906,34 @@ export function StudioEditor({
     selectKey("draft-playlist", { force: true });
   }
 
+  function addListicle() {
+    if (dirty && !window.confirm("You have unsaved changes. Start a new Best Of listicle anyway?")) return;
+    const draft: Item = {
+      id: "draft-listicle",
+      slug: "",
+      seeded: false,
+      href: "",
+      custom: false,
+      body: {
+        title: "",
+        dek: "",
+        date: new Date().toISOString().slice(0, 10),
+        stamp: "BEST OF",
+        subtitle: "Melissa Shain",
+        trackCount: "",
+        spotifyUrl: "",
+        appleUrl: "",
+        cover: "",
+        pull: "",
+        paragraphs: "",
+        tracks: [],
+        keyTracks: [],
+      },
+    };
+    setListicles((items) => [draft, ...items.filter((item) => item.id !== "draft-listicle")]);
+    selectKey("draft-listicle", { force: true });
+  }
+
   async function syncPlaylistTracks() {
     const url = String(current.body.spotifyUrl ?? "").trim();
     if (!url) {
@@ -850,9 +974,11 @@ export function StudioEditor({
       ? "song"
       : current.id.startsWith("draft-playlist")
         ? "playlist"
-        : current.id.includes(":")
-          ? current.id.split(":")[0]
-          : current.id;
+        : current.id.startsWith("draft-listicle")
+          ? "listicle"
+          : current.id.includes(":")
+            ? current.id.split(":")[0]
+            : current.id;
 
   const filterTerm = query.trim().toLowerCase();
   const pendingMixes = mixes.filter((mix) => mix.status === "pending").length;
@@ -892,6 +1018,9 @@ export function StudioEditor({
           </button>
           <button type="button" onClick={addPlaylist}>
             + New Playlist
+          </button>
+          <button type="button" onClick={addListicle}>
+            + New Best Of
           </button>
         </div>
         <input
@@ -1018,7 +1147,7 @@ export function StudioEditor({
           <p className="kicker">Trash</p>
           <h1>Deleted built-in items</h1>
           <p className="hint">
-            Deleted articles, playlists, and songs are off the live site. Restore any built-in item below to bring it back.
+            Deleted articles, playlists, listicles, and songs are off the live site. Restore any built-in item below to bring it back.
           </p>
           {trash.length === 0 ? (
             <p className="hint">Trash is empty.</p>
@@ -1028,7 +1157,14 @@ export function StudioEditor({
                 <li key={item.id} className="studio-actions">
                   <span>
                     <strong>{item.title}</strong> (
-                    {item.kind === "post" ? "Article" : item.kind === "playlist" ? "Playlist" : "Song of the Day"})
+                    {item.kind === "post"
+                      ? "Article"
+                      : item.kind === "playlist"
+                        ? "Playlist"
+                        : item.kind === "listicle"
+                          ? "Best Of"
+                          : "Song of the Day"}
+                    )
                   </span>
                   <button type="button" disabled={pending} onClick={() => void restoreFromTrash(item.id)}>
                     Restore
@@ -1176,7 +1312,7 @@ export function StudioEditor({
         {kind === "pinned" ? (
           <>
             <p className="hint">
-              Pick an article or Best Of list to turn this into a clickable <strong>Back Catalog</strong> spotlight. Leave it set to None to show a plain pinned photo.
+              Pick an article, Best Of list, or playlist to turn this into a clickable <strong>Back Catalog</strong> spotlight. Leave it set to None to show a plain pinned photo.
             </p>
             <div className="studio-field">
               <label htmlFor={pinnedTargetFieldId}>Linked article (Back Catalog)</label>
@@ -1202,9 +1338,50 @@ export function StudioEditor({
                       </option>
                     ))}
                 </optgroup>
+                <optgroup label="Playlists">
+                  {playlists
+                    .filter((item) => !item.id.startsWith("draft") && item.body.status !== "draft")
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {String(item.body.title || item.slug)} · {String(item.body.date || "")}
+                      </option>
+                    ))}
+                </optgroup>
               </select>
             </div>
             <Field label="Image URL (optional override)" value={String(body.src ?? "")} onChange={(value) => update("src", value)} />
+            <div className="artist-photo-tools">
+              <label className="inline-button" htmlFor="pinned-photo-upload">
+                {photoBusy ? "Uploading..." : "Upload a photo"}
+              </label>
+              <input
+                id="pinned-photo-upload"
+                className="site-file"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  void uploadPostPhoto(file, "src");
+                }}
+              />
+              {String(body.src ?? "").trim() ? (
+                <button
+                  type="button"
+                  className="inline-button"
+                  onClick={() => {
+                    update("src", "");
+                    setPhotoNote("");
+                  }}
+                >
+                  Clear photo
+                </button>
+              ) : null}
+            </div>
+            {photoNote ? <p className="hint">{photoNote}</p> : null}
+            {/^(https:\/\/|\/api\/site-media\/post-[a-f0-9]{12}$|\/images\/)/.test(String(body.src ?? "").trim()) ? (
+              <img className="site-photo-preview" src={String(body.src).trim()} alt="" />
+            ) : null}
             <Field label="Caption / note (optional override)" value={String(body.note ?? "")} onChange={(value) => update("note", value)} area />
             <Field label="Photo credit (plain pinned photo only)" value={String(body.credit ?? "")} onChange={(value) => update("credit", value)} />
             <Field label="Credit link (plain pinned photo only)" value={String(body.creditUrl ?? "")} onChange={(value) => update("creditUrl", value)} />
@@ -1624,6 +1801,14 @@ export function StudioEditor({
                   placeholder="Auto-filled from Spotify on save, or upload a photo"
                 />
                 <div className="artist-photo-tools">
+                  <button
+                    type="button"
+                    className="inline-button"
+                    onClick={findArtistPhoto}
+                    disabled={photoBusy}
+                  >
+                    {photoBusy ? "Searching..." : "Find Wikimedia photo"}
+                  </button>
                   <label className="inline-button" htmlFor="post-cover-upload">
                     {photoBusy ? "Uploading..." : "Upload a photo"}
                   </label>
@@ -1644,7 +1829,17 @@ export function StudioEditor({
                       className="inline-button"
                       onClick={() => {
                         replace(
-                          { ...current, body: { ...current.body, cover: "", imageCredit: "", imagePage: "" } },
+                          {
+                            ...current,
+                            body: {
+                              ...current.body,
+                              cover: "",
+                              imageCredit: "",
+                              imageLicense: "",
+                              imageLicenseUrl: "",
+                              imagePage: "",
+                            },
+                          },
                           true,
                         );
                         setPhotoNote("");
@@ -1655,7 +1850,7 @@ export function StudioEditor({
                   ) : null}
                 </div>
                 <p className="hint">
-                  {photoNote || "Leave Artwork or Apple Music blank to auto-fill from Spotify when you save, or upload your own photo."}
+                  {photoNote || "Leave Artwork or Apple Music blank to auto-fill from Spotify when you save, search Wikimedia Commons, or upload your own photo."}
                 </p>
                 {/^(https:\/\/|\/api\/site-media\/post-[a-f0-9]{12}$)/.test(String(body.cover ?? "").trim()) ? (
                   <img className="song-cover-preview" src={String(body.cover).trim()} alt="" />
@@ -1672,6 +1867,29 @@ export function StudioEditor({
                   onChange={(value) => update("imagePage", value)}
                   placeholder="https://... (links the credit)"
                 />
+                {photoMatches.length > 0 ? (
+                  <div className="artist-photo-grid" role="list" aria-label="Open-licensed artist photo matches">
+                    {photoMatches.map((photo) => {
+                      const active = String(body.cover ?? "").trim() === photo.src;
+                      return (
+                        <button
+                          key={photo.page}
+                          type="button"
+                          className={active ? "artist-photo-pick is-selected" : "artist-photo-pick"}
+                          onClick={() => applyArtistPhoto(photo)}
+                        >
+                          <img src={photo.src} alt={`${String(body.artist ?? "Artist")} (${photo.license})`} />
+                          <span>
+                            <strong>{photo.credit}</strong>
+                            <em>
+                              {photo.license} · {photo.source}
+                            </em>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : null}
               </>
             ) : null}
             <Field
@@ -1813,10 +2031,38 @@ export function StudioEditor({
               label="Artwork URL (optional)"
               value={String(body.cover ?? "")}
               onChange={(value) => update("cover", value)}
-              placeholder="Auto-filled from Spotify on save"
+              placeholder="Auto-filled from Spotify on save, or upload a cover"
             />
-            <p className="hint">Leave Artwork or Apple Music blank to auto-fill when you save.</p>
-            {/^https:\/\//.test(String(body.cover ?? "").trim()) ? (
+            <div className="artist-photo-tools">
+              <label className="inline-button" htmlFor="song-cover-upload">
+                {photoBusy ? "Uploading..." : "Upload a cover"}
+              </label>
+              <input
+                id="song-cover-upload"
+                className="site-file"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  void uploadPostPhoto(file, "cover");
+                }}
+              />
+              {String(body.cover ?? "").trim() ? (
+                <button
+                  type="button"
+                  className="inline-button"
+                  onClick={() => {
+                    update("cover", "");
+                    setPhotoNote("");
+                  }}
+                >
+                  Clear cover
+                </button>
+              ) : null}
+            </div>
+            <p className="hint">{photoNote || "Leave Artwork or Apple Music blank to auto-fill when you save, or upload your own cover."}</p>
+            {/^(https:\/\/|\/api\/site-media\/post-[a-f0-9]{12}$)/.test(String(body.cover ?? "").trim()) ? (
               <img className="song-cover-preview" src={String(body.cover).trim()} alt="" />
             ) : null}
             <Field label="YouTube link" value={String(body.youtubeUrl || body.youtubeId || "")} onChange={(value) => update("youtubeUrl", value)} />
@@ -1831,15 +2077,127 @@ export function StudioEditor({
         ) : null}
         {kind === "listicle" ? (
           <>
-            <Field label="Date" value={String(body.date ?? "")} onChange={(value) => update("date", value)} />
             <Field label="Title" value={String(body.title ?? "")} onChange={(value) => update("title", value)} />
+            {current.id === "draft-listicle" ? (
+              <>
+                <Field
+                  label="URL slug"
+                  value={draftSlug}
+                  onChange={(value) => {
+                    setSlugTouched(true);
+                    setDraftSlug(value);
+                    setDirty(true);
+                  }}
+                  placeholder="auto-generated-from-title"
+                />
+                <p className="hint">Live link: noshuffle.net/listicles/{slugify(draftSlug || String(body.title || "")) || "new-best-of"}</p>
+              </>
+            ) : null}
             <Field label="Dek" value={String(body.dek ?? "")} onChange={(value) => update("dek", value)} area />
+            <Field label="Date" value={String(body.date ?? "")} onChange={(value) => update("date", value)} placeholder="YYYY-MM-DD" />
+            <Field label="Stamp" value={String(body.stamp ?? "")} onChange={(value) => update("stamp", value)} placeholder="BEST OF" />
+            <Field label="Subtitle" value={String(body.subtitle ?? "")} onChange={(value) => update("subtitle", value)} placeholder="Melissa Shain" />
+            <Field
+              label="Track count (optional)"
+              value={body.trackCount ? String(body.trackCount) : ""}
+              onChange={(value) => update("trackCount", value)}
+              placeholder="Leave blank to use synced track count"
+            />
+            <Field
+              label="Spotify playlist link"
+              value={String(body.spotifyUrl ?? "")}
+              onChange={(value) => update("spotifyUrl", value)}
+              placeholder="https://open.spotify.com/playlist/..."
+            />
+            {(() => {
+              const syncedTracks = Array.isArray(body.tracks)
+                ? (body.tracks as { rank?: number; title?: string; artist?: string }[])
+                : [];
+              return (
+                <div className="studio-track-sync">
+                  <div className="artist-photo-tools">
+                    <button
+                      type="button"
+                      className="inline-button"
+                      onClick={syncPlaylistTracks}
+                      disabled={trackSyncBusy}
+                    >
+                      {trackSyncBusy ? "Syncing..." : "Sync tracklist from Spotify"}
+                    </button>
+                    {syncedTracks.length > 0 ? (
+                      <span className="studio-track-count">
+                        {syncedTracks.length} {syncedTracks.length === 1 ? "track" : "tracks"} synced
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="hint">
+                    {trackSyncNote ||
+                      (syncedTracks.length > 0
+                        ? "Searchable tracklist is ready. Click Sync anytime you update the playlist in Spotify."
+                        : "Auto-syncs the searchable tracklist from Spotify when you save (up to 100 tracks).")}
+                  </p>
+                  {syncedTracks.length > 0 ? (
+                    <details className="studio-track-preview">
+                      <summary>Preview synced tracklist ({syncedTracks.length})</summary>
+                      <ol>
+                        {syncedTracks.map((track, idx) => (
+                          <li key={`${track.rank ?? idx + 1}-${track.title ?? ""}-${idx}`}>
+                            <strong>{track.title || "Untitled"}</strong>
+                            {track.artist ? <span> · {track.artist}</span> : null}
+                          </li>
+                        ))}
+                      </ol>
+                    </details>
+                  ) : null}
+                </div>
+              );
+            })()}
             <Field
               label="Apple Music playlist link (optional)"
               value={String(body.appleUrl ?? "")}
               onChange={(value) => update("appleUrl", value)}
               placeholder="https://music.apple.com/us/playlist/..."
             />
+            <Field
+              label="Cover artwork URL (optional)"
+              value={String(body.cover ?? "")}
+              onChange={(value) => update("cover", value)}
+              placeholder="Auto-filled from Spotify on save, or upload a cover"
+            />
+            <div className="artist-photo-tools">
+              <label className="inline-button" htmlFor="listicle-cover-upload">
+                {photoBusy ? "Uploading..." : "Upload a cover"}
+              </label>
+              <input
+                id="listicle-cover-upload"
+                className="site-file"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  void uploadPostPhoto(file, "cover");
+                }}
+              />
+              {String(body.cover ?? "").trim() ? (
+                <button
+                  type="button"
+                  className="inline-button"
+                  onClick={() => {
+                    update("cover", "");
+                    setPhotoNote("");
+                  }}
+                >
+                  Clear cover
+                </button>
+              ) : null}
+            </div>
+            <p className="hint">
+              {photoNote || "Leave blank to pull the playlist cover from Spotify when you save, or upload your own."}
+            </p>
+            {/^(https:\/\/|\/api\/site-media\/post-[a-f0-9]{12}$)/.test(String(body.cover ?? "").trim()) ? (
+              <img className="song-cover-preview" src={String(body.cover).trim()} alt="" />
+            ) : null}
             <Field label="Pull quote" value={String(body.pull ?? "")} onChange={(value) => update("pull", value)} area />
             <Field
               label="Notes"
@@ -1848,6 +2206,81 @@ export function StudioEditor({
               area
               links
             />
+            {(() => {
+              const keyRows = Array.isArray(body.keyTracks)
+                ? (body.keyTracks as KeyTrackRow[])
+                : [];
+              const syncedTracks = Array.isArray(body.tracks)
+                ? (body.tracks as { rank?: number; title?: string; artist?: string }[])
+                : [];
+
+              function setRow(idx: number, patch: Partial<KeyTrackRow>) {
+                const next = keyRows.map((row, i) => (i === idx ? { ...row, ...patch } : row));
+                update("keyTracks", next);
+              }
+
+              function removeRow(idx: number) {
+                update("keyTracks", keyRows.filter((_, i) => i !== idx));
+              }
+
+              function addRow() {
+                update("keyTracks", [...keyRows, { position: 1, note: "" }]);
+              }
+
+              return (
+                <fieldset className="side-tag-field" style={{ marginTop: "1rem" }}>
+                  <legend>Key Tracks (optional)</legend>
+                  <p className="hint" style={{ marginTop: 0 }}>
+                    Highlight 3–5 songs in a pullout box above the tracklist. Uses the 1-based track number from Spotify.
+                  </p>
+                  {keyRows.map((row, idx) => {
+                    const matched = syncedTracks[(Number(row.position) || 0) - 1];
+                    return (
+                      <div
+                        key={idx}
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "90px 1fr auto",
+                          gap: "0.5rem",
+                          alignItems: "start",
+                          marginBottom: "0.65rem",
+                        }}
+                      >
+                        <input
+                          type="number"
+                          min={1}
+                          value={row.position || ""}
+                          aria-label={`Key track ${idx + 1} number`}
+                          placeholder="#"
+                          onChange={(e) => setRow(idx, { position: Number(e.target.value) || 0 })}
+                        />
+                        <div>
+                          <textarea
+                            rows={2}
+                            value={row.note}
+                            aria-label={`Key track ${idx + 1} note`}
+                            placeholder="1-sentence note on why this track is here"
+                            onChange={(e) => setRow(idx, { note: e.target.value })}
+                          />
+                          {matched ? (
+                            <p className="hint" style={{ margin: "0.2rem 0 0" }}>
+                              #{row.position}: {matched.title || "Untitled"}
+                              {matched.artist ? ` — ${matched.artist}` : ""}
+                            </p>
+                          ) : null}
+                        </div>
+                        <button type="button" className="inline-button" onClick={() => removeRow(idx)}>
+                          Remove
+                        </button>
+                      </div>
+                    );
+                  })}
+                  <button type="button" className="inline-button" onClick={addRow}>
+                    + Add key track
+                  </button>
+                </fieldset>
+              );
+            })()}
           </>
         ) : null}
         {kind === "playlist" ? (
@@ -2095,6 +2528,11 @@ export function StudioEditor({
           <button className="solid" type="submit" disabled={pending}>
             {pending ? "Saving" : isSavedDraft ? "Save draft" : "Save"}
           </button>
+          {(kind === "post" || kind === "song" || kind === "playlist" || kind === "listicle") && !current.id.startsWith("draft") ? (
+            <button type="button" onClick={duplicateCurrent} disabled={pending}>
+              Duplicate
+            </button>
+          ) : null}
           {current.id.startsWith("draft") ? (
             <button type="button" onClick={discardDraft} disabled={pending}>
               Discard draft
@@ -2129,7 +2567,7 @@ export function StudioEditor({
               ) : null}
             </select>
           ) : null}
-          {(kind === "post" || kind === "song" || kind === "playlist") && !current.id.startsWith("draft") ? (
+          {(kind === "post" || kind === "song" || kind === "playlist" || kind === "listicle") && !current.id.startsWith("draft") ? (
             confirmDeleteId === current.id ? (
               <>
                 <button type="button" className="solid" onClick={() => void remove()} disabled={pending}>
@@ -2385,7 +2823,7 @@ function Field({
               <del>S</del>
             </button>
             <button type="button" className="fmt-btn" title="Bullet list (great for tour dates & tracklists)" onClick={addList}>
-- List
+              - List
             </button>
             <button type="button" className="link-add" title="Add link (Cmd/Ctrl+K)" onClick={addLink}>
               Link
