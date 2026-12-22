@@ -90,7 +90,15 @@ export type ListicleEdit = {
   pull: string;
   paragraphs: string[];
   date?: string;
+  stamp?: string;
+  subtitle?: string;
+  spotifyUrl?: string;
+  spotifyId?: string;
   appleUrl?: string;
+  cover?: string;
+  trackCount?: number;
+  tracks?: CatalogTrack[];
+  keyTracks?: KeyTrackNote[];
 };
 
 export type PlaylistEdit = {
@@ -640,42 +648,84 @@ export async function publishedAllSongs() {
   return out;
 }
 
+function listicleFromEdit(edit: ListicleEdit, seed: CatalogPiece | null, slug: string): CatalogPiece | null {
+  const parsed = edit.spotifyUrl ? spotifyPlaylistFrom(edit.spotifyUrl) : null;
+  const spotifyId = edit.spotifyId || parsed?.id || seed?.id || "";
+  if (!spotifyId) return null;
+  const spotifyChanged = Boolean(seed && spotifyId !== seed.id);
+  const storedTracks = normalizePlaylistTracks(edit.tracks);
+  const tracks = storedTracks.length > 0 ? storedTracks : seed && !spotifyChanged ? seed.tracks : [];
+  const rawCount = typeof edit.trackCount === "number" ? edit.trackCount : Number(edit.trackCount || 0);
+  const trackCount =
+    Number.isFinite(rawCount) && rawCount > 0 ? Math.round(rawCount) : tracks.length || seed?.trackCount || 0;
+  const apple = appleLinkFrom(edit.appleUrl, ["playlist"]);
+  const keyTracks = Array.isArray(edit.keyTracks)
+    ? edit.keyTracks.filter((item) => item && Number.isInteger(item.position) && item.position > 0 && item.note?.trim())
+    : seed?.keyTracks;
+  return {
+    key: seed?.key ?? `listicle:${slug}`,
+    slug,
+    path: seed?.path ?? `/listicles/${slug}`,
+    kind: "listicle",
+    title: edit.title || seed?.title || "Untitled",
+    subtitle: edit.subtitle || seed?.subtitle || "Melissa Shain",
+    dek: edit.dek || seed?.dek || "",
+    date: cleanDate(edit.date, seed?.date ?? new Date().toISOString().slice(0, 10)),
+    stamp: edit.stamp || seed?.stamp || "BEST OF",
+    paragraphs: edit.paragraphs?.length ? edit.paragraphs : seed?.paragraphs ?? [],
+    pull: edit.pull ?? seed?.pull ?? "",
+    id: spotifyId,
+    url: spotifyOpen("playlist", spotifyId),
+    embedUrl: spotifyEmbed("playlist", spotifyId),
+    trackCount,
+    tracks,
+    keyTracks,
+    cover: edit.cover || seed?.cover || (tracks[0] ? coverFromUri(tracks[0].uri) ?? undefined : undefined),
+    appleUrl: apple ? apple.open : undefined,
+    apple,
+  };
+}
+
 export async function publishedListicles() {
   const map = byId(await docsOrEmpty());
-  const pieces = await Promise.all(
-    LISTICLES.map(async (piece) => {
-      const row = map.get(`listicle:${piece.slug}`);
-      const edit = row?.body as ListicleEdit | undefined;
-      const apple = edit ? appleLinkFrom(edit.appleUrl, ["playlist"]) : undefined;
-      let next: CatalogPiece = edit
-        ? {
-            ...piece,
-            title: edit.title || piece.title,
-            dek: edit.dek || piece.dek,
-            pull: edit.pull || piece.pull,
-            paragraphs: edit.paragraphs?.length ? edit.paragraphs : piece.paragraphs,
-            date: cleanDate(edit.date, piece.date),
-            appleUrl: apple ? apple.open : undefined,
-            apple,
-          }
-        : piece;
-      if (!next.tracks.length && next.id) {
-        const synced = await fetchSpotifyPlaylistTracks(next.id).catch(() => null);
+  const seeds = new Map(LISTICLES.map((piece) => [piece.slug, piece]));
+  const entries: { piece: CatalogPiece; row: StudioRow | null }[] = [];
+
+  for (const seed of LISTICLES) {
+    const row = map.get(`listicle:${seed.slug}`) ?? null;
+    if (isDeleted(row) || isDraft(row)) continue;
+    if (!row) {
+      if (!isFutureDate(seed.date)) entries.push({ piece: seed, row: null });
+    } else {
+      const piece = listicleFromEdit(row.body as ListicleEdit, seed, seed.slug);
+      if (piece && !isFutureDate(piece.date)) entries.push({ piece, row });
+    }
+  }
+
+  for (const row of map.values()) {
+    if (row.kind !== "listicle" || seeds.has(row.slug) || isDeleted(row) || isDraft(row)) continue;
+    const piece = listicleFromEdit(row.body as ListicleEdit, null, row.slug);
+    if (piece && !isFutureDate(piece.date)) entries.unshift({ piece, row });
+  }
+
+  const resolved = await Promise.all(
+    entries.map(async ({ piece }) => {
+      if (!piece.tracks.length && piece.id) {
+        const synced = await fetchSpotifyPlaylistTracks(piece.id).catch(() => null);
         if (synced) {
-          next = {
-            ...next,
-            tracks: synced.tracks.length ? synced.tracks : next.tracks,
-            trackCount: synced.tracks.length || next.trackCount,
-            cover: next.cover || synced.cover || undefined,
+          return {
+            ...piece,
+            tracks: synced.tracks.length ? synced.tracks : piece.tracks,
+            trackCount: piece.trackCount > 0 ? piece.trackCount : synced.tracks.length,
+            cover: piece.cover || synced.cover || undefined,
           };
         }
       }
-      return next;
+      return piece;
     }),
   );
-  return pieces
-    .filter((piece) => !isFutureDate(piece.date))
-    .sort((left, right) => (left.date === right.date ? 0 : left.date < right.date ? 1 : -1));
+
+  return resolved.sort((left, right) => (left.date === right.date ? 0 : left.date < right.date ? 1 : -1));
 }
 
 function playlistEdit(piece: CatalogPiece): PlaylistEdit {
@@ -897,7 +947,7 @@ export async function publishedPinned() {
   if (!row) return { ...seed, custom: false };
   const edit = row.body as PinnedEdit;
   const rawTarget = typeof edit.target === "string" ? edit.target.trim() : "";
-  if (rawTarget && /^(post|listicle):[a-z0-9-]{1,80}$/.test(rawTarget)) {
+  if (rawTarget && /^(post|listicle|playlist):[a-z0-9-]{1,80}$/.test(rawTarget)) {
     const [kind, slug] = rawTarget.split(":");
     if (kind === "post") {
       const post = (await publishedPosts()).find((item) => item.slug === slug);
@@ -932,6 +982,23 @@ export async function publishedPinned() {
           custom: true,
         };
       }
+    } else if (kind === "playlist") {
+      const piece = (await publishedPlaylists()).find((item) => item.slug === slug);
+      if (piece) {
+        const firstCover = piece.cover || (piece.tracks[0] ? coverFromUri(piece.tracks[0].uri) : null);
+        return {
+          src: edit.src || firstCover || seed.src,
+          alt: edit.alt || piece.title,
+          note: edit.note || piece.dek || "",
+          credit: edit.credit || seed.credit,
+          creditUrl: edit.creditUrl || seed.creditUrl,
+          target: rawTarget,
+          href: piece.path,
+          title: piece.title,
+          meta: [piece.subtitle, piece.date].filter(Boolean).join(" · "),
+          custom: true,
+        };
+      }
     }
   }
   return {
@@ -947,7 +1014,7 @@ export async function publishedPinned() {
 
 export async function studioCatalog() {
   const map = byId(await docsOrEmpty());
-  const trash: { id: string; kind: "post" | "song" | "playlist"; slug: string; title: string }[] = [];
+  const trash: { id: string; kind: "post" | "song" | "playlist" | "listicle"; slug: string; title: string }[] = [];
   const posts: {
     id: string;
     slug: string;
@@ -1145,24 +1212,102 @@ export async function studioCatalog() {
     }),
   );
   songs.push(...customSongs);
-  const listicles = LISTICLES.map((piece) => {
-    const saved = map.get(`listicle:${piece.slug}`)?.body as ListicleEdit | undefined;
-    return {
-      id: `listicle:${piece.slug}`,
+
+  const listicles: {
+    id: string;
+    slug: string;
+    seeded: boolean;
+    href: string;
+    custom: boolean;
+    body: ListicleEdit;
+  }[] = [];
+  for (const piece of LISTICLES) {
+    const id = `listicle:${piece.slug}`;
+    const row = map.get(id);
+    if (isDeleted(row)) {
+      trash.push({ id, kind: "listicle", slug: piece.slug, title: piece.title });
+      continue;
+    }
+    const saved = row?.body as ListicleEdit | undefined;
+    const savedTracks = normalizePlaylistTracks(saved?.tracks);
+    const savedSpotifyId = saved?.spotifyId || spotifyPlaylistFrom(saved?.spotifyUrl)?.id || piece.id;
+    listicles.push({
+      id,
       slug: piece.slug,
       seeded: true,
       href: piece.path,
-      custom: map.has(`listicle:${piece.slug}`),
+      custom: Boolean(row),
       body: {
         title: saved?.title || piece.title,
         dek: saved?.dek || piece.dek,
-        pull: saved?.pull || piece.pull,
+        pull: saved?.pull ?? piece.pull,
         paragraphs: saved?.paragraphs?.length ? saved.paragraphs : piece.paragraphs,
         date: cleanDate(saved?.date, piece.date),
+        stamp: saved?.stamp || piece.stamp,
+        subtitle: saved?.subtitle || piece.subtitle,
+        spotifyUrl: saved?.spotifyUrl || piece.url,
+        spotifyId: savedSpotifyId,
         appleUrl: saved?.appleUrl || "",
+        cover: saved?.cover || piece.cover || (piece.tracks[0] ? coverFromUri(piece.tracks[0].uri) ?? "" : ""),
+        trackCount:
+          typeof saved?.trackCount === "number" && saved.trackCount > 0
+            ? saved.trackCount
+            : savedTracks.length || piece.trackCount,
+        tracks: savedTracks.length ? savedTracks : savedSpotifyId === piece.id ? piece.tracks : [],
+        keyTracks: Array.isArray(saved?.keyTracks) ? saved.keyTracks : piece.keyTracks ?? [],
       },
-    };
-  });
+    });
+  }
+  const customListicleRows = [...map.values()].filter((row) => row.kind === "listicle" && !row.seeded && !isDeleted(row));
+  const customListicles = await Promise.all(
+    customListicleRows.map(async (row) => {
+      const edit = row.body as ListicleEdit;
+      const spotifyId = edit.spotifyId || spotifyPlaylistFrom(edit.spotifyUrl)?.id || "";
+      let cover = edit.cover || "";
+      let tracks = normalizePlaylistTracks(edit.tracks);
+      let trackCount =
+        typeof edit.trackCount === "number" && edit.trackCount > 0 ? edit.trackCount : tracks.length;
+      let changed = false;
+      if (!tracks.length && spotifyId) {
+        const synced = await fetchSpotifyPlaylistTracks(spotifyId);
+        if (synced?.tracks.length) {
+          tracks = synced.tracks;
+          if (!trackCount) trackCount = synced.tracks.length;
+          if (!cover && synced.cover) cover = synced.cover;
+          row.body = { ...row.body, tracks, trackCount, ...(cover ? { cover } : {}) };
+          changed = true;
+        }
+      }
+      if (!cover && spotifyId) {
+        cover = (await fetchSpotifyCover("playlist", spotifyId)) ?? "";
+        if (cover) {
+          row.body = { ...row.body, cover };
+          changed = true;
+        }
+      }
+      if (changed) {
+        await saveDoc({ ...row, body: row.body }).catch(() => undefined);
+      }
+      return {
+        id: row.id,
+        slug: row.slug,
+        seeded: false,
+        href: `/listicles/${row.slug}`,
+        custom: true,
+        body: {
+          ...edit,
+          spotifyId,
+          cover,
+          trackCount,
+          tracks,
+          keyTracks: Array.isArray(edit.keyTracks) ? edit.keyTracks : [],
+          appleUrl: edit.appleUrl || "",
+        },
+      };
+    }),
+  );
+  listicles.unshift(...customListicles);
+
   const playlists: {
     id: string;
     slug: string;
