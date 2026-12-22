@@ -324,6 +324,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
     };
   }
   if (kind === "settings") {
+    const bannerTarget = text(body.bannerTarget, 100);
     return {
       slogan: plain(body.slogan, 140),
       footerTagline: plain(body.footerTagline, 160),
@@ -339,6 +340,9 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       nowAlso: linesOf(body.nowAlso),
       ledgerAlso: linesOf(body.ledgerAlso),
       ledgerChart: text(typeof body.ledgerChart === "string" ? body.ledgerChart : chartLines(body.ledgerChart), 2000),
+      bannerTarget: /^(post|listicle|playlist):[a-z0-9-]{1,80}$/.test(bannerTarget) ? bannerTarget : "",
+      bannerLabel: plain(body.bannerLabel, 40),
+      bannerText: plain(body.bannerText, 140),
       ...copyBody(body),
     };
   }
