@@ -1,14 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Player } from "./Player";
 import { RichText } from "./RichText";
 import { Sleeve } from "./Sleeve";
 import { TagList } from "./TagList";
 import { formatStamp } from "@/lib/format";
 import type { PresentedSong } from "@/lib/content";
+import type { ContentLink } from "@/lib/published";
 
-export function ArchiveList({ songs }: { songs: PresentedSong[] }) {
+export function ArchiveList({
+  songs,
+  appearances = {},
+}: {
+  songs: PresentedSong[];
+  appearances?: Record<string, ContentLink[]>;
+}) {
   const [open, setOpen] = useState(songs[0]?.iso ?? "");
 
   useEffect(() => {
@@ -20,6 +28,7 @@ export function ArchiveList({ songs }: { songs: PresentedSong[] }) {
     <ol className="archive">
       {songs.map((song, index) => {
         const expanded = open === song.iso;
+        const links = appearances[song.spotifyId] ?? [];
         return (
           <li key={song.iso} className={expanded ? "archive-item is-open" : "archive-item"}>
             <button
@@ -41,8 +50,8 @@ export function ArchiveList({ songs }: { songs: PresentedSong[] }) {
             </button>
             {expanded ? (
               <div className="archive-body">
-                {song.commentary.map((paragraph, index) => (
-                  <p key={`${index}-${paragraph.slice(0, 24)}`}>
+                {song.commentary.map((paragraph, pIndex) => (
+                  <p key={`${pIndex}-${paragraph.slice(0, 24)}`}>
                     <RichText text={paragraph} />
                   </p>
                 ))}
@@ -103,6 +112,46 @@ export function ArchiveList({ songs }: { songs: PresentedSong[] }) {
                     eager={index === 0}
                   />
                 )}
+                {links.length > 0 ? (
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      gap: "0.35rem 0.75rem",
+                      marginTop: "0.85rem",
+                      paddingTop: "0.65rem",
+                      borderTop: "1px solid var(--line)",
+                      fontSize: "0.88rem",
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontFamily: "var(--mono)",
+                        fontSize: "0.7rem",
+                        letterSpacing: "0.08em",
+                        textTransform: "uppercase",
+                        color: "var(--moss-deep)",
+                        fontWeight: 600,
+                      }}
+                    >
+                      Also on No Shuffle
+                    </span>
+                    {links.map((link, linkIndex) => (
+                      <span key={`${link.kind}:${link.href}:${link.title}`}>
+                        {linkIndex > 0 ? (
+                          <span style={{ opacity: 0.45, marginRight: "0.75rem" }}>·</span>
+                        ) : null}
+                        <Link
+                          href={link.href}
+                          style={{ color: "var(--moss-deep)", textDecoration: "none", fontWeight: 600 }}
+                        >
+                          {link.label}: {link.title}
+                        </Link>
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             ) : null}
           </li>
