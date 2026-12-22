@@ -31,7 +31,7 @@ export async function CatalogArticle({
   const spotify = { embed: piece.embedUrl, open: piece.url, credit: "Spotify" };
 
   const keyTrackItems =
-    piece.kind === "playlist" && piece.keyTracks && piece.keyTracks.length > 0
+    piece.keyTracks && piece.keyTracks.length > 0
       ? await Promise.all(
           piece.keyTracks.map(async (item) => {
             const track = piece.tracks[item.position - 1];
