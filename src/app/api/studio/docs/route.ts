@@ -26,6 +26,8 @@ import { normalizeVideoItems } from "@/lib/videos";
 
 export const dynamic = "force-dynamic";
 
+const UPLOADED_MEDIA_RE = /^\/api\/site-media\/post-[a-f0-9]{12}$/;
+
 async function gate(request: Request) {
   if (!studioPassword()) {
     return NextResponse.json({ error: "Set STUDIO_PASSWORD in App Secrets before editing." }, { status: 503 });
@@ -282,8 +284,11 @@ export async function PUT(request: Request) {
   }
   if (kind === "playlist") {
     const raw = payload?.body as { cover?: unknown; appleUrl?: unknown; keyTracks?: unknown };
-    if (typeof raw?.cover === "string" && raw.cover.trim() && !("cover" in body && body.cover)) {
-      return NextResponse.json({ error: "The artwork link has to be an https URL." }, { status: 400 });
+    const rawCover = typeof raw?.cover === "string" ? raw.cover.trim() : "";
+    if (rawCover && UPLOADED_MEDIA_RE.test(rawCover)) {
+      (body as Record<string, unknown>).cover = rawCover;
+    } else if (rawCover && !("cover" in body && body.cover)) {
+      return NextResponse.json({ error: "The artwork link has to be an https URL or an uploaded photo." }, { status: 400 });
     }
     if (typeof raw?.appleUrl === "string" && raw.appleUrl.trim() && !("appleUrl" in body && body.appleUrl)) {
       return NextResponse.json({ error: "That Apple Music link has to be a music.apple.com playlist URL." }, { status: 400 });
