@@ -17,6 +17,12 @@ type RawList = {
   tracks: RawTrack[];
 };
 
+export type KeyTrackNote = {
+  /** 1-based track number matching the Spotify sequence (e.g. 1, 10, 16) */
+  position: number;
+  note: string;
+};
+
 export type CatalogPiece = {
   key: string;
   slug: string;
@@ -34,6 +40,7 @@ export type CatalogPiece = {
   embedUrl: string;
   trackCount: number;
   tracks: CatalogTrack[];
+  keyTracks?: KeyTrackNote[];
   cover?: string;
   appleUrl?: string;
   apple?: ServiceLink | null;
