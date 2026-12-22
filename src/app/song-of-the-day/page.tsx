@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArchiveList } from "@/components/ArchiveList";
 import { CommentThread } from "@/components/CommentThread";
 import { PageIntro } from "@/components/PageIntro";
-import { publishedRecentSongs, publishedSiteSettings } from "@/lib/published";
+import { publishedAppearancesForSong, publishedRecentSongs, publishedSiteSettings, type ContentLink } from "@/lib/published";
 
 export const metadata: Metadata = {
   title: "Song of the Day",
@@ -15,10 +15,15 @@ export const dynamic = "force-dynamic";
 
 export default async function SongPage() {
   const [settings, songs] = await Promise.all([publishedSiteSettings(), publishedRecentSongs(10)]);
+  const appearanceEntries = await Promise.all(
+    songs.map(async (song) => [song.spotifyId, await publishedAppearancesForSong(song.artist, song.title)] as const),
+  );
+  const appearances: Record<string, ContentLink[]> = Object.fromEntries(appearanceEntries);
+
   return (
     <div className="page">
       <PageIntro kicker={settings.rotationKicker} title={settings.rotationTitle} lede={settings.rotationIntro} />
-      <ArchiveList songs={songs} />
+      <ArchiveList songs={songs} appearances={appearances} />
       <p className="sotd-nudge" style={{ marginTop: "1.75rem" }}>
         Got a track that belongs in the rotation? <Link href="/submit">Nominate a song</Link>
       </p>
