@@ -3,6 +3,7 @@ import { AuthorByline } from "@/components/AuthorByline";
 import { coverFromUri } from "@/lib/artwork";
 import type { CatalogPiece } from "@/lib/catalog";
 import { formatStamp } from "@/lib/format";
+import { fetchSpotifyCover } from "@/lib/spotify-artwork";
 import { totalRuntime } from "@/lib/tracks";
 import { CommentThread } from "./CommentThread";
 import { Player } from "./Player";
@@ -11,7 +12,7 @@ import { RankedTracks } from "./RankedTracks";
 import { Sleeve } from "./Sleeve";
 import { SpotifyEmbed } from "./SpotifyEmbed";
 
-export function CatalogArticle({
+export async function CatalogArticle({
   piece,
   crumb,
   newer,
@@ -28,6 +29,27 @@ export function CatalogArticle({
   const cover = piece.cover || (first ? coverFromUri(first.uri) : null);
   const caption = piece.kind === "listicle" ? "tracks, ranked" : "tracks, her order";
   const spotify = { embed: piece.embedUrl, open: piece.url, credit: "Spotify" };
+
+  const keyTrackItems =
+    piece.kind === "playlist" && piece.keyTracks && piece.keyTracks.length > 0
+      ? await Promise.all(
+          piece.keyTracks.map(async (item) => {
+            const track = piece.tracks[item.position - 1];
+            if (!track) return null;
+            let art = coverFromUri(track.uri);
+            if (!art && track.uri) {
+              const id = track.uri.split(":").pop();
+              if (id) {
+                art = await fetchSpotifyCover("track", id).catch(() => null);
+              }
+            }
+            return { item, track, art };
+          }),
+        )
+      : [];
+  const resolvedKeyTracks = keyTrackItems.filter(
+    (entry): entry is NonNullable<typeof entry> => entry !== null,
+  );
 
   return (
     <article className="page" data-playlist-id={piece.id}>
@@ -119,47 +141,42 @@ export function CatalogArticle({
           </div>
         </aside>
       </div>
-      {piece.kind === "playlist" && piece.keyTracks && piece.keyTracks.length > 0 ? (
+      {resolvedKeyTracks.length > 0 ? (
         <section className="key-tracks-box" aria-label="Key tracks">
           <div className="key-tracks-head">
             <span>Key Tracks</span>
             <span>
-              {piece.keyTracks.length} {piece.keyTracks.length === 1 ? "Pick" : "Picks"}
+              {resolvedKeyTracks.length} {resolvedKeyTracks.length === 1 ? "Pick" : "Picks"}
             </span>
           </div>
           <div className="key-tracks-list">
-            {piece.keyTracks.map((item) => {
-              const track = piece.tracks[item.position - 1];
-              if (!track) return null;
-              const art = coverFromUri(track.uri);
-              return (
-                <div className="key-track-item" key={item.position}>
-                  <div className="key-track-copy">
-                    <p className="key-track-meta">
-                      <span className="key-track-num">
-                        {String(item.position).padStart(2, "0")}
-                      </span>{" "}
-                      <a href={track.href} target="_blank" rel="noopener noreferrer">
-                        {track.title}
-                      </a>{" "}
-                      <span className="key-track-artist"> - {track.artist}</span>
-                    </p>
-                    <p className="key-track-note">{item.note}</p>
-                  </div>
-                  {art ? (
-                    <a
-                      href={track.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="key-track-art-link"
-                      aria-label={`Listen to ${track.title} by ${track.artist} on Spotify`}
-                    >
-                      <img src={art} alt="" className="key-track-art" />
-                    </a>
-                  ) : null}
+            {resolvedKeyTracks.map(({ item, track, art }) => (
+              <div className="key-track-item" key={item.position}>
+                <div className="key-track-copy">
+                  <p className="key-track-meta">
+                    <span className="key-track-num">
+                      {String(item.position).padStart(2, "0")}
+                    </span>{" "}
+                    <a href={track.href} target="_blank" rel="noopener noreferrer">
+                      {track.title}
+                    </a>{" "}
+                    <span className="key-track-artist"> - {track.artist}</span>
+                  </p>
+                  <p className="key-track-note">{item.note}</p>
                 </div>
-              );
-            })}
+                {art ? (
+                  <a
+                    href={track.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="key-track-art-link"
+                    aria-label={`Listen to ${track.title} by ${track.artist} on Spotify`}
+                  >
+                    <img src={art} alt="" className="key-track-art" />
+                  </a>
+                ) : null}
+              </div>
+            ))}
           </div>
         </section>
       ) : null}
