@@ -1094,8 +1094,8 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
     grid-template-columns: 1fr;
   }
   .centerpiece .bezel iframe {
-    height: 260px;
-    max-height: 260px;
+    height: 152px;
+    max-height: 152px;
   }
   .centerpiece .bezel {
     max-width: 600px;
