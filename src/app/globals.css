@@ -4623,3 +4623,49 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
     border-right: none;
   }
 }
+/* Homepage Song of the Day dark header box (matches Show Details / Key Tracks) */
+.home-sotd-box {
+  border: 1px solid rgba(12, 26, 22, 0.18);
+  background: rgba(255, 255, 255, 0.72);
+  margin: 2rem 0 0.75rem;
+}
+
+.home-sotd-head {
+  background: #0c1a16;
+  color: #f7f9f8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.65rem 1.1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.home-sotd-head h2 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: inherit;
+}
+
+.home-sotd-head a {
+  color: #f7f9f8;
+  text-decoration: none;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.home-sotd-head a:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.home-sotd-body {
+  padding: 1rem 1.1rem;
+}
