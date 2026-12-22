@@ -50,6 +50,8 @@ type Catalog = {
   trash: TrashItem[];
 };
 
+type KeyTrackRow = { position: number; note: string };
+
 function slugify(value: string) {
   return value
     .toLowerCase()
@@ -189,7 +191,7 @@ export function StudioEditor({
     setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
   }
 
- function sortStudioItems(items: Item[], dateField: "date" | "pinDate" = "date") {
+  function sortStudioItems(items: Item[], dateField: "date" | "pinDate" = "date") {
     return [...items].sort((a, b) => {
       const aDraft = a.id.startsWith("draft") || a.body.status === "draft" ? 1 : 0;
       const bDraft = b.id.startsWith("draft") || b.body.status === "draft" ? 1 : 0;
@@ -243,7 +245,7 @@ export function StudioEditor({
     if (markDirty) setDirty(true);
   }
 
-  function update(field: string, value: string | string[]) {
+  function update(field: string, value: unknown) {
     replace({ ...current, body: { ...current.body, [field]: value } }, true);
     if (!slugTouched && typeof value === "string") {
       if (current.id === "draft-post" && (field === "work" || field === "title")) {
@@ -309,6 +311,14 @@ export function StudioEditor({
     const payload = { ...item.body };
     if ("paragraphs" in payload) payload.paragraphs = proseForSave(payload.paragraphs);
     if ("commentary" in payload) payload.commentary = proseForSave(payload.commentary, 2);
+    if (kind === "playlist" && Array.isArray(payload.keyTracks)) {
+      payload.keyTracks = (payload.keyTracks as KeyTrackRow[])
+        .map((row) => ({
+          position: Number(row.position) || 0,
+          note: String(row.note ?? "").trim(),
+        }))
+        .filter((row) => row.position > 0 && row.note.length > 0);
+    }
     const response = await fetch("/api/studio/docs", {
       method: "PUT",
       headers: { "content-type": "application/json" },
@@ -339,6 +349,9 @@ export function StudioEditor({
       }
       if (typeof body.body.trackCount === "number" && body.body.trackCount > 0) {
         nextBody.trackCount = body.body.trackCount;
+      }
+      if (Array.isArray(body.body.keyTracks)) {
+        nextBody.keyTracks = body.body.keyTracks;
       }
     }
     replace({ ...item, custom: true, body: nextBody });
@@ -790,6 +803,7 @@ export function StudioEditor({
         pull: "",
         paragraphs: "",
         tracks: [],
+        keyTracks: [],
       },
     };
     setPlaylists((items) => [draft, ...items.filter((item) => item.id !== "draft-playlist")]);
@@ -1948,6 +1962,81 @@ export function StudioEditor({
               area
               links
             />
+            {(() => {
+              const keyRows = Array.isArray(body.keyTracks)
+                ? (body.keyTracks as KeyTrackRow[])
+                : [];
+              const syncedTracks = Array.isArray(body.tracks)
+                ? (body.tracks as { rank?: number; title?: string; artist?: string }[])
+                : [];
+
+              function setRow(idx: number, patch: Partial<KeyTrackRow>) {
+                const next = keyRows.map((row, i) => (i === idx ? { ...row, ...patch } : row));
+                update("keyTracks", next);
+              }
+
+              function removeRow(idx: number) {
+                update("keyTracks", keyRows.filter((_, i) => i !== idx));
+              }
+
+              function addRow() {
+                update("keyTracks", [...keyRows, { position: 1, note: "" }]);
+              }
+
+              return (
+                <fieldset className="side-tag-field" style={{ marginTop: "1rem" }}>
+                  <legend>Key Tracks (optional)</legend>
+                  <p className="hint" style={{ marginTop: 0 }}>
+                    Highlight 3–5 songs in a pullout box above the tracklist. Uses the 1-based track number from Spotify.
+                  </p>
+                  {keyRows.map((row, idx) => {
+                    const matched = syncedTracks[(Number(row.position) || 0) - 1];
+                    return (
+                      <div
+                        key={idx}
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "90px 1fr auto",
+                          gap: "0.5rem",
+                          alignItems: "start",
+                          marginBottom: "0.65rem",
+                        }}
+                      >
+                        <input
+                          type="number"
+                          min={1}
+                          value={row.position || ""}
+                          aria-label={`Key track ${idx + 1} number`}
+                          placeholder="#"
+                          onChange={(e) => setRow(idx, { position: Number(e.target.value) || 0 })}
+                        />
+                        <div>
+                          <textarea
+                            rows={2}
+                            value={row.note}
+                            aria-label={`Key track ${idx + 1} note`}
+                            placeholder="1-sentence note on why this track is here"
+                            onChange={(e) => setRow(idx, { note: e.target.value })}
+                          />
+                          {matched ? (
+                            <p className="hint" style={{ margin: "0.2rem 0 0" }}>
+                              #{row.position}: {matched.title || "Untitled"}
+                              {matched.artist ? ` — ${matched.artist}` : ""}
+                            </p>
+                          ) : null}
+                        </div>
+                        <button type="button" className="inline-button" onClick={() => removeRow(idx)}>
+                          Remove
+                        </button>
+                      </div>
+                    );
+                  })}
+                  <button type="button" className="inline-button" onClick={addRow}>
+                    + Add key track
+                  </button>
+                </fieldset>
+              );
+            })()}
           </>
         ) : null}
         {kind === "about" ? (
@@ -2257,7 +2346,7 @@ function Field({
               <del>S</del>
             </button>
             <button type="button" className="fmt-btn" title="Bullet list (great for tour dates & tracklists)" onClick={addList}>
-- List
+              - List
             </button>
             <button type="button" className="link-add" title="Add link (Cmd/Ctrl+K)" onClick={addLink}>
               Link
