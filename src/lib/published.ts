@@ -3,7 +3,7 @@ import { cache } from "react";
 import { appleMusicFor, fetchAppleMusicUrl } from "./apple-music";
 import { fetchArtistPhoto } from "./artist-photo";
 import { coverFor, coverFromUri, PHOTOS } from "./artwork";
-import { LISTICLES, PLAYLIST_PIECES, type CatalogPiece } from "./catalog";
+import { LISTICLES, PLAYLIST_PIECES, type CatalogPiece, type KeyTrackNote } from "./catalog";
 import {
   POSTS,
   presentSong,
@@ -108,6 +108,7 @@ export type PlaylistEdit = {
   cover: string;
   trackCount: number;
   tracks?: CatalogTrack[];
+  keyTracks?: KeyTrackNote[];
 };
 
 const DEFAULT_LEAD = "listicle:best-of-2026-so-far";
@@ -693,6 +694,7 @@ function playlistEdit(piece: CatalogPiece): PlaylistEdit {
     cover: piece.cover ?? (piece.tracks[0] ? coverFromUri(piece.tracks[0].uri) ?? "" : ""),
     trackCount: piece.trackCount,
     tracks: piece.tracks,
+    keyTracks: piece.keyTracks ?? [],
   };
 }
 
@@ -707,6 +709,9 @@ function playlistFromEdit(edit: PlaylistEdit, seed: CatalogPiece | null, slug: s
   const trackCount =
     Number.isFinite(rawCount) && rawCount > 0 ? Math.round(rawCount) : tracks.length;
   const apple = appleLinkFrom(edit.appleUrl, ["playlist"]);
+  const keyTracks = Array.isArray(edit.keyTracks)
+    ? edit.keyTracks.filter((item) => item && Number.isInteger(item.position) && item.position > 0 && item.note?.trim())
+    : seed?.keyTracks;
   return {
     key: seed?.key ?? `playlist:${slug}`,
     slug,
@@ -724,6 +729,7 @@ function playlistFromEdit(edit: PlaylistEdit, seed: CatalogPiece | null, slug: s
     embedUrl: spotifyEmbed("playlist", spotifyId),
     trackCount,
     tracks,
+    keyTracks,
     cover: edit.cover || (tracks[0] ? coverFromUri(tracks[0].uri) ?? undefined : undefined),
     appleUrl: apple ? apple.open : undefined,
     apple,
@@ -1181,6 +1187,7 @@ export async function studioCatalog() {
           appleUrl: saved.appleUrl || "",
           status: saved.status === "draft" ? "draft" : "published",
           tracks: savedTracks.length ? savedTracks : savedSpotifyId === base.spotifyId ? base.tracks : [],
+          keyTracks: Array.isArray(saved.keyTracks) ? saved.keyTracks : base.keyTracks ?? [],
         }
       : base;
     playlists.push({
@@ -1234,6 +1241,7 @@ export async function studioCatalog() {
           cover,
           trackCount,
           tracks,
+          keyTracks: Array.isArray(edit.keyTracks) ? edit.keyTracks : [],
           appleUrl: edit.appleUrl || "",
           status: edit.status === "draft" ? ("draft" as const) : ("published" as const),
         },
