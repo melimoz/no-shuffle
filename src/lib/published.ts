@@ -837,11 +837,15 @@ export async function enrichPlaylistRuntime(piece: CatalogPiece): Promise<Catalo
 export async function publishedLead() {
   const map = byId(await docsOrEmpty());
   const raw = map.get("lead")?.body?.target;
-  const target = typeof raw === "string" && /^(post|listicle):[a-z0-9-]{1,80}$/.test(raw) ? raw : DEFAULT_LEAD;
+  const target = typeof raw === "string" && /^(post|listicle|playlist):[a-z0-9-]{1,80}$/.test(raw) ? raw : DEFAULT_LEAD;
   const [kind, slug] = target.split(":");
   if (kind === "post") {
     const post = (await publishedPosts()).find((item) => item.slug === slug);
     if (post) return { kind: "post" as const, post };
+  }
+  if (kind === "playlist") {
+    const piece = (await publishedPlaylists()).find((item) => item.slug === slug);
+    if (piece) return { kind: "listicle" as const, piece };
   }
   const listicles = await publishedListicles();
   const wanted = kind === "listicle" ? slug : "best-of-2026-so-far";
@@ -1287,7 +1291,7 @@ export async function studioCatalog() {
     body: {
       title: "Homepage lead",
       target:
-        typeof savedLead === "string" && /^(post|listicle):[a-z0-9-]{1,80}$/.test(savedLead) ? savedLead : DEFAULT_LEAD,
+        typeof savedLead === "string" && /^(post|listicle|playlist):[a-z0-9-]{1,80}$/.test(savedLead) ? savedLead : DEFAULT_LEAD,
     },
   };
   const storedVideos = map.get("videos")?.body.items;
@@ -1340,8 +1344,8 @@ function artistMatches(candidate: string | undefined, targetNorm: string): boole
 }
 
 /**
- * Returns every published post, playlist, listicle, and Song of the Day entry
- * that features the given artist.
+- Returns every published post, playlist, listicle, and Song of the Day entry
+- that features the given artist.
  */
 export async function publishedConnectionsForArtist(artist: string): Promise<{
   posts: Post[];
@@ -1368,8 +1372,8 @@ export async function publishedConnectionsForArtist(artist: string): Promise<{
 }
 
 /**
- * Returns related posts (by artist or shared tags) plus playlists, listicles,
- * and Song of the Day appearances for a given post.
+- Returns related posts (by artist or shared tags) plus playlists, listicles,
+- and Song of the Day appearances for a given post.
  */
 export async function publishedRelatedForPost(post: Post, limit = 4): Promise<{
   posts: Post[];
@@ -1441,8 +1445,8 @@ export async function publishedRelatedForPost(post: Post, limit = 4): Promise<{
 }
 
 /**
- * Given a Song of the Day artist + title, returns cross-links to any reviews,
- * playlists, or listicles where that artist or track appears.
+- Given a Song of the Day artist + title, returns cross-links to any reviews,
+- playlists, or listicles where that artist or track appears.
  */
 export async function publishedAppearancesForSong(artist: string, title?: string): Promise<ContentLink[]> {
   const targetArtist = normText(artist);
