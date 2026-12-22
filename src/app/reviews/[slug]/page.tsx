@@ -12,7 +12,7 @@ import { Sleeve } from "@/components/Sleeve";
 import { VerdictKey } from "@/components/VerdictKey";
 import { AUTHOR } from "@/lib/author";
 import { pieceMark, postCover, POSTS, readingMinutes, reviewFormat, visibleRating } from "@/lib/content";
-import { previewPost, publishedNeighbors, publishedPost, publishedPosts, publishedSongOnDay } from "@/lib/published";
+import { previewPost, publishedNeighbors, publishedPost, publishedRelatedForPost, publishedSongOnDay } from "@/lib/published";
 import { readerScale } from "@/lib/comment-types";
 import { mediaLinks } from "@/lib/embeds";
 import { formatStamp } from "@/lib/format";
@@ -80,27 +80,11 @@ export default async function ReviewPage({
     preview === "1" && (await sessionValid(readStudioCookie((await headers()).get("cookie"))));
   const post = isPreview ? await previewPost(slug) : await publishedPost(slug);
   if (!post) notFound();
-  const [{ newer, older }, allPosts, todaySong] = await Promise.all([
+  const [{ newer, older }, { posts: related, alsoIn }, todaySong] = await Promise.all([
     publishedNeighbors(slug),
-    publishedPosts(),
+    publishedRelatedForPost(post, 3),
     publishedSongOnDay(),
   ]);
-  const tagSet = new Set(post.tags.map((t) => t.toLowerCase()));
-  const artistKey = post.artist.trim().toLowerCase();
-  const related = allPosts
-    .filter((other) => other.slug !== post.slug)
-    .map((other) => {
-      let score = 0;
-      for (const tag of other.tags) {
-        if (tagSet.has(tag.toLowerCase())) score += 2;
-      }
-      if (artistKey && other.artist.trim().toLowerCase() === artistKey) score += 3;
-      if (other.category === post.category) score += 1;
-      return { post: other, score };
-    })
-    .sort((a, b) => b.score - a.score || b.post.date.localeCompare(a.post.date))
-    .slice(0, 3)
-    .map((entry) => entry.post);
   const media = post.media ? mediaLinks(post.media) : null;
   const cover = postCover(post);
   const bylineLabel = [post.artist, post.work]
@@ -396,6 +380,21 @@ export default async function ReviewPage({
                     <Link href={`/reviews/${item.slug}`}>{item.title}</Link>
                     <span className="side-meta">
                       {pieceMark(item).label} · {formatStamp(item.date)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {alsoIn.length ? (
+            <div className="side-section">
+              <p className="kicker">Also in</p>
+              <ul className="side-related">
+                {alsoIn.map((link) => (
+                  <li key={`${link.kind}:${link.href}:${link.title}`}>
+                    <Link href={link.href}>{link.title}</Link>
+                    <span className="side-meta">
+                      {link.label} · {link.meta}
                     </span>
                   </li>
                 ))}
