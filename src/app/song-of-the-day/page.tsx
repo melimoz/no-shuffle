@@ -14,7 +14,17 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function SongPage() {
-  const [settings, songs] = await Promise.all([publishedSiteSettings(), publishedRecentSongs(120)]);
+  const [settings, recentSongs] = await Promise.all([publishedSiteSettings(), publishedRecentSongs(120)]);
+
+  // Keep only the most recent appearance of each unique song so the rotation pool doesn't repeat
+  const seen = new Set<string>();
+  const songs = recentSongs.filter((song) => {
+    const key = song.spotifyId || `${song.artist}:${song.title}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
   const appearanceEntries = await Promise.all(
     songs.map(async (song) => [song.spotifyId, await publishedAppearancesForSong(song.artist, song.title)] as const),
   );
