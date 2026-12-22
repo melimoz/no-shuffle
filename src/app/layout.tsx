@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import Script from "next/script";
 import type { ReactNode } from "react";
 import { Anton, IBM_Plex_Mono, Instrument_Sans, Newsreader } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { AUTHOR } from "@/lib/author";
-import { publishedSiteSettings } from "@/lib/published";
+import { publishedBanner, publishedSiteSettings } from "@/lib/published";
 import { SITE_NAME, SITE_ORIGIN } from "@/lib/site";
 import "./globals.css";
 
@@ -81,7 +82,7 @@ const SITE_JSON_LD = JSON.stringify({
 }).replace(/</g, "\\u003c");
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const settings = await publishedSiteSettings();
+  const [settings, banner] = await Promise.all([publishedSiteSettings(), publishedBanner()]);
   return (
     <html lang="en" className={`${display.variable} ${black.variable} ${mono.variable} ${serif.variable}`}>
       <head>
@@ -96,6 +97,28 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <div className="grain" aria-hidden="true" />
           <div className="sheet-inner">
             <Header slogan={settings.slogan} />
+            {banner ? (
+              <Link
+                href={banner.href}
+                style={{
+                  display: "block",
+                  background: "#0f5b3f",
+                  color: "#f7f4ee",
+                  textAlign: "center",
+                  padding: "0.55rem 1rem",
+                  fontSize: "0.82rem",
+                  letterSpacing: "0.04em",
+                  textDecoration: "none",
+                  borderBottom: "1px solid rgba(0,0,0,0.2)",
+                }}
+              >
+                <strong style={{ marginRight: "0.5rem", textTransform: "uppercase" }}>
+                  {banner.label}
+                </strong>
+                <span>{banner.text}</span>
+                <span style={{ marginLeft: "0.5rem" }} aria-hidden="true">→</span>
+              </Link>
+            ) : null}
             <main id="content">{children}</main>
             <Footer
               tagline={settings.footerTagline}
