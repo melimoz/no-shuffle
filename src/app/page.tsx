@@ -7,7 +7,6 @@ import { HomepageLead } from "@/components/HomepageLead";
 import { SongFeature } from "@/components/SongFeature";
 import { coverFromUri } from "@/lib/artwork";
 import type { CatalogPiece } from "@/lib/catalog";
-import { videoThumb } from "@/lib/videos";
 import { pieceMark, postCover, visibleRating, type LiveShow, type PieceMark, type Post, type Rating as RatingValue } from "@/lib/content";
 import { PieceBadge } from "@/components/PieceBadge";
 import { LyricStrip } from "@/components/LyricStrip";
@@ -15,7 +14,7 @@ import { formatStamp, pacificDayNumber } from "@/lib/format";
 import { lyricForDay } from "@/lib/lyric-types";
 import { listLyrics } from "@/lib/lyrics";
 import { byNewest } from "@/lib/order";
-import { publishedLead, publishedListicles, publishedPinned, publishedPlaylists, publishedPosts, publishedRecentSongs, publishedSiteSettings, publishedVideos } from "@/lib/published";
+import { publishedLead, publishedListicles, publishedPinned, publishedPlaylists, publishedPosts, publishedRecentSongs, publishedSiteSettings } from "@/lib/published";
 import type { Metadata } from "next";
 import { RichText } from "@/components/RichText";
 
@@ -92,12 +91,12 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
   return byNewest(cards)
     .map((item) => item.card)
     .filter((card) => card.key !== skip)
-    .slice(0, 3);
+    .slice(0, 4);
 }
 
 export default async function HomePage() {
   const day = pacificDayNumber();
-  const [recentList, posts, pinned, lyrics, listicles, homepageLead, settings, shelf, playlists] = await Promise.all([
+  const [recentList, posts, pinned, lyrics, listicles, homepageLead, settings, playlists] = await Promise.all([
     publishedRecentSongs(5, day),
     publishedPosts(),
     publishedPinned(),
@@ -105,14 +104,14 @@ export default async function HomePage() {
     publishedListicles(),
     publishedLead(),
     publishedSiteSettings(),
-    publishedVideos(),
     publishedPlaylists(),
   ]);
   const [song, ...recentSongs] = recentList;
   const lyric = lyricForDay(lyrics, day);
   const skip = homepageLead.kind === "post" ? `post:${homepageLead.post.slug}` : `listicle:${homepageLead.piece.slug}`;
-  const lately = latelyCards(posts, listicles, skip);
-  const watching = shelf.find((video) => video.shelf !== "favorites") ?? shelf[0];
+  const allLately = latelyCards(posts, listicles, skip);
+  const lately = allLately.slice(0, 3);
+  const nextRead = allLately[3];
   const latestPlaylists = playlists.slice(0, 9);
 
   return (
@@ -260,18 +259,14 @@ export default async function HomePage() {
         <PinnedPhoto photo={pinned} />
         <LyricStrip entry={lyric} />
       </div>
-      {watching ? (
-        <Link className="now-watching home-now-watching" href="/videos">
-          {videoThumb(watching) ? <img src={videoThumb(watching)} alt="" /> : <div className="video-fallback">Video</div>}
+      {nextRead ? (
+        <Link className="now-watching home-now-watching" href={nextRead.href}>
+          {nextRead.cover ? <img src={nextRead.cover} alt={nextRead.alt} /> : <div className="video-fallback">{nextRead.mark.label}</div>}
           <div>
-            <p className="kicker">{settings.nowWatchingKicker}</p>
-            <h2>
-              {watching.artist} - {watching.title}
-            </h2>
-            <p>
-              <RichText text={settings.nowWatchingBlurb} />
-            </p>
-            <span>{settings.nowWatchingCta}</span>
+            <p className="kicker">Also from Lately · {nextRead.when}</p>
+            <h2>{nextRead.title}</h2>
+            <p>{nextRead.dek}</p>
+            <span>Read it →</span>
           </div>
         </Link>
       ) : null}
