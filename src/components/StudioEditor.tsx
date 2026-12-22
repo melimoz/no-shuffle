@@ -1160,6 +1160,15 @@ export function StudioEditor({
                       </option>
                     ))}
                 </optgroup>
+                <optgroup label="Playlists">
+                  {playlists
+                    .filter((item) => !item.id.startsWith("draft") && item.body.status !== "draft")
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {String(item.body.title || item.slug)} · {String(item.body.date || "")}
+                      </option>
+                    ))}
+                </optgroup>
               </select>
             </div>
           </>
