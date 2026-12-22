@@ -281,7 +281,7 @@ export async function PUT(request: Request) {
     }
   }
   if (kind === "playlist") {
-    const raw = payload?.body as { cover?: unknown; appleUrl?: unknown };
+    const raw = payload?.body as { cover?: unknown; appleUrl?: unknown; keyTracks?: unknown };
     if (typeof raw?.cover === "string" && raw.cover.trim() && !("cover" in body && body.cover)) {
       return NextResponse.json({ error: "The artwork link has to be an https URL." }, { status: 400 });
     }
@@ -294,7 +294,18 @@ export async function PUT(request: Request) {
       cover: string;
       trackCount: number;
       tracks: { rank: number; title: string; artist: string; uri: string; href: string }[];
+      keyTracks?: { position: number; note: string }[];
     };
+    if (Array.isArray(raw?.keyTracks)) {
+      playlistBody.keyTracks = raw.keyTracks
+        .map((item) => {
+          const row = item as { position?: unknown; note?: unknown };
+          const position = Number(row?.position);
+          const note = typeof row?.note === "string" ? row.note.trim() : "";
+          return Number.isInteger(position) && position > 0 && note ? { position, note } : null;
+        })
+        .filter((row): row is { position: number; note: string } => row !== null);
+    }
     if (!seeded && !playlistBody.spotifyId) {
       return NextResponse.json({ error: "A new playlist needs a Spotify playlist link." }, { status: 400 });
     }
