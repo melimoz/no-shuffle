@@ -1097,9 +1097,6 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
     height: 152px;
     max-height: 152px;
   }
-  .centerpiece .bezel {
-    max-width: 600px;
-  }
   .card.lately-feature { grid-template-columns: 1fr; }
   .lately-feature > .sleeve { width: min(200px, 100%); }
   .side-card { position: static; }
