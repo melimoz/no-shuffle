@@ -131,18 +131,32 @@ export function CatalogArticle({
             {piece.keyTracks.map((item) => {
               const track = piece.tracks[item.position - 1];
               if (!track) return null;
+              const art = coverFromUri(track.uri);
               return (
                 <div className="key-track-item" key={item.position}>
-                  <p className="key-track-meta">
-                    <span className="key-track-num">
-                      {String(item.position).padStart(2, "0")}
-                    </span>{" "}
-                    <a href={track.href} target="_blank" rel="noopener noreferrer">
-                      {track.title}
-                    </a>{" "}
-                    <span className="key-track-artist"> - {track.artist}</span>
-                  </p>
-                  <p className="key-track-note">{item.note}</p>
+                  <div className="key-track-copy">
+                    <p className="key-track-meta">
+                      <span className="key-track-num">
+                        {String(item.position).padStart(2, "0")}
+                      </span>{" "}
+                      <a href={track.href} target="_blank" rel="noopener noreferrer">
+                        {track.title}
+                      </a>{" "}
+                      <span className="key-track-artist"> - {track.artist}</span>
+                    </p>
+                    <p className="key-track-note">{item.note}</p>
+                  </div>
+                  {art ? (
+                    <a
+                      href={track.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="key-track-art-link"
+                      aria-label={`Listen to ${track.title} by ${track.artist} on Spotify`}
+                    >
+                      <img src={art} alt="" className="key-track-art" />
+                    </a>
+                  ) : null}
                 </div>
               );
             })}
