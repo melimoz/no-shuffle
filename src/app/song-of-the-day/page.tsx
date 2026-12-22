@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function SongPage() {
-  const [settings, songs] = await Promise.all([publishedSiteSettings(), publishedRecentSongs(10)]);
+  const [settings, songs] = await Promise.all([publishedSiteSettings(), publishedRecentSongs(120)]);
   const appearanceEntries = await Promise.all(
     songs.map(async (song) => [song.spotifyId, await publishedAppearancesForSong(song.artist, song.title)] as const),
   );
