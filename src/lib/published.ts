@@ -845,7 +845,7 @@ export async function publishedLead() {
   }
   if (kind === "playlist") {
     const piece = (await publishedPlaylists()).find((item) => item.slug === slug);
-    if (piece) return { kind: "listicle" as const, piece };
+    if (piece) return { kind: "playlist" as const, piece };
   }
   const listicles = await publishedListicles();
   const wanted = kind === "listicle" ? slug : "best-of-2026-so-far";
