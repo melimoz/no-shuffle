@@ -906,6 +906,46 @@ export async function publishedLead() {
   return { kind: "listicle" as const, piece };
 }
 
+export async function publishedBanner() {
+  const map = byId(await docsOrEmpty());
+  const body = map.get("settings")?.body as
+    | { bannerTarget?: unknown; bannerLabel?: unknown; bannerText?: unknown }
+    | undefined;
+  const rawTarget = typeof body?.bannerTarget === "string" ? body.bannerTarget.trim() : "";
+  if (!rawTarget || !/^(post|listicle|playlist):[a-z0-9-]{1,80}$/.test(rawTarget)) {
+    return null;
+  }
+  const [kind, slug] = rawTarget.split(":");
+  const customLabel = typeof body?.bannerLabel === "string" ? body.bannerLabel.trim() : "";
+  const customText = typeof body?.bannerText === "string" ? body.bannerText.trim() : "";
+
+  if (kind === "post") {
+    const post = (await publishedPosts()).find((item) => item.slug === slug);
+    if (!post) return null;
+    return {
+      href: `/reviews/${post.slug}`,
+      label: customLabel || "FEATURED",
+      text: customText || post.title,
+    };
+  }
+  if (kind === "playlist") {
+    const piece = (await publishedPlaylists()).find((item) => item.slug === slug);
+    if (!piece) return null;
+    return {
+      href: piece.path,
+      label: customLabel || piece.stamp || "PLAYLIST",
+      text: customText || piece.title,
+    };
+  }
+  const piece = (await publishedListicles()).find((item) => item.slug === slug);
+  if (!piece) return null;
+  return {
+    href: piece.path,
+    label: customLabel || "BEST OF",
+    text: customText || piece.title,
+  };
+}
+
 export async function publishedVideos() {
   const row = byId(await docsOrEmpty()).get("videos");
   const items = row?.body.items;
@@ -1399,6 +1439,7 @@ export async function studioCatalog() {
   );
   playlists.unshift(...customPlaylists);
   const savedSettings = map.get("settings");
+  const rawSettings = savedSettings?.body as Record<string, unknown> | undefined;
   const aboutPull = (map.get("about")?.body as AboutEdit | undefined)?.pull;
   const settings = {
     id: "settings",
@@ -1406,9 +1447,14 @@ export async function studioCatalog() {
     seeded: true,
     href: "/",
     custom: map.has("settings"),
-    body: settingsForm(
-      resolveSiteSettings(savedSettings ? (savedSettings.body as SiteSettingsInput) : null, aboutPull),
-    ),
+    body: {
+      ...settingsForm(
+        resolveSiteSettings(savedSettings ? (savedSettings.body as SiteSettingsInput) : null, aboutPull),
+      ),
+      bannerTarget: typeof rawSettings?.bannerTarget === "string" ? rawSettings.bannerTarget : "",
+      bannerLabel: typeof rawSettings?.bannerLabel === "string" ? rawSettings.bannerLabel : "",
+      bannerText: typeof rawSettings?.bannerText === "string" ? rawSettings.bannerText : "",
+    },
   };
   const about = {
     id: "about",
