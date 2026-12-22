@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Player } from "./Player";
 import { RichText } from "./RichText";
@@ -9,6 +9,8 @@ import { TagList } from "./TagList";
 import { formatStamp } from "@/lib/format";
 import type { PresentedSong } from "@/lib/content";
 import type { ContentLink } from "@/lib/published";
+
+const INITIAL_LIMIT = 15;
 
 function formatLinkLabel(link: ContentLink): string {
   const title = link.title.trim();
@@ -29,55 +31,292 @@ export function ArchiveList({
   appearances?: Record<string, ContentLink[]>;
 }) {
   const [open, setOpen] = useState(songs[0]?.iso ?? "");
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [limit, setLimit] = useState(INITIAL_LIMIT);
 
   useEffect(() => {
     const iso = window.location.hash.replace(/^#/, "");
-    if (iso && songs.some((song) => song.iso === iso)) setOpen(iso);
+    if (iso && songs.some((song) => song.iso === iso)) {
+      setOpen(iso);
+      const targetIndex = songs.findIndex((song) => song.iso === iso);
+      if (targetIndex >= INITIAL_LIMIT) {
+        setLimit(targetIndex + 1);
+      }
+    }
   }, [songs]);
 
+  const years = useMemo(() => {
+    const set = new Set<string>();
+    for (const song of songs) {
+      if (song.year) set.add(song.year);
+    }
+    return [...set].sort((a, b) => b.localeCompare(a));
+  }, [songs]);
+
+  const lists = useMemo(() => {
+    const set = new Set<string>();
+    for (const song of songs) {
+      if (song.list?.trim()) set.add(song.list.trim());
+    }
+    return [...set].sort((a, b) => a.localeCompare(b));
+  }, [songs]);
+
+  const filtered = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    return songs.filter((song) => {
+      if (filter !== "all") {
+        const matchesYear = song.year === filter;
+        const matchesList = song.list?.trim() === filter;
+        if (!matchesYear && !matchesList) return false;
+      }
+      if (!term) return true;
+      const haystack = [
+        song.title,
+        song.artist,
+        song.list,
+        song.year,
+        ...song.tags,
+        ...song.commentary,
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(term);
+    });
+  }, [songs, query, filter]);
+
+  const isFiltering = query.trim().length > 0 || filter !== "all";
+  const visible = isFiltering ? filtered : filtered.slice(0, limit);
+  const hasMore = !isFiltering && filtered.length > limit;
+  const todayIso = songs[0]?.iso ?? "";
+
   return (
-    <ol className="archive">
-      {songs.map((song, index) => {
-        const expanded = open === song.iso;
-        const links = appearances[song.spotifyId] ?? [];
-        return (
-          <li key={song.iso} className={expanded ? "archive-item is-open" : "archive-item"}>
-            <button
-              type="button"
-              aria-expanded={expanded}
-              onClick={() => setOpen(expanded ? "" : song.iso)}
-            >
-              <Sleeve kind="row" src={song.cover} alt="" />
-              <span className="archive-date">{formatStamp(song.iso)}</span>
-              <span>
-                <strong>
-                  {index === 0 ? "Today · " : ""}
-                  “{song.title}”{" "}
-                  <span style={{ fontWeight: 400, opacity: 0.78 }}>{song.artist}</span>
-                </strong>
-                <em>{song.list}</em>
-              </span>
-              <span className="archive-action">{expanded ? "Close" : "Play"}</span>
-            </button>
-            {expanded ? (
-              <div className="archive-body">
-                {song.commentary.map((paragraph, pIndex) => (
-                  <p key={`${pIndex}-${paragraph.slice(0, 24)}`}>
-                    <RichText text={paragraph} />
-                  </p>
-                ))}
-                <TagList tags={song.tags} />
-                {song.youtubeId ? (
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-                      gap: "1rem",
-                      alignItems: "start",
-                      marginTop: "0.75rem",
-                    }}
-                  >
-                    <div style={{ minWidth: 0 }}>
+    <div>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "0.75rem",
+          marginBottom: "1.25rem",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "0.75rem",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search artist, title, list, or note..."
+            aria-label="Search Song of the Day archive"
+            style={{
+              flex: "1 1 260px",
+              maxWidth: "420px",
+              padding: "0.45rem 0.7rem",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.8rem",
+              border: "1px solid var(--line)",
+              background: "transparent",
+              color: "inherit",
+            }}
+          />
+          <span
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.72rem",
+              letterSpacing: "0.06em",
+              textTransform: "uppercase",
+              opacity: 0.75,
+            }}
+          >
+            {visible.length === filtered.length
+              ? `${filtered.length} ${filtered.length === 1 ? "pick" : "picks"}`
+              : `Showing ${visible.length} of ${filtered.length}`}
+          </span>
+        </div>
+        <div
+          role="group"
+          aria-label="Filter Song of the Day archive"
+          style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}
+        >
+          <button
+            type="button"
+            className={`filter-pill${filter === "all" ? " is-on" : ""}`}
+            aria-pressed={filter === "all"}
+            onClick={() => setFilter("all")}
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.72rem",
+              letterSpacing: "0.06em",
+              textTransform: "uppercase",
+              padding: "0.3rem 0.65rem",
+              border: "1px solid var(--line)",
+              background: filter === "all" ? "var(--moss-deep, #0f5b3f)" : "transparent",
+              color: filter === "all" ? "#f7f4ee" : "inherit",
+              cursor: "pointer",
+            }}
+          >
+            All
+          </button>
+          {years.map((year) => {
+            const active = filter === year;
+            return (
+              <button
+                key={year}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setFilter(active ? "all" : year)}
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.72rem",
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  padding: "0.3rem 0.65rem",
+                  border: "1px solid var(--line)",
+                  background: active ? "var(--moss-deep, #0f5b3f)" : "transparent",
+                  color: active ? "#f7f4ee" : "inherit",
+                  cursor: "pointer",
+                }}
+              >
+                {year}
+              </button>
+            );
+          })}
+          {lists.map((list) => {
+            const active = filter === list;
+            return (
+              <button
+                key={list}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setFilter(active ? "all" : list)}
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.72rem",
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  padding: "0.3rem 0.65rem",
+                  border: "1px solid var(--line)",
+                  background: active ? "var(--moss-deep, #0f5b3f)" : "transparent",
+                  color: active ? "#f7f4ee" : "inherit",
+                  cursor: "pointer",
+                }}
+              >
+                {list}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {visible.length === 0 ? (
+        <p className="hint" style={{ padding: "1.5rem 0" }}>
+          No songs matched that filter.{" "}
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setFilter("all");
+            }}
+            style={{
+              background: "none",
+              border: 0,
+              padding: 0,
+              color: "var(--moss-deep, #0f5b3f)",
+              textDecoration: "underline",
+              cursor: "pointer",
+              font: "inherit",
+            }}
+          >
+            Clear filters
+          </button>
+        </p>
+      ) : (
+        <ol className="archive">
+          {visible.map((song, index) => {
+            const expanded = open === song.iso;
+            const links = appearances[song.spotifyId] ?? [];
+            const isToday = song.iso === todayIso;
+            return (
+              <li key={song.iso} id={song.iso} className={expanded ? "archive-item is-open" : "archive-item"}>
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  onClick={() => setOpen(expanded ? "" : song.iso)}
+                >
+                  <Sleeve kind="row" src={song.cover} alt="" />
+                  <span className="archive-date">{formatStamp(song.iso)}</span>
+                  <span>
+                    <strong>
+                      {isToday ? "Today · " : ""}
+                      “{song.title}”{" "}
+                      <span style={{ fontWeight: 400, opacity: 0.78 }}>{song.artist}</span>
+                    </strong>
+                    <em>{song.list}</em>
+                  </span>
+                  <span className="archive-action">{expanded ? "Close" : "Play"}</span>
+                </button>
+                {expanded ? (
+                  <div className="archive-body">
+                    {song.commentary.map((paragraph, pIndex) => (
+                      <p key={`${pIndex}-${paragraph.slice(0, 24)}`}>
+                        <RichText text={paragraph} />
+                      </p>
+                    ))}
+                    <TagList tags={song.tags} />
+                    {song.youtubeId ? (
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                          gap: "1rem",
+                          alignItems: "start",
+                          marginTop: "0.75rem",
+                        }}
+                      >
+                        <div style={{ minWidth: 0 }}>
+                          <Player
+                            title={song.title}
+                            kind={song.kind ?? "track"}
+                            spotify={song.spotify}
+                            apple={song.apple}
+                            bandcamp={song.bandcamp}
+                            eager={index === 0}
+                          />
+                        </div>
+                        <div
+                          style={{
+                            position: "relative",
+                            width: "100%",
+                            aspectRatio: "16 / 9",
+                            border: "1px solid var(--line)",
+                            background: "#000",
+                            overflow: "hidden",
+                          }}
+                        >
+                          <iframe
+                            src={`https://www.youtube-nocookie.com/embed/${song.youtubeId}`}
+                            title={`${song.title} video`}
+                            loading="lazy"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                            style={{
+                              position: "absolute",
+                              inset: 0,
+                              width: "100%",
+                              height: "100%",
+                              border: 0,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ) : (
                       <Player
                         title={song.title}
                         kind={song.kind ?? "track"}
@@ -86,88 +325,76 @@ export function ArchiveList({
                         bandcamp={song.bandcamp}
                         eager={index === 0}
                       />
-                    </div>
-                    <div
-                      style={{
-                        position: "relative",
-                        width: "100%",
-                        aspectRatio: "16 / 9",
-                        border: "1px solid var(--line)",
-                        background: "#000",
-                        overflow: "hidden",
-                      }}
-                    >
-                      <iframe
-                        src={`https://www.youtube-nocookie.com/embed/${song.youtubeId}`}
-                        title={`${song.title} video`}
-                        loading="lazy"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
+                    )}
+                    {links.length > 0 ? (
+                      <div
                         style={{
-                          position: "absolute",
-                          inset: 0,
-                          width: "100%",
-                          height: "100%",
-                          border: 0,
+                          display: "flex",
+                          flexWrap: "wrap",
+                          alignItems: "center",
+                          gap: "0.35rem 0.75rem",
+                          marginTop: "0.85rem",
+                          paddingTop: "0.65rem",
+                          borderTop: "1px solid var(--line)",
+                          fontSize: "0.88rem",
                         }}
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <Player
-                    title={song.title}
-                    kind={song.kind ?? "track"}
-                    spotify={song.spotify}
-                    apple={song.apple}
-                    bandcamp={song.bandcamp}
-                    eager={index === 0}
-                  />
-                )}
-                {links.length > 0 ? (
-                  <div
-                    style={{
-                      display: "flex",
-                      flexWrap: "wrap",
-                      alignItems: "center",
-                      gap: "0.35rem 0.75rem",
-                      marginTop: "0.85rem",
-                      paddingTop: "0.65rem",
-                      borderTop: "1px solid var(--line)",
-                      fontSize: "0.88rem",
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontFamily: "var(--mono)",
-                        fontSize: "0.7rem",
-                        letterSpacing: "0.08em",
-                        textTransform: "uppercase",
-                        color: "var(--moss-deep)",
-                        fontWeight: 600,
-                      }}
-                    >
-                      Also on No Shuffle
-                    </span>
-                    {links.map((link, linkIndex) => (
-                      <span key={`${link.kind}:${link.href}:${link.title}`}>
-                        {linkIndex > 0 ? (
-                          <span style={{ opacity: 0.45, marginRight: "0.75rem" }}>·</span>
-                        ) : null}
-                        <Link
-                          href={link.href}
-                          style={{ color: "var(--moss-deep)", textDecoration: "none", fontWeight: 600 }}
+                      >
+                        <span
+                          style={{
+                            fontFamily: "var(--mono)",
+                            fontSize: "0.7rem",
+                            letterSpacing: "0.08em",
+                            textTransform: "uppercase",
+                            color: "var(--moss-deep)",
+                            fontWeight: 600,
+                          }}
                         >
-                          {formatLinkLabel(link)}
-                        </Link>
-                      </span>
-                    ))}
+                          Also on No Shuffle
+                        </span>
+                        {links.map((link, linkIndex) => (
+                          <span key={`${link.kind}:${link.href}:${link.title}`}>
+                            {linkIndex > 0 ? (
+                              <span style={{ opacity: 0.45, marginRight: "0.75rem" }}>·</span>
+                            ) : null}
+                            <Link
+                              href={link.href}
+                              style={{ color: "var(--moss-deep)", textDecoration: "none", fontWeight: 600 }}
+                            >
+                              {formatLinkLabel(link)}
+                            </Link>
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
                 ) : null}
-              </div>
-            ) : null}
-          </li>
-        );
-      })}
-    </ol>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      {hasMore ? (
+        <div style={{ marginTop: "1.25rem", textAlign: "center" }}>
+          <button
+            type="button"
+            onClick={() => setLimit((prev) => prev + 25)}
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.76rem",
+              letterSpacing: "0.06em",
+              textTransform: "uppercase",
+              padding: "0.55rem 1.25rem",
+              border: "1px solid var(--line)",
+              background: "transparent",
+              color: "inherit",
+              cursor: "pointer",
+            }}
+          >
+            Show more ({filtered.length - limit} remaining)
+          </button>
+        </div>
+      ) : null}
+    </div>
   );
 }
