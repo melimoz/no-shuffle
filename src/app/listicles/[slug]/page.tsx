@@ -47,7 +47,7 @@ export default async function ListiclePage({ params }: { params: Promise<{ slug:
   const piece = listicles.find((item) => item.slug === slug);
   if (!piece) notFound();
   const { newer, older } = pieceNeighbors(listicles, slug);
-  const cover = coverFromUri(piece.tracks[0]?.uri);
+  const cover = piece.cover ?? coverFromUri(piece.tracks[0]?.uri);
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "BlogPosting",
