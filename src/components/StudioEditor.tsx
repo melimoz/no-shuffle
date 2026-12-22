@@ -139,6 +139,7 @@ export function StudioEditor({
   const [settings, setSettings] = useState(catalog.settings);
   const leadFieldId = useId();
   const pinnedTargetFieldId = useId();
+  const bannerTargetFieldId = useId();
   const [key, setKey] = useState("pinned");
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
@@ -1271,6 +1272,58 @@ export function StudioEditor({
             <Field label="Follow label" value={String(body.followKicker ?? "")} onChange={(value) => update("followKicker", value)} />
             <Field label="Follow heading" value={String(body.followHeading ?? "")} onChange={(value) => update("followHeading", value)} />
             <Field label="Follow signup line" value={String(body.followBlurb ?? "")} onChange={(value) => update("followBlurb", value)} area />
+            <div className="studio-field">
+              <label htmlFor={bannerTargetFieldId}>Site-wide announcement banner</label>
+              <select
+                id={bannerTargetFieldId}
+                value={String(body.bannerTarget ?? "")}
+                onChange={(event) => update("bannerTarget", event.target.value)}
+              >
+                <option value="">None (hidden)</option>
+                <optgroup label="Best Of">
+                  {listicles.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {String(item.body.title || item.slug)} · {String(item.body.date || "")}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Posts">
+                  {posts
+                    .filter((item) => !item.id.startsWith("draft") && item.body.status !== "draft")
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {String(item.body.title || item.slug)} · {String(item.body.date || "")}
+                      </option>
+                    ))}
+                </optgroup>
+                <optgroup label="Playlists">
+                  {playlists
+                    .filter((item) => !item.id.startsWith("draft") && item.body.status !== "draft")
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {String(item.body.title || item.slug)} · {String(item.body.date || "")}
+                      </option>
+                    ))}
+                </optgroup>
+              </select>
+              <p className="hint">Shows a slim emerald bar under the header across the whole site. Set to None to hide it.</p>
+            </div>
+            {String(body.bannerTarget ?? "") ? (
+              <>
+                <Field
+                  label="Banner badge (optional)"
+                  value={String(body.bannerLabel ?? "")}
+                  onChange={(value) => update("bannerLabel", value)}
+                  placeholder="2026, LOCKED IN"
+                />
+                <Field
+                  label="Banner text (optional override)"
+                  value={String(body.bannerText ?? "")}
+                  onChange={(value) => update("bannerText", value)}
+                  placeholder="Leave blank to use the post or playlist title"
+                />
+              </>
+            ) : null}
             <SiteCopyFields body={body} update={update} />
           </>
         ) : null}
