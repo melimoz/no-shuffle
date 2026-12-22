@@ -175,33 +175,19 @@ export default async function HomePage() {
             compact
           />
         </div>
+        <aside className="home-sotd-spinning" aria-label="Currently spinning">
+          <span
+            className="sticker"
+            style={{ margin: 0, fontSize: "0.72rem", letterSpacing: "0.06em" }}
+          >
+            Spinning · {settings.spinningFormat}
+          </span>
+          <span>
+            <strong>{settings.spinningArtist}</strong> - <em>{settings.spinningAlbum}</em>
+          </span>
+          <span className="home-sotd-spinning-note">{settings.spinningNote}</span>
+        </aside>
       </section>
-      <aside
-        aria-label="Currently spinning"
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          gap: "0.5rem 0.85rem",
-          marginTop: "0.75rem",
-          padding: "0.65rem 0.9rem",
-          background: "rgba(0, 0, 0, 0.03)",
-          border: "1px solid rgba(0, 0, 0, 0.08)",
-          borderRadius: "4px",
-          fontSize: "0.9rem",
-        }}
-      >
-        <span
-          className="sticker"
-          style={{ margin: 0, fontSize: "0.72rem", letterSpacing: "0.06em" }}
-        >
-          Spinning · {settings.spinningFormat}
-        </span>
-        <span>
-          <strong>{settings.spinningArtist}</strong> - <em>{settings.spinningAlbum}</em>
-        </span>
-        <span style={{ opacity: 0.72 }}>{settings.spinningNote}</span>
-      </aside>
       {latestPlaylists.length > 0 ? (
         <section className="home-playlists" aria-labelledby="home-playlists-heading">
           <ScrollRail
