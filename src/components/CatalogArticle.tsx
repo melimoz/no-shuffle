@@ -119,6 +119,36 @@ export function CatalogArticle({
           </div>
         </aside>
       </div>
+      {piece.kind === "playlist" && piece.keyTracks && piece.keyTracks.length > 0 ? (
+        <section className="key-tracks-box" aria-label="Key tracks">
+          <div className="key-tracks-head">
+            <span>Key Tracks</span>
+            <span>
+              {piece.keyTracks.length} {piece.keyTracks.length === 1 ? "Pick" : "Picks"}
+            </span>
+          </div>
+          <div className="key-tracks-list">
+            {piece.keyTracks.map((item) => {
+              const track = piece.tracks[item.position - 1];
+              if (!track) return null;
+              return (
+                <div className="key-track-item" key={item.position}>
+                  <p className="key-track-meta">
+                    <span className="key-track-num">
+                      {String(item.position).padStart(2, "0")}
+                    </span>{" "}
+                    <a href={track.href} target="_blank" rel="noopener noreferrer">
+                      {track.title}
+                    </a>{" "}
+                    <span className="key-track-artist"> - {track.artist}</span>
+                  </p>
+                  <p className="key-track-note">{item.note}</p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
       {piece.tracks.length > 0 ? (
         <RankedTracks
           tracks={piece.tracks}
