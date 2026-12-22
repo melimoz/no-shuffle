@@ -66,6 +66,7 @@ export function ServiceToggle({
 }) {
   const { service, choose } = useServicePreference();
   const active = service === "apple" && apple ? apple : spotify ?? apple;
+  const hasMultiple = Boolean(spotify && apple);
 
   if (!active) {
     if (!bandcamp) return null;
@@ -80,15 +81,15 @@ export function ServiceToggle({
 
   return (
     <div className="service-toggle" role="group" aria-label={`Listen to ${title}`}>
-      {spotify ? (
-        <button type="button" aria-pressed={active === spotify} onClick={() => choose("spotify")}>
-          Spotify
-        </button>
-      ) : null}
-      {apple ? (
-        <button type="button" aria-pressed={active === apple} onClick={() => choose("apple")}>
-          Apple Music
-        </button>
+      {hasMultiple ? (
+        <>
+          <button type="button" aria-pressed={active === spotify} onClick={() => choose("spotify")}>
+            Spotify
+          </button>
+          <button type="button" aria-pressed={active === apple} onClick={() => choose("apple")}>
+            Apple Music
+          </button>
+        </>
       ) : null}
       <a href={active.open} target="_blank" rel="noopener noreferrer">
         Open
