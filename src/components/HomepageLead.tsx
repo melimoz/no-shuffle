@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Player, ServiceToggle } from "./Player";
 import { Rating } from "./Rating";
-import { Sleeve } from "./Sleeve";
 import { YearCenterpiece } from "./YearCenterpiece";
 import { CATEGORY_LABEL, postCover, visibleRating } from "@/lib/content";
 import { mediaLinks } from "@/lib/embeds";
@@ -104,43 +103,54 @@ export function HomepageLead({
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between",
-              gap: "1.5rem",
+              gap: "1.25rem",
             }}
           >
             <div>
+              <div className="centerpiece-meta">
+                {post.category === "live" && post.live ? (
+                  <LiveMark show={post.live} />
+                ) : (
+                  <p className="sticker">
+                    {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)}
+                  </p>
+                )}
+                <h2 id="homepage-lead-title">{post.title}</h2>
+              </div>
+
               <div
-                className={cover ? "centerpiece-head" : "centerpiece-meta"}
                 style={
                   cover
                     ? {
                         display: "grid",
-                        gridTemplateColumns: "136px 1fr",
-                        gap: "1.25rem",
-                        alignItems: "start",
+                        gridTemplateColumns: "112px 1fr",
+                        gap: "1rem",
+                        alignItems: "center",
+                        marginTop: "1.1rem",
                       }
-                    : undefined
+                    : { marginTop: "1rem" }
                 }
               >
                 {cover ? (
-                  <div style={{ width: "136px" }}>
-                    <Sleeve src={cover} alt={`${post.artist} - ${post.work}`} />
-                  </div>
+                  <img
+                    src={cover}
+                    alt={`${post.artist} - ${post.work}`}
+                    style={{
+                      width: "112px",
+                      height: "112px",
+                      objectFit: "cover",
+                      display: "block",
+                      borderRadius: "4px",
+                      border: "1px solid rgba(255,255,255,0.14)",
+                    }}
+                  />
                 ) : null}
-                <div className="centerpiece-meta">
-                  {post.category === "live" && post.live ? (
-                    <LiveMark show={post.live} />
-                  ) : (
-                    <p className="sticker">
-                      {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)}
-                    </p>
-                  )}
-                  <h2 id="homepage-lead-title">{post.title}</h2>
-                </div>
+                <p className="lede" style={{ margin: 0, lineHeight: 1.55 }}>
+                  {post.dek}
+                </p>
               </div>
-              <p className="lede" style={{ marginTop: "1.15rem", lineHeight: 1.55 }}>
-                {post.dek}
-              </p>
             </div>
+
             <div>
               <div className="centerpiece-foot">
                 <p className="byline">
@@ -163,6 +173,7 @@ export function HomepageLead({
               ) : null}
             </div>
           </div>
+
           {media ? (
             <Player
               title={media.title}
