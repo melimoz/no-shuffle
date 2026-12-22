@@ -90,6 +90,25 @@ export function ArchiveList({
   const hasMore = !isFiltering && filtered.length > limit;
   const todayIso = songs[0]?.iso ?? "";
 
+  function pickRandomSong() {
+    const pool = filtered.length > 0 ? filtered : songs;
+    if (pool.length === 0) return;
+    const candidates = pool.length > 1 ? pool.filter((song) => song.iso !== open) : pool;
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    if (!pick) return;
+
+    const pickIndex = filtered.findIndex((song) => song.iso === pick.iso);
+    if (!isFiltering && pickIndex >= limit) {
+      setLimit(pickIndex + 1);
+    }
+
+    setOpen(pick.iso);
+    window.history.replaceState(null, "", `#${pick.iso}`);
+    requestAnimationFrame(() => {
+      document.getElementById(pick.iso)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+
   return (
     <div>
       <div
@@ -126,19 +145,41 @@ export function ArchiveList({
               color: "inherit",
             }}
           />
-          <span
-            style={{
-              fontFamily: "var(--font-mono)",
-              fontSize: "0.72rem",
-              letterSpacing: "0.06em",
-              textTransform: "uppercase",
-              opacity: 0.75,
-            }}
-          >
-            {visible.length === filtered.length
-              ? `${filtered.length} ${filtered.length === 1 ? "pick" : "picks"}`
-              : `Showing ${visible.length} of ${filtered.length}`}
-          </span>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
+            <button
+              type="button"
+              onClick={pickRandomSong}
+              disabled={filtered.length === 0}
+              title="Explore a randomly selected Song of the Day"
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.72rem",
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                padding: "0.45rem 0.85rem",
+                border: "1px solid var(--moss-deep, #0f5b3f)",
+                background: "var(--moss-deep, #0f5b3f)",
+                color: "#f7f4ee",
+                cursor: filtered.length === 0 ? "default" : "pointer",
+                opacity: filtered.length === 0 ? 0.5 : 1,
+              }}
+            >
+              Surprise Me ↻
+            </button>
+            <span
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.72rem",
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                opacity: 0.75,
+              }}
+            >
+              {visible.length === filtered.length
+                ? `${filtered.length} ${filtered.length === 1 ? "pick" : "picks"}`
+                : `Showing ${visible.length} of ${filtered.length}`}
+            </span>
+          </div>
         </div>
         <div
           role="group"
@@ -384,17 +425,3 @@ export function ArchiveList({
               fontSize: "0.76rem",
               letterSpacing: "0.06em",
               textTransform: "uppercase",
-              padding: "0.55rem 1.25rem",
-              border: "1px solid var(--line)",
-              background: "transparent",
-              color: "inherit",
-              cursor: "pointer",
-            }}
-          >
-            Show more ({filtered.length - limit} remaining)
-          </button>
-        </div>
-      ) : null}
-    </div>
-  );
-}
