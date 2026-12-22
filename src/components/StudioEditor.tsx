@@ -1948,10 +1948,40 @@ export function StudioEditor({
               label="Artwork URL (optional)"
               value={String(body.cover ?? "")}
               onChange={(value) => update("cover", value)}
-              placeholder="Auto-filled from Spotify on save"
+              placeholder="Auto-filled from Spotify on save, or upload a cover"
             />
-            <p className="hint">Leave blank to pull the playlist cover from Spotify when you save.</p>
-            {/^https:\/\//.test(String(body.cover ?? "").trim()) ? (
+            <div className="artist-photo-tools">
+              <label className="inline-button" htmlFor="playlist-cover-upload">
+                {photoBusy ? "Uploading..." : "Upload a cover"}
+              </label>
+              <input
+                id="playlist-cover-upload"
+                className="site-file"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  void uploadPostPhoto(file, "cover");
+                }}
+              />
+              {String(body.cover ?? "").trim() ? (
+                <button
+                  type="button"
+                  className="inline-button"
+                  onClick={() => {
+                    update("cover", "");
+                    setPhotoNote("");
+                  }}
+                >
+                  Clear cover
+                </button>
+              ) : null}
+            </div>
+            <p className="hint">
+              {photoNote || "Leave blank to pull the playlist cover from Spotify when you save, or upload your own."}
+            </p>
+            {/^(https:\/\/|\/api\/site-media\/post-[a-f0-9]{12}$)/.test(String(body.cover ?? "").trim()) ? (
               <img className="song-cover-preview" src={String(body.cover).trim()} alt="" />
             ) : null}
             <Field label="Pull quote (optional)" value={String(body.pull ?? "")} onChange={(value) => update("pull", value)} area />
@@ -2346,7 +2376,7 @@ function Field({
               <del>S</del>
             </button>
             <button type="button" className="fmt-btn" title="Bullet list (great for tour dates & tracklists)" onClick={addList}>
-              - List
+- List
             </button>
             <button type="button" className="link-add" title="Add link (Cmd/Ctrl+K)" onClick={addLink}>
               Link
