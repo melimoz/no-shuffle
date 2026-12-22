@@ -10,6 +10,17 @@ import { formatStamp } from "@/lib/format";
 import type { PresentedSong } from "@/lib/content";
 import type { ContentLink } from "@/lib/published";
 
+function formatLinkLabel(link: ContentLink): string {
+  const title = link.title.trim();
+  const label = link.label.trim();
+  if (!label) return title;
+  const lowerTitle = title.toLowerCase();
+  const lowerLabel = label.toLowerCase();
+  if (lowerTitle.startsWith(lowerLabel)) return title;
+  if (lowerLabel === "writing" && lowerTitle.startsWith("review:")) return title;
+  return `${label}: ${title}`;
+}
+
 export function ArchiveList({
   songs,
   appearances = {},
@@ -146,7 +157,7 @@ export function ArchiveList({
                           href={link.href}
                           style={{ color: "var(--moss-deep)", textDecoration: "none", fontWeight: 600 }}
                         >
-                          {link.label}: {link.title}
+                          {formatLinkLabel(link)}
                         </Link>
                       </span>
                     ))}
