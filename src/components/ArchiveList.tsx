@@ -425,3 +425,17 @@ export function ArchiveList({
               fontSize: "0.76rem",
               letterSpacing: "0.06em",
               textTransform: "uppercase",
+              padding: "0.55rem 1.25rem",
+              border: "1px solid var(--line)",
+              background: "transparent",
+              color: "inherit",
+              cursor: "pointer",
+            }}
+          >
+            Show more ({filtered.length - limit} remaining)
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
