@@ -279,7 +279,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       spotifyId: spotify?.id ?? "",
       appleUrl: appleUrlFrom(body.appleUrl, ["playlist"]),
       status: body.status === "draft" ? "draft" : "published",
-      cover: httpsUrl(body.cover, 500),
+      cover: imageOrUploadUrl(body.cover, 500),
       trackCount: trackCountValue(body.trackCount) || tracks.length,
       tracks,
     };
@@ -287,7 +287,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
   if (kind === "lead") {
     const target = text(body.target, 100);
     return {
-      target: /^(post|listicle):[a-z0-9-]{1,80}$/.test(target) ? target : "listicle:best-of-2026-so-far",
+      target: /^(post|listicle|playlist):[a-z0-9-]{1,80}$/.test(target) ? target : "listicle:best-of-2026-so-far",
     };
   }
   if (kind === "about") {
