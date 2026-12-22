@@ -90,10 +90,11 @@ export function ServiceToggle({
             Apple Music
           </button>
         </>
-      ) : null}
-     <a href={active.open} target="_blank" rel="noopener noreferrer">
-        {hasMultiple ? "Open" : `Open on ${active.credit}`}
-      </a>
+      ) : (
+        <a href={active.open} target="_blank" rel="noopener noreferrer">
+          Open on {active.credit}
+        </a>
+      )}
       {bandcamp ? (
         <a className="bandcamp-link" href={bandcamp} target="_blank" rel="noopener noreferrer">
           Bandcamp
