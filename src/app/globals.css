@@ -4525,3 +4525,70 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
     position: static;
   }
 }
+/* Playlist Key Tracks callout (matches Live Review Show Details box) */
+.key-tracks-box {
+  border: 1px solid rgba(12, 26, 22, 0.18);
+  background: rgba(255, 255, 255, 0.72);
+  margin: 2rem 0 2.5rem;
+}
+
+.key-tracks-head {
+  background: #0c1a16;
+  color: #f7f9f8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.65rem 1.1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.key-tracks-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.key-track-item {
+  padding: 1rem 1.1rem;
+  border-top: 1px solid rgba(12, 26, 22, 0.12);
+  border-right: 1px solid rgba(12, 26, 22, 0.12);
+}
+
+.key-track-meta {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  margin: 0 0 0.45rem;
+  line-height: 1.4;
+}
+
+.key-track-num {
+  color: #0c1a16;
+  font-weight: 600;
+  opacity: 0.65;
+}
+
+.key-track-meta a {
+  font-family: var(--font-black);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0c1a16;
+  text-decoration: none;
+}
+
+.key-track-meta a:hover {
+  text-decoration: underline;
+}
+
+.key-track-artist {
+  color: rgba(12, 26, 22, 0.75);
+}
+
+.key-track-note {
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  line-height: 1.5;
+  margin: 0;
+  color: rgba(12, 26, 22, 0.9);
+}
