@@ -184,7 +184,6 @@ button { cursor: pointer; }
 .mast .logo a,
 .mast .logo a:hover { color: var(--paper); }
 .mast a:focus-visible { outline-color: var(--moss); }
-.mast-home .logo a { font-size: clamp(3.3rem, 9.4vw, 7.4rem); }
 .nav-scroll {
   display: flex;
   align-items: stretch;
