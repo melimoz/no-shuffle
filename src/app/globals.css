@@ -402,7 +402,11 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   z-index: 0;
 }
 .bezel iframe { position: relative; z-index: 1; display: block; width: 100%; border: 0; background: transparent; }
-.bezel.is-apple { max-width: 660px; }
+.bezel.is-apple {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
 .mosaic, .card-grid, .split, .about-grid, .article-grid {
   display: grid;
   gap: 0.85rem;
