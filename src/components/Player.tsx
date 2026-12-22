@@ -151,6 +151,7 @@ export function Player({
           title={`${title} on ${active.credit}`}
           height={frameHeight(kind, activeService, height)}
           loading={eager ? "eager" : "lazy"}
+          scrolling="no"
           allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
           referrerPolicy="strict-origin-when-cross-origin"
         />
