@@ -153,6 +153,21 @@ function trackCountValue(value: unknown) {
   return Math.min(1000, Math.round(num));
 }
 
+function normalizeKeyTracks(value: unknown) {
+  if (!Array.isArray(value)) return [];
+  const out: { position: number; note: string }[] = [];
+  for (const row of value.slice(0, 20)) {
+    if (!row || typeof row !== "object") continue;
+    const item = row as Record<string, unknown>;
+    const position = Math.round(Number(item.position) || 0);
+    const note = text(item.note, 400);
+    if (position > 0 && note) {
+      out.push({ position, note });
+    }
+  }
+  return out;
+}
+
 export function normalizePlaylistTracks(value: unknown) {
   if (!Array.isArray(value)) return [];
   const out: { rank: number; title: string; artist: string; uri: string; href: string; durationMs?: number }[] = [];
@@ -251,17 +266,27 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       bandcampUrl: bandcampUrlFrom(body.bandcampUrl),
       youtubeId: youtubeId(body.youtubeUrl || body.youtubeId),
       pinDate: dateOk(body.pinDate),
-      cover: httpsUrl(body.cover, 500),
+      cover: imageOrUploadUrl(body.cover, 500),
     };
   }
   if (kind === "listicle") {
+    const spotify = spotifyPlaylistFrom(body.spotifyUrl);
+    const tracks = normalizePlaylistTracks(body.tracks);
     return {
-      title: text(body.title, 140),
+      title: text(body.title, 140) || "Untitled",
       dek: text(body.dek, 600),
+      date: dateOk(body.date) || new Date().toISOString().slice(0, 10),
+      stamp: plain(body.stamp, 16).toUpperCase() || "BEST OF",
+      subtitle: plain(body.subtitle, 120) || "Melissa Shain",
       pull: text(body.pull, 300),
-      paragraphs: paragraphs(body.paragraphs, 6, 2500),
-      date: dateOk(body.date),
+      paragraphs: paragraphs(body.paragraphs, 12, 2500),
+      spotifyUrl: spotify?.url ?? httpsUrl(body.spotifyUrl, 300),
+      spotifyId: spotify?.id ?? "",
       appleUrl: appleUrlFrom(body.appleUrl, ["playlist"]),
+      cover: imageOrUploadUrl(body.cover, 500),
+      trackCount: trackCountValue(body.trackCount) || tracks.length,
+      tracks,
+      keyTracks: normalizeKeyTracks(body.keyTracks),
     };
   }
   if (kind === "playlist") {
@@ -282,6 +307,7 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
       cover: imageOrUploadUrl(body.cover, 500),
       trackCount: trackCountValue(body.trackCount) || tracks.length,
       tracks,
+      keyTracks: normalizeKeyTracks(body.keyTracks),
     };
   }
   if (kind === "lead") {
@@ -320,12 +346,14 @@ export function normalizeDoc(kind: string, slug: string, input: unknown) {
     return { items: Array.isArray(body.items) ? body.items : [] };
   }
   if (kind === "pinned") {
+    const target = text(body.target, 100);
     return {
-      src: httpsUrl(body.src, 500),
+      src: imageOrUploadUrl(body.src, 500),
       alt: text(body.alt, 180),
       note: text(body.note, 280),
       credit: text(body.credit, 240),
       creditUrl: httpsUrl(body.creditUrl, 400),
+      target: /^(post|listicle|playlist):[a-z0-9-]{1,80}$/.test(target) ? target : "",
     };
   }
   return null;
