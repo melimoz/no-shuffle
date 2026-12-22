@@ -141,7 +141,7 @@ export function Player({
       {hideToggle ? null : (
         <ServiceToggle title={title} spotify={spotify} apple={apple} bandcamp={bandcamp} />
       )}
-      <div className="bezel">
+      <div className={`bezel is-${activeService}`}>
         <span className="bezel-loading" aria-hidden="true">
           Loading {active.credit} player...
         </span>
