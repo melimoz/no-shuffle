@@ -364,7 +364,7 @@ export async function DELETE(request: Request) {
   if (!docIdOk(id)) return NextResponse.json({ error: "Nothing to remove." }, { status: 400 });
   if (mode === "delete" && id.includes(":")) {
     const [kind, slug] = id.split(":");
-    if ((kind === "post" || kind === "song" || kind === "playlist") && isSeed(kind, slug)) {
+    if ((kind === "post" || kind === "song" || kind === "playlist" || kind === "listicle") && isSeed(kind, slug)) {
       await saveDoc({ id, kind, slug, body: { deleted: true }, seeded: true });
       return NextResponse.json({ ok: true, deleted: true, restorable: true });
     }
