@@ -119,7 +119,7 @@ export default async function HomePage() {
 
   return (
     <div className="page">
-      <HomepageLead lead={homepageLead} heading={settings.leadSubhead} />
+      <HomepageLead lead={homepageLead} heading={settings.leadSubhead} listicles={listicles} />
       <div className="section-head">
         <h2>{settings.latelyHeading}</h2>
         <Link href="/reviews">{settings.latelyLink}</Link>
