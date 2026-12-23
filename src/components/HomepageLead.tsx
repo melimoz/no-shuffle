@@ -8,6 +8,23 @@ import { formatStamp } from "@/lib/format";
 import { LiveMark } from "./LiveMark";
 import type { publishedLead } from "@/lib/published";
 
+const primaryCtaStyle = {
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  padding: "0.52rem 1.15rem",
+  background: "var(--moss-deep, #0f5b3f)",
+  color: "#f7f4ee",
+  fontFamily: "var(--font-mono)",
+  fontSize: "0.75rem",
+  fontWeight: 600,
+  letterSpacing: "0.06em",
+  textTransform: "uppercase" as const,
+  textDecoration: "none",
+  border: "1px solid var(--moss-deep, #0f5b3f)",
+  whiteSpace: "nowrap" as const,
+};
+
 export function HomepageLead({
   lead,
   heading,
@@ -53,27 +70,35 @@ export function HomepageLead({
                     </Link>
                   </h2>
                 </div>
-                <p className="lede" style={{ marginTop: "1rem", lineHeight: 1.55 }}>
+                <p
+                  className="lede"
+                  style={{
+                    marginTop: "1rem",
+                    fontSize: "1.12rem",
+                    lineHeight: 1.5,
+                    color: "rgba(247, 244, 238, 0.92)",
+                  }}
+                >
                   {piece.dek}
                 </p>
               </div>
-              <div>
-                <div className="centerpiece-foot">
-                  <p className="byline">{piece.subtitle || "Melissa Shain"}</p>
-                  <Link className="centerpiece-cta" href={piece.path}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                <p className="byline" style={{ margin: 0 }}>
+                  {piece.subtitle || "Melissa Shain"}
+                </p>
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem" }}>
+                  <Link href={piece.path} style={primaryCtaStyle}>
                     {piece.tracks.length > 0 ? "Listen & search tracklist →" : "Open playlist →"}
                   </Link>
-                </div>
-                {media ? (
-                  <div style={{ marginTop: "0.75rem" }}>
+                  {media ? (
                     <ServiceToggle
                       title={media.title}
                       spotify={media.spotify}
                       apple={media.apple}
                       bandcamp={media.bandcamp}
                     />
-                  </div>
-                ) : null}
+                  ) : null}
+                </div>
               </div>
             </div>
             {media ? (
@@ -97,6 +122,7 @@ export function HomepageLead({
   const href = `/reviews/${post.slug}`;
   const media = post.media ? mediaLinks(post.media) : null;
   const cover = postCover(post);
+  const rating = visibleRating(post);
 
   return (
     <section className="feature-year" aria-labelledby="homepage-lead-title">
@@ -156,32 +182,40 @@ export function HomepageLead({
                     />
                   </Link>
                 ) : null}
-                <p className="lede" style={{ margin: 0, lineHeight: 1.55 }}>
+                <p
+                  className="lede"
+                  style={{
+                    margin: 0,
+                    fontSize: "1.12rem",
+                    lineHeight: 1.5,
+                    color: "rgba(247, 244, 238, 0.92)",
+                  }}
+                >
                   {post.dek}
                 </p>
               </div>
             </div>
 
-            <div>
-              <div className="centerpiece-foot">
-                <p className="byline">
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem" }}>
+                <p className="byline" style={{ margin: 0 }}>
                   {[post.artist, post.work].filter(Boolean).join(" - ")}
                 </p>
-                {visibleRating(post) ? <Rating rating={visibleRating(post)!} compact /> : null}
-                <Link className="centerpiece-cta" href={href}>
+                {rating ? <Rating rating={rating} compact /> : null}
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem" }}>
+                <Link href={href} style={primaryCtaStyle}>
                   Read it →
                 </Link>
-              </div>
-              {media ? (
-                <div style={{ marginTop: "0.75rem" }}>
+                {media ? (
                   <ServiceToggle
                     title={media.title}
                     spotify={media.spotify}
                     apple={media.apple}
                     bandcamp={media.bandcamp}
                   />
-                </div>
-              ) : null}
+                ) : null}
+              </div>
             </div>
           </div>
 
