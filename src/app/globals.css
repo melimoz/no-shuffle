@@ -4742,3 +4742,11 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   border-color: #f7f4ee;
   background: rgba(247, 244, 238, 0.14);
 }
+/* Unify small monospace section kickers with "Also from Lately" */
+.desk-pair .kicker,
+.pinned-photo .kicker,
+.lyric-strip .kicker,
+.home-follow .kicker {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+}
