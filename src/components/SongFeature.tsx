@@ -24,7 +24,7 @@ export function SongFeature({
   recent = [],
   level = "h2",
   recentHeading = "Recent songs of the day",
-  recentLink = "Archive \u2197\uFE0E",
+  recentLink = "Full rotation \u2192",
   compact = false,
 }: {
   song: PresentedSong;
@@ -144,22 +144,43 @@ export function SongFeature({
             <ul
               style={{
                 display: "flex",
-                flexWrap: "wrap",
+                flexWrap: "nowrap",
                 gap: "0.35rem 1.25rem",
                 flex: 1,
                 minWidth: 0,
+                overflowX: "auto",
+                scrollbarWidth: "none",
               }}
             >
-              {recent.slice(0, 6).map((item) => (
-                <li key={item.iso} style={{ whiteSpace: "nowrap" }}>
+              {recent.slice(0, 5).map((item) => (
+                <li key={item.iso} style={{ whiteSpace: "nowrap", flexShrink: 0 }}>
                   <Link href={`/song-of-the-day#${item.iso}`}>
                     <strong>{item.title}</strong> <em>{item.artist}</em>
                   </Link>
                 </li>
               ))}
             </ul>
-            <Link className="sotd-strip-all" href="/song-of-the-day">
-              {recentLink}
+            <Link
+              className="sotd-strip-all"
+              href="/song-of-the-day"
+              style={{
+                flexShrink: 0,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "0.38rem 0.8rem",
+                background: "var(--moss-deep, #0f5b3f)",
+                color: "#f7f4ee",
+                fontFamily: "var(--mono)",
+                fontSize: "0.7rem",
+                fontWeight: 600,
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                textDecoration: "none",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Full rotation →
             </Link>
           </nav>
         ) : null}
