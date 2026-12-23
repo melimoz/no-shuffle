@@ -35,6 +35,8 @@ export function SongFeature({
   compact?: boolean;
 }) {
   const Title = level;
+  const songHref = `/song-of-the-day#${song.iso}`;
+
   if (compact) {
     const [first] = song.commentary;
     const links = listenLinks(song);
@@ -54,17 +56,21 @@ export function SongFeature({
             <div className="tape" aria-hidden="true" />
             <div style={{ flex: "1 1 360px", minWidth: 0 }}>
               <div className="sotd-cover">
-                <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
+                <Link href={songHref} aria-label={`Open ${song.title} by ${song.artist}`} style={{ display: "block" }}>
+                  <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
+                </Link>
               </div>
               <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
               <p className="kicker">
                 {song.year} · {song.list}
               </p>
               <Title>
-                “{song.title}”{" "}
-                <span className="sotd-artist" style={{ fontWeight: 400, opacity: 0.78 }}>
-                  {song.artist}
-                </span>
+                <Link href={songHref} style={{ color: "inherit", textDecoration: "none" }}>
+                  “{song.title}”{" "}
+                  <span className="sotd-artist" style={{ fontWeight: 400, opacity: 0.78 }}>
+                    {song.artist}
+                  </span>
+                </Link>
               </Title>
               {first ? (
                 <p className="sotd-blurb" style={{ maxWidth: "56ch" }}>
@@ -112,7 +118,7 @@ export function SongFeature({
                 ))}
                 {song.commentary.length > 1 ? (
                   <Link
-                    href="/song-of-the-day"
+                    href={songHref}
                     style={{
                       textAlign: "center",
                       marginTop: "0.1rem",
@@ -135,9 +141,17 @@ export function SongFeature({
         {recent.length > 0 ? (
           <nav className="sotd-strip" aria-label={recentHeading}>
             <span className="sotd-strip-label">Earlier</span>
-            <ul>
-              {recent.slice(0, 3).map((item) => (
-                <li key={item.iso}>
+            <ul
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "0.35rem 1.25rem",
+                flex: 1,
+                minWidth: 0,
+              }}
+            >
+              {recent.slice(0, 6).map((item) => (
+                <li key={item.iso} style={{ whiteSpace: "nowrap" }}>
                   <Link href={`/song-of-the-day#${item.iso}`}>
                     <strong>{item.title}</strong> <em>{item.artist}</em>
                   </Link>
@@ -157,7 +171,9 @@ export function SongFeature({
       <div className="hero-copy scrap sotd-copy">
         <div className="tape" aria-hidden="true" />
         <div className="sotd-cover">
-          <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
+          <Link href={songHref} aria-label={`Open ${song.title} by ${song.artist}`} style={{ display: "block" }}>
+            <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
+          </Link>
         </div>
         <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
         <p className="byline">{AUTHOR}</p>
