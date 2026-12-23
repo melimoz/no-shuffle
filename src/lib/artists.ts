@@ -1,8 +1,8 @@
 import {
+  publishedAllSongs,
   publishedListicles,
   publishedPlaylists,
   publishedPosts,
-  publishedSongs,
 } from "@/lib/published";
 
 export type ArtistEntry = {
@@ -25,8 +25,6 @@ export function artistSlug(name: string) {
     .slice(0, 80);
 }
 
-// Handles simple collabs like "Artist A & Artist B" or "Artist A, Artist B" if you want them split later;
-// for now it keeps the exact artist string cleanly grouped by slug.
 function getOrCreate(map: Map<string, ArtistEntry>, rawName: string) {
   const name = rawName.trim();
   if (!name) return null;
@@ -43,7 +41,7 @@ function getOrCreate(map: Map<string, ArtistEntry>, rawName: string) {
 export async function getArtistIndex(): Promise<ArtistEntry[]> {
   const [posts, songs, playlists, listicles] = await Promise.all([
     publishedPosts(),
-    publishedSongs(),
+    publishedAllSongs(),
     publishedPlaylists(),
     publishedListicles(),
   ]);
@@ -51,7 +49,6 @@ export async function getArtistIndex(): Promise<ArtistEntry[]> {
   const map = new Map<string, ArtistEntry>();
 
   for (const post of posts) {
-    if (post.status === "draft") continue;
     const entry = getOrCreate(map, String(post.artist ?? ""));
     if (!entry) continue;
     entry.reviews.push({
@@ -63,19 +60,19 @@ export async function getArtistIndex(): Promise<ArtistEntry[]> {
     entry.total += 1;
   }
 
-  for (const song of songs) {
+  for (const { song, pinDate } of songs) {
     const entry = getOrCreate(map, String(song.artist ?? ""));
     if (!entry) continue;
     entry.songs.push({
-      slug: song.slug,
-      title: String(song.title ?? song.slug),
-      pinDate: String(song.pinDate ?? ""),
+      slug: song.spotifyId,
+      title: String(song.title ?? song.spotifyId),
+      pinDate: String(pinDate ?? ""),
     });
     entry.total += 1;
   }
 
   for (const playlist of playlists) {
-    if (playlist.status === "draft" || !Array.isArray(playlist.tracks)) continue;
+    if (!Array.isArray(playlist.tracks)) continue;
     for (const track of playlist.tracks) {
       const entry = getOrCreate(map, String(track.artist ?? ""));
       if (!entry) continue;
