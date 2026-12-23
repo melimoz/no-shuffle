@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
+import { SitePlayer } from "@/components/SitePlayer";
 import { publishedAbout, publishedSiteSettings } from "@/lib/published";
 import { AUTHOR_EMAIL, SITE_EMAIL } from "@/lib/site";
 
@@ -173,6 +174,7 @@ export default async function AboutPage() {
           ) : null}
         </section>
       ) : null}
+      <SitePlayer />
     </div>
   );
 }
