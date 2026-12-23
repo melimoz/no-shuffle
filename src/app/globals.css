@@ -4692,3 +4692,14 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 .home-sotd-spinning-note {
   opacity: 0.72;
 }
+/* Slightly larger Newsreader blurbs for desktop readability */
+.lately-mini-dek {
+  font-size: 0.95rem;
+  line-height: 1.48;
+}
+
+.desk-pair .pinned-note,
+.home-now-watching p {
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
