@@ -6,8 +6,16 @@ import { RankedTracks } from "./RankedTracks";
 import { Sleeve } from "./Sleeve";
 import { SpotifyEmbed } from "./SpotifyEmbed";
 
-export function YearCenterpiece({ piece, heading }: { piece: CatalogPiece; heading: string }) {
-  const others = LISTICLES.filter((item) => item.slug !== piece.slug);
+export function YearCenterpiece({
+  piece,
+  heading,
+  allListicles = LISTICLES,
+}: {
+  piece: CatalogPiece;
+  heading: string;
+  allListicles?: CatalogPiece[];
+}) {
+  const others = allListicles.filter((item) => item.slug !== piece.slug);
   const first = piece.tracks[0];
 
   return (
