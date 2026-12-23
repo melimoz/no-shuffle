@@ -109,9 +109,9 @@ export default async function HomePage() {
   const [song, ...recentSongs] = recentList;
   const lyric = lyricForDay(lyrics, day);
   const skip =
-  homepageLead.kind === "post"
-    ? `post:${homepageLead.post.slug}`
-    : `${homepageLead.kind}:${homepageLead.piece.slug}`;
+    homepageLead.kind === "post"
+      ? `post:${homepageLead.post.slug}`
+      : `${homepageLead.kind}:${homepageLead.piece.slug}`;
   const allLately = latelyCards(posts, listicles, skip);
   const lately = allLately.slice(0, 3);
   const nextRead = allLately[3];
@@ -127,7 +127,11 @@ export default async function HomePage() {
       <div className="lately-compact">
         {lately.map((item) => (
           <article key={item.key} className={item.mark.record ? "card lately-mini is-record" : "card lately-mini"}>
-            {item.cover ? <Sleeve src={item.cover} alt={item.alt} /> : null}
+            {item.cover ? (
+              <Link href={item.href} aria-label={`Read ${item.title}`} style={{ display: "block" }}>
+                <Sleeve src={item.cover} alt={item.alt} />
+              </Link>
+            ) : null}
             <div className="lately-mini-body" style={{ display: "flex", flexDirection: "column", flex: 1 }}>
               <p className="piece-row">
                 <PieceBadge mark={item.mark} />
