@@ -4,10 +4,13 @@ import { notFound } from "next/navigation";
 import { AuthorByline } from "@/components/AuthorByline";
 import { RichText } from "@/components/RichText";
 import { CommentThread } from "@/components/CommentThread";
+import { ShareBar } from "@/components/ShareBar";
+import { Sleeve } from "@/components/Sleeve";
 import { TagList } from "@/components/TagList";
 import { AUTHOR } from "@/lib/author";
 import { ARCHIVE, getArchivePost } from "@/lib/archive";
 import { formatStamp } from "@/lib/format";
+import { publishedSongOnDay } from "@/lib/published";
 import { SITE_NAME, SITE_ORIGIN, SOCIAL_LINKS } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -42,7 +45,9 @@ export default async function ArchivePostPage({ params }: { params: Promise<{ sl
   const { slug } = await params;
   const post = getArchivePost(slug);
   if (!post) notFound();
+  const todaySong = await publishedSongOnDay();
   const text = post.blocks.find((block) => block.type === "p");
+  const path = `/archive/${encodeURIComponent(post.slug)}`;
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -51,7 +56,7 @@ export default async function ArchivePostPage({ params }: { params: Promise<{ sl
     datePublished: post.date,
     author: { "@type": "Person", name: AUTHOR, url: `${SITE_ORIGIN}/about` },
     publisher: { "@type": "Organization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
-    mainEntityOfPage: `${SITE_ORIGIN}/archive/${encodeURIComponent(post.slug)}`,
+    mainEntityOfPage: `${SITE_ORIGIN}${path}`,
   }).replace(/</g, "\\u003c");
 
   return (
@@ -60,12 +65,14 @@ export default async function ArchivePostPage({ params }: { params: Promise<{ sl
       <p className="kicker">
         <Link href="/archive">Archive</Link> · {AUTHOR} · {formatStamp(post.date)} · The Shizz w/ MMbizz
       </p>
-      <h1 className="page-title">{post.title}</h1>
-      <AuthorByline />
-      <TagList tags={post.categories} />
 
-      <div className="archive-layout">
-        <div className="archive-main">
+      <div className="article-grid">
+        <div>
+          <h1 className="page-title">{post.title}</h1>
+          <div style={{ marginTop: "0.75rem", marginBottom: "1.5rem" }}>
+            <AuthorByline />
+          </div>
+
           <div className="prose archive-prose">
             {post.blocks.map((block, index) =>
               block.type === "img" ? (
@@ -86,9 +93,9 @@ export default async function ArchivePostPage({ params }: { params: Promise<{ sl
           <CommentThread target={`archive:${post.slug}`} />
         </div>
 
-        <aside className="archive-sidebar" aria-label="More on No Shuffle">
-          <div className="archive-side-card">
-            <p className="kicker">From the Archive</p>
+        <aside className="scrap side-card" aria-label="More on No Shuffle">
+          <div>
+            <p className="kicker">From the archive</p>
             <p className="archive-side-copy">
               Originally published on The Shizz w/ MMbizz. No Shuffle is {AUTHOR} doing it again with new reviews,
               daily song picks, and human-sequenced playlists.
@@ -98,25 +105,32 @@ export default async function ArchivePostPage({ params }: { params: Promise<{ sl
             </Link>
           </div>
 
-          <div className="archive-side-card">
-            <p className="kicker">Read Next</p>
-            <ul className="archive-side-list">
-              <li>
-                <Link href="/song-of-the-day">Song of the Day</Link>
-              </li>
-              <li>
-                <Link href="/reviews">Latest Reviews</Link>
-              </li>
-              <li>
-                <Link href="/listicles">Best Of Lists</Link>
-              </li>
-              <li>
-                <Link href="/playlists">Playlists</Link>
-              </li>
-            </ul>
+          {post.categories?.length ? (
+            <div className="side-section">
+              <p className="kicker">Tags</p>
+              <TagList tags={post.categories} />
+            </div>
+          ) : null}
+
+          <div className="side-section">
+            <p className="kicker">Share</p>
+            <ShareBar url={`${SITE_ORIGIN}${path}`} title={post.title} />
           </div>
 
-          <div className="archive-side-card">
+          {todaySong ? (
+            <div className="side-section">
+              <p className="kicker">On rotation</p>
+              <Link href="/song-of-the-day" className="side-rotation">
+                <Sleeve kind="row" src={todaySong.cover} alt="" />
+                <span className="side-rotation-copy">
+                  <strong>{todaySong.title}</strong>
+                  <span>{todaySong.artist}</span>
+                </span>
+              </Link>
+            </div>
+          ) : null}
+
+          <div className="side-section">
             <p className="kicker">Follow</p>
             <p className="archive-side-socials">
               {SOCIAL_LINKS.map((link) => (
