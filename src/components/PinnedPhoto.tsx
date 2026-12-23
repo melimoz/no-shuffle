@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { PHOTOS } from "@/lib/artwork";
 
+const kickerStyle = {
+  fontSize: "0.78rem",
+  letterSpacing: "0.08em",
+};
+
 export function PinnedPhoto({
   photo,
 }: {
@@ -21,7 +26,9 @@ export function PinnedPhoto({
   if (photo.href) {
     return (
       <figure className="pinned">
-        <p className="kicker">Back Catalog</p>
+        <p className="kicker" style={kickerStyle}>
+          Back Catalog
+        </p>
         <Link href={photo.href} style={{ display: "contents", color: "inherit", textDecoration: "none" }}>
           {photo.src ? (
             <img src={photo.src} alt={photo.alt || photo.title || ""} />
@@ -36,14 +43,28 @@ export function PinnedPhoto({
                 </p>
               ) : null}
               {photo.note ? (
-                <p className="pinned-note" style={{ marginTop: 0, opacity: 0.85, fontSize: "0.9rem" }}>
+                <p className="pinned-note" style={{ marginTop: 0, opacity: 0.85, fontSize: "0.96rem", lineHeight: 1.5 }}>
                   {photo.note}
                 </p>
               ) : null}
             </div>
             <figcaption style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
               <span>{photo.meta || "From the back catalog"}</span>
-              <span style={{ color: "var(--moss-deep)", fontWeight: 600, whiteSpace: "nowrap" }}>Read it →</span>
+              <span
+                style={{
+                  color: "var(--moss-deep)",
+                  fontFamily: "var(--mono)",
+                  fontSize: "0.72rem",
+                  fontWeight: 700,
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  textDecoration: "underline",
+                  textUnderlineOffset: "0.2em",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Read it →
+              </span>
             </figcaption>
           </div>
         </Link>
@@ -52,9 +73,13 @@ export function PinnedPhoto({
   }
   return (
     <figure className="pinned">
-      <p className="kicker">Pinned</p>
+      <p className="kicker" style={kickerStyle}>
+        Pinned
+      </p>
       <img src={photo.src || home.src} alt={photo.alt || home.alt} />
-      <p className="pinned-note">{photo.note}</p>
+      <p className="pinned-note" style={{ fontSize: "0.96rem", lineHeight: 1.5 }}>
+        {photo.note}
+      </p>
       <figcaption>
         {photo.custom ? (
           photo.creditUrl ? (
