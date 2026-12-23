@@ -2,7 +2,8 @@ import Link from "next/link";
 import { PHOTOS } from "@/lib/artwork";
 
 const kickerStyle = {
-  fontSize: "0.78rem",
+  fontSize: "0.88rem",
+  fontWeight: 700,
   letterSpacing: "0.08em",
 };
 
