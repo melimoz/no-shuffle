@@ -23,10 +23,11 @@ export function ArchiveShell({
   categories: { slug: string; name: string }[];
   mixes: MonthlyMix[];
 }) {
-  const [tab, setTab] = useState<"posts" | "mixes">("posts");
+  const [tab, setTab] = useState<"posts" | "mixes">(mixes.length ? "mixes" : "posts");
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("tab") === "mixes" && mixes.length) setTab("mixes");
+    if (params.get("tab") === "posts") setTab("posts");
+    else if (params.get("tab") === "mixes" && mixes.length) setTab("mixes");
   }, [mixes.length]);
   const minYear = mixes.length ? Math.min(...mixes.map((m) => m.year)) : 2006;
   const maxYear = mixes.length ? Math.max(...mixes.map((m) => m.year)) : 2012;
@@ -37,14 +38,6 @@ export function ArchiveShell({
   return (
     <>
       <div className="archive-tabs" role="tablist" aria-label="Archive sections">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "posts"}
-          onClick={() => setTab("posts")}
-        >
-          Posts ({postsMinYear}-{postsMaxYear}) · {posts.length}
-        </button>
         {mixes.length ? (
           <button
             type="button"
@@ -55,11 +48,19 @@ export function ArchiveShell({
             Monthly Mixes ({minYear}-{maxYear}) · {mixes.length}
           </button>
         ) : null}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "posts"}
+          onClick={() => setTab("posts")}
+        >
+          Posts ({postsMinYear}-{postsMaxYear}) · {posts.length}
+        </button>
       </div>
-      {tab === "posts" ? (
-        <ArchiveBrowser posts={posts} years={years} categories={categories} />
-      ) : (
+      {tab === "mixes" && mixes.length ? (
         <MonthlyMixes mixes={mixes} />
+      ) : (
+        <ArchiveBrowser posts={posts} years={years} categories={categories} />
       )}
     </>
   );
