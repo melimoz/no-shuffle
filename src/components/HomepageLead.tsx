@@ -47,7 +47,11 @@ export function HomepageLead({
                     {piece.stamp || "PLAYLIST"} ·{" "}
                     {piece.trackCount > 0 ? `${piece.trackCount} tracks` : formatStamp(piece.date)}
                   </p>
-                  <h2 id="homepage-lead-title">{piece.title}</h2>
+                  <h2 id="homepage-lead-title">
+                    <Link href={piece.path} style={{ color: "inherit", textDecoration: "none" }}>
+                      {piece.title}
+                    </Link>
+                  </h2>
                 </div>
                 <p className="lede" style={{ marginTop: "1rem", lineHeight: 1.55 }}>
                   {piece.dek}
@@ -90,6 +94,7 @@ export function HomepageLead({
   }
 
   const post = lead.post;
+  const href = `/reviews/${post.slug}`;
   const media = post.media ? mediaLinks(post.media) : null;
   const cover = postCover(post);
 
@@ -115,7 +120,11 @@ export function HomepageLead({
                     {CATEGORY_LABEL[post.category]} · {formatStamp(post.date)}
                   </p>
                 )}
-                <h2 id="homepage-lead-title">{post.title}</h2>
+                <h2 id="homepage-lead-title">
+                  <Link href={href} style={{ color: "inherit", textDecoration: "none" }}>
+                    {post.title}
+                  </Link>
+                </h2>
               </div>
 
               <div
@@ -132,18 +141,20 @@ export function HomepageLead({
                 }
               >
                 {cover ? (
-                  <img
-                    src={cover}
-                    alt={`${post.artist} - ${post.work}`}
-                    style={{
-                      width: "112px",
-                      height: "112px",
-                      objectFit: "cover",
-                      display: "block",
-                      borderRadius: "4px",
-                      border: "1px solid rgba(255,255,255,0.14)",
-                    }}
-                  />
+                  <Link href={href} aria-label={`Read ${post.title}`} style={{ display: "block" }}>
+                    <img
+                      src={cover}
+                      alt={`${post.artist} - ${post.work}`}
+                      style={{
+                        width: "112px",
+                        height: "112px",
+                        objectFit: "cover",
+                        display: "block",
+                        borderRadius: "4px",
+                        border: "1px solid rgba(255,255,255,0.14)",
+                      }}
+                    />
+                  </Link>
                 ) : null}
                 <p className="lede" style={{ margin: 0, lineHeight: 1.55 }}>
                   {post.dek}
@@ -157,7 +168,7 @@ export function HomepageLead({
                   {[post.artist, post.work].filter(Boolean).join(" - ")}
                 </p>
                 {visibleRating(post) ? <Rating rating={visibleRating(post)!} compact /> : null}
-                <Link className="centerpiece-cta" href={`/reviews/${post.slug}`}>
+                <Link className="centerpiece-cta" href={href}>
                   Read it →
                 </Link>
               </div>
