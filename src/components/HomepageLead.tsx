@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Player, ServiceToggle } from "./Player";
 import { Rating } from "./Rating";
 import { YearCenterpiece } from "./YearCenterpiece";
+import type { CatalogPiece } from "@/lib/catalog";
 import { CATEGORY_LABEL, postCover, visibleRating } from "@/lib/content";
 import { mediaLinks } from "@/lib/embeds";
 import { formatStamp } from "@/lib/format";
@@ -28,11 +29,15 @@ const primaryCtaStyle = {
 export function HomepageLead({
   lead,
   heading,
+  listicles,
 }: {
   lead: Awaited<ReturnType<typeof publishedLead>>;
   heading: string;
+  listicles?: CatalogPiece[];
 }) {
-  if (lead.kind === "listicle") return <YearCenterpiece piece={lead.piece} heading={heading} />;
+  if (lead.kind === "listicle") {
+    return <YearCenterpiece piece={lead.piece} heading={heading} allListicles={listicles} />;
+  }
 
   if (lead.kind === "playlist") {
     const piece = lead.piece;
