@@ -5,9 +5,10 @@ import { notFound } from "next/navigation";
 import { AuthorByline } from "@/components/AuthorByline";
 import { CommentThread } from "@/components/CommentThread";
 import { ShareBar } from "@/components/ShareBar";
-import { Player } from "@/components/Player";
+import { Player, ServiceToggle } from "@/components/Player";
 import { ProseBlocks } from "@/components/ProseBlocks";
 import { Rating } from "@/components/Rating";
+import { RichText } from "@/components/RichText";
 import { Sleeve } from "@/components/Sleeve";
 import { VerdictKey } from "@/components/VerdictKey";
 import { AUTHOR } from "@/lib/author";
@@ -88,7 +89,14 @@ export default async function ReviewPage({
   const media = post.media ? mediaLinks(post.media) : null;
   const cover = postCover(post);
   const bylineLabel = [post.artist, post.work]
-    .filter((part) => part && part.trim().toLowerCase() !== AUTHOR.trim().toLowerCase())
+    .filter((part) => {
+      const normalized = part?.trim().toLowerCase();
+      return (
+        normalized &&
+        normalized !== AUTHOR.trim().toLowerCase() &&
+        normalized !== SITE_NAME.trim().toLowerCase()
+      );
+    })
     .join(" - ");
   const isLive = post.category === "live";
   const isNews = post.category === "news";
@@ -149,6 +157,7 @@ export default async function ReviewPage({
 
   const isFeature = Boolean(post.featureLayout);
   const showSideCover = Boolean(artistPhoto || (cover && !(isFeature && post.heroImage)));
+  const liftMediaToggle = Boolean(media && !isLive);
 
   return (
     <article className={isFeature ? "page is-feature" : "page"}>
@@ -237,9 +246,30 @@ export default async function ReviewPage({
               )
             ) : null}
             <div className="article-top-copy">
-              <p className="lede">{post.dek}</p>
+              <p className="lede">
+                <RichText text={post.dek} />
+              </p>
               {bylineLabel ? <p className="byline">{bylineLabel}</p> : null}
-              <AuthorByline />
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "0.75rem 1rem",
+                  marginTop: "0.75rem",
+                }}
+              >
+                <AuthorByline />
+                {liftMediaToggle && media ? (
+                  <ServiceToggle
+                    title={media.title || post.title}
+                    spotify={media.spotify}
+                    apple={media.apple}
+                    bandcamp={media.bandcamp}
+                  />
+                ) : null}
+              </div>
             </div>
           </div>
           {hasShowBill && post.live ? (
@@ -345,6 +375,7 @@ export default async function ReviewPage({
                 apple={media.apple}
                 bandcamp={media.bandcamp}
                 eager
+                hideToggle
               />
             )
           ) : null}
