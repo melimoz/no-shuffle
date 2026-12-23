@@ -11,6 +11,7 @@ import { Rating } from "@/components/Rating";
 import { RichText } from "@/components/RichText";
 import { Sleeve } from "@/components/Sleeve";
 import { VerdictKey } from "@/components/VerdictKey";
+import { artistSlug } from "@/lib/artists";
 import { AUTHOR } from "@/lib/author";
 import { pieceMark, postCover, POSTS, readingMinutes, reviewFormat, visibleRating } from "@/lib/content";
 import { previewPost, publishedNeighbors, publishedPost, publishedRelatedForPost, publishedSongOnDay } from "@/lib/published";
@@ -88,16 +89,19 @@ export default async function ReviewPage({
   ]);
   const media = post.media ? mediaLinks(post.media) : null;
   const cover = postCover(post);
-  const bylineLabel = [post.artist, post.work]
-    .filter((part) => {
-      const normalized = part?.trim().toLowerCase();
-      return (
-        normalized &&
+  const isValidBylinePart = (part?: string) => {
+    const normalized = part?.trim().toLowerCase();
+    return Boolean(
+      normalized &&
         normalized !== AUTHOR.trim().toLowerCase() &&
-        normalized !== SITE_NAME.trim().toLowerCase()
-      );
-    })
-    .join(" - ");
+        normalized !== SITE_NAME.trim().toLowerCase(),
+    );
+  };
+  const showBylineArtist = isValidBylinePart(post.artist);
+  const showBylineWork = isValidBylinePart(post.work);
+  const slugForArtist = showBylineArtist && post.artist ? artistSlug(post.artist) : "";
+  const artistHref = slugForArtist ? `/artists/${slugForArtist}` : null;
+  const bylineLabel = [post.artist, post.work].filter(isValidBylinePart).join(" - ");
   const isLive = post.category === "live";
   const isNews = post.category === "news";
   const rating = visibleRating(post);
@@ -249,7 +253,19 @@ export default async function ReviewPage({
               <p className="lede">
                 <RichText text={post.dek} />
               </p>
-              {bylineLabel ? <p className="byline">{bylineLabel}</p> : null}
+              {showBylineArtist || showBylineWork ? (
+                <p className="byline">
+                  {showBylineArtist ? (
+                    artistHref ? (
+                      <Link href={artistHref}>{post.artist}</Link>
+                    ) : (
+                      post.artist
+                    )
+                  ) : null}
+                  {showBylineArtist && showBylineWork ? " - " : null}
+                  {showBylineWork ? post.work : null}
+                </p>
+              ) : null}
               <div
                 style={{
                   display: "flex",
@@ -276,7 +292,11 @@ export default async function ReviewPage({
             <section className="live-bill" aria-label="Show details">
               <div className="live-bill-head">
                 <span className="live-bill-stamp">Show details</span>
-                {post.artist ? <span className="live-bill-artist">{post.artist}</span> : null}
+                {post.artist ? (
+                  <span className="live-bill-artist">
+                    {artistHref ? <Link href={artistHref}>{post.artist}</Link> : post.artist}
+                  </span>
+                ) : null}
               </div>
               <dl className="live-bill-grid">
                 {post.live.venue ? (
