@@ -128,7 +128,11 @@ export default async function HomePage() {
         {lately.map((item) => (
           <article key={item.key} className={item.mark.record ? "card lately-mini is-record" : "card lately-mini"}>
             {item.cover ? (
-              <Link href={item.href} aria-label={`Read ${item.title}`} style={{ display: "block" }}>
+              <Link
+                href={item.href}
+                aria-label={`Read ${item.title}`}
+                style={{ display: "block", flex: "0 0 72px", width: "72px", alignSelf: "flex-start" }}
+              >
                 <Sleeve src={item.cover} alt={item.alt} />
               </Link>
             ) : null}
