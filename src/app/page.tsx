@@ -97,7 +97,7 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
 export default async function HomePage() {
   const day = pacificDayNumber();
   const [recentList, posts, pinned, lyrics, listicles, homepageLead, settings, playlists] = await Promise.all([
-    publishedRecentSongs(5, day),
+    publishedRecentSongs(7, day),
     publishedPosts(),
     publishedPinned(),
     listLyrics(),
