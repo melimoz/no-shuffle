@@ -4703,3 +4703,42 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   font-size: 0.96rem;
   line-height: 1.5;
 }
+/* Make hero ServiceToggle match the primary Read it button as an outlined secondary CTA */
+.centerpiece .service-toggle {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.centerpiece .service-toggle a,
+.centerpiece .service-toggle button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: #f7f4ee;
+  border: 1px solid rgba(247, 244, 238, 0.45);
+  padding: 0.52rem 1.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  line-height: normal;
+  min-height: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.centerpiece .service-toggle a:hover,
+.centerpiece .service-toggle button:hover {
+  border-color: #f7f4ee;
+  background: rgba(247, 244, 238, 0.08);
+}
+
+.centerpiece .service-toggle button[aria-pressed="true"] {
+  border-color: #f7f4ee;
+  background: rgba(247, 244, 238, 0.14);
+}
