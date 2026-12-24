@@ -28,6 +28,19 @@ export type GuestMix = {
   createdAt: string;
 };
 
+export type ArtistSubmission = {
+  id: string;
+  artist: string;
+  title: string;
+  link: string;
+  releaseDate: string;
+  location: string;
+  email: string;
+  pitch: string;
+  status: "pending" | "reviewed";
+  createdAt: string;
+};
+
 export const GENERAL_TARGET: NominationTarget = { id: "general", label: "General / New Mix" };
 
 const SPOTIFY_ID = "[A-Za-z0-9]{22}";
@@ -76,4 +89,17 @@ export function cleanPlaylistUrl(value: unknown) {
 
 export function playlistEmbed(id: string) {
   return /^[A-Za-z0-9]{22}$/.test(id) ? `https://open.spotify.com/embed/playlist/${id}` : null;
+}
+
+export function cleanArtistLink(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const raw = value.trim();
+  if (!raw || raw.length > 300) return null;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:") return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
 }
