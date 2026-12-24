@@ -11,6 +11,14 @@ function dayLabel(iso: string) {
   return formatStamp(iso).replace(/, \d{4}$/, "");
 }
 
+function splitListLabels(raw: string | undefined | null): string[] {
+  if (!raw) return [];
+  return raw
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 function listenLinks(song: PresentedSong) {
   const links: { label: string; href: string }[] = [];
   if (song.spotify?.open) links.push({ label: "Spotify", href: song.spotify.open });
@@ -37,8 +45,10 @@ export function SongFeature({
   const Title = level;
   const songHref = `/song-of-the-day#${song.iso}`;
   const postYear = Number(song.iso.slice(0, 4));
-  const isBackCatalog = song.list?.toLowerCase().includes("back catalog");
+  const labels = splitListLabels(song.list);
+  const isBackCatalog = labels.some((label) => label.toLowerCase().includes("back catalog"));
   const showYear = Boolean(song.year) && !(isBackCatalog && Number(song.year) === postYear);
+  const listText = labels.join(" · ");
 
   if (compact) {
     const [first] = song.commentary;
@@ -63,8 +73,9 @@ export function SongFeature({
               </div>
               <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
               <p className="kicker">
-                {showYear ? `${song.year} · ` : ""}
-                {song.list}
+                {showYear ? `${song.year}` : ""}
+                {showYear && listText ? " · " : ""}
+                {listText}
               </p>
               <Title>
                 <Link href={songHref} style={{ color: "inherit", textDecoration: "none" }}>
@@ -236,7 +247,8 @@ export function SongFeature({
         <p className="byline">{AUTHOR}</p>
         <p className="kicker">
           {song.artist}
-          {showYear ? ` · ${song.year}` : ""} · {song.list}
+          {showYear ? ` · ${song.year}` : ""}
+          {listText ? ` · ${listText}` : ""}
         </p>
         <Title>{song.title}</Title>
         {song.commentary.map((paragraph, index) => (
