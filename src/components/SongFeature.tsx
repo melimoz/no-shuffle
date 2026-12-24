@@ -40,21 +40,24 @@ export function SongFeature({
   if (compact) {
     const [first] = song.commentary;
     const links = listenLinks(song);
+    const hasPlayer = Boolean(song.spotify || song.apple || song.bandcamp);
+
     return (
-      <>
-        <article className="hero hero-compact" style={{ gridTemplateColumns: "1fr" }}>
-          <div
-            className="hero-copy scrap sotd-copy"
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "1rem 2rem",
-            }}
-          >
-            <div className="tape" aria-hidden="true" />
-            <div style={{ flex: "1 1 360px", minWidth: 0 }}>
+      <article className="hero hero-compact" style={{ gridTemplateColumns: "1fr" }}>
+        <div
+          className="hero-copy scrap sotd-copy"
+          style={{
+            display: "grid",
+            gridTemplateColumns: recent.length > 0 ? "minmax(0, 1.55fr) minmax(240px, 1fr)" : "1fr",
+            gap: "1.25rem 2rem",
+            alignItems: "start",
+          }}
+        >
+          <div className="tape" aria-hidden="true" />
+
+          {/* Left column: SOTD details + compact player */}
+          <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+            <div>
               <div className="sotd-cover">
                 <Link href={songHref} aria-label={`Open ${song.title} by ${song.artist}`} style={{ display: "block" }}>
                   <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
@@ -73,57 +76,21 @@ export function SongFeature({
                 </Link>
               </Title>
               {first ? (
-                <p className="sotd-blurb" style={{ maxWidth: "56ch" }}>
+                <p className="sotd-blurb" style={{ maxWidth: "56ch", marginBottom: 0 }}>
                   <RichText text={first} />
                 </p>
               ) : null}
             </div>
-            {links.length > 0 || song.commentary.length > 1 ? (
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "stretch",
-                  gap: "0.5rem",
-                  flex: "0 0 200px",
-                  minWidth: "180px",
-                }}
-              >
-                {links.map((item) => (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      minHeight: "40px",
-                      padding: "0.42rem 0.85rem",
-                      border: "1px solid var(--moss-deep)",
-                      background: "var(--paper-2)",
-                      color: "var(--moss-deep)",
-                      fontFamily: "var(--mono)",
-                      fontSize: "0.72rem",
-                      fontWeight: 600,
-                      letterSpacing: "0.08em",
-                      textTransform: "uppercase",
-                      textDecoration: "none",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {item.label} {"\u2197\uFE0E"}
-                  </a>
-                ))}
+
+            {song.commentary.length > 1 || (!hasPlayer && links.length > 0) ? (
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem" }}>
                 {song.commentary.length > 1 ? (
                   <Link
                     href={songHref}
                     style={{
-                      textAlign: "center",
-                      marginTop: "0.1rem",
                       fontFamily: "var(--mono)",
                       fontSize: "0.72rem",
+                      fontWeight: 600,
                       letterSpacing: "0.08em",
                       textTransform: "uppercase",
                       color: "var(--moss-deep)",
@@ -131,62 +98,151 @@ export function SongFeature({
                       textUnderlineOffset: "0.2em",
                     }}
                   >
-                    Read the rest {"\u2197\uFE0E"}
+                    Read the rest {"\u2192"}
                   </Link>
                 ) : null}
+                {!hasPlayer
+                  ? links.map((item) => (
+                      <a
+                        key={item.label}
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          fontFamily: "var(--mono)",
+                          fontSize: "0.72rem",
+                          letterSpacing: "0.08em",
+                          textTransform: "uppercase",
+                          color: "var(--moss-deep)",
+                          textDecoration: "underline",
+                          textUnderlineOffset: "0.2em",
+                        }}
+                      >
+                        {item.label} {"\u2197\uFE0E"}
+                      </a>
+                    ))
+                  : null}
+              </div>
+            ) : null}
+
+            {hasPlayer ? (
+              <div style={{ marginTop: "0.15rem" }}>
+                <Player
+                  title={song.title}
+                  kind={song.kind ?? "track"}
+                  spotify={song.spotify}
+                  apple={song.apple}
+                  bandcamp={song.bandcamp}
+                  eager
+                />
               </div>
             ) : null}
           </div>
-        </article>
-        {recent.length > 0 ? (
-          <nav className="sotd-strip" aria-label={recentHeading}>
-            <span className="sotd-strip-label">Earlier</span>
-            <ul
+
+          {/* Right column: compact vertical Recent Spins list */}
+          {recent.length > 0 ? (
+            <aside
+              aria-label={recentHeading}
               style={{
+                borderLeft: "1px solid rgba(15, 91, 63, 0.18)",
+                paddingLeft: "1.5rem",
                 display: "flex",
-                flexWrap: "nowrap",
-                gap: "0.35rem 1.25rem",
-                flex: 1,
-                minWidth: 0,
-                overflowX: "auto",
-                scrollbarWidth: "none",
+                flexDirection: "column",
+                gap: "0.65rem",
               }}
             >
-              {recent.slice(0, 5).map((item) => (
-                <li key={item.iso} style={{ whiteSpace: "nowrap", flexShrink: 0 }}>
-                  <Link href={`/song-of-the-day#${item.iso}`}>
-                    <strong>{item.title}</strong> <em>{item.artist}</em>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link
-              className="sotd-strip-all"
-              href="/song-of-the-day"
-              style={{
-                flexShrink: 0,
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                padding: "0.38rem 0.8rem",
-                background: "var(--moss-deep, #0f5b3f)",
-                color: "#f7f4ee",
-                fontFamily: "var(--mono)",
-                fontSize: "0.7rem",
-                fontWeight: 600,
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                textDecoration: "none",
-                whiteSpace: "nowrap",
-              }}
-            >
-              Full rotation →
-            </Link>
-          </nav>
-        ) : null}
-      </>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "baseline",
+                  justifyContent: "space-between",
+                  gap: "0.5rem",
+                  borderBottom: "1px solid rgba(15, 91, 63, 0.14)",
+                  paddingBottom: "0.4rem",
+                }}
+              >
+                <span
+                  style={{
+                    fontFamily: "var(--mono)",
+                    fontSize: "0.7rem",
+                    fontWeight: 700,
+                    letterSpacing: "0.08em",
+                    textTransform: "uppercase",
+                    color: "var(--moss-deep)",
+                  }}
+                >
+                  Recent spins
+                </span>
+                <Link
+                  href="/song-of-the-day"
+                  style={{
+                    fontFamily: "var(--mono)",
+                    fontSize: "0.68rem",
+                    fontWeight: 600,
+                    letterSpacing: "0.06em",
+                    textTransform: "uppercase",
+                    color: "var(--moss-deep)",
+                    textDecoration: "underline",
+                    textUnderlineOffset: "0.2em",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {recentLink}
+                </Link>
+              </div>
+
+              <ol
+                style={{
+                  listStyle: "none",
+                  margin: 0,
+                  padding: 0,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.55rem",
+                }}
+              >
+                {recent.slice(0, 4).map((item) => (
+                  <li key={item.iso}>
+                    <Link
+                      href={`/song-of-the-day#${item.iso}`}
+                      style={{
+                        display: "flex",
+                        alignItems: "baseline",
+                        justifyContent: "space-between",
+                        gap: "0.75rem",
+                        textDecoration: "none",
+                        color: "inherit",
+                        fontSize: "0.9rem",
+                        lineHeight: 1.35,
+                      }}
+                    >
+                      <span style={{ minWidth: 0 }}>
+                        <strong style={{ fontWeight: 700 }}>{item.title}</strong>{" "}
+                        <em style={{ opacity: 0.72 }}>{item.artist}</em>
+                      </span>
+                      <time
+                        dateTime={item.iso}
+                        style={{
+                          fontFamily: "var(--mono)",
+                          fontSize: "0.68rem",
+                          opacity: 0.65,
+                          whiteSpace: "nowrap",
+                          flexShrink: 0,
+                        }}
+                      >
+                        {dayLabel(item.iso)}
+                      </time>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </aside>
+          ) : null}
+        </div>
+      </article>
     );
   }
+
   return (
     <article className="hero">
       <div className="hero-copy scrap sotd-copy">
