@@ -274,7 +274,7 @@ export default async function HomePage() {
         <Link className="now-watching home-now-watching" href={nextRead.href}>
           {nextRead.cover ? <img src={nextRead.cover} alt={nextRead.alt} /> : <div className="video-fallback">{nextRead.mark.label}</div>}
           <div>
-            <p className="kicker">Also from Lately · {nextRead.when}</p>
+            <p className="kicker">Also on No Shuffle · {nextRead.when}</p>
             <h2>{nextRead.title}</h2>
             <p>{nextRead.dek}</p>
             <span>Read it →</span>
