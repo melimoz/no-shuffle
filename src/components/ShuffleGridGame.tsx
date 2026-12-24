@@ -19,6 +19,12 @@ type SavedState = {
   guessesLeft: number;
   usedIds: string[];
   revealed: boolean;
+  reported?: boolean;
+};
+
+type GridStats = {
+  plays: number;
+  average: number | null;
 };
 
 const MAX_GUESSES = 9;
@@ -34,6 +40,8 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
   const [guessesLeft, setGuessesLeft] = useState(MAX_GUESSES);
   const [usedIds, setUsedIds] = useState<string[]>([]);
   const [revealed, setRevealed] = useState(false);
+  const [reported, setReported] = useState(false);
+  const [stats, setStats] = useState<GridStats>({ plays: 0, average: null });
 
   const [activeCell, setActiveCell] = useState<{ row: number; col: number } | null>(null);
   const [query, setQuery] = useState("");
@@ -51,6 +59,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
         if (typeof parsed.guessesLeft === "number") setGuessesLeft(parsed.guessesLeft);
         if (Array.isArray(parsed.usedIds)) setUsedIds(parsed.usedIds);
         if (typeof parsed.revealed === "boolean") setRevealed(parsed.revealed);
+        if (typeof parsed.reported === "boolean") setReported(parsed.reported);
       }
     } catch {
       // Ignore storage errors
@@ -62,12 +71,51 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
   useEffect(() => {
     if (!loaded) return;
     try {
-      const payload: SavedState = { cells, guessesLeft, usedIds, revealed };
+      const payload: SavedState = { cells, guessesLeft, usedIds, revealed, reported };
       window.localStorage.setItem(storageKey, JSON.stringify(payload));
     } catch {
       // Ignore storage errors
     }
-  }, [loaded, storageKey, cells, guessesLeft, usedIds, revealed]);
+  }, [loaded, storageKey, cells, guessesLeft, usedIds, revealed, reported]);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/shuffle-grid/stats?boardId=${encodeURIComponent(board.id)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: GridStats | null) => {
+        if (active && data && typeof data.plays === "number") {
+          setStats({ plays: data.plays, average: data.average ?? null });
+        }
+      })
+      .catch(() => {
+        // Ignore stats fetch error
+      });
+    return () => {
+      active = false;
+    };
+  }, [board.id]);
+
+  const solvedCount = useMemo(() => Object.keys(cells).length, [cells]);
+  const isFinished = solvedCount === 9 || guessesLeft === 0 || revealed;
+
+  useEffect(() => {
+    if (!loaded || !isFinished || reported) return;
+    setReported(true);
+    fetch("/api/shuffle-grid/stats", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ boardId: board.id, score: solvedCount }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: GridStats | null) => {
+        if (data && typeof data.plays === "number") {
+          setStats({ plays: data.plays, average: data.average ?? null });
+        }
+      })
+      .catch(() => {
+        // Ignore submit error
+      });
+  }, [loaded, isFinished, reported, board.id, solvedCount]);
 
   useEffect(() => {
     if (!activeCell) return;
@@ -102,9 +150,6 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
       window.clearTimeout(timer);
     };
   }, [query, activeCell]);
-
-  const solvedCount = useMemo(() => Object.keys(cells).length, [cells]);
-  const isFinished = solvedCount === 9 || guessesLeft === 0 || revealed;
 
   function openCell(row: number, col: number) {
     if (isFinished || cells[cellKey(row, col)]) return;
@@ -186,7 +231,8 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
     setFeedback("");
     setActiveCell(null);
     try {
-      window.localStorage.removeItem(storageKey);
+      const payload: SavedState = { cells: {}, guessesLeft: MAX_GUESSES, usedIds: [], revealed: false, reported };
+      window.localStorage.setItem(storageKey, JSON.stringify(payload));
     } catch {
       // Ignore storage errors
     }
@@ -211,12 +257,19 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
           textTransform: "uppercase",
         }}
       >
-        <span>
-          Score: <strong>{solvedCount}/9</strong>
-        </span>
-        <span>
-          Guesses left: <strong>{guessesLeft}</strong>
-        </span>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem", alignItems: "center" }}>
+          <span>
+            Score: <strong>{solvedCount}/9</strong>
+          </span>
+          <span>
+            Guesses left: <strong>{guessesLeft}</strong>
+          </span>
+          {stats.plays > 0 && stats.average !== null ? (
+            <span style={{ opacity: 0.85 }}>
+              Avg: <strong>{stats.average.toFixed(1)}</strong> ({stats.plays})
+            </span>
+          ) : null}
+        </div>
         <div style={{ display: "flex", gap: "0.5rem" }}>
           {!isFinished ? (
             <button
