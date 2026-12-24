@@ -309,12 +309,20 @@ export function ArchiveList({
                       <div
                         style={{
                           display: "grid",
-                          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
                           gap: "1.25rem",
-                          alignItems: "start",
+                          alignItems: "stretch",
                         }}
                       >
-                        <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", minWidth: 0 }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            justifyContent: "space-between",
+                            gap: "0.75rem",
+                            minWidth: 0,
+                          }}
+                        >
                           <div>
                             {song.commentary.map((paragraph, pIndex) => (
                               <p
@@ -339,6 +347,8 @@ export function ArchiveList({
                           style={{
                             position: "relative",
                             width: "100%",
+                            height: "100%",
+                            minHeight: "220px",
                             aspectRatio: "16 / 9",
                             border: "1px solid var(--line)",
                             background: "#000",
