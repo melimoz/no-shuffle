@@ -158,21 +158,25 @@ export function SongFeature({
                 >
                   Recent spins
                 </span>
-                <Link
+               <Link
                   href="/song-of-the-day"
                   style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    padding: "0.38rem 0.8rem",
+                    background: "var(--moss-deep, #0f5b3f)",
+                    color: "#f7f4ee",
                     fontFamily: "var(--mono)",
-                    fontSize: "0.68rem",
+                    fontSize: "0.7rem",
                     fontWeight: 600,
                     letterSpacing: "0.06em",
                     textTransform: "uppercase",
-                    color: "var(--moss-deep)",
-                    textDecoration: "underline",
-                    textUnderlineOffset: "0.2em",
+                    textDecoration: "none",
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {recentLink}
+                  Full rotation →
                 </Link>
               </div>
 
