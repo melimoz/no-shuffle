@@ -7,9 +7,6 @@ export type ArtistDirectoryItem = {
   slug: string;
   name: string;
   total: number;
-  latestDate?: string | null;
-  date?: string | null;
-  updatedAt?: string | null;
 };
 
 const ALPHABET = [
@@ -23,11 +20,6 @@ function firstBucket(name: string) {
   return /^[A-Z]$/.test(char) ? char : "#";
 }
 
-function sortTimestamp(artist: ArtistDirectoryItem) {
-  const raw = artist.latestDate || artist.date || artist.updatedAt || "";
-  return raw ? String(raw) : "";
-}
-
 export function ArtistDirectory({ artists }: { artists: ArtistDirectoryItem[] }) {
   const [query, setQuery] = useState("");
   const [activeLetter, setActiveLetter] = useState<string>("ALL");
@@ -36,16 +28,6 @@ export function ArtistDirectory({ artists }: { artists: ArtistDirectoryItem[] })
     return [...artists]
       .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name))
       .slice(0, 12);
-  }, [artists]);
-
-  const recentlyAdded = useMemo(() => {
-    const withDates = artists.filter((artist) => sortTimestamp(artist));
-    if (withDates.length > 0) {
-      return [...withDates]
-        .sort((a, b) => sortTimestamp(b).localeCompare(sortTimestamp(a)))
-        .slice(0, 12);
-    }
-    return artists.slice(0, 12);
   }, [artists]);
 
   const letterCounts = useMemo(() => {
@@ -84,102 +66,50 @@ export function ArtistDirectory({ artists }: { artists: ArtistDirectoryItem[] })
 
   return (
     <div style={{ marginTop: "1.5rem", display: "flex", flexDirection: "column", gap: "2rem" }}>
-      {/* Highlights: Most Featured & Recently Added */}
-      <div
+      {/* Highlight: Most Featured */}
+      <section
+        aria-labelledby="most-featured-heading"
         style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-          gap: "1.25rem",
+          border: "1px solid rgba(15, 91, 63, 0.16)",
+          padding: "1rem 1.1rem",
+          background: "rgba(255, 255, 255, 0.65)",
         }}
       >
-        <section
-          aria-labelledby="most-featured-heading"
+        <p
+          id="most-featured-heading"
           style={{
-            border: "1px solid rgba(15, 91, 63, 0.16)",
-            padding: "1rem 1.1rem",
-            background: "rgba(255, 255, 255, 0.65)",
+            fontFamily: "var(--mono)",
+            fontSize: "0.72rem",
+            fontWeight: 700,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            color: "var(--moss-deep)",
+            margin: "0 0 0.75rem",
           }}
         >
-          <p
-            id="most-featured-heading"
-            style={{
-              fontFamily: "var(--mono)",
-              fontSize: "0.72rem",
-              fontWeight: 700,
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              color: "var(--moss-deep)",
-              margin: "0 0 0.75rem",
-            }}
-          >
-            Most featured
-          </p>
-          <ul
-            className="stickers"
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "0.45rem",
-              listStyle: "none",
-              padding: 0,
-              margin: 0,
-            }}
-          >
-            {mostFeatured.map((artist) => (
-              <li key={artist.slug}>
-                <Link href={`/artists/${artist.slug}`}>
-                  {artist.name}
-                  {artist.total > 1 ? ` · ${artist.total}` : ""}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section
-          aria-labelledby="recently-added-heading"
+          Most featured
+        </p>
+        <ul
+          className="stickers"
           style={{
-            border: "1px solid rgba(15, 91, 63, 0.16)",
-            padding: "1rem 1.1rem",
-            background: "rgba(255, 255, 255, 0.65)",
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "0.45rem",
+            listStyle: "none",
+            padding: 0,
+            margin: 0,
           }}
         >
-          <p
-            id="recently-added-heading"
-            style={{
-              fontFamily: "var(--mono)",
-              fontSize: "0.72rem",
-              fontWeight: 700,
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              color: "var(--moss-deep)",
-              margin: "0 0 0.75rem",
-            }}
-          >
-            Recently added
-          </p>
-          <ul
-            className="stickers"
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "0.45rem",
-              listStyle: "none",
-              padding: 0,
-              margin: 0,
-            }}
-          >
-            {recentlyAdded.map((artist) => (
-              <li key={artist.slug}>
-                <Link href={`/artists/${artist.slug}`}>
-                  {artist.name}
-                  {artist.total > 1 ? ` · ${artist.total}` : ""}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+          {mostFeatured.map((artist) => (
+            <li key={artist.slug}>
+              <Link href={`/artists/${artist.slug}`}>
+                {artist.name}
+                {artist.total > 1 ? ` · ${artist.total}` : ""}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {/* Search & A-Z Filter Bar */}
       <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
