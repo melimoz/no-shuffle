@@ -36,6 +36,9 @@ export function SongFeature({
 }) {
   const Title = level;
   const songHref = `/song-of-the-day#${song.iso}`;
+  const postYear = Number(song.iso.slice(0, 4));
+  const isBackCatalog = song.list?.toLowerCase().includes("back catalog");
+  const showYear = Boolean(song.year) && !(isBackCatalog && Number(song.year) === postYear);
 
   if (compact) {
     const [first] = song.commentary;
@@ -60,7 +63,8 @@ export function SongFeature({
               </div>
               <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
               <p className="kicker">
-                {song.year} · {song.list}
+                {showYear ? `${song.year} · ` : ""}
+                {song.list}
               </p>
               <Title>
                 <Link href={songHref} style={{ color: "inherit", textDecoration: "none" }}>
@@ -231,7 +235,8 @@ export function SongFeature({
         <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
         <p className="byline">{AUTHOR}</p>
         <p className="kicker">
-          {song.artist} · {song.year} · {song.list}
+          {song.artist}
+          {showYear ? ` · ${song.year}` : ""} · {song.list}
         </p>
         <Title>{song.title}</Title>
         {song.commentary.map((paragraph, index) => (
