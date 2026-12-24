@@ -62,15 +62,17 @@ export function RankedTracks({
   heading,
   level = 2,
   mode = "listicle",
+  limit,
 }: {
   tracks: CatalogTrack[];
   name: string;
   heading: string;
   level?: 2 | 3;
   mode?: "listicle" | "playlist";
+  limit?: number;
 }) {
   const inputId = useId();
-  const preview = mode === "playlist" ? 20 : 10;
+  const preview = limit ?? (mode === "playlist" ? 20 : 10);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const needle = query.trim();
