@@ -13,84 +13,117 @@ export default function OpenGraphImage() {
           width: "100%",
           height: "100%",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          background: "#0f5b3f",
-          color: "#f7f4ee",
-          padding: "70px 80px",
+          background: "#061a12",
+          padding: "28px",
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", maxWidth: "620px" }}>
-          <div
-            style={{
-              fontSize: 22,
-              letterSpacing: "0.14em",
-              textTransform: "uppercase",
-              opacity: 0.8,
-              marginBottom: 18,
-            }}
-          >
-            No Shuffle · Games
-          </div>
-          <div
-            style={{
-              fontSize: 82,
-              fontWeight: 900,
-              lineHeight: 0.98,
-              letterSpacing: "-0.03em",
-              marginBottom: 24,
-            }}
-          >
-            SHUFFLE GRID
-          </div>
-          <div
-            style={{
-              fontSize: 28,
-              lineHeight: 1.35,
-              opacity: 0.9,
-            }}
-          >
-            Nine squares, nine guesses. A weekly 3×3 music puzzle checked against iTunes metadata.
-          </div>
-        </div>
-
-        {/* Mini 3x3 grid graphic */}
         <div
           style={{
+            width: "100%",
+            height: "100%",
             display: "flex",
-            flexDirection: "column",
-            gap: 14,
-            padding: 20,
-            background: "#f7f4ee",
-            borderRadius: 6,
+            background: "#f6f4ef",
+            border: "3px solid #009963",
+            padding: "56px 64px",
+            justifyContent: "space-between",
+            alignItems: "center",
           }}
         >
-          {[0, 1, 2].map((row) => (
-            <div key={row} style={{ display: "flex", gap: 14 }}>
-              {[0, 1, 2].map((col) => {
-                const filled = (row + col) % 2 === 0;
-                return (
+          {/* Left copy block */}
+          <div style={{ display: "flex", flexDirection: "column", maxWidth: "580px" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+                marginBottom: "20px",
+                fontFamily: "monospace",
+                fontSize: "20px",
+                fontWeight: 700,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: "#061a12",
+              }}
+            >
+              <span
+                style={{
+                  background: "#009963",
+                  color: "#f6f4ef",
+                  padding: "4px 10px",
+                }}
+              >
+                GAMES
+              </span>
+              <span>NOSHUFFLE.NET</span>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                fontSize: "96px",
+                fontWeight: 900,
+                lineHeight: 0.9,
+                letterSpacing: "-0.04em",
+                color: "#061a12",
+                marginBottom: "24px",
+              }}
+            >
+              <span>SHUFFLE</span>
+              <span style={{ color: "#009963" }}>GRID</span>
+            </div>
+
+            <div
+              style={{
+                fontFamily: "monospace",
+                fontSize: "22px",
+                lineHeight: 1.4,
+                color: "#1a2a23",
+              }}
+            >
+              Nine squares, nine guesses. A weekly 3×3 music puzzle checked against iTunes metadata.
+            </div>
+          </div>
+
+          {/* Right crisp 3x3 board */}
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              background: "#061a12",
+              padding: "16px",
+              gap: "10px",
+              border: "2px solid #061a12",
+            }}
+          >
+            {[
+              [true, false, true],
+              [false, true, true],
+              [true, true, false],
+            ].map((row, r) => (
+              <div key={r} style={{ display: "flex", gap: "10px" }}>
+                {row.map((filled, c) => (
                   <div
-                    key={col}
+                    key={c}
                     style={{
-                      width: 92,
-                      height: 92,
-                      background: filled ? "#0f5b3f" : "#ffffff",
-                      border: "3px solid #0f5b3f",
+                      width: "96px",
+                      height: "96px",
+                      background: filled ? "#009963" : "#f6f4ef",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      fontSize: 42,
-                      color: "#f7f4ee",
+                      fontSize: "40px",
+                      fontWeight: 900,
+                      color: "#061a12",
                     }}
                   >
-                    {filled ? "✓" : ""}
+                    {filled ? "✓" : "+"}
                   </div>
-                );
-              })}
-            </div>
-          ))}
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     ),
