@@ -350,6 +350,9 @@ export function StudioEditor({
     if ((kind === "song" || kind === "post") && body?.body && typeof body.body.bandcampUrl === "string") {
       nextBody.bandcampUrl = body.body.bandcampUrl;
     }
+    if (kind === "song" && body?.body && typeof body.body.year === "string") {
+      nextBody.year = body.body.year;
+    }
     if ((kind === "post" || kind === "playlist") && body?.body && (body.body.status === "draft" || body.body.status === "published")) {
       nextBody.status = body.body.status;
     }
@@ -862,7 +865,7 @@ export function StudioEditor({
       body: {
         title: "",
         artist: "",
-        year: "2026",
+        year: "",
         list: "Song of the day",
         tags: "",
         commentary: "",
@@ -2065,6 +2068,12 @@ export function StudioEditor({
           <>
             <Field label="Title" value={String(body.title ?? "")} onChange={(value) => update("title", value)} />
             <Field label="Artist" value={String(body.artist ?? "")} onChange={(value) => update("artist", value)} />
+            <Field
+              label="Release year (optional)"
+              value={String(body.year ?? "")}
+              onChange={(value) => update("year", value)}
+              placeholder="e.g. 2006 (leave blank to hide)"
+            />
             <Field label="Date to pin" value={String(body.pinDate ?? "")} onChange={(value) => update("pinDate", value)} />
             <Field label="List label" value={String(body.list ?? "")} onChange={(value) => update("list", value)} />
             <Field label="Spotify link" value={String(body.spotifyUrl ?? "")} onChange={(value) => update("spotifyUrl", value)} />
@@ -2876,7 +2885,7 @@ function Field({
               <del>S</del>
             </button>
             <button type="button" className="fmt-btn" title="Bullet list (great for tour dates & tracklists)" onClick={addList}>
-              - List
+- List
             </button>
             <button type="button" className="link-add" title="Add link (Cmd/Ctrl+K)" onClick={addLink}>
               Link
