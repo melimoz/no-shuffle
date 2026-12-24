@@ -305,23 +305,27 @@ export function ArchiveList({
                 </button>
                 {expanded ? (
                   <div className="archive-body">
-                    {song.commentary.map((paragraph, pIndex) => (
-                      <p key={`${pIndex}-${paragraph.slice(0, 24)}`}>
-                        <RichText text={paragraph} />
-                      </p>
-                    ))}
-                    <TagList tags={song.tags} />
                     {song.youtubeId ? (
                       <div
                         style={{
                           display: "grid",
                           gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-                          gap: "1rem",
+                          gap: "1.25rem",
                           alignItems: "start",
-                          marginTop: "0.75rem",
                         }}
                       >
-                        <div style={{ minWidth: 0 }}>
+                        <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", minWidth: 0 }}>
+                          <div>
+                            {song.commentary.map((paragraph, pIndex) => (
+                              <p
+                                key={`${pIndex}-${paragraph.slice(0, 24)}`}
+                                style={{ marginTop: pIndex === 0 ? 0 : undefined }}
+                              >
+                                <RichText text={paragraph} />
+                              </p>
+                            ))}
+                            <TagList tags={song.tags} />
+                          </div>
                           <Player
                             title={song.title}
                             kind={song.kind ?? "track"}
@@ -358,14 +362,22 @@ export function ArchiveList({
                         </div>
                       </div>
                     ) : (
-                      <Player
-                        title={song.title}
-                        kind={song.kind ?? "track"}
-                        spotify={song.spotify}
-                        apple={song.apple}
-                        bandcamp={song.bandcamp}
-                        eager={index === 0}
-                      />
+                      <>
+                        {song.commentary.map((paragraph, pIndex) => (
+                          <p key={`${pIndex}-${paragraph.slice(0, 24)}`}>
+                            <RichText text={paragraph} />
+                          </p>
+                        ))}
+                        <TagList tags={song.tags} />
+                        <Player
+                          title={song.title}
+                          kind={song.kind ?? "track"}
+                          spotify={song.spotify}
+                          apple={song.apple}
+                          bandcamp={song.bandcamp}
+                          eager={index === 0}
+                        />
+                      </>
                     )}
                     {links.length > 0 ? (
                       <div
