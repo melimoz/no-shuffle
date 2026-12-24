@@ -246,7 +246,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
   }
 
   return (
-    <div style={{ maxWidth: "820px", margin: "0 auto" }}>
+    <div style={{ maxWidth: "760px", margin: "0 auto" }}>
       {/* Elevated Game Card */}
       <div
         style={{
@@ -391,11 +391,11 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
         </div>
 
         {/* Grid Body */}
-        <div style={{ padding: "1.5rem 1.25rem 1.6rem", background: "#f7f4ee" }}>
+        <div style={{ padding: "1.5rem 1.35rem 1.6rem", background: "#f7f4ee" }}>
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "minmax(124px, 0.72fr) 1fr",
+              gridTemplateColumns: "155px 1fr",
               gap: "0.85rem",
               alignItems: "stretch",
             }}
@@ -406,7 +406,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
                 display: "flex",
                 alignItems: "flex-end",
                 justifyContent: "flex-end",
-                padding: "0 0.5rem 0.45rem 0",
+                padding: "0 0.45rem 0.45rem 0",
               }}
             >
               <span
@@ -429,7 +429,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-                gap: "0.6rem",
+                gap: "0.65rem",
               }}
             >
               {board.cols.map((colId) => {
@@ -477,7 +477,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
               style={{
                 display: "grid",
                 gridTemplateRows: "repeat(3, minmax(0, 1fr))",
-                gap: "0.6rem",
+                gap: "0.65rem",
               }}
             >
               {board.rows.map((rowId) => {
@@ -511,7 +511,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
                         lineHeight: 1.3,
                         color: "rgba(15, 91, 63, 0.85)",
                         marginTop: "0.2rem",
-                        maxWidth: "17ch",
+                        maxWidth: "16ch",
                       }}
                     >
                       {rule.hint}
@@ -526,7 +526,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-                gap: "0.6rem",
+                gap: "0.65rem",
               }}
             >
               {board.rows.map((rowId, rIndex) => {
