@@ -216,7 +216,7 @@ export async function PUT(request: Request) {
     }
   }
   if (kind === "song") {
-    const raw = payload?.body as { cover?: unknown; appleUrl?: unknown; bandcampUrl?: unknown };
+    const raw = payload?.body as { cover?: unknown; appleUrl?: unknown; bandcampUrl?: unknown; year?: unknown };
     if (typeof raw?.cover === "string" && raw.cover.trim() && !("cover" in body && body.cover)) {
       return NextResponse.json({ error: "The artwork link has to be an https URL." }, { status: 400 });
     }
@@ -232,11 +232,15 @@ export async function PUT(request: Request) {
     const songBody = body as {
       title: string;
       artist: string;
+      year: string;
       spotifyId: string;
       kind: "track" | "album";
       appleUrl: string;
       cover: string;
     };
+    if (typeof raw?.year === "string") {
+      songBody.year = raw.year.trim().slice(0, 4);
+    }
     const existing = await getDoc(id).catch(() => null);
     const seedSong = seeded ? seedSongs().find((song) => song.spotifyId === slug) ?? null : null;
     const prevSpotifyId =
