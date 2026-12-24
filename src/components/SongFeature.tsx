@@ -13,7 +13,7 @@ function dayLabel(iso: string) {
 
 function listenLinks(song: PresentedSong) {
   const links: { label: string; href: string }[] = [];
-  if (song.spotify?.open) links.push({ label: "Listen on Spotify", href: song.spotify.open });
+  if (song.spotify?.open) links.push({ label: "Spotify", href: song.spotify.open });
   if (song.apple?.open) links.push({ label: "Apple Music", href: song.apple.open });
   if (song.bandcamp) links.push({ label: "Bandcamp", href: song.bandcamp });
   return links;
@@ -40,7 +40,6 @@ export function SongFeature({
   if (compact) {
     const [first] = song.commentary;
     const links = listenLinks(song);
-    const hasPlayer = Boolean(song.spotify || song.apple || song.bandcamp);
 
     return (
       <article className="hero hero-compact" style={{ gridTemplateColumns: "1fr" }}>
@@ -55,8 +54,8 @@ export function SongFeature({
         >
           <div className="tape" aria-hidden="true" />
 
-          {/* Left column: SOTD details + compact player */}
-          <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+          {/* Left column: SOTD details + compact inline links */}
+          <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: "0.75rem" }}>
             <div>
               <div className="sotd-cover">
                 <Link href={songHref} aria-label={`Open ${song.title} by ${song.artist}`} style={{ display: "block" }}>
@@ -82,8 +81,28 @@ export function SongFeature({
               ) : null}
             </div>
 
-            {song.commentary.length > 1 || (!hasPlayer && links.length > 0) ? (
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem" }}>
+            {links.length > 0 || song.commentary.length > 1 ? (
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.85rem" }}>
+                {links.map((item) => (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      fontFamily: "var(--mono)",
+                      fontSize: "0.72rem",
+                      fontWeight: 600,
+                      letterSpacing: "0.08em",
+                      textTransform: "uppercase",
+                      color: "var(--moss-deep)",
+                      textDecoration: "underline",
+                      textUnderlineOffset: "0.2em",
+                    }}
+                  >
+                    {item.label} {"\u2197\uFE0E"}
+                  </a>
+                ))}
                 {song.commentary.length > 1 ? (
                   <Link
                     href={songHref}
@@ -101,40 +120,6 @@ export function SongFeature({
                     Read the rest {"\u2192"}
                   </Link>
                 ) : null}
-                {!hasPlayer
-                  ? links.map((item) => (
-                      <a
-                        key={item.label}
-                        href={item.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{
-                          fontFamily: "var(--mono)",
-                          fontSize: "0.72rem",
-                          letterSpacing: "0.08em",
-                          textTransform: "uppercase",
-                          color: "var(--moss-deep)",
-                          textDecoration: "underline",
-                          textUnderlineOffset: "0.2em",
-                        }}
-                      >
-                        {item.label} {"\u2197\uFE0E"}
-                      </a>
-                    ))
-                  : null}
-              </div>
-            ) : null}
-
-            {hasPlayer ? (
-              <div style={{ marginTop: "0.15rem" }}>
-                <Player
-                  title={song.title}
-                  kind={song.kind ?? "track"}
-                  spotify={song.spotify}
-                  apple={song.apple}
-                  bandcamp={song.bandcamp}
-                  eager
-                />
               </div>
             ) : null}
           </div>
