@@ -44,6 +44,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
   const [stats, setStats] = useState<GridStats>({ plays: 0, average: null });
 
   const [activeCell, setActiveCell] = useState<{ row: number; col: number } | null>(null);
+  const [hoveredCell, setHoveredCell] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<GridTrack[]>([]);
   const [searching, setSearching] = useState(false);
@@ -245,295 +246,526 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
   }
 
   return (
-    <div style={{ maxWidth: "680px", margin: "0 auto" }}>
-      {/* Top status bar */}
+    <div style={{ maxWidth: "820px", margin: "0 auto" }}>
+      {/* Elevated Game Card */}
       <div
         style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "0.75rem",
-          marginBottom: "1.5rem",
-          padding: "0.75rem 1rem",
-          border: "1px solid var(--line)",
-          background: "rgba(255, 255, 255, 0.55)",
-          fontFamily: "var(--font-mono)",
-          fontSize: "0.74rem",
-          letterSpacing: "0.06em",
-          textTransform: "uppercase",
+          background: "#fff",
+          border: "2px solid var(--moss-deep, #0f5b3f)",
+          boxShadow: "6px 6px 0 rgba(15, 91, 63, 0.14)",
+          overflow: "hidden",
         }}
       >
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "1.1rem", alignItems: "center" }}>
-          <span>
-            Score <strong style={{ color: "var(--moss-deep, #0f5b3f)", fontSize: "0.86rem" }}>{solvedCount}/9</strong>
-          </span>
-          <span style={{ opacity: 0.35 }}>|</span>
-          <span>
-            Guesses <strong style={{ fontSize: "0.86rem" }}>{guessesLeft}</strong>
-          </span>
-          {stats.plays > 0 && stats.average !== null ? (
-            <>
-              <span style={{ opacity: 0.35 }}>|</span>
-              <span style={{ opacity: 0.85 }}>
-                Avg <strong>{stats.average.toFixed(1)}</strong> ({stats.plays})
-              </span>
-            </>
-          ) : null}
-        </div>
-        <div style={{ display: "flex", gap: "0.45rem" }}>
-          {!isFinished ? (
-            <button
-              type="button"
-              onClick={() => setRevealed(true)}
-              style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: "0.68rem",
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                padding: "0.35rem 0.7rem",
-                border: "1px solid var(--line)",
-                background: "transparent",
-                color: "inherit",
-                cursor: "pointer",
-              }}
-            >
-              Give up
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => void shareResult()}
-              style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: "0.68rem",
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                padding: "0.38rem 0.85rem",
-                border: "1px solid var(--moss-deep, #0f5b3f)",
-                background: "var(--moss-deep, #0f5b3f)",
-                color: "#f7f4ee",
-                cursor: "pointer",
-              }}
-            >
-              {copied ? "Copied!" : "Share result"}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={resetBoard}
-            style={{
-              fontFamily: "var(--font-mono)",
-              fontSize: "0.68rem",
-              letterSpacing: "0.06em",
-              textTransform: "uppercase",
-              padding: "0.35rem 0.7rem",
-              border: "1px solid var(--line)",
-              background: "transparent",
-              color: "inherit",
-              cursor: "pointer",
-            }}
-          >
-            Reset
-          </button>
-        </div>
-      </div>
-
-      {/* 3x3 Grid with row/col headers */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(108px, 0.85fr) repeat(3, minmax(0, 1fr))",
-          gap: "0.6rem",
-          alignItems: "stretch",
-        }}
-      >
-        {/* Top-left empty corner */}
-        <div aria-hidden="true" />
-
-        {/* Column headers */}
-        {board.cols.map((colId) => {
-          const rule = GRID_RULES[colId];
-          return (
-            <div
-              key={colId}
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "flex-end",
-                alignItems: "center",
-                textAlign: "center",
-                padding: "0.25rem 0.25rem 0.35rem",
-              }}
-            >
-              <strong style={{ fontSize: "0.9rem", lineHeight: 1.15 }}>{rule.label}</strong>
+        {/* Bold Dark-Green Scoreboard Header */}
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "1rem",
+            padding: "0.95rem 1.25rem",
+            background: "var(--moss-deep, #0f5b3f)",
+            color: "#f7f4ee",
+          }}
+        >
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "1.5rem" }}>
+            <div style={{ display: "flex", flexDirection: "column" }}>
               <span
                 style={{
                   fontFamily: "var(--font-mono)",
                   fontSize: "0.62rem",
-                  lineHeight: 1.3,
-                  opacity: 0.65,
-                  marginTop: "0.2rem",
-                  maxWidth: "16ch",
+                  letterSpacing: "0.1em",
+                  textTransform: "uppercase",
+                  opacity: 0.78,
                 }}
               >
-                {rule.hint}
+                Score
               </span>
+              <strong style={{ fontSize: "1.35rem", lineHeight: 1.1, letterSpacing: "-0.02em" }}>
+                {solvedCount}/9
+              </strong>
             </div>
-          );
-        })}
 
-        {/* Rows */}
-        {board.rows.map((rowId, rIndex) => {
-          const rowRule = GRID_RULES[rowId];
-          return (
-            <div key={rowId} style={{ display: "contents" }}>
-              <div
+            <div style={{ width: "1px", height: "28px", background: "rgba(247, 244, 238, 0.25)" }} />
+
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <span
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "center",
-                  alignItems: "flex-end",
-                  padding: "0.5rem 0.65rem 0.5rem 0.25rem",
-                  textAlign: "right",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.62rem",
+                  letterSpacing: "0.1em",
+                  textTransform: "uppercase",
+                  opacity: 0.78,
                 }}
               >
-                <strong style={{ fontSize: "0.9rem", lineHeight: 1.15 }}>{rowRule.label}</strong>
-                <span
-                  style={{
-                    fontFamily: "var(--font-mono)",
-                    fontSize: "0.62rem",
-                    lineHeight: 1.3,
-                    opacity: 0.65,
-                    marginTop: "0.2rem",
-                    maxWidth: "15ch",
-                  }}
-                >
-                  {rowRule.hint}
-                </span>
-              </div>
+                Guesses left
+              </span>
+              <strong style={{ fontSize: "1.35rem", lineHeight: 1.1, letterSpacing: "-0.02em" }}>
+                {guessesLeft}
+              </strong>
+            </div>
 
-              {board.cols.map((colId, cIndex) => {
-                const key = cellKey(rIndex, cIndex);
-                const solved = cells[key];
-                const colRule = GRID_RULES[colId];
-                const isMissed = !solved && isFinished;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => openCell(rIndex, cIndex)}
-                    disabled={Boolean(solved) || isFinished}
-                    aria-label={`${rowRule.label} and ${colRule.label}`}
+            {stats.plays > 0 && stats.average !== null ? (
+              <>
+                <div style={{ width: "1px", height: "28px", background: "rgba(247, 244, 238, 0.25)" }} />
+                <div style={{ display: "flex", flexDirection: "column" }}>
+                  <span
                     style={{
-                      position: "relative",
-                      aspectRatio: "1 / 1",
-                      minHeight: "118px",
-                      padding: solved ? "0.55rem" : "0.5rem",
-                      border: solved
-                        ? "2px solid var(--moss-deep, #0f5b3f)"
-                        : isMissed
-                          ? "1px dashed rgba(0, 0, 0, 0.22)"
-                          : "1px solid var(--line)",
-                      background: solved
-                        ? "rgba(15, 91, 63, 0.08)"
-                        : isMissed
-                          ? "rgba(0, 0, 0, 0.02)"
-                          : "rgba(255, 255, 255, 0.7)",
-                      color: "inherit",
-                      cursor: solved || isFinished ? "default" : "pointer",
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      textAlign: "center",
-                      gap: "0.35rem",
-                      overflow: "hidden",
-                      transition: "border-color 0.15s ease, background 0.15s ease",
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "0.62rem",
+                      letterSpacing: "0.1em",
+                      textTransform: "uppercase",
+                      opacity: 0.78,
                     }}
                   >
-                    {solved ? (
-                      <>
-                        {solved.track.artworkUrl ? (
-                          <img
-                            src={solved.track.artworkUrl}
-                            alt=""
-                            style={{
-                              width: "62px",
-                              height: "62px",
-                              objectFit: "cover",
-                              border: "1px solid rgba(0, 0, 0, 0.14)",
-                              boxShadow: "0 2px 6px rgba(0, 0, 0, 0.08)",
-                              flexShrink: 0,
-                            }}
-                          />
-                        ) : null}
-                        <span style={{ minWidth: 0, maxWidth: "100%", display: "flex", flexDirection: "column", gap: "0.1rem" }}>
-                          <span
-                            style={{
-                              fontSize: "0.75rem",
-                              fontWeight: 700,
-                              lineHeight: 1.15,
-                              display: "-webkit-box",
-                              WebkitLineClamp: 2,
-                              WebkitBoxOrient: "vertical",
-                              overflow: "hidden",
-                            }}
-                          >
-                            {solved.track.title}
-                          </span>
-                          <span
-                            style={{
-                              fontSize: "0.66rem",
-                              opacity: 0.76,
-                              lineHeight: 1.15,
-                              whiteSpace: "nowrap",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              maxWidth: "100%",
-                            }}
-                          >
-                            {solved.track.artist}
-                          </span>
-                        </span>
-                      </>
-                    ) : (
-                      <span
-                        style={{
-                          fontFamily: "var(--font-mono)",
-                          fontSize: "0.66rem",
-                          letterSpacing: "0.08em",
-                          opacity: isMissed ? 0.38 : 0.55,
-                          textTransform: "uppercase",
-                        }}
-                      >
-                        {isMissed ? "Missed" : "+ Guess"}
-                      </span>
-                    )}
-                  </button>
+                    Avg ({stats.plays})
+                  </span>
+                  <strong style={{ fontSize: "1.35rem", lineHeight: 1.1, letterSpacing: "-0.02em" }}>
+                    {stats.average.toFixed(1)}
+                  </strong>
+                </div>
+              </>
+            ) : null}
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            {!isFinished ? (
+              <button
+                type="button"
+                onClick={() => setRevealed(true)}
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.7rem",
+                  fontWeight: 600,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  padding: "0.45rem 0.85rem",
+                  border: "1px solid rgba(247, 244, 238, 0.55)",
+                  background: "transparent",
+                  color: "#f7f4ee",
+                  cursor: "pointer",
+                }}
+              >
+                Give up
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void shareResult()}
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.7rem",
+                  fontWeight: 700,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  padding: "0.5rem 1rem",
+                  border: "1px solid #f7f4ee",
+                  background: "#f7f4ee",
+                  color: "var(--moss-deep, #0f5b3f)",
+                  cursor: "pointer",
+                }}
+              >
+                {copied ? "Copied!" : "Share result"}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={resetBoard}
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.7rem",
+                fontWeight: 600,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                padding: "0.45rem 0.85rem",
+                border: "1px solid rgba(247, 244, 238, 0.35)",
+                background: "transparent",
+                color: "rgba(247, 244, 238, 0.9)",
+                cursor: "pointer",
+              }}
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        {/* Grid Body */}
+        <div style={{ padding: "1.5rem 1.25rem 1.6rem", background: "#f7f4ee" }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "minmax(124px, 0.72fr) 1fr",
+              gap: "0.85rem",
+              alignItems: "stretch",
+            }}
+          >
+            {/* Top-left corner badge */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "flex-end",
+                justifyContent: "flex-end",
+                padding: "0 0.5rem 0.45rem 0",
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.62rem",
+                  fontWeight: 700,
+                  letterSpacing: "0.1em",
+                  textTransform: "uppercase",
+                  color: "var(--moss-deep, #0f5b3f)",
+                  opacity: 0.65,
+                }}
+              >
+                #{board.number}
+              </span>
+            </div>
+
+            {/* Column Headers */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                gap: "0.6rem",
+              }}
+            >
+              {board.cols.map((colId) => {
+                const rule = GRID_RULES[colId];
+                return (
+                  <div
+                    key={colId}
+                    title={rule.hint}
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "flex-end",
+                      alignItems: "center",
+                      textAlign: "center",
+                      padding: "0.2rem 0.3rem 0.35rem",
+                    }}
+                  >
+                    <strong
+                      style={{
+                        fontSize: "0.95rem",
+                        lineHeight: 1.15,
+                        color: "#111",
+                      }}
+                    >
+                      {rule.label}
+                    </strong>
+                    <span
+                      style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "0.64rem",
+                        lineHeight: 1.3,
+                        color: "rgba(15, 91, 63, 0.85)",
+                        marginTop: "0.2rem",
+                      }}
+                    >
+                      {rule.hint}
+                    </span>
+                  </div>
                 );
               })}
             </div>
-          );
-        })}
-      </div>
 
-      {/* Inline feedback when a guess misses */}
-      {feedback && !activeCell ? (
-        <p
-          style={{
-            marginTop: "1.1rem",
-            padding: "0.7rem 0.95rem",
-            borderLeft: "3px solid #8a2c2c",
-            background: "rgba(138, 44, 44, 0.06)",
-            fontFamily: "var(--font-mono)",
-            fontSize: "0.75rem",
-            lineHeight: 1.4,
-          }}
-        >
-          {feedback}
-        </p>
-      ) : null}
+            {/* Row Labels */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateRows: "repeat(3, minmax(0, 1fr))",
+                gap: "0.6rem",
+              }}
+            >
+              {board.rows.map((rowId) => {
+                const rule = GRID_RULES[rowId];
+                return (
+                  <div
+                    key={rowId}
+                    title={rule.hint}
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "center",
+                      alignItems: "flex-end",
+                      textAlign: "right",
+                      padding: "0.25rem 0.45rem 0.25rem 0",
+                    }}
+                  >
+                    <strong
+                      style={{
+                        fontSize: "0.95rem",
+                        lineHeight: 1.15,
+                        color: "#111",
+                      }}
+                    >
+                      {rule.label}
+                    </strong>
+                    <span
+                      style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "0.64rem",
+                        lineHeight: 1.3,
+                        color: "rgba(15, 91, 63, 0.85)",
+                        marginTop: "0.2rem",
+                        maxWidth: "17ch",
+                      }}
+                    >
+                      {rule.hint}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* 3x3 Playing Squares */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                gap: "0.6rem",
+              }}
+            >
+              {board.rows.map((rowId, rIndex) => {
+                const rowRule = GRID_RULES[rowId];
+                return board.cols.map((colId, cIndex) => {
+                  const key = cellKey(rIndex, cIndex);
+                  const solved = cells[key];
+                  const colRule = GRID_RULES[colId];
+                  const isMissed = !solved && isFinished;
+                  const isHovered = hoveredCell === key && !solved && !isFinished;
+                  const hiResArt = solved?.track.artworkUrl
+                    ? solved.track.artworkUrl.replace(/100x100bb/i, "400x400bb")
+                    : "";
+
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => openCell(rIndex, cIndex)}
+                      onMouseEnter={() => setHoveredCell(key)}
+                      onMouseLeave={() => setHoveredCell(null)}
+                      disabled={Boolean(solved) || isFinished}
+                      aria-label={`${rowRule.label} and ${colRule.label}`}
+                      style={{
+                        position: "relative",
+                        aspectRatio: "1 / 1",
+                        padding: 0,
+                        border: solved
+                          ? "2px solid var(--moss-deep, #0f5b3f)"
+                          : isMissed
+                            ? "1.5px dashed rgba(0, 0, 0, 0.22)"
+                            : isHovered
+                              ? "2px solid var(--moss-deep, #0f5b3f)"
+                              : "1.5px solid rgba(15, 91, 63, 0.28)",
+                        background: solved
+                          ? "#111"
+                          : isMissed
+                            ? "rgba(0, 0, 0, 0.04)"
+                            : isHovered
+                              ? "rgba(15, 91, 63, 0.06)"
+                              : "#fff",
+                        color: solved ? "#fff" : "#111",
+                        cursor: solved || isFinished ? "default" : "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        overflow: "hidden",
+                        transform: isHovered ? "translateY(-2px)" : "none",
+                        boxShadow: isHovered
+                          ? "0 6px 14px rgba(15, 91, 63, 0.14)"
+                          : solved
+                            ? "0 3px 10px rgba(0, 0, 0, 0.15)"
+                            : "none",
+                        transition: "transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease",
+                      }}
+                    >
+                      {solved ? (
+                        <>
+                          {hiResArt ? (
+                            <img
+                              src={hiResArt}
+                              alt=""
+                              style={{
+                                position: "absolute",
+                                inset: 0,
+                                width: "100%",
+                                height: "100%",
+                                objectFit: "cover",
+                              }}
+                            />
+                          ) : null}
+                          <div
+                            style={{
+                              position: "absolute",
+                              inset: 0,
+                              background:
+                                "linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.42) 52%, rgba(0,0,0,0.08) 100%)",
+                            }}
+                          />
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              position: "absolute",
+                              top: "0.4rem",
+                              right: "0.4rem",
+                              width: "20px",
+                              height: "20px",
+                              borderRadius: "999px",
+                              background: "var(--moss-deep, #0f5b3f)",
+                              color: "#f7f4ee",
+                              fontSize: "0.68rem",
+                              fontWeight: 700,
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              boxShadow: "0 1px 4px rgba(0,0,0,0.35)",
+                            }}
+                          >
+                            ✓
+                          </span>
+                          <span
+                            style={{
+                              position: "absolute",
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              padding: "0.55rem 0.6rem",
+                              textAlign: "left",
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: "0.1rem",
+                            }}
+                          >
+                            <strong
+                              style={{
+                                fontSize: "0.86rem",
+                                fontWeight: 700,
+                                lineHeight: 1.15,
+                                color: "#fff",
+                                display: "-webkit-box",
+                                WebkitLineClamp: 2,
+                                WebkitBoxOrient: "vertical",
+                                overflow: "hidden",
+                              }}
+                            >
+                              {solved.track.title}
+                            </strong>
+                            <span
+                              style={{
+                                fontSize: "0.72rem",
+                                color: "rgba(255,255,255,0.88)",
+                                lineHeight: 1.15,
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
+                              {solved.track.artist}
+                            </span>
+                          </span>
+                        </>
+                      ) : (
+                        <span
+                          style={{
+                            fontFamily: "var(--font-mono)",
+                            fontSize: "0.72rem",
+                            fontWeight: 600,
+                            letterSpacing: "0.08em",
+                            color: isMissed ? "rgba(0,0,0,0.35)" : "var(--moss-deep, #0f5b3f)",
+                            textTransform: "uppercase",
+                          }}
+                        >
+                          {isMissed ? "Missed" : "+ Guess"}
+                        </span>
+                      )}
+                    </button>
+                  );
+                });
+              })}
+            </div>
+          </div>
+
+          {/* Inline feedback when a guess misses */}
+          {feedback && !activeCell ? (
+            <p
+              style={{
+                marginTop: "1.15rem",
+                marginBottom: 0,
+                padding: "0.75rem 1rem",
+                borderLeft: "4px solid #8a2c2c",
+                background: "#fff",
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.78rem",
+                lineHeight: 1.45,
+                color: "#6b1f1f",
+              }}
+            >
+              {feedback}
+            </p>
+          ) : null}
+
+          {/* End-of-game summary bar */}
+          {isFinished ? (
+            <div
+              style={{
+                marginTop: "1.25rem",
+                padding: "0.9rem 1.1rem",
+                background: "#fff",
+                border: "1px solid rgba(15, 91, 63, 0.25)",
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "0.75rem",
+              }}
+            >
+              <div>
+                <strong style={{ fontSize: "0.96rem", color: "#111" }}>
+                  {solvedCount === 9
+                    ? "Clean sweep. 9 for 9."
+                    : `Finished with ${solvedCount} of 9.`}
+                </strong>
+                {stats.plays > 0 && stats.average !== null ? (
+                  <span
+                    style={{
+                      display: "block",
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "0.72rem",
+                      opacity: 0.72,
+                      marginTop: "0.15rem",
+                    }}
+                  >
+                    Community average: {stats.average.toFixed(1)}/9 across {stats.plays}{" "}
+                    {stats.plays === 1 ? "play" : "plays"}
+                  </span>
+                ) : null}
+              </div>
+              <button
+                type="button"
+                onClick={() => void shareResult()}
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.72rem",
+                  fontWeight: 700,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  padding: "0.55rem 1.1rem",
+                  border: 0,
+                  background: "var(--moss-deep, #0f5b3f)",
+                  color: "#f7f4ee",
+                  cursor: "pointer",
+                }}
+              >
+                {copied ? "Copied to clipboard!" : "Copy share card"}
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </div>
 
       {/* Search modal */}
       {activeCell ? (
@@ -545,7 +777,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(0, 0, 0, 0.55)",
+            background: "rgba(0, 0, 0, 0.6)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -557,14 +789,15 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
             onClick={(event) => event.stopPropagation()}
             style={{
               width: "100%",
-              maxWidth: "480px",
+              maxWidth: "500px",
               background: "#f7f4ee",
               color: "#1a1a1a",
               border: "2px solid var(--moss-deep, #0f5b3f)",
-              padding: "1.1rem",
+              boxShadow: "8px 8px 0 rgba(0, 0, 0, 0.25)",
+              padding: "1.25rem",
               display: "flex",
               flexDirection: "column",
-              gap: "0.75rem",
+              gap: "0.85rem",
               maxHeight: "85vh",
             }}
           >
@@ -583,7 +816,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
                 >
                   Matching intersection
                 </p>
-                <p style={{ margin: "0.15rem 0 0", fontWeight: 700, fontSize: "0.95rem" }}>
+                <p style={{ margin: "0.15rem 0 0", fontWeight: 700, fontSize: "1.05rem" }}>
                   {GRID_RULES[board.rows[activeCell.row]].label} ×{" "}
                   {GRID_RULES[board.cols[activeCell.col]].label}
                 </p>
@@ -595,9 +828,9 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
                   fontFamily: "var(--font-mono)",
                   fontSize: "0.7rem",
                   textTransform: "uppercase",
-                  padding: "0.25rem 0.5rem",
+                  padding: "0.3rem 0.6rem",
                   border: "1px solid var(--line)",
-                  background: "transparent",
+                  background: "#fff",
                   cursor: "pointer",
                 }}
               >
@@ -613,10 +846,10 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
               placeholder="Search song or artist..."
               style={{
                 width: "100%",
-                padding: "0.55rem 0.7rem",
+                padding: "0.65rem 0.8rem",
                 fontFamily: "var(--font-mono)",
-                fontSize: "0.85rem",
-                border: "1px solid var(--line)",
+                fontSize: "0.88rem",
+                border: "1.5px solid var(--moss-deep, #0f5b3f)",
                 background: "#fff",
                 color: "#111",
               }}
@@ -626,16 +859,19 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
               <p
                 style={{
                   margin: 0,
+                  padding: "0.5rem 0.7rem",
+                  borderLeft: "3px solid #8a2c2c",
+                  background: "rgba(138, 44, 44, 0.08)",
                   fontFamily: "var(--font-mono)",
                   fontSize: "0.74rem",
-                  color: "#8a2c2c",
+                  color: "#6b1f1f",
                 }}
               >
                 {feedback}
               </p>
             ) : null}
 
-            <div style={{ overflowY: "auto", display: "flex", flexDirection: "column", gap: "0.4rem" }}>
+            <div style={{ overflowY: "auto", display: "flex", flexDirection: "column", gap: "0.45rem" }}>
               {searching ? (
                 <p style={{ margin: "0.5rem 0", fontFamily: "var(--font-mono)", fontSize: "0.74rem", opacity: 0.7 }}>
                   Searching iTunes...
@@ -652,9 +888,9 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
                       style={{
                         display: "flex",
                         alignItems: "center",
-                        gap: "0.65rem",
+                        gap: "0.75rem",
                         textAlign: "left",
-                        padding: "0.45rem 0.55rem",
+                        padding: "0.5rem 0.65rem",
                         border: "1px solid var(--line)",
                         background: alreadyUsed ? "rgba(0,0,0,0.05)" : "#fff",
                         opacity: alreadyUsed ? 0.5 : 1,
@@ -665,15 +901,15 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
                         <img
                           src={track.artworkUrl}
                           alt=""
-                          style={{ width: "38px", height: "38px", objectFit: "cover", flexShrink: 0 }}
+                          style={{ width: "42px", height: "42px", objectFit: "cover", flexShrink: 0 }}
                         />
                       ) : null}
                       <span style={{ minWidth: 0, flex: 1 }}>
-                        <strong style={{ display: "block", fontSize: "0.84rem", lineHeight: 1.2 }}>
+                        <strong style={{ display: "block", fontSize: "0.88rem", lineHeight: 1.2 }}>
                           {track.title}
                         </strong>
-                        <span style={{ display: "block", fontSize: "0.74rem", opacity: 0.75 }}>
-                          {track.artist} · {track.year || "—"} · {formatDuration(track.durationMs)}
+                        <span style={{ display: "block", fontSize: "0.76rem", opacity: 0.75 }}>
+                          {track.artist} · {track.year || "Unknown"} · {formatDuration(track.durationMs)}
                         </span>
                       </span>
                       {alreadyUsed ? (
