@@ -5,6 +5,7 @@ import { BackupDesk } from "@/components/BackupDesk";
 import { CommentModeration } from "@/components/CommentModeration";
 import { FavoritesDesk } from "@/components/FavoritesDesk";
 import { LyricBank } from "@/components/LyricBank";
+import { MediaDesk } from "@/components/MediaDesk";
 import { ProseBlocks } from "@/components/ProseBlocks";
 import { Rating } from "@/components/Rating";
 import { SubmissionDesk } from "@/components/SubmissionDesk";
@@ -379,7 +380,7 @@ export function StudioEditor({
   type RevisionItem = { id: string; savedAt: string; body: Record<string, unknown> };
   const [revisions, setRevisions] = useState<RevisionItem[]>([]);
   const [revTick, setRevTick] = useState(0);
-  const isFormView = !["trash", "favorites", "videos", "lyrics", "subscribers", "comments", "submissions"].includes(key);
+  const isFormView = !["trash", "media", "favorites", "videos", "lyrics", "subscribers", "comments", "submissions"].includes(key);
   const saveRef = useRef(save);
   saveRef.current = save;
 
@@ -988,6 +989,7 @@ export function StudioEditor({
   const pendingMixes = mixes.filter((mix) => mix.status === "pending").length;
   const deskLinks = [
     { id: "videos", label: "Videos", badge: catalog.videos.custom ? "edited" : "" },
+    { id: "media", label: "Media", badge: "" },
     { id: "lyrics", label: "Lyric Bank", badge: bank.length ? String(bank.length) : "" },
     { id: "comments", label: "Comments", badge: comments.length ? String(comments.length) : "" },
     {
@@ -1195,6 +1197,8 @@ export function StudioEditor({
             }))}
           onSaved={(items, custom) => setFavorites({ ...favorites, custom, body: { ...favorites.body, items } })}
         />
+      ) : key === "media" ? (
+        <MediaDesk />
       ) : key === "videos" ? (
         <VideoDesk initial={(catalog.videos.body.items as ShelfVideo[]) ?? []} custom={catalog.videos.custom} />
       ) : key === "lyrics" ? (
