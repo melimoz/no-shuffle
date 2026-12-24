@@ -247,6 +247,99 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
 
   return (
     <div style={{ maxWidth: "760px", margin: "0 auto" }}>
+      <style>{`
+        .sg-body {
+          padding: 1.5rem 1.35rem 1.6rem;
+          background: #f7f4ee;
+        }
+        .sg-grid-shell {
+          display: grid;
+          grid-template-columns: 155px 1fr;
+          gap: 0.85rem;
+          align-items: stretch;
+        }
+        .sg-header-row,
+        .sg-cells-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 0.65rem;
+        }
+        .sg-row-labels {
+          display: grid;
+          grid-template-rows: repeat(3, minmax(0, 1fr));
+          gap: 0.65rem;
+        }
+        .sg-label-title {
+          font-size: 0.95rem;
+          line-height: 1.15;
+          color: #111;
+        }
+        .sg-label-hint {
+          font-family: var(--font-mono);
+          font-size: 0.64rem;
+          line-height: 1.3;
+          color: rgba(15, 91, 63, 0.85);
+          margin-top: 0.2rem;
+        }
+        .sg-guess-text::after {
+          content: "+ Guess";
+        }
+        .sg-missed-text::after {
+          content: "Missed";
+        }
+        @media (max-width: 640px) {
+          .sg-body {
+            padding: 0.85rem 0.6rem 1rem;
+          }
+          .sg-grid-shell {
+            grid-template-columns: 78px 1fr;
+            gap: 0.4rem;
+          }
+          .sg-header-row,
+          .sg-cells-grid,
+          .sg-row-labels {
+            gap: 0.35rem;
+          }
+          .sg-label-title {
+            font-size: 0.72rem;
+            line-height: 1.18;
+          }
+          .sg-label-hint {
+            display: none;
+          }
+          .sg-guess-text::after {
+            content: "+";
+            font-size: 1.1rem;
+            font-weight: 500;
+          }
+          .sg-missed-text::after {
+            content: "—";
+          }
+          .sg-cell-check {
+            display: none !important;
+          }
+          .sg-cell-overlay {
+            padding: 0.3rem 0.32rem !important;
+          }
+          .sg-cell-title {
+            font-size: 0.66rem !important;
+          }
+          .sg-cell-artist {
+            font-size: 0.58rem !important;
+          }
+          .sg-scoreboard {
+            padding: 0.8rem 0.85rem !important;
+            gap: 0.75rem !important;
+          }
+          .sg-stats-group {
+            gap: 0.9rem !important;
+          }
+          .sg-stat-value {
+            font-size: 1.12rem !important;
+          }
+        }
+      `}</style>
+
       {/* Elevated Game Card */}
       <div
         style={{
@@ -258,6 +351,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
       >
         {/* Bold Dark-Green Scoreboard Header */}
         <div
+          className="sg-scoreboard"
           style={{
             display: "flex",
             flexWrap: "wrap",
@@ -269,7 +363,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
             color: "#f7f4ee",
           }}
         >
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "1.5rem" }}>
+          <div className="sg-stats-group" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "1.5rem" }}>
             <div style={{ display: "flex", flexDirection: "column" }}>
               <span
                 style={{
@@ -282,7 +376,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
               >
                 Score
               </span>
-              <strong style={{ fontSize: "1.35rem", lineHeight: 1.1, letterSpacing: "-0.02em" }}>
+              <strong className="sg-stat-value" style={{ fontSize: "1.35rem", lineHeight: 1.1, letterSpacing: "-0.02em" }}>
                 {solvedCount}/9
               </strong>
             </div>
@@ -301,7 +395,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
               >
                 Guesses left
               </span>
-              <strong style={{ fontSize: "1.35rem", lineHeight: 1.1, letterSpacing: "-0.02em" }}>
+              <strong className="sg-stat-value" style={{ fontSize: "1.35rem", lineHeight: 1.1, letterSpacing: "-0.02em" }}>
                 {guessesLeft}
               </strong>
             </div>
@@ -321,7 +415,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
                   >
                     Avg ({stats.plays})
                   </span>
-                  <strong style={{ fontSize: "1.35rem", lineHeight: 1.1, letterSpacing: "-0.02em" }}>
+                  <strong className="sg-stat-value" style={{ fontSize: "1.35rem", lineHeight: 1.1, letterSpacing: "-0.02em" }}>
                     {stats.average.toFixed(1)}
                   </strong>
                 </div>
@@ -391,22 +485,15 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
         </div>
 
         {/* Grid Body */}
-        <div style={{ padding: "1.5rem 1.35rem 1.6rem", background: "#f7f4ee" }}>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "155px 1fr",
-              gap: "0.85rem",
-              alignItems: "stretch",
-            }}
-          >
+        <div className="sg-body">
+          <div className="sg-grid-shell">
             {/* Top-left corner badge */}
             <div
               style={{
                 display: "flex",
                 alignItems: "flex-end",
                 justifyContent: "flex-end",
-                padding: "0 0.45rem 0.45rem 0",
+                padding: "0 0.25rem 0.35rem 0",
               }}
             >
               <span
@@ -425,13 +512,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
             </div>
 
             {/* Column Headers */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-                gap: "0.65rem",
-              }}
-            >
+            <div className="sg-header-row">
               {board.cols.map((colId) => {
                 const rule = GRID_RULES[colId];
                 return (
@@ -444,42 +525,18 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
                       justifyContent: "flex-end",
                       alignItems: "center",
                       textAlign: "center",
-                      padding: "0.2rem 0.3rem 0.35rem",
+                      padding: "0.15rem 0.15rem 0.25rem",
                     }}
                   >
-                    <strong
-                      style={{
-                        fontSize: "0.95rem",
-                        lineHeight: 1.15,
-                        color: "#111",
-                      }}
-                    >
-                      {rule.label}
-                    </strong>
-                    <span
-                      style={{
-                        fontFamily: "var(--font-mono)",
-                        fontSize: "0.64rem",
-                        lineHeight: 1.3,
-                        color: "rgba(15, 91, 63, 0.85)",
-                        marginTop: "0.2rem",
-                      }}
-                    >
-                      {rule.hint}
-                    </span>
+                    <strong className="sg-label-title">{rule.label}</strong>
+                    <span className="sg-label-hint">{rule.hint}</span>
                   </div>
                 );
               })}
             </div>
 
             {/* Row Labels */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateRows: "repeat(3, minmax(0, 1fr))",
-                gap: "0.65rem",
-              }}
-            >
+            <div className="sg-row-labels">
               {board.rows.map((rowId) => {
                 const rule = GRID_RULES[rowId];
                 return (
@@ -492,28 +549,11 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
                       justifyContent: "center",
                       alignItems: "flex-end",
                       textAlign: "right",
-                      padding: "0.25rem 0.45rem 0.25rem 0",
+                      padding: "0.15rem 0.25rem 0.15rem 0",
                     }}
                   >
-                    <strong
-                      style={{
-                        fontSize: "0.95rem",
-                        lineHeight: 1.15,
-                        color: "#111",
-                      }}
-                    >
-                      {rule.label}
-                    </strong>
-                    <span
-                      style={{
-                        fontFamily: "var(--font-mono)",
-                        fontSize: "0.64rem",
-                        lineHeight: 1.3,
-                        color: "rgba(15, 91, 63, 0.85)",
-                        marginTop: "0.2rem",
-                        maxWidth: "16ch",
-                      }}
-                    >
+                    <strong className="sg-label-title">{rule.label}</strong>
+                    <span className="sg-label-hint" style={{ maxWidth: "16ch" }}>
                       {rule.hint}
                     </span>
                   </div>
@@ -522,13 +562,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
             </div>
 
             {/* 3x3 Playing Squares */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-                gap: "0.65rem",
-              }}
-            >
+            <div className="sg-cells-grid">
               {board.rows.map((rowId, rIndex) => {
                 const rowRule = GRID_RULES[rowId];
                 return board.cols.map((colId, cIndex) => {
@@ -607,6 +641,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
                             }}
                           />
                           <span
+                            className="sg-cell-check"
                             aria-hidden="true"
                             style={{
                               position: "absolute",
@@ -628,6 +663,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
                             ✓
                           </span>
                           <span
+                            className="sg-cell-overlay"
                             style={{
                               position: "absolute",
                               left: 0,
@@ -641,6 +677,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
                             }}
                           >
                             <strong
+                              className="sg-cell-title"
                               style={{
                                 fontSize: "0.86rem",
                                 fontWeight: 700,
@@ -655,6 +692,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
                               {solved.track.title}
                             </strong>
                             <span
+                              className="sg-cell-artist"
                               style={{
                                 fontSize: "0.72rem",
                                 color: "rgba(255,255,255,0.88)",
@@ -670,6 +708,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
                         </>
                       ) : (
                         <span
+                          className={isMissed ? "sg-missed-text" : "sg-guess-text"}
                           style={{
                             fontFamily: "var(--font-mono)",
                             fontSize: "0.72rem",
@@ -678,9 +717,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
                             color: isMissed ? "rgba(0,0,0,0.35)" : "var(--moss-deep, #0f5b3f)",
                             textTransform: "uppercase",
                           }}
-                        >
-                          {isMissed ? "Missed" : "+ Guess"}
-                        </span>
+                        />
                       )}
                     </button>
                   );
