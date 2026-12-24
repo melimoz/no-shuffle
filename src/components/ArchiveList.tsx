@@ -40,7 +40,8 @@ export function ArchiveList({
 }) {
   const [open, setOpen] = useState(songs[0]?.iso ?? "");
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState("all");
+  const [listFilter, setListFilter] = useState("all");
+  const [yearFilter, setYearFilter] = useState("all");
   const [limit, setLimit] = useState(INITIAL_LIMIT);
 
   useEffect(() => {
@@ -75,11 +76,8 @@ export function ArchiveList({
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
     return songs.filter((song) => {
-      if (filter !== "all") {
-        const matchesYear = song.year === filter;
-        const matchesList = splitListLabels(song.list).includes(filter);
-        if (!matchesYear && !matchesList) return false;
-      }
+      if (yearFilter !== "all" && song.year !== yearFilter) return false;
+      if (listFilter !== "all" && !splitListLabels(song.list).includes(listFilter)) return false;
       if (!term) return true;
       const haystack = [
         song.title,
@@ -93,9 +91,9 @@ export function ArchiveList({
         .toLowerCase();
       return haystack.includes(term);
     });
-  }, [songs, query, filter]);
+  }, [songs, query, listFilter, yearFilter]);
 
-  const isFiltering = query.trim().length > 0 || filter !== "all";
+  const isFiltering = query.trim().length > 0 || listFilter !== "all" || yearFilter !== "all";
   const visible = isFiltering ? filtered : filtered.slice(0, limit);
   const hasMore = !isFiltering && filtered.length > limit;
   const todayIso = songs[0]?.iso ?? "";
@@ -138,23 +136,52 @@ export function ArchiveList({
             justifyContent: "space-between",
           }}
         >
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search artist, title, list, or note..."
-            aria-label="Search Song of the Day archive"
-            style={{
-              flex: "1 1 260px",
-              maxWidth: "420px",
-              padding: "0.45rem 0.7rem",
-              fontFamily: "var(--font-mono)",
-              fontSize: "0.8rem",
-              border: "1px solid var(--line)",
-              background: "transparent",
-              color: "inherit",
-            }}
-          />
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center", flex: "1 1 320px" }}>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search artist, title, list, or note..."
+              aria-label="Search Song of the Day archive"
+              style={{
+                flex: "1 1 240px",
+                maxWidth: "420px",
+                padding: "0.45rem 0.7rem",
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.8rem",
+                border: "1px solid var(--line)",
+                background: "transparent",
+                color: "inherit",
+              }}
+            />
+            {years.length > 0 ? (
+              <select
+                value={yearFilter}
+                onChange={(event) => setYearFilter(event.target.value)}
+                aria-label="Filter by release year"
+                style={{
+                  padding: "0.45rem 0.65rem",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.72rem",
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  border: "1px solid var(--line)",
+                  background: yearFilter !== "all" ? "var(--moss-deep, #0f5b3f)" : "transparent",
+                  color: yearFilter !== "all" ? "#f7f4ee" : "inherit",
+                  cursor: "pointer",
+                }}
+              >
+                <option value="all" style={{ color: "#111", background: "#fff" }}>
+                  All years
+                </option>
+                {years.map((year) => (
+                  <option key={year} value={year} style={{ color: "#111", background: "#fff" }}>
+                    {year}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+          </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
             <button
               type="button"
@@ -193,14 +220,14 @@ export function ArchiveList({
         </div>
         <div
           role="group"
-          aria-label="Filter Song of the Day archive"
+          aria-label="Filter Song of the Day archive by list"
           style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}
         >
           <button
             type="button"
-            className={`filter-pill${filter === "all" ? " is-on" : ""}`}
-            aria-pressed={filter === "all"}
-            onClick={() => setFilter("all")}
+            className={`filter-pill${listFilter === "all" ? " is-on" : ""}`}
+            aria-pressed={listFilter === "all"}
+            onClick={() => setListFilter("all")}
             style={{
               fontFamily: "var(--font-mono)",
               fontSize: "0.72rem",
@@ -208,45 +235,21 @@ export function ArchiveList({
               textTransform: "uppercase",
               padding: "0.3rem 0.65rem",
               border: "1px solid var(--line)",
-              background: filter === "all" ? "var(--moss-deep, #0f5b3f)" : "transparent",
-              color: filter === "all" ? "#f7f4ee" : "inherit",
+              background: listFilter === "all" ? "var(--moss-deep, #0f5b3f)" : "transparent",
+              color: listFilter === "all" ? "#f7f4ee" : "inherit",
               cursor: "pointer",
             }}
           >
             All
           </button>
-          {years.map((year) => {
-            const active = filter === year;
-            return (
-              <button
-                key={year}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setFilter(active ? "all" : year)}
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "0.72rem",
-                  letterSpacing: "0.06em",
-                  textTransform: "uppercase",
-                  padding: "0.3rem 0.65rem",
-                  border: "1px solid var(--line)",
-                  background: active ? "var(--moss-deep, #0f5b3f)" : "transparent",
-                  color: active ? "#f7f4ee" : "inherit",
-                  cursor: "pointer",
-                }}
-              >
-                {year}
-              </button>
-            );
-          })}
           {lists.map((list) => {
-            const active = filter === list;
+            const active = listFilter === list;
             return (
               <button
                 key={list}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setFilter(active ? "all" : list)}
+                onClick={() => setListFilter(active ? "all" : list)}
                 style={{
                   fontFamily: "var(--font-mono)",
                   fontSize: "0.72rem",
@@ -273,7 +276,8 @@ export function ArchiveList({
             type="button"
             onClick={() => {
               setQuery("");
-              setFilter("all");
+              setListFilter("all");
+              setYearFilter("all");
             }}
             style={{
               background: "none",
