@@ -40,7 +40,7 @@ export default async function ShuffleGridPage({
         title={board.title}
         lede="Nine squares, nine guesses. Pick a song that matches both the row and column clues. Every pick is checked automatically against iTunes metadata."
       />
-      <ShuffleGridGame board={board} />
+      <ShuffleGridGame key={board.id} board={board} />
 
       {sortedBoards.length > 1 ? (
         <section
