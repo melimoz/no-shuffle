@@ -185,12 +185,12 @@ export default async function HomePage() {
             compact
           />
         </div>
-        <aside className="home-sotd-spinning" aria-label="Currently spinning">
+        <aside className="home-sotd-spinning" aria-label="In the queue">
           <span
             className="sticker"
             style={{ margin: 0, fontSize: "0.72rem", letterSpacing: "0.06em" }}
           >
-            Spinning · {settings.spinningFormat}
+            In the Queue · {settings.spinningFormat}
           </span>
           <span>
             <strong>{settings.spinningArtist}</strong> - <em>{settings.spinningAlbum}</em>
