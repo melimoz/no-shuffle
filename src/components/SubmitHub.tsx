@@ -14,7 +14,7 @@ export function SubmitHub({
   mixBlurb,
   boardHeading,
 }: {
-  initialTab: "song" | "mix";
+  initialTab: "song" | "mix" | "artist";
   nominations: Nomination[];
   targets: NominationTarget[];
   nominateHeading: string;
@@ -28,9 +28,12 @@ export function SubmitHub({
   const [filter, setFilter] = useState("all");
   const [songNote, setSongNote] = useState("");
   const [mixNote, setMixNote] = useState("");
+  const [artistNote, setArtistNote] = useState("");
   const [songPending, setSongPending] = useState(false);
   const [mixPending, setMixPending] = useState(false);
+  const [artistPending, setArtistPending] = useState(false);
   const [cosignPending, setCosignPending] = useState("");
+
   const playlistId = useId();
   const artistId = useId();
   const titleId = useId();
@@ -43,9 +46,18 @@ export function SubmitHub({
   const pitchId = useId();
   const filterId = useId();
 
-  function select(next: "song" | "mix") {
+  const subArtistId = useId();
+  const subTitleId = useId();
+  const subLinkId = useId();
+  const subReleaseId = useId();
+  const subLocationId = useId();
+  const subEmailId = useId();
+  const subPitchId = useId();
+
+  function select(next: "song" | "mix" | "artist") {
     setTab(next);
-    window.history.replaceState(null, "", next === "mix" ? "/submit?tab=mix" : "/submit");
+    const url = next === "mix" ? "/submit?tab=mix" : next === "artist" ? "/submit?tab=artist" : "/submit";
+    window.history.replaceState(null, "", url);
   }
 
   async function sendSong(event: React.FormEvent<HTMLFormElement>) {
@@ -106,6 +118,36 @@ export function SubmitHub({
     setMixNote("Got it. I listen to every mix before it goes up.");
   }
 
+  async function sendArtist(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setArtistPending(true);
+    setArtistNote("");
+    const response = await fetch("/api/artist-submissions", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        artist: data.get("artist"),
+        title: data.get("title"),
+        link: data.get("link"),
+        releaseDate: data.get("releaseDate"),
+        location: data.get("location"),
+        email: data.get("email"),
+        pitch: data.get("pitch"),
+        company: data.get("company"),
+      }),
+    });
+    const body = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+    setArtistPending(false);
+    if (!response.ok || !body?.ok) {
+      setArtistNote(body?.error ?? "Couldn’t send that.");
+      return;
+    }
+    form.reset();
+    setArtistNote("Got it. I listen to everything myself, though I can’t reply to every pitch.");
+  }
+
   async function cosign(id: string) {
     setCosignPending(id);
     setSongNote("");
@@ -133,6 +175,9 @@ export function SubmitHub({
         </button>
         <button type="button" role="tab" aria-selected={tab === "mix"} aria-pressed={tab === "mix"} onClick={() => select("mix")}>
           {mixHeading}
+        </button>
+        <button type="button" role="tab" aria-selected={tab === "artist"} aria-pressed={tab === "artist"} onClick={() => select("artist")}>
+          For Artists
         </button>
       </div>
 
@@ -238,7 +283,7 @@ export function SubmitHub({
             )}
           </section>
         </div>
-      ) : (
+      ) : tab === "mix" ? (
         <div role="tabpanel" aria-label={mixHeading}>
           {mixBlurb ? (
             <p className="lede">
@@ -280,6 +325,60 @@ export function SubmitHub({
               {mixPending ? "Sending" : "Send the mix"}
             </button>
             {mixNote ? <p className="comment-note">{mixNote}</p> : null}
+          </form>
+        </div>
+      ) : (
+        <div role="tabpanel" aria-label="For Artists">
+          <p className="lede">
+            Making something you think belongs on No Shuffle? Send the track or release below. I listen to everything myself, can&apos;t guarantee coverage, and don&apos;t cover AI-generated music.
+          </p>
+          <form className="comment-form" onSubmit={(event) => void sendArtist(event)}>
+            <div className="comment-field">
+              <label htmlFor={subArtistId}>Artist / band name</label>
+              <input id={subArtistId} name="artist" required maxLength={80} autoComplete="off" />
+            </div>
+            <div className="comment-field">
+              <label htmlFor={subTitleId}>Track or release title</label>
+              <input id={subTitleId} name="title" required maxLength={120} autoComplete="off" />
+            </div>
+            <div className="comment-field">
+              <label htmlFor={subLinkId}>Streaming or listen link</label>
+              <input
+                id={subLinkId}
+                name="link"
+                type="url"
+                inputMode="url"
+                required
+                placeholder="https://open.spotify.com/..., Bandcamp, or private link"
+                maxLength={300}
+              />
+            </div>
+            <div className="comment-field">
+              <label htmlFor={subReleaseId}>Release date (optional)</label>
+              <input id={subReleaseId} name="releaseDate" maxLength={40} placeholder="e.g. Jan 16, 2027 or Out now" />
+            </div>
+            <div className="comment-field">
+              <label htmlFor={subLocationId}>Hometown / genre (optional)</label>
+              <input id={subLocationId} name="location" maxLength={80} placeholder="e.g. Portland, OR · indie rock" />
+            </div>
+            <div className="comment-field">
+              <label htmlFor={subEmailId}>Contact email (optional)</label>
+              <input id={subEmailId} name="email" type="email" maxLength={120} autoComplete="email" />
+            </div>
+            <div className="comment-field">
+              <label htmlFor={subPitchId}>Short pitch</label>
+              <textarea id={subPitchId} name="pitch" required maxLength={420} rows={3} placeholder="Two or three sentences on the song and who you are." />
+            </div>
+            <div className="hp" aria-hidden="true">
+              <label>
+                Company
+                <input name="company" tabIndex={-1} autoComplete="off" />
+              </label>
+            </div>
+            <button className="solid" type="submit" disabled={artistPending}>
+              {artistPending ? "Sending" : "Send submission"}
+            </button>
+            {artistNote ? <p className="comment-note">{artistNote}</p> : null}
           </form>
         </div>
       )}
