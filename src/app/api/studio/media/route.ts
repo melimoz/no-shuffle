@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import sharp from "sharp";
 import { rateLimited, rejectCrossSite, trustedAddress } from "@/lib/http";
-import { isMediaSlot, saveSiteMedia } from "@/lib/site-media";
+import { deleteSiteMedia, isMediaSlot, isStoredMediaId, listSiteMedia, saveSiteMedia } from "@/lib/site-media";
 import { readStudioCookie, sessionValid, studioPassword } from "@/lib/studio-auth";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 
 const MAX_BYTES = 8_000_000;
 
-export async function POST(request: Request) {
+async function authorize(request: Request) {
   if (!studioPassword()) {
     return NextResponse.json({ error: "Set STUDIO_PASSWORD in App Secrets before editing." }, { status: 503 });
   }
@@ -19,6 +19,19 @@ export async function POST(request: Request) {
   }
   const signedIn = await sessionValid(readStudioCookie(request.headers.get("cookie")));
   if (!signedIn) return NextResponse.json({ error: "Sign in again." }, { status: 401 });
+  return null;
+}
+
+export async function GET(request: Request) {
+  const denied = await authorize(request);
+  if (denied) return denied;
+  const items = await listSiteMedia();
+  return NextResponse.json({ items });
+}
+
+export async function POST(request: Request) {
+  const denied = await authorize(request);
+  if (denied) return denied;
   const length = Number(request.headers.get("content-length") || 0);
   if (length > MAX_BYTES + 20_000) {
     return NextResponse.json({ error: "That file is too big. Use one under 8 MB." }, { status: 413 });
@@ -55,5 +68,17 @@ export async function POST(request: Request) {
   }
   const id = isPostUpload ? `post-${randomBytes(6).toString("hex")}` : slot;
   await saveSiteMedia(id, output);
-  return NextResponse.json({ ok: true, src: `/api/site-media/${id}` });
+  return NextResponse.json({ ok: true, id, src: `/api/site-media/${id}` });
+}
+
+export async function DELETE(request: Request) {
+  const denied = await authorize(request);
+  if (denied) return denied;
+  const payload = (await request.json().catch(() => null)) as { id?: unknown } | null;
+  const id = typeof payload?.id === "string" ? payload.id.trim() : "";
+  if (!isStoredMediaId(id)) {
+    return NextResponse.json({ error: "That media ID isn’t valid." }, { status: 400 });
+  }
+  await deleteSiteMedia(id);
+  return NextResponse.json({ ok: true, id });
 }
