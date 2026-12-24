@@ -44,13 +44,9 @@ export function SongFeature({
     return (
       <article className="hero hero-compact" style={{ gridTemplateColumns: "1fr" }}>
         <div
-          className="hero-copy scrap sotd-copy"
-          style={{
-            display: "grid",
-            gridTemplateColumns: recent.length > 0 ? "minmax(0, 1.55fr) minmax(240px, 1fr)" : "1fr",
-            gap: "1.25rem 2rem",
-            alignItems: "start",
-          }}
+          className={`hero-copy scrap sotd-copy sotd-compact-grid${
+            recent.length > 0 ? " has-recent" : ""
+          }`}
         >
           <div className="tape" aria-hidden="true" />
 
@@ -126,20 +122,11 @@ export function SongFeature({
 
           {/* Right column: compact vertical Recent Spins list */}
           {recent.length > 0 ? (
-            <aside
-              aria-label={recentHeading}
-              style={{
-                borderLeft: "1px solid rgba(15, 91, 63, 0.18)",
-                paddingLeft: "1.5rem",
-                display: "flex",
-                flexDirection: "column",
-                gap: "0.65rem",
-              }}
-            >
+            <aside className="sotd-compact-recent" aria-label={recentHeading}>
               <div
                 style={{
                   display: "flex",
-                  alignItems: "baseline",
+                  alignItems: "center",
                   justifyContent: "space-between",
                   gap: "0.5rem",
                   borderBottom: "1px solid rgba(15, 91, 63, 0.14)",
@@ -158,7 +145,7 @@ export function SongFeature({
                 >
                   Recent spins
                 </span>
-               <Link
+                <Link
                   href="/song-of-the-day"
                   style={{
                     display: "inline-flex",
