@@ -4750,3 +4750,35 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   font-size: 0.78rem;
   letter-spacing: 0.08em;
 }
+.sotd-compact-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem 2rem;
+  align-items: start;
+}
+
+.sotd-compact-grid.has-recent {
+  grid-template-columns: minmax(0, 1.55fr) minmax(240px, 1fr);
+}
+
+.sotd-compact-recent {
+  border-left: 1px solid rgba(15, 91, 63, 0.18);
+  padding-left: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .sotd-compact-grid.has-recent {
+    grid-template-columns: 1fr;
+  }
+
+  .sotd-compact-recent {
+    border-left: 0;
+    border-top: 1px solid rgba(15, 91, 63, 0.18);
+    padding-left: 0;
+    padding-top: 1.1rem;
+  }
+}
