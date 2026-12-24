@@ -61,7 +61,7 @@ export function YearCenterpiece({
         </div>
       </div>
       <div className="rank-sheet">
-        <RankedTracks tracks={piece.tracks} name={piece.title} heading={heading} level={3} />
+        <RankedTracks tracks={piece.tracks} name={piece.title} heading={heading} level={3} limit={5} />
       </div>
     </section>
   );
