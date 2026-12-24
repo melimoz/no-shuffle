@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ArtistDirectory } from "@/components/ArtistDirectory";
 import { getArtistIndex } from "@/lib/artists";
 
 export const dynamic = "force-dynamic";
@@ -24,26 +24,7 @@ export default async function ArtistsPage() {
       {artists.length === 0 ? (
         <p className="hint">No artists indexed yet.</p>
       ) : (
-        <ul
-          className="stickers"
-          style={{
-            marginTop: "1.5rem",
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "0.5rem",
-            listStyle: "none",
-            padding: 0,
-          }}
-        >
-          {artists.map((artist) => (
-            <li key={artist.slug}>
-              <Link href={`/artists/${artist.slug}`}>
-                {artist.name}
-                {artist.total > 1 ? ` · ${artist.total}` : ""}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <ArtistDirectory artists={artists} />
       )}
     </div>
   );
