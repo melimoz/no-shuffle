@@ -287,6 +287,18 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
         .sg-missed-text::after {
           content: "Missed";
         }
+        .sg-howto {
+          margin-top: 1.25rem;
+          padding: 1rem 1.15rem;
+          border: 1px solid var(--line);
+          background: rgba(255, 255, 255, 0.65);
+        }
+        .sg-howto-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 0.9rem;
+          margin-top: 0.65rem;
+        }
         @media (max-width: 640px) {
           .sg-body {
             padding: 0.85rem 0.6rem 1rem;
@@ -336,6 +348,10 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
           }
           .sg-stat-value {
             font-size: 1.12rem !important;
+          }
+          .sg-howto-grid {
+            grid-template-columns: 1fr;
+            gap: 0.6rem;
           }
         }
       `}</style>
@@ -487,29 +503,8 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
         {/* Grid Body */}
         <div className="sg-body">
           <div className="sg-grid-shell">
-            {/* Top-left corner badge */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "flex-end",
-                justifyContent: "flex-end",
-                padding: "0 0.25rem 0.35rem 0",
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "0.62rem",
-                  fontWeight: 700,
-                  letterSpacing: "0.1em",
-                  textTransform: "uppercase",
-                  color: "var(--moss-deep, #0f5b3f)",
-                  opacity: 0.65,
-                }}
-              >
-                #{board.number}
-              </span>
-            </div>
+            {/* Clean empty top-left corner */}
+            <div aria-hidden="true" />
 
             {/* Column Headers */}
             <div className="sg-header-row">
@@ -804,6 +799,34 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
         </div>
       </div>
 
+      {/* How to play strip */}
+      <div className="sg-howto">
+        <p
+          style={{
+            margin: 0,
+            fontFamily: "var(--font-mono)",
+            fontSize: "0.68rem",
+            fontWeight: 700,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            color: "var(--moss-deep, #0f5b3f)",
+          }}
+        >
+          How to play
+        </p>
+        <div className="sg-howto-grid">
+          <p style={{ margin: 0, fontSize: "0.82rem", lineHeight: 1.45, opacity: 0.85 }}>
+            <strong>Match both clues.</strong> Every song you pick has to satisfy the row and column rules for that square.
+          </p>
+          <p style={{ margin: 0, fontSize: "0.82rem", lineHeight: 1.45, opacity: 0.85 }}>
+            <strong>Nine guesses, no repeats.</strong> Once you use a track on the board, it cannot be picked again for another square.
+          </p>
+          <p style={{ margin: 0, fontSize: "0.82rem", lineHeight: 1.45, opacity: 0.85 }}>
+            <strong>Checked via iTunes.</strong> Release years, track lengths, and genres reflect the specific edition shown in search.
+          </p>
+        </div>
+      </div>
+
       {/* Search modal */}
       {activeCell ? (
         <div
@@ -856,6 +879,10 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
                 <p style={{ margin: "0.15rem 0 0", fontWeight: 700, fontSize: "1.05rem" }}>
                   {GRID_RULES[board.rows[activeCell.row]].label} ×{" "}
                   {GRID_RULES[board.cols[activeCell.col]].label}
+                </p>
+                <p style={{ margin: "0.2rem 0 0", fontFamily: "var(--font-mono)", fontSize: "0.68rem", opacity: 0.72 }}>
+                  {GRID_RULES[board.rows[activeCell.row]].hint} ·{" "}
+                  {GRID_RULES[board.cols[activeCell.col]].hint}
                 </p>
               </div>
               <button
