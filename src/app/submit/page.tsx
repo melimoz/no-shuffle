@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Submit",
-  description: "Nominate a song or send Melissa Shain a full mix. Mixes stay private until she posts them.",
+  description: "Nominate a song, send Melissa Shain a full mix, or submit your own music.",
   alternates: { canonical: "/submit" },
 };
 
@@ -25,11 +25,12 @@ export default async function SubmitPage({ searchParams }: { searchParams: Promi
     listNominations(isVoterId(voter) ? voter : null),
     publishedPlaylists(),
   ]);
+  const initialTab = params.tab === "mix" ? "mix" : params.tab === "artist" ? "artist" : "song";
   return (
     <div className="page">
       <PageIntro kicker={settings.submitKicker} title={settings.submitTitle} lede={settings.submitIntro} />
       <SubmitHub
-        initialTab={params.tab === "mix" ? "mix" : "song"}
+        initialTab={initialTab}
         nominations={nominations}
         targets={nominationTargetsFor(playlists)}
         nominateHeading={settings.nominateHeading}
