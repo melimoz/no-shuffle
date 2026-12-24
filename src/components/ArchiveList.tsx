@@ -12,6 +12,14 @@ import type { ContentLink } from "@/lib/published";
 
 const INITIAL_LIMIT = 15;
 
+function splitListLabels(raw: string | undefined | null): string[] {
+  if (!raw) return [];
+  return raw
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 function formatLinkLabel(link: ContentLink): string {
   const title = link.title.trim();
   const label = link.label.trim();
@@ -57,7 +65,9 @@ export function ArchiveList({
   const lists = useMemo(() => {
     const set = new Set<string>();
     for (const song of songs) {
-      if (song.list?.trim()) set.add(song.list.trim());
+      for (const label of splitListLabels(song.list)) {
+        set.add(label);
+      }
     }
     return [...set].sort((a, b) => a.localeCompare(b));
   }, [songs]);
@@ -67,7 +77,7 @@ export function ArchiveList({
     return songs.filter((song) => {
       if (filter !== "all") {
         const matchesYear = song.year === filter;
-        const matchesList = song.list?.trim() === filter;
+        const matchesList = splitListLabels(song.list).includes(filter);
         if (!matchesYear && !matchesList) return false;
       }
       if (!term) return true;
@@ -284,6 +294,7 @@ export function ArchiveList({
             const expanded = open === song.iso;
             const links = appearances[song.spotifyId] ?? [];
             const isToday = song.iso === todayIso;
+            const labels = splitListLabels(song.list);
             return (
               <li key={song.iso} id={song.iso} className={expanded ? "archive-item is-open" : "archive-item"}>
                 <button
@@ -299,7 +310,7 @@ export function ArchiveList({
                       “{song.title}”{" "}
                       <span style={{ fontWeight: 400, opacity: 0.78 }}>{song.artist}</span>
                     </strong>
-                    <em>{song.list}</em>
+                    <em>{labels.join(" · ")}</em>
                   </span>
                   <span className="archive-action">{expanded ? "Close" : "Play"}</span>
                 </button>
