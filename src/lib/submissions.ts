@@ -4,12 +4,14 @@ import { sql } from "./db";
 import { hashVoter } from "./http";
 import { publishedPlaylists } from "./published";
 import {
+  cleanArtistLink,
   cleanPlaylistUrl,
   cleanTrackUrl,
   isTargetId,
   nominationTargetsFor,
   playlistEmbed,
   playlistLabel,
+  type ArtistSubmission,
   type GuestMix,
   type Nomination,
   type NominationTarget,
@@ -18,6 +20,7 @@ import { isVoterId } from "./voter";
 
 const MAX_NOMINATIONS = 800;
 const MAX_MIXES = 300;
+const MAX_ARTIST_SUBMISSIONS = 500;
 const MAX_COSIGNS = 4000;
 const MAX_COSIGNS_PER = 200;
 
@@ -46,6 +49,19 @@ type MixRow = {
   created_at: Date | string;
 };
 
+type ArtistSubmissionRow = {
+  id: string;
+  artist: string;
+  title: string;
+  link: string;
+  release_date: string;
+  location: string;
+  email: string;
+  pitch: string;
+  status: string;
+  created_at: Date | string;
+};
+
 function stamp(value: Date | string) {
   if (value instanceof Date) return value.toISOString();
   return String(value);
@@ -69,6 +85,15 @@ function plain(value: unknown, max: number) {
   return { text };
 }
 
+function optionalPlain(value: unknown, max: number) {
+  if (typeof value !== "string") return { text: "" };
+  const text = value.replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim();
+  if (!text) return { text: "" };
+  if (/[<>]/.test(text)) return { error: "html" as const };
+  if (text.length > max) return { error: "long" as const };
+  return { text };
+}
+
 function sentences(text: string) {
   const marked = text.split(/[.!?]+/).map((part) => part.trim()).filter(Boolean);
   return marked.length || 1;
@@ -80,6 +105,31 @@ function nominationIdOk(id: string) {
 
 function mixIdOk(id: string) {
   return /^mix_[A-Za-z0-9_-]{8,24}$/.test(id);
+}
+
+function artistSubmissionIdOk(id: string) {
+  return /^art_[A-Za-z0-9_-]{8,24}$/.test(id);
+}
+
+let artistTableReady: Promise<void> | null = null;
+function ensureArtistTable() {
+  if (!artistTableReady) {
+    artistTableReady = sql(
+      `create table if not exists artist_submissions (
+        id text primary key,
+        artist text not null,
+        title text not null,
+        link text not null,
+        release_date text not null default '',
+        location text not null default '',
+        email text not null default '',
+        pitch text not null,
+        status text not null default 'pending',
+        created_at timestamptz not null default now()
+      )`,
+    ).then(() => undefined);
+  }
+  return artistTableReady;
 }
 
 function fromNomination(row: NominationRow, targets?: NominationTarget[]): Nomination | null {
@@ -117,6 +167,22 @@ function fromMix(row: MixRow): GuestMix | null {
   };
 }
 
+function fromArtistSubmission(row: ArtistSubmissionRow): ArtistSubmission | null {
+  if (row.status !== "pending" && row.status !== "reviewed") return null;
+  return {
+    id: row.id,
+    artist: row.artist,
+    title: row.title,
+    link: row.link,
+    releaseDate: row.release_date ?? "",
+    location: row.location ?? "",
+    email: row.email ?? "",
+    pitch: row.pitch,
+    status: row.status,
+    createdAt: stamp(row.created_at),
+  };
+}
+
 export async function listNominations(voterId: string | null): Promise<Nomination[]> {
   const hash = voterId && isVoterId(voterId) ? hashVoter(voterId) : "";
   const [rows, playlists] = await Promise.all([
@@ -147,7 +213,20 @@ export async function listMixes(includePending: boolean): Promise<GuestMix[]> {
   return rows.map(fromMix).filter((item): item is GuestMix => item !== null);
 }
 
-async function countOf(table: "nominations" | "guest_mixes" | "nomination_cosigns") {
+export async function listArtistSubmissions(): Promise<ArtistSubmission[]> {
+  await ensureArtistTable();
+  const rows = await sql<ArtistSubmissionRow>(
+    `select id, artist, title, link, release_date, location, email, pitch, status, created_at
+     from artist_submissions
+     order by case when status = 'pending' then 0 else 1 end, created_at desc, id desc
+     limit $1`,
+    [MAX_ARTIST_SUBMISSIONS],
+  );
+  return rows.map(fromArtistSubmission).filter((item): item is ArtistSubmission => item !== null);
+}
+
+async function countOf(table: "nominations" | "guest_mixes" | "nomination_cosigns" | "artist_submissions") {
+  if (table === "artist_submissions") await ensureArtistTable();
   const rows = await sql<{ n: string }>(`select count(*)::text as n from ${table}`);
   return asInt(rows[0]?.n);
 }
@@ -260,13 +339,65 @@ export async function addMix(input: { title?: unknown; spotifyUrl?: unknown; nam
   return { ok: true as const };
 }
 
+export async function addArtistSubmission(input: {
+  artist?: unknown;
+  title?: unknown;
+  link?: unknown;
+  releaseDate?: unknown;
+  location?: unknown;
+  email?: unknown;
+  pitch?: unknown;
+}) {
+  await ensureArtistTable();
+  const artist = plain(input.artist, 80);
+  if ("error" in artist) {
+    return { error: artist.error === "long" ? "That artist name is too long." : artist.error === "html" ? "Plain text only." : "Add the artist or band name.", status: 400 as const };
+  }
+  const title = plain(input.title, 120);
+  if ("error" in title) {
+    return { error: title.error === "long" ? "That title is too long." : title.error === "html" ? "Plain text only." : "Add the track or release title.", status: 400 as const };
+  }
+  const link = cleanArtistLink(input.link);
+  if (!link) return { error: "Add an https streaming or listen link (Spotify, Bandcamp, SoundCloud, etc.).", status: 400 as const };
+  const releaseDate = optionalPlain(input.releaseDate, 40);
+  if ("error" in releaseDate) return { error: "Plain text only for release date.", status: 400 as const };
+  const location = optionalPlain(input.location, 80);
+  if ("error" in location) return { error: "Keep the location short and plain text.", status: 400 as const };
+  const email = optionalPlain(input.email, 120);
+  if ("error" in email) return { error: "Add a valid contact email or leave it blank.", status: 400 as const };
+  if (email.text && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.text)) {
+    return { error: "That email doesn’t look right.", status: 400 as const };
+  }
+  const pitch = plain(input.pitch, 420);
+  if ("error" in pitch) {
+    return {
+      error: pitch.error === "long" ? "Keep the pitch to two or three sentences." : pitch.error === "html" ? "Plain text only." : "Write a short pitch.",
+      status: 400 as const,
+    };
+  }
+  if ((await countOf("artist_submissions")) >= MAX_ARTIST_SUBMISSIONS) {
+    return { error: "The artist queue is full right now.", status: 503 as const };
+  }
+  const id = `art_${randomBytes(9).toString("base64url")}`;
+  await sql(
+    `insert into artist_submissions (id, artist, title, link, release_date, location, email, pitch, status)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, 'pending')`,
+    [id, artist.text, title.text, link, releaseDate.text, location.text, email.text, pitch.text],
+  );
+  return { ok: true as const };
+}
+
 async function studioPayload(voterId: string | null) {
-  const [nominations, mixes] = await Promise.all([listNominations(voterId), listMixes(true)]);
-  return { nominations, mixes };
+  const [nominations, mixes, artistSubmissions] = await Promise.all([
+    listNominations(voterId),
+    listMixes(true),
+    listArtistSubmissions(),
+  ]);
+  return { nominations, mixes, artistSubmissions };
 }
 
 export async function moderateSubmission(input: { kind?: unknown; id?: unknown; action?: unknown }) {
-  const kind = input.kind === "mix" || input.kind === "nomination" ? input.kind : "";
+  const kind = input.kind === "mix" || input.kind === "nomination" || input.kind === "artist" ? input.kind : "";
   const id = typeof input.id === "string" ? input.id : "";
   const action = typeof input.action === "string" ? input.action : "";
   if (kind === "mix") {
@@ -284,6 +415,15 @@ export async function moderateSubmission(input: { kind?: unknown; id?: unknown; 
     if (action === "delete") await sql("delete from nominations where id = $1", [id]);
     else if (action === "added") await sql("update nominations set added = true where id = $1", [id]);
     else if (action === "unmark") await sql("update nominations set added = false where id = $1", [id]);
+    else return { error: "That action isn’t available.", status: 400 as const };
+  } else if (kind === "artist") {
+    await ensureArtistTable();
+    if (!artistSubmissionIdOk(id)) return { error: "That artist submission isn’t here.", status: 404 as const };
+    const found = await sql<{ id: string }>("select id from artist_submissions where id = $1", [id]);
+    if (!found.length) return { error: "That artist submission isn’t here.", status: 404 as const };
+    if (action === "delete") await sql("delete from artist_submissions where id = $1", [id]);
+    else if (action === "review") await sql("update artist_submissions set status = 'reviewed' where id = $1", [id]);
+    else if (action === "unreview") await sql("update artist_submissions set status = 'pending' where id = $1", [id]);
     else return { error: "That action isn’t available.", status: 400 as const };
   } else {
     return { error: "That action isn’t available.", status: 400 as const };
