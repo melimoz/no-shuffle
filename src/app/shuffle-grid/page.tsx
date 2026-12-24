@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { PageIntro } from "@/components/PageIntro";
 import { ShuffleGridGame } from "@/components/ShuffleGridGame";
 import { getActiveShuffleGrid, listShuffleGrids } from "@/lib/shuffle-grid-db";
 
@@ -8,7 +7,8 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Shuffle Grid",
-  description: "A 3x3 music puzzle. Match every square using real release years, track lengths, genres, and title clues.",
+  description:
+    "A 3x3 music puzzle. Match every square using real release years, track lengths, genres, and title clues.",
   alternates: { canonical: "/shuffle-grid" },
 };
 
@@ -19,8 +19,11 @@ export default async function ShuffleGridPage({
 }) {
   const params = await searchParams;
   const allBoards = await listShuffleGrids().catch(() => []);
-  const requestedId = typeof params.board === "string" ? params.board.trim() : "";
-  const matched = requestedId ? allBoards.find((b) => b.id === requestedId) : null;
+  const requestedId =
+    typeof params.board === "string" ? params.board.trim() : "";
+  const matched = requestedId
+    ? allBoards.find((b) => b.id === requestedId)
+    : null;
   const board = matched
     ? {
         id: matched.id,
@@ -33,13 +36,114 @@ export default async function ShuffleGridPage({
 
   const sortedBoards = [...allBoards].sort((a, b) => b.number - a.number);
 
+  const miniGrid = [
+    true, false, true,
+    false, true, true,
+    true, false, false,
+  ];
+
   return (
     <div className="page">
-      <PageIntro
-        kicker={`Games · #${board.number} · By Melissa Shain`}
-        title={board.title}
-        lede="Nine squares, nine guesses. Pick a song that matches both the row and column clues. Every pick is checked automatically against iTunes metadata."
-      />
+      {/* Slim editorial CSS banner */}
+      <header
+        style={{
+          maxWidth: "760px",
+          margin: "0 auto 1rem",
+          padding: "0.9rem 1.15rem",
+          background: "#061a12",
+          color: "#f6f4ef",
+          border: "2px solid #009963",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "1rem",
+        }}
+      >
+        <div style={{ minWidth: 0 }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "0.5rem",
+              marginBottom: "0.35rem",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.66rem",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+            }}
+          >
+            <span
+              style={{
+                background: "#009963",
+                color: "#061a12",
+                fontWeight: 800,
+                padding: "0.12rem 0.45rem",
+              }}
+            >
+              Games · #{board.number}
+            </span>
+            <span style={{ opacity: 0.78 }}>By Melissa Shain</span>
+            <span style={{ opacity: 0.45 }}>·</span>
+            <span style={{ color: "#009963", fontWeight: 700 }}>
+              Weekly Puzzle
+            </span>
+          </div>
+
+          <h1
+            style={{
+              margin: 0,
+              fontSize: "clamp(1.7rem, 4.5vw, 2.35rem)",
+              fontWeight: 900,
+              lineHeight: 0.95,
+              letterSpacing: "-0.03em",
+              textTransform: "uppercase",
+            }}
+          >
+            <span>SHUFFLE </span>
+            <span style={{ color: "#009963" }}>GRID</span>
+          </h1>
+
+          <p
+            style={{
+              margin: "0.35rem 0 0",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.72rem",
+              lineHeight: 1.35,
+              color: "rgba(246, 244, 239, 0.84)",
+            }}
+          >
+            Nine squares, nine guesses. Every pick is verified against iTunes
+            metadata.
+          </p>
+        </div>
+
+        {/* Crisp mini 3x3 grid mark */}
+        <div
+          aria-hidden="true"
+          style={{
+            flexShrink: 0,
+            display: "grid",
+            gridTemplateColumns: "repeat(3, 18px)",
+            gridTemplateRows: "repeat(3, 18px)",
+            gap: "3px",
+            padding: "5px",
+            background: "#f6f4ef",
+            border: "2px solid #009963",
+          }}
+        >
+          {miniGrid.map((filled, i) => (
+            <span
+              key={i}
+              style={{
+                display: "block",
+                background: filled ? "#009963" : "#061a12",
+              }}
+            />
+          ))}
+        </div>
+      </header>
+
       <ShuffleGridGame key={board.id} board={board} />
 
       {sortedBoards.length > 1 ? (
@@ -109,7 +213,9 @@ export default async function ShuffleGridPage({
                     border: isCurrent
                       ? "2px solid var(--moss-deep, #0f5b3f)"
                       : "1px solid var(--line)",
-                    background: isCurrent ? "var(--moss-deep, #0f5b3f)" : "#f7f4ee",
+                    background: isCurrent
+                      ? "var(--moss-deep, #0f5b3f)"
+                      : "#f7f4ee",
                     color: isCurrent ? "#f7f4ee" : "#111",
                     textDecoration: "none",
                   }}
@@ -163,7 +269,9 @@ export default async function ShuffleGridPage({
                     }}
                   >
                     {item.plays} {item.plays === 1 ? "play" : "plays"}
-                    {item.average !== null ? ` · Avg ${item.average.toFixed(1)}/9` : ""}
+                    {item.average !== null
+                      ? ` · Avg ${item.average.toFixed(1)}/9`
+                      : ""}
                   </span>
                 </Link>
               );
