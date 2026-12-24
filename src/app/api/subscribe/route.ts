@@ -109,7 +109,8 @@ export async function POST(request: Request) {
     const status = await addSubscriber(email);
     if (status === "full") return NextResponse.json({ error: "The list is full right now." }, { status: 503 });
 
-    if (status !== "exists" && status !== "duplicate") {
+    const statusValue = String(status);
+    if (statusValue !== "exists" && statusValue !== "duplicate") {
       try {
         await sendWelcomeEmail(email);
       } catch (err) {
