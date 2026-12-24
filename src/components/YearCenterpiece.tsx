@@ -2,17 +2,15 @@ import Link from "next/link";
 import { coverFromUri } from "@/lib/artwork";
 import { LISTICLES, type CatalogPiece } from "@/lib/catalog";
 import { Player } from "./Player";
-import { RankedTracks } from "./RankedTracks";
 import { Sleeve } from "./Sleeve";
 import { SpotifyEmbed } from "./SpotifyEmbed";
 
 export function YearCenterpiece({
   piece,
-  heading,
   allListicles = LISTICLES,
 }: {
   piece: CatalogPiece;
-  heading: string;
+  heading?: string;
   allListicles?: CatalogPiece[];
 }) {
   const others = allListicles.filter((item) => item.slug !== piece.slug);
@@ -59,9 +57,6 @@ export function YearCenterpiece({
             <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager height={152} />
           )}
         </div>
-      </div>
-      <div className="rank-sheet">
-        <RankedTracks tracks={piece.tracks} name={piece.title} heading={heading} level={3} limit={5} />
       </div>
     </section>
   );
