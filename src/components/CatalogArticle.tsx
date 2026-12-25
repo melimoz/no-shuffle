@@ -87,46 +87,71 @@ export async function CatalogArticle({
           </div>
         </div>
         <aside className="scrap side-card">
-          {piece.trackCount > 0 ? (
-            <>
-              <p className="rating-num">{piece.trackCount}</p>
-              <p className="rating-caption">{caption}</p>
-            </>
-          ) : null}
-          <p className="year-mark">{piece.stamp}</p>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "flex-start",
+              justifyContent: "space-between",
+              gap: "0.75rem",
+              marginBottom: "0.65rem",
+            }}
+          >
+            <div>
+              {piece.trackCount > 0 ? (
+                <>
+                  <p className="rating-num" style={{ margin: 0, lineHeight: 0.95 }}>
+                    {piece.trackCount}
+                  </p>
+                  <p className="rating-caption" style={{ margin: "0.2rem 0 0" }}>
+                    {caption}
+                    {runtime ? ` · ${runtime}` : ""}
+                  </p>
+                </>
+              ) : runtime ? (
+                <p className="rating-caption" style={{ margin: 0 }}>
+                  {runtime}
+                </p>
+              ) : null}
+            </div>
+            <p className="year-mark" style={{ margin: 0 }}>
+              {piece.stamp}
+            </p>
+          </div>
           {cover ? (
             <Sleeve src={cover} alt={first ? `${first.artist} - ${first.title}` : piece.title} />
           ) : null}
           {first ? (
-            <div className="side-section">
-              <p className="kicker">{piece.kind === "playlist" ? "Opener" : "Number one"}</p>
-              <p className="side-track-title">
+            <div className="side-section" style={{ marginTop: "0.7rem", paddingTop: "0.65rem" }}>
+              <p className="kicker" style={{ margin: "0 0 0.2rem" }}>
+                {piece.kind === "playlist" ? "Opener" : "Number one"}
+              </p>
+              <p className="side-track-title" style={{ margin: 0, lineHeight: 1.25 }}>
                 <a href={first.href} target="_blank" rel="noopener noreferrer">
                   {first.title}
                 </a>
               </p>
-              <p className="byline">{first.artist}</p>
+              <p className="byline" style={{ margin: "0.15rem 0 0" }}>
+                {first.artist}
+              </p>
             </div>
           ) : null}
           {piece.kind === "playlist" && last ? (
-            <div className="side-section">
-              <p className="kicker">Closer</p>
-              <p className="side-track-title">
+            <div className="side-section" style={{ marginTop: "0.65rem", paddingTop: "0.65rem" }}>
+              <p className="kicker" style={{ margin: "0 0 0.2rem" }}>
+                Closer
+              </p>
+              <p className="side-track-title" style={{ margin: 0, lineHeight: 1.25 }}>
                 <a href={last.href} target="_blank" rel="noopener noreferrer">
                   {last.title}
                 </a>
               </p>
-              <p className="byline">{last.artist}</p>
-            </div>
-          ) : null}
-          {runtime ? (
-            <div className="side-section">
-              <p className="kicker">Runtime</p>
-              <p className="side-runtime">{runtime}</p>
+              <p className="byline" style={{ margin: "0.15rem 0 0" }}>
+                {last.artist}
+              </p>
             </div>
           ) : null}
           {piece.kind === "playlist" ? (
-            <div className="side-section">
+            <div className="side-section" style={{ marginTop: "0.75rem", paddingTop: "0.75rem" }}>
               <Link
                 href="/archive"
                 style={{
@@ -135,7 +160,7 @@ export async function CatalogArticle({
                   background: "#061a12",
                   color: "#f6f4ef",
                   border: "2px solid #009963",
-                  padding: "0.75rem 0.85rem",
+                  padding: "0.65rem 0.75rem",
                 }}
               >
                 <span
@@ -147,7 +172,7 @@ export async function CatalogArticle({
                     letterSpacing: "0.08em",
                     textTransform: "uppercase",
                     color: "#009963",
-                    marginBottom: "0.3rem",
+                    marginBottom: "0.25rem",
                   }}
                 >
                   The Vault · 2006–2026
@@ -155,7 +180,7 @@ export async function CatalogArticle({
                 <span
                   style={{
                     display: "block",
-                    fontSize: "1.05rem",
+                    fontSize: "1rem",
                     fontWeight: 800,
                     lineHeight: 1.15,
                     letterSpacing: "0.01em",
@@ -167,11 +192,11 @@ export async function CatalogArticle({
                 <span
                   style={{
                     display: "block",
-                    fontSize: "0.78rem",
+                    fontSize: "0.76rem",
                     lineHeight: 1.35,
                     color: "rgba(246, 244, 239, 0.78)",
-                    marginTop: "0.28rem",
-                    marginBottom: "0.6rem",
+                    marginTop: "0.2rem",
+                    marginBottom: "0.55rem",
                   }}
                 >
                   Two decades of sequenced mixes, all in one place.
@@ -182,11 +207,11 @@ export async function CatalogArticle({
                     background: "#009963",
                     color: "#061a12",
                     fontFamily: "var(--font-mono)",
-                    fontSize: "0.66rem",
+                    fontSize: "0.65rem",
                     fontWeight: 800,
                     letterSpacing: "0.07em",
                     textTransform: "uppercase",
-                    padding: "0.26rem 0.55rem",
+                    padding: "0.24rem 0.52rem",
                   }}
                 >
                   Browse →
