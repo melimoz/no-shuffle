@@ -3896,6 +3896,110 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 .is-compact .lyric-credit {
   font-size: 0.92rem;
 }
+/* Games Hub card inside desk-pair */
+.games-hub-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.9rem 1rem;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--forest);
+}
+.games-hub-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.games-hub-all {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--moss-deep);
+  text-decoration: none;
+}
+.games-hub-all:hover {
+  text-decoration: underline;
+}
+.games-hub-list {
+  display: grid;
+  gap: 0.55rem;
+  flex: 1;
+}
+.games-hub-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+.games-hub-row:hover,
+.games-hub-row:focus-visible {
+  border-color: #009963;
+  transform: translateY(-1px);
+}
+.games-hub-mark {
+  flex-shrink: 0;
+  display: grid;
+  gap: 2px;
+  width: 38px;
+  height: 38px;
+  padding: 3px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.games-hub-mark.is-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+.games-hub-mark.is-odd {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3px;
+}
+.games-hub-mark span {
+  display: block;
+}
+.games-hub-copy {
+  display: grid;
+  gap: 0.12rem;
+  min-width: 0;
+  flex: 1;
+}
+.games-hub-copy strong {
+  font-family: var(--black);
+  font-size: 1rem;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.games-hub-copy span {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.games-hub-cta {
+  flex-shrink: 0;
+  padding: 0.28rem 0.55rem;
+  background: #061a12;
+  color: #f6f4ef;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.games-hub-row:hover .games-hub-cta {
+  background: #009963;
+  color: #061a12;
+}
 
 @media (max-width: 960px) {
   .lately-compact {
