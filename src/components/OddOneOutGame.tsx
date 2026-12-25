@@ -7,13 +7,14 @@ export type OddPlaylist = {
   id: string;
   title: string;
   path: string;
-  tracks: { title: string; artist: string }[];
+  tracks: { title: string; artist: string; cover?: string | null }[];
 };
 
 type Choice = {
   key: string;
   title: string;
   artist: string;
+  cover?: string | null;
   isIntruder: boolean;
   playlistTitle: string;
   playlistPath: string;
@@ -54,7 +55,7 @@ function buildRound(playlists: OddPlaylist[], lastMainId?: string): Round | null
   const mainKeys = new Set(uniqueMain.map((t) => trackKey(t.title, t.artist)));
 
   const otherPlaylists = shuffle(eligible.filter((p) => p.id !== main.id));
-  let intruder: { title: string; artist: string } | null = null;
+  let intruder: { title: string; artist: string; cover?: string | null } | null = null;
   let intruderSource: OddPlaylist | null = null;
 
   for (const candidate of otherPlaylists) {
@@ -73,6 +74,7 @@ function buildRound(playlists: OddPlaylist[], lastMainId?: string): Round | null
       key: `main-${idx}-${t.title}`,
       title: t.title,
       artist: t.artist,
+      cover: t.cover ?? null,
       isIntruder: false,
       playlistTitle: main.title,
       playlistPath: main.path,
@@ -81,6 +83,7 @@ function buildRound(playlists: OddPlaylist[], lastMainId?: string): Round | null
       key: `intruder-${intruder.title}`,
       title: intruder.title,
       artist: intruder.artist,
+      cover: intruder.cover ?? null,
       isIntruder: true,
       playlistTitle: intruderSource.title,
       playlistPath: intruderSource.path,
@@ -210,42 +213,60 @@ export function OddOneOutGame({ playlists }: { playlists: OddPlaylist[] }) {
               onClick={() => guess(choice)}
               style={{
                 textAlign: "left",
-                padding: "1rem 1.1rem",
+                padding: "0.85rem",
                 background: bg,
                 color,
                 border,
                 cursor: revealed ? "default" : "pointer",
-                display: "grid",
-                gap: "0.25rem",
+                display: "flex",
+                alignItems: "center",
+                gap: "0.75rem",
               }}
             >
-              <strong style={{ fontSize: "1.05rem", lineHeight: 1.25 }}>{choice.title}</strong>
-              <span
-                style={{
-                  fontFamily: "var(--mono)",
-                  fontSize: "0.74rem",
-                  letterSpacing: "0.05em",
-                  textTransform: "uppercase",
-                  opacity: revealed && choice.isIntruder ? 0.85 : 0.72,
-                }}
-              >
-                {choice.artist}
-              </span>
-              {revealed ? (
+              {choice.cover ? (
+                <img
+                  src={choice.cover}
+                  alt=""
+                  width={56}
+                  height={56}
+                  style={{
+                    width: "56px",
+                    height: "56px",
+                    objectFit: "cover",
+                    flexShrink: 0,
+                    border: "1px solid rgba(0, 0, 0, 0.12)",
+                  }}
+                />
+              ) : null}
+              <span style={{ display: "grid", gap: "0.2rem", minWidth: 0 }}>
+                <strong style={{ fontSize: "1rem", lineHeight: 1.25 }}>{choice.title}</strong>
                 <span
                   style={{
-                    marginTop: "0.35rem",
                     fontFamily: "var(--mono)",
-                    fontSize: "0.66rem",
-                    letterSpacing: "0.08em",
+                    fontSize: "0.74rem",
+                    letterSpacing: "0.05em",
                     textTransform: "uppercase",
-                    color: choice.isIntruder ? "#009963" : "var(--muted)",
+                    opacity: revealed && choice.isIntruder ? 0.85 : 0.72,
                   }}
                 >
-                  {choice.isIntruder ? "Intruder · " : ""}
-                  {choice.playlistTitle}
+                  {choice.artist}
                 </span>
-              ) : null}
+                {revealed ? (
+                  <span
+                    style={{
+                      marginTop: "0.25rem",
+                      fontFamily: "var(--mono)",
+                      fontSize: "0.66rem",
+                      letterSpacing: "0.08em",
+                      textTransform: "uppercase",
+                      color: choice.isIntruder ? "#009963" : "var(--muted)",
+                    }}
+                  >
+                    {choice.isIntruder ? "Intruder · " : ""}
+                    {choice.playlistTitle}
+                  </span>
+                ) : null}
+              </span>
             </button>
           );
         })}
