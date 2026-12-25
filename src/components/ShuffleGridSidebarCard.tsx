@@ -1,109 +1,106 @@
 import Link from "next/link";
 
-const SHUFFLE_GRID_COVER_URL =
-  "https://noshuffle.net/api/site-media/post-5ee549314408";
+const MINI_GRID_PATTERN = [true, false, true, true, true, false, true, true, false];
 
-export function ShuffleGridSidebarCard({
-  boardNumber = 1,
-  boardTitle,
-}: {
-  boardNumber?: number;
-  boardTitle?: string;
-}) {
+export function ShuffleGridSidebarCard() {
   return (
-    <Link
-      href="/shuffle-grid"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: "0.75rem",
-        textDecoration: "none",
-        background: "#061a12",
-        color: "#f6f4ef",
-        border: "2px solid #009963",
-        padding: "0.65rem 0.75rem",
-        boxShadow: "3px 3px 0 rgba(15, 91, 63, 0.14)",
-      }}
-    >
-      <div
+    <div style={{ display: "grid", gap: "0.55rem" }}>
+      <p className="kicker" style={{ margin: 0 }}>
+        Play No Shuffle
+      </p>
+
+      <Link
+        href="/shuffle-grid"
         style={{
-          flexShrink: 0,
-          width: "96px",
-          height: "96px",
-          border: "1px solid rgba(0, 153, 99, 0.65)",
-          background: "#f6f4ef",
-          overflow: "hidden",
+          display: "flex",
+          alignItems: "center",
+          gap: "0.7rem",
+          padding: "0.65rem 0.7rem",
+          background: "#ffffff",
+          border: "1px solid var(--line)",
+          color: "var(--ink)",
+          textDecoration: "none",
         }}
       >
-        <img
-          src={SHUFFLE_GRID_COVER_URL}
-          alt="Shuffle Grid 3x3 music trivia board"
-          style={{
-            display: "block",
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-          }}
-        />
-      </div>
-
-      <div style={{ minWidth: 0, flex: 1 }}>
         <div
+          aria-hidden="true"
           style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: "0.58rem",
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            color: "#009963",
-            marginBottom: "0.22rem",
+            flexShrink: 0,
+            display: "grid",
+            gridTemplateColumns: "repeat(3, 1fr)",
+            gap: "2px",
+            width: "40px",
+            height: "40px",
+            padding: "3px",
+            background: "var(--paper)",
+            border: "1px solid var(--line)",
           }}
         >
-          Games · #{boardNumber} · Weekly
+          {MINI_GRID_PATTERN.map((filled, idx) => (
+            <span
+              key={idx}
+              style={{
+                display: "block",
+                background: filled ? "#009963" : "rgba(6, 26, 18, 0.14)",
+              }}
+            />
+          ))}
         </div>
 
-        <div
-          style={{
-            fontSize: "1.05rem",
-            fontWeight: 900,
-            lineHeight: 0.98,
-            letterSpacing: "-0.02em",
-            textTransform: "uppercase",
-            marginBottom: "0.28rem",
-          }}
-        >
-          <span>SHUFFLE </span>
-          <span style={{ color: "#009963" }}>GRID</span>
-        </div>
-
-        <div
-          style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: "0.63rem",
-            lineHeight: 1.3,
-            color: "rgba(246, 244, 239, 0.84)",
-            marginBottom: "0.42rem",
-          }}
-        >
-          {boardTitle || "9 squares, 9 guesses."}
+        <div style={{ display: "grid", gap: "0.14rem", minWidth: 0, flex: 1 }}>
+          <strong
+            style={{
+              fontFamily: "var(--black)",
+              fontSize: "0.96rem",
+              lineHeight: 1.15,
+              color: "var(--ink)",
+            }}
+          >
+            Shuffle Grid
+          </strong>
+          <span
+            style={{
+              fontFamily: "var(--mono)",
+              fontSize: "0.64rem",
+              letterSpacing: "0.04em",
+              color: "var(--muted)",
+            }}
+          >
+            Weekly 3x3 · 9 guesses
+          </span>
         </div>
 
         <span
           style={{
-            display: "inline-block",
-            background: "#009963",
-            color: "#061a12",
-            fontFamily: "var(--font-mono)",
-            fontSize: "0.6rem",
-            fontWeight: 800,
+            flexShrink: 0,
+            padding: "0.28rem 0.5rem",
+            background: "#061a12",
+            color: "#f6f4ef",
+            fontFamily: "var(--mono)",
+            fontSize: "0.64rem",
+            fontWeight: 700,
             letterSpacing: "0.07em",
             textTransform: "uppercase",
-            padding: "0.24rem 0.5rem",
+            whiteSpace: "nowrap",
           }}
         >
           Play →
         </span>
-      </div>
-    </Link>
+      </Link>
+
+      <Link
+        href="/games"
+        style={{
+          fontFamily: "var(--mono)",
+          fontSize: "0.66rem",
+          letterSpacing: "0.06em",
+          textTransform: "uppercase",
+          color: "var(--moss-deep)",
+          textDecoration: "none",
+        }}
+      >
+        All games →
+      </Link>
+    </div>
   );
 }
