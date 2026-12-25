@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GuestMixes } from "@/components/GuestMixes";
-import { PageIntro } from "@/components/PageIntro";
 import { Player } from "@/components/Player";
 import { RankedTracks } from "@/components/RankedTracks";
 import { SpotifyEmbed } from "@/components/SpotifyEmbed";
@@ -50,8 +49,109 @@ export default async function PlaylistsPage() {
   ]);
   return (
     <div className="page">
-      <PageIntro kicker={settings.playlistsKicker} title={settings.playlistsTitle} lede={settings.playlistsIntro} />
-      <div className="jump-row">
+      <header
+        style={{
+          margin: "0 0 1.25rem",
+          padding: "0.9rem 1.15rem",
+          background: "#061a12",
+          color: "#f6f4ef",
+          border: "2px solid #009963",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "1rem",
+        }}
+      >
+        <div style={{ minWidth: 0 }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "0.5rem",
+              marginBottom: "0.35rem",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.66rem",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+            }}
+          >
+            <span
+              style={{
+                background: "#009963",
+                color: "#061a12",
+                fontWeight: 800,
+                padding: "0.12rem 0.45rem",
+              }}
+            >
+              {settings.playlistsKicker || "My Mixes"}
+            </span>
+            <span style={{ opacity: 0.78 }}>By Melissa Shain</span>
+            <span style={{ opacity: 0.45 }}>·</span>
+            <span style={{ color: "#009963", fontWeight: 700 }}>
+              {playlists.length} {playlists.length === 1 ? "Playlist" : "Playlists"}
+            </span>
+          </div>
+
+          <h1
+            style={{
+              margin: 0,
+              fontSize: "clamp(1.7rem, 4.5vw, 2.35rem)",
+              fontWeight: 900,
+              lineHeight: 0.95,
+              letterSpacing: "-0.03em",
+              textTransform: "uppercase",
+            }}
+          >
+            <span>NO SHUFFLE </span>
+            <span style={{ color: "#009963" }}>PLAYLISTS</span>
+          </h1>
+
+          <p
+            style={{
+              margin: "0.35rem 0 0",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.72rem",
+              lineHeight: 1.35,
+              color: "rgba(246, 244, 239, 0.84)",
+            }}
+          >
+            {settings.playlistsIntro}
+          </p>
+        </div>
+
+        {/* Crisp mini tracklist mark */}
+        <div
+          aria-hidden="true"
+          style={{
+            flexShrink: 0,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            gap: "5px",
+            width: "56px",
+            height: "56px",
+            padding: "8px",
+            background: "#f6f4ef",
+            border: "2px solid #009963",
+          }}
+        >
+          <span style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+            <span style={{ width: "6px", height: "6px", background: "#009963", flexShrink: 0 }} />
+            <span style={{ height: "5px", width: "100%", background: "#061a12" }} />
+          </span>
+          <span style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+            <span style={{ width: "6px", height: "6px", background: "#061a12", flexShrink: 0 }} />
+            <span style={{ height: "5px", width: "80%", background: "#009963" }} />
+          </span>
+          <span style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+            <span style={{ width: "6px", height: "6px", background: "#009963", flexShrink: 0 }} />
+            <span style={{ height: "5px", width: "92%", background: "#061a12" }} />
+          </span>
+        </div>
+      </header>
+
+      <div className="jump-row" style={{ marginTop: "0.25rem" }}>
         {playlists.map((piece) => (
           <a key={piece.slug} href={`#${piece.slug}`}>
             {piece.title}
