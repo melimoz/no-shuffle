@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { OddOneOutGame, type OddPlaylist } from "@/components/OddOneOutGame";
 import { SongFeature } from "@/components/SongFeature";
+import { coverFromUri } from "@/lib/artwork";
 import { pacificDayNumber } from "@/lib/format";
 import { publishedListicles, publishedPlaylists, publishedRecentSongs, publishedSiteSettings } from "@/lib/published";
 
@@ -31,7 +32,11 @@ export default async function OddOneOutPage() {
       id: item.id,
       title: item.title,
       path: item.path,
-      tracks: item.tracks.map((t) => ({ title: t.title, artist: t.artist })),
+      tracks: item.tracks.map((t) => ({
+        title: t.title,
+        artist: t.artist,
+        cover: coverFromUri(t.uri),
+      })),
     }));
 
   return (
