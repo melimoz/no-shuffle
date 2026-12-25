@@ -39,6 +39,16 @@ function hasAnyWord(title: string, words: string[]) {
   return regex.test(cleanTitle(title));
 }
 
+function normalizeText(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function artistMatches(trackArtist: string, target: string) {
+  const normArtist = normalizeText(trackArtist);
+  const normTarget = normalizeText(target);
+  return normArtist === normTarget || normArtist.includes(normTarget);
+}
+
 export const GRID_RULES = {
   // Decades & Eras
   decade_pre_1990: {
@@ -432,6 +442,108 @@ export const GRID_RULES = {
     label: "Live version",
     hint: "Title or album mentions Live",
     match: (t) => /\blive\b/i.test(t.title) || Boolean(t.album && /\blive\b/i.test(t.album)),
+  },
+
+  // Specific Artists
+  artist_radiohead: {
+    id: "artist_radiohead",
+    label: "Radiohead",
+    hint: "Song by Radiohead",
+    match: (t) => artistMatches(t.artist, "Radiohead"),
+  },
+  artist_death_cab: {
+    id: "artist_death_cab",
+    label: "Death Cab for Cutie",
+    hint: "Song by Death Cab for Cutie",
+    match: (t) => artistMatches(t.artist, "Death Cab for Cutie"),
+  },
+  artist_waxahatchee: {
+    id: "artist_waxahatchee",
+    label: "Waxahatchee",
+    hint: "Song by Waxahatchee",
+    match: (t) => artistMatches(t.artist, "Waxahatchee"),
+  },
+  artist_pavement: {
+    id: "artist_pavement",
+    label: "Pavement",
+    hint: "Song by Pavement",
+    match: (t) => artistMatches(t.artist, "Pavement"),
+  },
+  artist_elliott_smith: {
+    id: "artist_elliott_smith",
+    label: "Elliott Smith",
+    hint: "Song by Elliott Smith",
+    match: (t) => artistMatches(t.artist, "Elliott Smith"),
+  },
+  artist_wednesday: {
+    id: "artist_wednesday",
+    label: "Wednesday",
+    hint: "Song by Wednesday",
+    match: (t) => artistMatches(t.artist, "Wednesday"),
+  },
+  artist_charli_xcx: {
+    id: "artist_charli_xcx",
+    label: "Charli XCX",
+    hint: "Song by Charli XCX",
+    match: (t) => artistMatches(t.artist, "Charli XCX"),
+  },
+  artist_madonna: {
+    id: "artist_madonna",
+    label: "Madonna",
+    hint: "Song by Madonna",
+    match: (t) => artistMatches(t.artist, "Madonna"),
+  },
+  artist_mj_lenderman: {
+    id: "artist_mj_lenderman",
+    label: "MJ Lenderman",
+    hint: "Song by MJ Lenderman",
+    match: (t) => artistMatches(t.artist, "MJ Lenderman"),
+  },
+  artist_tegan_and_sara: {
+    id: "artist_tegan_and_sara",
+    label: "Tegan and Sara",
+    hint: "Song by Tegan and Sara",
+    match: (t) => artistMatches(t.artist, "Tegan and Sara"),
+  },
+  artist_st_vincent: {
+    id: "artist_st_vincent",
+    label: "St. Vincent",
+    hint: "Song by St. Vincent",
+    match: (t) => artistMatches(t.artist, "St. Vincent"),
+  },
+  artist_fleet_foxes: {
+    id: "artist_fleet_foxes",
+    label: "Fleet Foxes",
+    hint: "Song by Fleet Foxes",
+    match: (t) => artistMatches(t.artist, "Fleet Foxes"),
+  },
+  artist_led_zeppelin: {
+    id: "artist_led_zeppelin",
+    label: "Led Zeppelin",
+    hint: "Song by Led Zeppelin",
+    match: (t) => artistMatches(t.artist, "Led Zeppelin"),
+  },
+  artist_the_beatles: {
+    id: "artist_the_beatles",
+    label: "The Beatles",
+    hint: "Song by The Beatles",
+    match: (t) => artistMatches(t.artist, "The Beatles"),
+  },
+  artist_red_hot_chili_peppers: {
+    id: "artist_red_hot_chili_peppers",
+    label: "Red Hot Chili Peppers",
+    hint: "Song by Red Hot Chili Peppers",
+    match: (t) => artistMatches(t.artist, "Red Hot Chili Peppers"),
+  },
+  artist_boygenius_members: {
+    id: "artist_boygenius_members",
+    label: "boygenius member",
+    hint: "boygenius, Phoebe Bridgers, Lucy Dacus, or Julien Baker",
+    match: (t) =>
+      artistMatches(t.artist, "boygenius") ||
+      artistMatches(t.artist, "Phoebe Bridgers") ||
+      artistMatches(t.artist, "Lucy Dacus") ||
+      artistMatches(t.artist, "Julien Baker"),
   },
 
   // Track Position & Album Size (needs trackCount)
