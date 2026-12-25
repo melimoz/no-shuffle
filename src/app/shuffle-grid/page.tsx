@@ -4,7 +4,7 @@ import { ShuffleGridGame } from "@/components/ShuffleGridGame";
 import { SongFeature } from "@/components/SongFeature";
 import { pacificDayNumber } from "@/lib/format";
 import { publishedRecentSongs, publishedSiteSettings } from "@/lib/published";
-import { getActiveShuffleGrid, listShuffleGrids } from "@/lib/shuffle-grid-db";
+import { getActiveShuffleGrid, listPublicShuffleGrids } from "@/lib/shuffle-grid-db";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +23,7 @@ export default async function ShuffleGridPage({
   const day = pacificDayNumber();
   const params = await searchParams;
   const [allBoards, recentList, settings] = await Promise.all([
-    listShuffleGrids().catch(() => []),
+    listPublicShuffleGrids().catch(() => []),
     publishedRecentSongs(7, day),
     publishedSiteSettings(),
   ]);
