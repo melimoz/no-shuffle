@@ -23,6 +23,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+const MINI_GRID_PATTERN = [true, false, true, true, true, false, true, true, false];
+
 type HomeCard = {
   key: string;
   href: string;
@@ -185,18 +187,86 @@ export default async function HomePage() {
             compact
           />
         </div>
-        <aside className="home-sotd-spinning" aria-label="In the queue">
+        <Link
+          href="/shuffle-grid"
+          aria-label="Play Shuffle Grid"
+          className="home-sotd-spinning"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "0.75rem",
+            textDecoration: "none",
+            background: "#061a12",
+            color: "#f6f4ef",
+            border: "2px solid #009963",
+            padding: "0.55rem 0.75rem",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", minWidth: 0 }}>
+            <div
+              aria-hidden="true"
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: "2px",
+                width: "42px",
+                height: "42px",
+                padding: "3px",
+                background: "#061a12",
+                border: "1px solid #009963",
+                flexShrink: 0,
+              }}
+            >
+              {MINI_GRID_PATTERN.map((filled, idx) => (
+                <span
+                  key={idx}
+                  style={{
+                    display: "block",
+                    borderRadius: "1px",
+                    background: filled ? "#009963" : "rgba(246, 244, 239, 0.22)",
+                  }}
+                />
+              ))}
+            </div>
+            <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.35rem 0.65rem", minWidth: 0 }}>
+              <span
+                className="sticker"
+                style={{
+                  margin: 0,
+                  background: "#009963",
+                  color: "#061a12",
+                  border: "none",
+                  fontSize: "0.66rem",
+                  fontWeight: 800,
+                  letterSpacing: "0.07em",
+                  padding: "0.14rem 0.42rem",
+                }}
+              >
+                Shuffle Grid · Weekly
+              </span>
+              <span style={{ fontSize: "0.86rem", fontWeight: 700, color: "#f6f4ef" }}>
+                Nine squares, nine guesses. Verified against iTunes metadata.
+              </span>
+            </div>
+          </div>
           <span
-            className="sticker"
-            style={{ margin: 0, fontSize: "0.72rem", letterSpacing: "0.06em" }}
+            style={{
+              flexShrink: 0,
+              background: "#009963",
+              color: "#061a12",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.68rem",
+              fontWeight: 800,
+              letterSpacing: "0.07em",
+              textTransform: "uppercase",
+              padding: "0.28rem 0.6rem",
+              whiteSpace: "nowrap",
+            }}
           >
-            In the Queue · {settings.spinningFormat}
+            Play →
           </span>
-          <span>
-            <strong>{settings.spinningArtist}</strong> - <em>{settings.spinningAlbum}</em>
-          </span>
-          <span className="home-sotd-spinning-note">{settings.spinningNote}</span>
-        </aside>
+        </Link>
       </section>
       {latestPlaylists.length > 0 ? (
         <section className="home-playlists" aria-labelledby="home-playlists-heading">
