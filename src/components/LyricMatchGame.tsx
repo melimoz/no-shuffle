@@ -6,6 +6,7 @@ import type { Lyric } from "@/lib/lyric-types";
 export type LyricDecoy = {
   artist: string;
   song: string;
+  cover?: string | null;
 };
 
 type Choice = {
@@ -13,6 +14,7 @@ type Choice = {
   artist: string;
   song: string;
   year?: string;
+  cover?: string | null;
   correct: boolean;
 };
 
@@ -42,12 +44,22 @@ function buildRound(lyrics: Lyric[], decoys: LyricDecoy[], lastId?: string): Rou
   const entry = pool[Math.floor(Math.random() * pool.length)];
   const answerKey = trackKey(entry.artist, entry.song);
 
+  const coverMap = new Map<string, string>();
+  for (const d of decoys) {
+    if (d.cover) coverMap.set(trackKey(d.artist, d.song), d.cover);
+  }
+
   const used = new Set<string>([answerKey]);
-  const wrongPool: { artist: string; song: string; year?: string }[] = [];
+  const wrongPool: { artist: string; song: string; year?: string; cover?: string | null }[] = [];
 
   const allCandidates = shuffle([
-    ...active.map((l) => ({ artist: l.artist, song: l.song, year: l.year })),
-    ...decoys.map((d) => ({ artist: d.artist, song: d.song })),
+    ...active.map((l) => ({
+      artist: l.artist,
+      song: l.song,
+      year: l.year,
+      cover: coverMap.get(trackKey(l.artist, l.song)) ?? null,
+    })),
+    ...decoys.map((d) => ({ artist: d.artist, song: d.song, cover: d.cover ?? null })),
   ]);
 
   for (const item of allCandidates) {
@@ -66,6 +78,7 @@ function buildRound(lyrics: Lyric[], decoys: LyricDecoy[], lastId?: string): Rou
       artist: entry.artist,
       song: entry.song,
       year: entry.year,
+      cover: coverMap.get(answerKey) ?? null,
       correct: true,
     },
     ...wrongPool.map((item, idx) => ({
@@ -73,6 +86,7 @@ function buildRound(lyrics: Lyric[], decoys: LyricDecoy[], lastId?: string): Rou
       artist: item.artist,
       song: item.song,
       year: item.year,
+      cover: item.cover ?? null,
       correct: false,
     })),
   ]);
@@ -217,26 +231,44 @@ export function LyricMatchGame({
               onClick={() => guess(choice)}
               style={{
                 textAlign: "left",
-                padding: "0.95rem 1.05rem",
+                padding: "0.85rem",
                 background: bg,
                 color,
                 border,
                 cursor: revealed ? "default" : "pointer",
-                display: "grid",
-                gap: "0.2rem",
+                display: "flex",
+                alignItems: "center",
+                gap: "0.75rem",
               }}
             >
-              <strong style={{ fontSize: "1rem", lineHeight: 1.25 }}>{choice.song}</strong>
-              <span
-                style={{
-                  fontFamily: "var(--mono)",
-                  fontSize: "0.74rem",
-                  letterSpacing: "0.05em",
-                  textTransform: "uppercase",
-                  opacity: revealed && choice.correct ? 0.85 : 0.72,
-                }}
-              >
-                {choice.artist}
+              {choice.cover ? (
+                <img
+                  src={choice.cover}
+                  alt=""
+                  width={56}
+                  height={56}
+                  style={{
+                    width: "56px",
+                    height: "56px",
+                    objectFit: "cover",
+                    flexShrink: 0,
+                    border: "1px solid rgba(0, 0, 0, 0.12)",
+                  }}
+                />
+              ) : null}
+              <span style={{ display: "grid", gap: "0.2rem", minWidth: 0 }}>
+                <strong style={{ fontSize: "1rem", lineHeight: 1.25 }}>{choice.song}</strong>
+                <span
+                  style={{
+                    fontFamily: "var(--mono)",
+                    fontSize: "0.74rem",
+                    letterSpacing: "0.05em",
+                    textTransform: "uppercase",
+                    opacity: revealed && choice.correct ? 0.85 : 0.72,
+                  }}
+                >
+                  {choice.artist}
+                </span>
               </span>
             </button>
           );
