@@ -16,21 +16,21 @@ export function ShuffleGridSidebarCard({
       style={{
         display: "flex",
         alignItems: "center",
-        gap: "0.7rem",
+        gap: "0.75rem",
         textDecoration: "none",
         background: "#061a12",
         color: "#f6f4ef",
         border: "2px solid #009963",
-        padding: "0.6rem 0.7rem",
+        padding: "0.65rem 0.75rem",
         boxShadow: "3px 3px 0 rgba(15, 91, 63, 0.14)",
       }}
     >
       <div
         style={{
           flexShrink: 0,
-          width: "64px",
-          height: "64px",
-          border: "1px solid rgba(0, 153, 99, 0.6)",
+          width: "96px",
+          height: "96px",
+          border: "1px solid rgba(0, 153, 99, 0.65)",
           background: "#f6f4ef",
           overflow: "hidden",
         }}
@@ -56,7 +56,7 @@ export function ShuffleGridSidebarCard({
             letterSpacing: "0.08em",
             textTransform: "uppercase",
             color: "#009963",
-            marginBottom: "0.18rem",
+            marginBottom: "0.22rem",
           }}
         >
           Games · #{boardNumber} · Weekly
@@ -64,12 +64,12 @@ export function ShuffleGridSidebarCard({
 
         <div
           style={{
-            fontSize: "1rem",
+            fontSize: "1.05rem",
             fontWeight: 900,
             lineHeight: 0.98,
             letterSpacing: "-0.02em",
             textTransform: "uppercase",
-            marginBottom: "0.22rem",
+            marginBottom: "0.28rem",
           }}
         >
           <span>SHUFFLE </span>
@@ -79,16 +79,13 @@ export function ShuffleGridSidebarCard({
         <div
           style={{
             fontFamily: "var(--font-mono)",
-            fontSize: "0.62rem",
-            lineHeight: 1.25,
-            color: "rgba(246, 244, 239, 0.82)",
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            marginBottom: "0.3rem",
+            fontSize: "0.63rem",
+            lineHeight: 1.3,
+            color: "rgba(246, 244, 239, 0.84)",
+            marginBottom: "0.42rem",
           }}
         >
-          {boardTitle || "9 squares, 9 guesses"}
+          {boardTitle || "9 squares, 9 guesses."}
         </div>
 
         <span
@@ -101,7 +98,7 @@ export function ShuffleGridSidebarCard({
             fontWeight: 800,
             letterSpacing: "0.07em",
             textTransform: "uppercase",
-            padding: "0.2rem 0.45rem",
+            padding: "0.24rem 0.5rem",
           }}
         >
           Play →
