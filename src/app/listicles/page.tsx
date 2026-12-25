@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { publishedListicles, publishedSiteSettings } from "@/lib/published";
 import { coverFromUri } from "@/lib/artwork";
-import { PageIntro } from "@/components/PageIntro";
 import { Player } from "@/components/Player";
 import { Sleeve } from "@/components/Sleeve";
 import { SpotifyEmbed } from "@/components/SpotifyEmbed";
@@ -23,7 +22,98 @@ export default async function ListiclesPage() {
 
   return (
     <div className="page">
-      <PageIntro kicker={settings.listiclesKicker} title={settings.listiclesTitle} lede={settings.listiclesIntro} />
+      <header
+        style={{
+          margin: "0 0 1.35rem",
+          padding: "0.9rem 1.15rem",
+          background: "#061a12",
+          color: "#f6f4ef",
+          border: "2px solid #009963",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "1rem",
+        }}
+      >
+        <div style={{ minWidth: 0 }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "0.5rem",
+              marginBottom: "0.35rem",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.66rem",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+            }}
+          >
+            <span
+              style={{
+                background: "#009963",
+                color: "#061a12",
+                fontWeight: 800,
+                padding: "0.12rem 0.45rem",
+              }}
+            >
+              {settings.listiclesKicker || "Ranked, On Purpose"}
+            </span>
+            <span style={{ opacity: 0.78 }}>By Melissa Shain</span>
+            <span style={{ opacity: 0.45 }}>·</span>
+            <span style={{ color: "#009963", fontWeight: 700 }}>
+              {listicles.length} {listicles.length === 1 ? "List" : "Lists"}
+            </span>
+          </div>
+
+          <h1
+            style={{
+              margin: 0,
+              fontSize: "clamp(1.7rem, 4.5vw, 2.35rem)",
+              fontWeight: 900,
+              lineHeight: 0.95,
+              letterSpacing: "-0.03em",
+              textTransform: "uppercase",
+            }}
+          >
+            <span>BEST </span>
+            <span style={{ color: "#009963" }}>OF</span>
+          </h1>
+
+          <p
+            style={{
+              margin: "0.35rem 0 0",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.72rem",
+              lineHeight: 1.35,
+              color: "rgba(246, 244, 239, 0.84)",
+            }}
+          >
+            {settings.listiclesIntro}
+          </p>
+        </div>
+
+        {/* Crisp mini podium mark */}
+        <div
+          aria-hidden="true"
+          style={{
+            flexShrink: 0,
+            display: "grid",
+            gridTemplateColumns: "repeat(3, 14px)",
+            gap: "4px",
+            padding: "7px",
+            background: "#f6f4ef",
+            border: "2px solid #009963",
+            alignItems: "end",
+            height: "52px",
+          }}
+        >
+          <span style={{ display: "block", height: "22px", background: "#061a12" }} />
+          <span style={{ display: "block", height: "34px", background: "#009963" }} />
+          <span style={{ display: "block", height: "14px", background: "#061a12" }} />
+        </div>
+      </header>
+
       <article className="card lead listicle-lead">
         <Sleeve src={leadCover} alt={first ? `${first.artist} - ${first.title}` : lead.title} />
         <p className="kicker">
