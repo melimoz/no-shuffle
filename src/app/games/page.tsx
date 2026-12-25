@@ -12,34 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/games" },
 };
 
-function GridIcon() {
-  const pattern = [true, false, true, false, true, true, true, false, false];
-  return (
-    <div
-      aria-hidden="true"
-      style={{
-        flexShrink: 0,
-        display: "grid",
-        gridTemplateColumns: "repeat(3, 14px)",
-        gridTemplateRows: "repeat(3, 14px)",
-        gap: "3px",
-        padding: "5px",
-        background: "#f6f4ef",
-        border: "2px solid #009963",
-      }}
-    >
-      {pattern.map((filled, i) => (
-        <span
-          key={i}
-          style={{
-            display: "block",
-            background: filled ? "#009963" : "#061a12",
-          }}
-        />
-      ))}
-    </div>
-  );
-}
+const SHUFFLE_GRID_IMAGE = "https://noshuffle.net/api/site-media/post-5ee549314408";
 
 function OddIcon() {
   return (
@@ -198,7 +171,7 @@ export default async function GamesPage() {
         </div>
       </header>
 
-      {/* Featured weekly game */}
+      {/* Featured weekly game (light card with large preview image) */}
       <Link
         href="/shuffle-grid"
         style={{
@@ -206,24 +179,24 @@ export default async function GamesPage() {
           flexWrap: "wrap",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: "1.25rem",
+          gap: "1.5rem",
           textDecoration: "none",
-          background: "#061a12",
-          color: "#f6f4ef",
-          border: "2px solid #009963",
+          background: "#ffffff",
+          color: "#061a12",
+          border: "2px solid #061a12",
           boxShadow: "5px 5px 0 #009963",
-          padding: "1.35rem 1.4rem",
-          marginBottom: "1.25rem",
+          padding: "1.4rem 1.5rem",
+          marginBottom: "1.35rem",
         }}
       >
-        <div style={{ flex: "1 1 320px", minWidth: 0 }}>
+        <div style={{ flex: "1 1 280px", minWidth: 0 }}>
           <div
             style={{
               display: "flex",
               flexWrap: "wrap",
               alignItems: "center",
               gap: "0.5rem",
-              marginBottom: "0.45rem",
+              marginBottom: "0.5rem",
               fontFamily: "var(--font-mono)",
               fontSize: "0.68rem",
               fontWeight: 700,
@@ -233,38 +206,38 @@ export default async function GamesPage() {
           >
             <span
               style={{
-                background: "#009963",
-                color: "#061a12",
-                padding: "0.12rem 0.45rem",
+                background: "#061a12",
+                color: "#009963",
+                padding: "0.14rem 0.48rem",
                 fontWeight: 800,
               }}
             >
               Featured · Weekly
             </span>
             {gridCount > 0 ? (
-              <span style={{ color: "rgba(246, 244, 239, 0.72)" }}>
+              <span style={{ color: "rgba(6, 26, 18, 0.65)" }}>
                 {gridCount} {gridCount === 1 ? "board" : "boards"} live
               </span>
             ) : null}
           </div>
           <h2
             style={{
-              margin: "0 0 0.4rem",
-              fontSize: "clamp(1.55rem, 3vw, 2rem)",
+              margin: "0 0 0.45rem",
+              fontSize: "clamp(1.7rem, 3.2vw, 2.25rem)",
               fontWeight: 900,
               lineHeight: 1.05,
-              color: "#f6f4ef",
+              color: "#061a12",
             }}
           >
             Shuffle Grid
           </h2>
           <p
             style={{
-              margin: "0 0 0.9rem",
-              fontSize: "0.96rem",
-              lineHeight: 1.45,
-              color: "rgba(246, 244, 239, 0.84)",
-              maxWidth: "560px",
+              margin: "0 0 1.05rem",
+              fontSize: "0.98rem",
+              lineHeight: 1.48,
+              color: "rgba(6, 26, 18, 0.82)",
+              maxWidth: "460px",
             }}
           >
             A 3x3 music trivia puzzle. Match every square using real release
@@ -277,17 +250,39 @@ export default async function GamesPage() {
               background: "#009963",
               color: "#061a12",
               fontFamily: "var(--font-mono)",
-              fontSize: "0.7rem",
+              fontSize: "0.72rem",
               fontWeight: 800,
               letterSpacing: "0.07em",
               textTransform: "uppercase",
-              padding: "0.35rem 0.75rem",
+              padding: "0.4rem 0.85rem",
             }}
           >
             Play Shuffle Grid →
           </span>
         </div>
-        <GridIcon />
+
+        <div
+          style={{
+            flex: "1 1 280px",
+            maxWidth: "380px",
+            width: "100%",
+            border: "2px solid #061a12",
+            background: "#f6f4ef",
+            overflow: "hidden",
+            lineHeight: 0,
+          }}
+        >
+          <img
+            src={SHUFFLE_GRID_IMAGE}
+            alt="Shuffle Grid preview"
+            style={{
+              display: "block",
+              width: "100%",
+              height: "auto",
+              objectFit: "cover",
+            }}
+          />
+        </div>
       </Link>
 
       {/* Secondary quick-play games */}
