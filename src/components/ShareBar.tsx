@@ -34,20 +34,57 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
     }
   }
 
+  const compactBtnStyle = {
+    padding: "0.24rem 0.42rem",
+    fontSize: "0.62rem",
+    letterSpacing: "0.04em",
+    lineHeight: 1.2,
+    whiteSpace: "nowrap" as const,
+  };
+
   return (
-    <div className="side-share">
-      <a className="side-share-btn" href={bskyHref} target="_blank" rel="noopener noreferrer">
+    <div
+      className="side-share"
+      style={{
+        display: "flex",
+        flexWrap: "nowrap",
+        gap: "0.3rem",
+      }}
+    >
+      <a
+        className="side-share-btn"
+        href={bskyHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={compactBtnStyle}
+      >
         Bluesky
       </a>
-      <a className="side-share-btn" href={threadsHref} target="_blank" rel="noopener noreferrer">
+      <a
+        className="side-share-btn"
+        href={threadsHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={compactBtnStyle}
+      >
         Threads
       </a>
-      <button type="button" className="side-share-btn" onClick={handleCopy}>
-        {copied ? "Copied!" : "Copy link"}
+      <button
+        type="button"
+        className="side-share-btn"
+        onClick={handleCopy}
+        style={compactBtnStyle}
+      >
+        {copied ? "Copied!" : "Copy"}
       </button>
       {canNativeShare ? (
-        <button type="button" className="side-share-btn" onClick={handleNativeShare}>
-          More...
+        <button
+          type="button"
+          className="side-share-btn"
+          onClick={handleNativeShare}
+          style={compactBtnStyle}
+        >
+          More
         </button>
       ) : null}
     </div>
