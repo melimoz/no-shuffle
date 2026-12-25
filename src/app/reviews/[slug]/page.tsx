@@ -410,15 +410,15 @@ export default async function ReviewPage({
               activeVerdict={rating.verdict}
             />
           ) : null}
+          {post.tags.length ? (
+            <div style={{ marginTop: "1.5rem" }}>
+              <p className="kicker">Tags</p>
+              <TagList tags={post.tags} />
+            </div>
+          ) : null}
         </div>
         <aside className="scrap side-card">
           {rating ? <Rating detail rating={rating} /> : null}
-          {post.tags.length ? (
-            <>
-              <p className="kicker">Tags</p>
-              <TagList tags={post.tags} />
-            </>
-          ) : null}
           <div className="side-section">
             <p className="kicker">Share</p>
             <ShareBar url={`${SITE_ORIGIN}/reviews/${post.slug}`} title={post.title} />
