@@ -1,6 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ShuffleGridGame } from "@/components/ShuffleGridGame";
+import { SongFeature } from "@/components/SongFeature";
+import { pacificDayNumber } from "@/lib/format";
+import { publishedRecentSongs, publishedSiteSettings } from "@/lib/published";
 import { getActiveShuffleGrid, listShuffleGrids } from "@/lib/shuffle-grid-db";
 
 export const dynamic = "force-dynamic";
@@ -17,8 +20,15 @@ export default async function ShuffleGridPage({
 }: {
   searchParams: Promise<{ board?: string }>;
 }) {
+  const day = pacificDayNumber();
   const params = await searchParams;
-  const allBoards = await listShuffleGrids().catch(() => []);
+  const [allBoards, recentList, settings] = await Promise.all([
+    listShuffleGrids().catch(() => []),
+    publishedRecentSongs(7, day),
+    publishedSiteSettings(),
+  ]);
+  const [song, ...recentSongs] = recentList;
+
   const requestedId =
     typeof params.board === "string" ? params.board.trim() : "";
   const matched = requestedId
@@ -279,6 +289,86 @@ export default async function ShuffleGridPage({
           </div>
         </section>
       ) : null}
+
+      <section className="home-sotd-box" aria-labelledby="home-sotd-heading">
+        <div className="home-sotd-head">
+          <h2 id="home-sotd-heading">{settings.homeSotdHeading}</h2>
+          <Link href="/song-of-the-day">{settings.homeSotdLink}</Link>
+        </div>
+        <div className="home-sotd-body">
+          <SongFeature
+            song={song}
+            recent={recentSongs}
+            level="h3"
+            recentHeading={settings.homeRecentHeading}
+            recentLink={settings.homeRecentLink}
+            compact
+          />
+        </div>
+        <div
+          className="home-sotd-spinning"
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "0.75rem",
+            background: "#061a12",
+            color: "#f6f4ef",
+            border: "2px solid #009963",
+            padding: "0.65rem 0.85rem",
+          }}
+        >
+          <span
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.72rem",
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "#009963",
+            }}
+          >
+            More Games
+          </span>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+            <Link
+              href="/odd-one-out"
+              style={{
+                background: "#009963",
+                color: "#061a12",
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.68rem",
+                fontWeight: 800,
+                letterSpacing: "0.07em",
+                textTransform: "uppercase",
+                textDecoration: "none",
+                padding: "0.28rem 0.65rem",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Odd One Out →
+            </Link>
+            <Link
+              href="/lyric-match"
+              style={{
+                background: "#009963",
+                color: "#061a12",
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.68rem",
+                fontWeight: 800,
+                letterSpacing: "0.07em",
+                textTransform: "uppercase",
+                textDecoration: "none",
+                padding: "0.28rem 0.65rem",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Lyric Match →
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
