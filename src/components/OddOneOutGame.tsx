@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { TrackCover } from "@/components/TrackCover";
 
 export type OddPlaylist = {
   id: string;
@@ -223,21 +224,7 @@ export function OddOneOutGame({ playlists }: { playlists: OddPlaylist[] }) {
                 gap: "0.75rem",
               }}
             >
-              {choice.cover ? (
-                <img
-                  src={choice.cover}
-                  alt=""
-                  width={56}
-                  height={56}
-                  style={{
-                    width: "56px",
-                    height: "56px",
-                    objectFit: "cover",
-                    flexShrink: 0,
-                    border: "1px solid rgba(0, 0, 0, 0.12)",
-                  }}
-                />
-              ) : null}
+              <TrackCover title={choice.title} artist={choice.artist} initialCover={choice.cover} size={56} />
               <span style={{ display: "grid", gap: "0.2rem", minWidth: 0 }}>
                 <strong style={{ fontSize: "1rem", lineHeight: 1.25 }}>{choice.title}</strong>
                 <span
