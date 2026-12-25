@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Odd One Out · Games",
   description: "Spot the track that doesn’t belong on the No Shuffle playlist.",
-  alternates: { canonical: "/games/odd-one-out" },
+  alternates: { canonical: "/odd-one-out" },
 };
 
 export default async function OddOneOutPage() {
