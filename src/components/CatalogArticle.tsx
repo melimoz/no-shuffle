@@ -125,27 +125,73 @@ export async function CatalogArticle({
               <p className="side-runtime">{runtime}</p>
             </div>
           ) : null}
-          <div className="side-section">
-            <p className="side-track-title">
-              <a href={piece.url} target="_blank" rel="noopener noreferrer">
-                Open in Spotify
-              </a>
-            </p>
-            {piece.apple ? (
-              <p className="side-track-title">
-                <a href={piece.apple.open} target="_blank" rel="noopener noreferrer">
-                  Open in Apple Music
-                </a>
-              </p>
-            ) : null}
-          </div>
           {piece.kind === "playlist" ? (
             <div className="side-section">
-              <p className="kicker">Archive</p>
-              <p className="side-track-title">
-                <Link href="/archive">Browse the Archive →</Link>
-              </p>
-              <p className="byline">Monthly playlists going back to 2006.</p>
+              <Link
+                href="/archive"
+                style={{
+                  display: "block",
+                  textDecoration: "none",
+                  background: "#061a12",
+                  color: "#f6f4ef",
+                  border: "2px solid #009963",
+                  padding: "0.75rem 0.85rem",
+                }}
+              >
+                <span
+                  style={{
+                    display: "inline-block",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "0.62rem",
+                    fontWeight: 700,
+                    letterSpacing: "0.08em",
+                    textTransform: "uppercase",
+                    color: "#009963",
+                    marginBottom: "0.3rem",
+                  }}
+                >
+                  The Vault · 2006–2026
+                </span>
+                <span
+                  style={{
+                    display: "block",
+                    fontSize: "1.05rem",
+                    fontWeight: 800,
+                    lineHeight: 1.15,
+                    letterSpacing: "0.01em",
+                    color: "#f6f4ef",
+                  }}
+                >
+                  Monthly Playlists Archive
+                </span>
+                <span
+                  style={{
+                    display: "block",
+                    fontSize: "0.78rem",
+                    lineHeight: 1.35,
+                    color: "rgba(246, 244, 239, 0.78)",
+                    marginTop: "0.28rem",
+                    marginBottom: "0.6rem",
+                  }}
+                >
+                  Two decades of sequenced mixes, all in one place.
+                </span>
+                <span
+                  style={{
+                    display: "inline-block",
+                    background: "#009963",
+                    color: "#061a12",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "0.66rem",
+                    fontWeight: 800,
+                    letterSpacing: "0.07em",
+                    textTransform: "uppercase",
+                    padding: "0.26rem 0.55rem",
+                  }}
+                >
+                  Browse →
+                </span>
+              </Link>
             </div>
           ) : null}
         </aside>
