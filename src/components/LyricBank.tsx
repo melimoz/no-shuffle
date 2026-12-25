@@ -4,6 +4,8 @@ import { useId, useRef, useState } from "react";
 import { LyricStrip } from "./LyricStrip";
 import { cleanListenUrl, type Lyric, type LyricInput } from "@/lib/lyric-types";
 
+const MAX_LYRIC_LENGTH = 600;
+
 const BLANK: LyricInput = {
   lyric: "",
   artist: "",
@@ -118,11 +120,14 @@ export function LyricBank({ lyrics, onChange }: { lyrics: Lyric[]; onChange: (ly
           <textarea
             id={lyricId}
             value={draft.lyric}
-            rows={3}
-            maxLength={320}
+            rows={6}
+            maxLength={MAX_LYRIC_LENGTH}
             required
             onChange={(event) => setField("lyric", event.target.value)}
           />
+          <p className="hint" style={{ marginTop: "0.25rem", textAlign: "right" }}>
+            {draft.lyric.length} / {MAX_LYRIC_LENGTH}
+          </p>
         </div>
         <div className="studio-field">
           <label htmlFor={artistId}>Artist</label>
