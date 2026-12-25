@@ -4,12 +4,17 @@ import React, { useEffect, useState } from "react";
 import { GRID_RULES, type GridRuleId, type GridTrack, validateGridCell } from "@/lib/shuffle-grid";
 import type { StoredShuffleGrid } from "@/lib/shuffle-grid-db";
 
+type BoardWithSchedule = StoredShuffleGrid & {
+  publishDate?: string;
+};
+
 const RULE_OPTIONS = Object.values(GRID_RULES);
 
 const EMPTY_FORM = {
   id: "grid-002",
   number: 2,
   title: "Shuffle Grid #2",
+  publishDate: "",
   rows: ["decade_1990s", "genre_rock", "over_5_min"] as [GridRuleId, GridRuleId, GridRuleId],
   cols: ["starts_with_the", "contains_number", "is_question"] as [GridRuleId, GridRuleId, GridRuleId],
   active: true,
@@ -47,8 +52,14 @@ function mapItunesToTrack(item: ItunesResult): GridTrack {
   };
 }
 
+function isFutureDate(dateStr?: string) {
+  if (!dateStr) return false;
+  const today = new Date().toISOString().slice(0, 10);
+  return dateStr > today;
+}
+
 export function ShuffleGridDesk() {
-  const [boards, setBoards] = useState<StoredShuffleGrid[]>([]);
+  const [boards, setBoards] = useState<BoardWithSchedule[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState("");
@@ -66,7 +77,7 @@ export function ShuffleGridDesk() {
     setLoading(true);
     try {
       const res = await fetch("/api/shuffle-grid/boards");
-      const data = (await res.json()) as { boards?: StoredShuffleGrid[] };
+      const data = (await res.json()) as { boards?: BoardWithSchedule[] };
       if (data.boards) setBoards(data.boards);
     } finally {
       setLoading(false);
@@ -103,11 +114,12 @@ export function ShuffleGridDesk() {
     });
   }
 
-  function editBoard(board: StoredShuffleGrid) {
+  function editBoard(board: BoardWithSchedule) {
     setForm({
       id: board.id,
       number: board.number,
       title: board.title,
+      publishDate: board.publishDate ?? "",
       rows: [...board.rows] as [GridRuleId, GridRuleId, GridRuleId],
       cols: [...board.cols] as [GridRuleId, GridRuleId, GridRuleId],
       active: board.active,
@@ -123,18 +135,26 @@ export function ShuffleGridDesk() {
     setSaving(true);
     setNote("");
     try {
+      const payload = {
+        ...form,
+        publishDate: form.publishDate.trim() || undefined,
+      };
       const res = await fetch("/api/shuffle-grid/boards", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
-      const data = (await res.json()) as { boards?: StoredShuffleGrid[]; error?: string };
+      const data = (await res.json()) as { boards?: BoardWithSchedule[]; error?: string };
       if (!res.ok || !data.boards) {
         setNote(data.error ?? "Couldn’t save board.");
         return;
       }
       setBoards(data.boards);
-      setNote(`Saved ${form.title}.`);
+      setNote(
+        payload.publishDate && isFutureDate(payload.publishDate)
+          ? `Saved ${form.title} (scheduled for ${payload.publishDate}).`
+          : `Saved ${form.title}.`
+      );
     } finally {
       setSaving(false);
     }
@@ -147,7 +167,7 @@ export function ShuffleGridDesk() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ action, id }),
     });
-    const data = (await res.json()) as { boards?: StoredShuffleGrid[]; error?: string };
+    const data = (await res.json()) as { boards?: BoardWithSchedule[]; error?: string };
     if (res.ok && data.boards) {
       setBoards(data.boards);
       setNote(action === "activate" ? `Set ${id} live.` : `Deleted ${id}.`);
@@ -191,7 +211,7 @@ export function ShuffleGridDesk() {
         }}
       >
         <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
-          <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem", flex: "1 1 160px" }}>
+          <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem", flex: "1 1 150px" }}>
             <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.7rem", textTransform: "uppercase" }}>
               Board ID
             </span>
@@ -203,7 +223,7 @@ export function ShuffleGridDesk() {
               style={{ padding: "0.45rem 0.6rem", border: "1px solid var(--line)", fontFamily: "var(--font-mono)", fontSize: "0.82rem" }}
             />
           </label>
-          <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem", width: "90px" }}>
+          <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem", width: "85px" }}>
             <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.7rem", textTransform: "uppercase" }}>
               Number
             </span>
@@ -216,7 +236,7 @@ export function ShuffleGridDesk() {
               style={{ padding: "0.45rem 0.6rem", border: "1px solid var(--line)", fontFamily: "var(--font-mono)", fontSize: "0.82rem" }}
             />
           </label>
-          <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem", flex: "2 1 220px" }}>
+          <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem", flex: "2 1 200px" }}>
             <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.7rem", textTransform: "uppercase" }}>
               Title
             </span>
@@ -226,6 +246,24 @@ export function ShuffleGridDesk() {
               required
               placeholder="Shuffle Grid #2"
               style={{ padding: "0.45rem 0.6rem", border: "1px solid var(--line)", fontSize: "0.9rem" }}
+            />
+          </label>
+          <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem", flex: "1 1 160px" }}>
+            <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.7rem", textTransform: "uppercase" }}>
+              Publish date (optional)
+            </span>
+            <input
+              type="date"
+              value={form.publishDate}
+              onChange={(e) => {
+                const nextDate = e.target.value;
+                setForm((p) => ({
+                  ...p,
+                  publishDate: nextDate,
+                  active: isFutureDate(nextDate) ? false : p.active,
+                }));
+              }}
+              style={{ padding: "0.45rem 0.6rem", border: "1px solid var(--line)", fontFamily: "var(--font-mono)", fontSize: "0.8rem" }}
             />
           </label>
         </div>
@@ -279,7 +317,7 @@ export function ShuffleGridDesk() {
               checked={form.active}
               onChange={(e) => setForm((p) => ({ ...p, active: e.target.checked }))}
             />
-            Make this the live board on /shuffle-grid
+            Make this the live board immediately on /shuffle-grid
           </label>
           <button
             type="submit"
@@ -539,60 +577,68 @@ export function ShuffleGridDesk() {
           </p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: "0.65rem" }}>
-            {boards.map((board) => (
-              <div
-                key={board.id}
-                style={{
-                  border: board.active ? "2px solid var(--moss-deep, #0f5b3f)" : "1px solid var(--line)",
-                  padding: "0.85rem 1rem",
-                  display: "flex",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "0.75rem",
-                }}
-              >
-                <div style={{ minWidth: 0 }}>
-                  <strong>
-                    {board.title}{" "}
-                    {board.active ? (
-                      <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.65rem", color: "var(--moss-deep, #0f5b3f)", textTransform: "uppercase", marginLeft: "0.35rem" }}>
-                        Live
-                      </span>
+            {boards.map((board) => {
+              const scheduled = isFutureDate(board.publishDate);
+              return (
+                <div
+                  key={board.id}
+                  style={{
+                    border: board.active ? "2px solid var(--moss-deep, #0f5b3f)" : "1px solid var(--line)",
+                    padding: "0.85rem 1rem",
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "0.75rem",
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>
+                      {board.title}{" "}
+                      {board.active ? (
+                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.65rem", color: "var(--moss-deep, #0f5b3f)", textTransform: "uppercase", marginLeft: "0.35rem" }}>
+                          Live
+                        </span>
+                      ) : scheduled ? (
+                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.65rem", opacity: 0.75, textTransform: "uppercase", marginLeft: "0.35rem" }}>
+                          Scheduled {board.publishDate}
+                        </span>
+                      ) : null}
+                    </strong>
+                    <p style={{ margin: "0.2rem 0 0", fontFamily: "var(--font-mono)", fontSize: "0.72rem", opacity: 0.75 }}>
+                      {board.id}
+                      {board.publishDate && !scheduled ? ` · ${board.publishDate}` : ""} · {board.plays} plays
+                      {board.average !== null ? ` · Avg ${board.average.toFixed(1)}/9` : ""}
+                    </p>
+                  </div>
+                  <div style={{ display: "flex", gap: "0.45rem" }}>
+                    {!board.active ? (
+                      <button
+                        type="button"
+                        onClick={() => void runAction("activate", board.id)}
+                        style={{ padding: "0.35rem 0.65rem", border: "1px solid var(--moss-deep, #0f5b3f)", background: "transparent", color: "var(--moss-deep, #0f5b3f)", fontFamily: "var(--font-mono)", fontSize: "0.7rem", textTransform: "uppercase", cursor: "pointer" }}
+                      >
+                        Set live
+                      </button>
                     ) : null}
-                  </strong>
-                  <p style={{ margin: "0.2rem 0 0", fontFamily: "var(--font-mono)", fontSize: "0.72rem", opacity: 0.75 }}>
-                    {board.id} · {board.plays} plays
-                    {board.average !== null ? ` · Avg ${board.average.toFixed(1)}/9` : ""}
-                  </p>
-                </div>
-                <div style={{ display: "flex", gap: "0.45rem" }}>
-                  {!board.active ? (
                     <button
                       type="button"
-                      onClick={() => void runAction("activate", board.id)}
-                      style={{ padding: "0.35rem 0.65rem", border: "1px solid var(--moss-deep, #0f5b3f)", background: "transparent", color: "var(--moss-deep, #0f5b3f)", fontFamily: "var(--font-mono)", fontSize: "0.7rem", textTransform: "uppercase", cursor: "pointer" }}
+                      onClick={() => editBoard(board)}
+                      style={{ padding: "0.35rem 0.65rem", border: "1px solid var(--line)", background: "transparent", color: "inherit", fontFamily: "var(--font-mono)", fontSize: "0.7rem", textTransform: "uppercase", cursor: "pointer" }}
                     >
-                      Set live
+                      Edit
                     </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => editBoard(board)}
-                    style={{ padding: "0.35rem 0.65rem", border: "1px solid var(--line)", background: "transparent", color: "inherit", fontFamily: "var(--font-mono)", fontSize: "0.7rem", textTransform: "uppercase", cursor: "pointer" }}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void runAction("delete", board.id)}
-                    style={{ padding: "0.35rem 0.65rem", border: "1px solid var(--line)", background: "transparent", color: "#8a2c2c", fontFamily: "var(--font-mono)", fontSize: "0.7rem", textTransform: "uppercase", cursor: "pointer" }}
-                  >
-                    Delete
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => void runAction("delete", board.id)}
+                      style={{ padding: "0.35rem 0.65rem", border: "1px solid var(--line)", background: "transparent", color: "#8a2c2c", fontFamily: "var(--font-mono)", fontSize: "0.7rem", textTransform: "uppercase", cursor: "pointer" }}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
