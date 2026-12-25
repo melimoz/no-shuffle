@@ -143,6 +143,7 @@ export function StudioEditor({
   const pinnedTargetFieldId = useId();
   const bannerTargetFieldId = useId();
   const [key, setKey] = useState("pinned");
+  const [settingsTab, setSettingsTab] = useState<"brand" | "banner" | "about" | "copy">("brand");
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -150,7 +151,8 @@ export function StudioEditor({
   const [draftSlug, setDraftSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
-    "Site & Homepage": true,
+    Homepage: true,
+    "Site & Pages": true,
   });
   const [confirmDeleteId, setConfirmDeleteId] = useState("");
   const [photoMatches, setPhotoMatches] = useState<
@@ -161,15 +163,22 @@ export function StudioEditor({
   const [trackSyncBusy, setTrackSyncBusy] = useState(false);
   const [trackSyncNote, setTrackSyncNote] = useState("");
 
-  function groupForKey(itemKey: string) {
-    if (itemKey === "settings" || itemKey === "lead" || itemKey === "pinned" || itemKey === "favorites" || itemKey === "about") {
-      return "Site & Homepage";
-    }
+function groupForKey(itemKey: string) {
+    if (itemKey === "lead" || itemKey === "pinned" || itemKey === "favorites") return "Homepage";
+    if (itemKey === "about" || itemKey === "settings") return "Site & Pages";
     if (itemKey === "draft-post" || itemKey.startsWith("post:")) return "Articles";
     if (itemKey === "draft-song" || itemKey.startsWith("song:")) return "Songs of the Day";
     if (itemKey === "draft-playlist" || itemKey.startsWith("playlist:")) return "Playlists";
     if (itemKey === "draft-listicle" || itemKey.startsWith("listicle:")) return "Best Of";
     return "Readers & Tools";
+  }
+
+  function studioLabelFor(item: Item, groupLabel: string) {
+    if (item.id === "lead") return "Lead Article";
+    if (item.id === "pinned") return "Pinned / Back Catalog";
+    if (item.id === "about") return "About Page (Bio)";
+    if (item.id === "settings") return "Site Settings";
+    return String(item.body.title || item.body.note || groupLabel).slice(0, 48);
   }
 
   function selectKey(next: string, options?: { force?: boolean }) {
@@ -208,8 +217,9 @@ export function StudioEditor({
     });
   }
 
-  const groups = [
-    { label: "Site & Homepage", items: [lead, pinned, settings, about] },
+const groups = [
+    { label: "Homepage", items: [lead, pinned] },
+    { label: "Site & Pages", items: [about, settings] },
     { label: "Articles", items: sortStudioItems(posts, "date") },
     { label: "Songs of the Day", items: sortStudioItems(songs, "pinDate") },
     { label: "Playlists", items: sortStudioItems(playlists, "date") },
@@ -1072,7 +1082,7 @@ const deskLinks = [
               {isOpen ? (
                 <div className="studio-group-items">
                   {matched.map((item) => {
-                    const label = String(item.body.title || item.body.note || group.label).slice(0, 48);
+                    const label = studioLabelFor(item, group.label);
                     const draftFlag =
                       item.id.startsWith("draft") || item.body.status === "draft";
                     return (
@@ -1250,92 +1260,136 @@ const deskLinks = [
         <h1>{String(body.title || body.note || "Studio")}</h1>
         {kind === "settings" ? (
           <>
-            <p className="hint">
-              These lines and photos show up across the site. The About bio stays in About. Clear a field and save to bring the original back.
-            </p>
-            <Field label="Masthead slogan" value={String(body.slogan ?? "")} onChange={(value) => update("slogan", value)} placeholder="Your algorithm didn't find this." />
-            <Field label="Footer tagline" value={String(body.footerTagline ?? "")} onChange={(value) => update("footerTagline", value)} placeholder="Songs, in the order I put them." />
-            <Field label="Footer sign-off" value={String(body.footerSignoff ?? "")} onChange={(value) => update("footerSignoff", value)} placeholder="Melissa Shain · © 2026 No Shuffle" />
-            <ImageField
-              label="About page photo"
-              value={String(body.aboutPhoto ?? "")}
-              onChange={(value) => update("aboutPhoto", value)}
-              slot="about-photo"
-              preview="wide"
-            />
-            <Field label="About photo alt text" value={String(body.aboutPhotoAlt ?? "")} onChange={(value) => update("aboutPhotoAlt", value)} />
-            <Field label="About photo caption" value={String(body.aboutCaption ?? "")} onChange={(value) => update("aboutCaption", value)} area />
-            <ImageField
-              label="Author byline avatar"
-              value={String(body.authorAvatar ?? "")}
-              onChange={(value) => update("authorAvatar", value)}
-              slot="author-avatar"
-              preview="avatar"
-            />
-            <Field label="About page pull quote" value={String(body.pull ?? "")} onChange={(value) => update("pull", value)} area />
-            <Field
-              label="Sticker sheet artists"
-              value={String(body.stickers ?? "")}
-              onChange={(value) => update("stickers", value)}
-              area
-              placeholder="One per line, or separated by commas"
-            />
-            <Field label="Follow label" value={String(body.followKicker ?? "")} onChange={(value) => update("followKicker", value)} />
-            <Field label="Follow heading" value={String(body.followHeading ?? "")} onChange={(value) => update("followHeading", value)} />
-            <Field label="Follow signup line" value={String(body.followBlurb ?? "")} onChange={(value) => update("followBlurb", value)} area />
-            <div className="studio-field">
-              <label htmlFor={bannerTargetFieldId}>Site-wide announcement banner</label>
-              <select
-                id={bannerTargetFieldId}
-                value={String(body.bannerTarget ?? "")}
-                onChange={(event) => update("bannerTarget", event.target.value)}
-              >
-                <option value="">None (hidden)</option>
-                <optgroup label="Best Of">
-                  {listicles.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {String(item.body.title || item.slug)} · {String(item.body.date || "")}
-                    </option>
-                  ))}
-                </optgroup>
-                <optgroup label="Posts">
-                  {posts
-                    .filter((item) => !item.id.startsWith("draft") && item.body.status !== "draft")
-                    .map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {String(item.body.title || item.slug)} · {String(item.body.date || "")}
-                      </option>
-                    ))}
-                </optgroup>
-                <optgroup label="Playlists">
-                  {playlists
-                    .filter((item) => !item.id.startsWith("draft") && item.body.status !== "draft")
-                    .map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {String(item.body.title || item.slug)} · {String(item.body.date || "")}
-                      </option>
-                    ))}
-                </optgroup>
-              </select>
-              <p className="hint">Shows a slim emerald bar under the header across the whole site. Set to None to hide it.</p>
+            <div className="service-toggle" role="tablist" aria-label="Site settings sections" style={{ marginBottom: "1rem" }}>
+              {(
+                [
+                  { id: "brand", label: "Brand & Footer" },
+                  { id: "banner", label: "Announcement Banner" },
+                  { id: "about", label: "About Extras" },
+                  { id: "copy", label: "Page Intros & Copy" },
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={settingsTab === t.id}
+                  aria-pressed={settingsTab === t.id}
+                  onClick={() => setSettingsTab(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
             </div>
-            {String(body.bannerTarget ?? "") ? (
+
+            {settingsTab === "brand" ? (
               <>
-                <Field
-                  label="Banner badge (optional)"
-                  value={String(body.bannerLabel ?? "")}
-                  onChange={(value) => update("bannerLabel", value)}
-                  placeholder="2026, LOCKED IN"
+                <p className="hint">
+                  Global lines and avatar shown across the site. Clear a field and save to bring the original back.
+                </p>
+                <Field label="Masthead slogan" value={String(body.slogan ?? "")} onChange={(value) => update("slogan", value)} placeholder="Your algorithm didn't find this." />
+                <Field label="Footer tagline" value={String(body.footerTagline ?? "")} onChange={(value) => update("footerTagline", value)} placeholder="Songs, in the order I put them." />
+                <Field label="Footer sign-off" value={String(body.footerSignoff ?? "")} onChange={(value) => update("footerSignoff", value)} placeholder="Melissa Shain · © 2026 No Shuffle" />
+                <ImageField
+                  label="Author byline avatar"
+                  value={String(body.authorAvatar ?? "")}
+                  onChange={(value) => update("authorAvatar", value)}
+                  slot="author-avatar"
+                  preview="avatar"
                 />
+                <Field label="Follow label" value={String(body.followKicker ?? "")} onChange={(value) => update("followKicker", value)} />
+                <Field label="Follow heading" value={String(body.followHeading ?? "")} onChange={(value) => update("followHeading", value)} />
+                <Field label="Follow signup line" value={String(body.followBlurb ?? "")} onChange={(value) => update("followBlurb", value)} area />
+              </>
+            ) : settingsTab === "banner" ? (
+              <>
+                <div className="studio-field">
+                  <label htmlFor={bannerTargetFieldId}>Site-wide announcement banner</label>
+                  <select
+                    id={bannerTargetFieldId}
+                    value={String(body.bannerTarget ?? "")}
+                    onChange={(event) => update("bannerTarget", event.target.value)}
+                  >
+                    <option value="">None (hidden)</option>
+                    <optgroup label="Best Of">
+                      {listicles.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {String(item.body.title || item.slug)} · {String(item.body.date || "")}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Posts">
+                      {posts
+                        .filter((item) => !item.id.startsWith("draft") && item.body.status !== "draft")
+                        .map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {String(item.body.title || item.slug)} · {String(item.body.date || "")}
+                          </option>
+                        ))}
+                    </optgroup>
+                    <optgroup label="Playlists">
+                      {playlists
+                        .filter((item) => !item.id.startsWith("draft") && item.body.status !== "draft")
+                        .map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {String(item.body.title || item.slug)} · {String(item.body.date || "")}
+                          </option>
+                        ))}
+                    </optgroup>
+                  </select>
+                  <p className="hint">Shows a slim emerald bar under the header across the whole site. Set to None to hide it.</p>
+                </div>
+                {String(body.bannerTarget ?? "") ? (
+                  <>
+                    <Field
+                      label="Banner badge (optional)"
+                      value={String(body.bannerLabel ?? "")}
+                      onChange={(value) => update("bannerLabel", value)}
+                      placeholder="2026, LOCKED IN"
+                    />
+                    <Field
+                      label="Banner text (optional override)"
+                      value={String(body.bannerText ?? "")}
+                      onChange={(value) => update("bannerText", value)}
+                      placeholder="Leave blank to use the post or playlist title"
+                    />
+                  </>
+                ) : null}
+              </>
+            ) : settingsTab === "about" ? (
+              <>
+                <p className="hint">
+                  Photo, pull quote, and sticker sheet for the About page. Edit the main bio in{" "}
+                  <button
+                    type="button"
+                    className="inline-button"
+                    onClick={() => selectKey("about")}
+                  >
+                    About Page (Bio)
+                  </button>
+                  .
+                </p>
+                <ImageField
+                  label="About page photo"
+                  value={String(body.aboutPhoto ?? "")}
+                  onChange={(value) => update("aboutPhoto", value)}
+                  slot="about-photo"
+                  preview="wide"
+                />
+                <Field label="About photo alt text" value={String(body.aboutPhotoAlt ?? "")} onChange={(value) => update("aboutPhotoAlt", value)} />
+                <Field label="About photo caption" value={String(body.aboutCaption ?? "")} onChange={(value) => update("aboutCaption", value)} area />
+                <Field label="About page pull quote" value={String(body.pull ?? "")} onChange={(value) => update("pull", value)} area />
                 <Field
-                  label="Banner text (optional override)"
-                  value={String(body.bannerText ?? "")}
-                  onChange={(value) => update("bannerText", value)}
-                  placeholder="Leave blank to use the post or playlist title"
+                  label="Sticker sheet artists"
+                  value={String(body.stickers ?? "")}
+                  onChange={(value) => update("stickers", value)}
+                  area
+                  placeholder="One per line, or separated by commas"
                 />
               </>
-            ) : null}
-            <SiteCopyFields body={body} update={update} />
+            ) : (
+              <SiteCopyFields body={body} update={update} />
+            )}
           </>
         ) : null}
         {kind === "lead" ? (
@@ -2583,7 +2637,19 @@ const deskLinks = [
         ) : null}
         {kind === "about" ? (
           <>
-            <p className="hint">This is the bio. The photo, caption, pull quote, sticker sheet, Right now, and the old ledger are in Site Settings.</p>
+            <p className="hint">
+              This is the bio. Need the photo, caption, pull quote, or sticker sheet?{" "}
+              <button
+                type="button"
+                className="inline-button"
+                onClick={() => {
+                  setSettingsTab("about");
+                  selectKey("settings");
+                }}
+              >
+                Open About Extras →
+              </button>
+            </p>
             <Field label="Description" value={String(body.description ?? "")} onChange={(value) => update("description", value)} area />
             <Field
               label="About"
