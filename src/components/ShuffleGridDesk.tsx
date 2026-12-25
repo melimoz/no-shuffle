@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { GRID_RULES, type GridRuleId } from "@/lib/shuffle-grid";
+import React, { useEffect, useState } from "react";
+import { GRID_RULES, type GridRuleId, type GridTrack, validateGridCell } from "@/lib/shuffle-grid";
 import type { StoredShuffleGrid } from "@/lib/shuffle-grid-db";
 
 const RULE_OPTIONS = Object.values(GRID_RULES);
@@ -15,12 +15,52 @@ const EMPTY_FORM = {
   active: true,
 };
 
+type ItunesResult = {
+  trackId: number;
+  trackName: string;
+  artistName: string;
+  collectionName?: string;
+  releaseDate?: string;
+  trackTimeMillis?: number;
+  primaryGenreName?: string;
+  trackExplicitness?: string;
+  artworkUrl100?: string;
+  trackNumber?: number;
+  trackCount?: number;
+};
+
+function mapItunesToTrack(item: ItunesResult): GridTrack {
+  const year = item.releaseDate ? new Date(item.releaseDate).getUTCFullYear() : 0;
+  return {
+    id: String(item.trackId),
+    title: item.trackName ?? "",
+    artist: item.artistName ?? "",
+    album: item.collectionName,
+    year,
+    durationMs: item.trackTimeMillis ?? 0,
+    genre: item.primaryGenreName ?? "",
+    explicit: item.trackExplicitness === "explicit",
+    artworkUrl: item.artworkUrl100 ?? "",
+    trackNumber: item.trackNumber,
+    trackCount: item.trackCount,
+    releaseDate: item.releaseDate,
+  };
+}
+
 export function ShuffleGridDesk() {
   const [boards, setBoards] = useState<StoredShuffleGrid[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState("");
   const [form, setForm] = useState(EMPTY_FORM);
+
+  // Live tester state
+  const [selectedCell, setSelectedCell] = useState<{ r: number; c: number } | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<GridTrack[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState("");
+  const [testMatches, setTestMatches] = useState<Record<string, GridTrack>>({});
 
   async function loadBoards() {
     setLoading(true);
@@ -43,6 +83,11 @@ export function ShuffleGridDesk() {
       next[index] = value;
       return { ...prev, rows: next };
     });
+    setTestMatches((prev) => {
+      const next = { ...prev };
+      for (const c of [0, 1, 2]) delete next[`${index}-${c}`];
+      return next;
+    });
   }
 
   function updateCol(index: 0 | 1 | 2, value: GridRuleId) {
@@ -50,6 +95,11 @@ export function ShuffleGridDesk() {
       const next: [GridRuleId, GridRuleId, GridRuleId] = [...prev.cols];
       next[index] = value;
       return { ...prev, cols: next };
+    });
+    setTestMatches((prev) => {
+      const next = { ...prev };
+      for (const r of [0, 1, 2]) delete next[`${r}-${index}`];
+      return next;
     });
   }
 
@@ -62,6 +112,9 @@ export function ShuffleGridDesk() {
       cols: [...board.cols] as [GridRuleId, GridRuleId, GridRuleId],
       active: board.active,
     });
+    setTestMatches({});
+    setSelectedCell(null);
+    setSearchResults([]);
     setNote(`Editing ${board.title}`);
   }
 
@@ -102,6 +155,28 @@ export function ShuffleGridDesk() {
       setNote(data.error ?? "Action failed.");
     }
   }
+
+  async function handleTestSearch(e: React.FormEvent) {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
+    setSearching(true);
+    setSearchError("");
+    try {
+      const res = await fetch(
+        `https://itunes.apple.com/search?term=${encodeURIComponent(searchQuery.trim())}&entity=song&limit=8`
+      );
+      if (!res.ok) throw new Error("iTunes search failed");
+      const data = (await res.json()) as { results?: ItunesResult[] };
+      setSearchResults((data.results ?? []).map(mapItunesToTrack));
+    } catch {
+      setSearchError("Could not reach iTunes Search API.");
+    } finally {
+      setSearching(false);
+    }
+  }
+
+  const activeRowId = selectedCell ? form.rows[selectedCell.r] : null;
+  const activeColId = selectedCell ? form.cols[selectedCell.c] : null;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
@@ -231,6 +306,226 @@ export function ShuffleGridDesk() {
           </p>
         ) : null}
       </form>
+
+      {/* Live 3x3 Tester */}
+      <div
+        style={{
+          border: "1px solid var(--line)",
+          padding: "1.1rem",
+          display: "flex",
+          flexDirection: "column",
+          gap: "1rem",
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
+          <h3 style={{ fontFamily: "var(--font-mono)", fontSize: "0.76rem", textTransform: "uppercase", letterSpacing: "0.06em", margin: 0 }}>
+            Test current grid (click a cell to search iTunes)
+          </h3>
+          {Object.keys(testMatches).length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setTestMatches({})}
+              style={{
+                padding: "0.25rem 0.55rem",
+                border: "1px solid var(--line)",
+                background: "transparent",
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.68rem",
+                textTransform: "uppercase",
+                cursor: "pointer",
+              }}
+            >
+              Clear test tracks
+            </button>
+          ) : null}
+        </div>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "130px repeat(3, minmax(0, 1fr))",
+            gap: "0.5rem",
+            alignItems: "stretch",
+          }}
+        >
+          <div />
+          {form.cols.map((colId, cIdx) => {
+            const rule = GRID_RULES[colId];
+            return (
+              <div
+                key={`test-col-${cIdx}-${colId}`}
+                style={{
+                  padding: "0.5rem",
+                  border: "1px solid var(--line)",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.7rem",
+                  textAlign: "center",
+                  fontWeight: 600,
+                }}
+              >
+                {rule ? rule.label : colId}
+              </div>
+            );
+          })}
+
+          {form.rows.map((rowId, rIdx) => {
+            const rowRule = GRID_RULES[rowId];
+            return (
+              <React.Fragment key={`test-row-${rIdx}`}>
+                <div
+                  style={{
+                    padding: "0.5rem",
+                    border: "1px solid var(--line)",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "0.7rem",
+                    display: "flex",
+                    alignItems: "center",
+                    fontWeight: 600,
+                  }}
+                >
+                  {rowRule ? rowRule.label : rowId}
+                </div>
+
+                {form.cols.map((colId, cIdx) => {
+                  const cellKey = `${rIdx}-${cIdx}`;
+                  const matched = testMatches[cellKey];
+                  const isSelected = selectedCell?.r === rIdx && selectedCell?.c === cIdx;
+                  return (
+                    <button
+                      key={cellKey}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCell({ r: rIdx, c: cIdx });
+                        setSearchResults([]);
+                        setSearchError("");
+                      }}
+                      style={{
+                        minHeight: "64px",
+                        padding: "0.5rem",
+                        border: isSelected
+                          ? "2px solid var(--moss-deep, #0f5b3f)"
+                          : "1px solid var(--line)",
+                        background: matched ? "rgba(15, 91, 63, 0.12)" : "transparent",
+                        color: "inherit",
+                        cursor: "pointer",
+                        textAlign: "left",
+                        fontSize: "0.75rem",
+                      }}
+                    >
+                      {matched ? (
+                        <>
+                          <div style={{ fontWeight: 600 }}>{matched.title}</div>
+                          <div style={{ opacity: 0.75, fontSize: "0.7rem" }}>{matched.artist}</div>
+                        </>
+                      ) : (
+                        <span style={{ opacity: 0.55, fontFamily: "var(--font-mono)", fontSize: "0.68rem" }}>
+                          Test cell
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </React.Fragment>
+            );
+          })}
+        </div>
+
+        {selectedCell && activeRowId && activeColId ? (
+          <div style={{ borderTop: "1px solid var(--line)", paddingTop: "0.85rem" }}>
+            <p style={{ margin: "0 0 0.5rem", fontFamily: "var(--font-mono)", fontSize: "0.72rem" }}>
+              Testing: <strong>{GRID_RULES[activeRowId]?.label ?? activeRowId}</strong> x{" "}
+              <strong>{GRID_RULES[activeColId]?.label ?? activeColId}</strong>
+            </p>
+            <form onSubmit={(e) => void handleTestSearch(e)} style={{ display: "flex", gap: "0.5rem", marginBottom: "0.75rem" }}>
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search song or artist..."
+                style={{ flex: 1, padding: "0.45rem 0.6rem", border: "1px solid var(--line)", fontSize: "0.85rem" }}
+              />
+              <button
+                type="submit"
+                disabled={searching}
+                style={{
+                  padding: "0.45rem 0.85rem",
+                  background: "var(--moss-deep, #0f5b3f)",
+                  color: "#f7f4ee",
+                  border: 0,
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.72rem",
+                  textTransform: "uppercase",
+                  cursor: searching ? "default" : "pointer",
+                }}
+              >
+                {searching ? "..." : "Search"}
+              </button>
+            </form>
+
+            {searchError ? (
+              <p style={{ margin: 0, color: "#8a2c2c", fontSize: "0.8rem" }}>{searchError}</p>
+            ) : null}
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
+              {searchResults.map((track) => {
+                const check = validateGridCell(track, activeRowId, activeColId);
+                return (
+                  <div
+                    key={track.id}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: "0.75rem",
+                      padding: "0.5rem 0.65rem",
+                      border: check.valid ? "1px solid var(--moss-deep, #0f5b3f)" : "1px solid var(--line)",
+                      background: check.valid ? "rgba(15, 91, 63, 0.08)" : "transparent",
+                      fontSize: "0.78rem",
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: 600 }}>
+                        {track.title} ({track.artist})
+                      </div>
+                      <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.68rem", opacity: 0.72 }}>
+                        {track.album} ({track.year}) · Track {track.trackNumber ?? "?"}/{track.trackCount ?? "?"}
+                      </div>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexShrink: 0 }}>
+                      <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.68rem" }}>
+                        R:{check.rowMatch ? "OK" : "X"} C:{check.colMatch ? "OK" : "X"}
+                      </span>
+                      {check.valid ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setTestMatches((prev) => ({
+                              ...prev,
+                              [`${selectedCell.r}-${selectedCell.c}`]: track,
+                            }))
+                          }
+                          style={{
+                            padding: "0.25rem 0.55rem",
+                            background: "var(--moss-deep, #0f5b3f)",
+                            color: "#f7f4ee",
+                            border: 0,
+                            fontFamily: "var(--font-mono)",
+                            fontSize: "0.68rem",
+                            textTransform: "uppercase",
+                            cursor: "pointer",
+                          }}
+                        >
+                          Lock
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+      </div>
 
       <div>
         <h3 style={{ fontFamily: "var(--font-mono)", fontSize: "0.76rem", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.75rem" }}>
