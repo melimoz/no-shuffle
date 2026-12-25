@@ -61,7 +61,8 @@ export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
           {visible.map((post) => {
             const href = post.href ?? `/reviews/${post.slug}`;
             const mark = pieceMark(post);
-            const liveLine = post.category === "live" && post.live ? formatLiveLine(post.live) : "";
+            const isLive = post.category === "live";
+            const liveLine = isLive && post.live ? formatLiveLine(post.live) : "";
             const newsLine =
               post.category === "news" && post.news
                 ? [post.news.keyDate, post.news.labelOrTour].filter(Boolean).join(" · ")
@@ -75,9 +76,7 @@ export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
                     aria-label={post.title}
                     style={{
                       position: "relative",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
+                      display: "block",
                       width: "100%",
                       aspectRatio: "16 / 10",
                       overflow: "hidden",
@@ -105,12 +104,12 @@ export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
                       src={post.cover}
                       alt={byline || post.title}
                       style={{
-                        position: "relative",
-                        maxWidth: "100%",
-                        maxHeight: "100%",
-                        width: "auto",
-                        height: "auto",
+                        position: "absolute",
+                        inset: 0,
+                        width: "100%",
+                        height: "100%",
                         objectFit: "contain",
+                        objectPosition: "center",
                         display: "block",
                       }}
                     />
@@ -128,7 +127,7 @@ export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
                 {newsLine ? <p className="live-meta">{newsLine}</p> : null}
                 <p>{post.dek}</p>
                 <div className="card-foot">
-                  {post.category === "review" || (post.category === "live" && post.rating.verdict) ? (
+                  {post.category === "review" || (isLive && post.rating.verdict) ? (
                     <Rating rating={post.rating} compact />
                   ) : null}
                   <Link className="text-link" href={href}>
