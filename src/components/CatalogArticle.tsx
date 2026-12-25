@@ -175,7 +175,7 @@ export async function CatalogArticle({
                     marginBottom: "0.25rem",
                   }}
                 >
-                  The Vault · 2006–2026
+                  The Vault · 2006–2013
                 </span>
                 <span
                   style={{
@@ -199,7 +199,7 @@ export async function CatalogArticle({
                     marginBottom: "0.55rem",
                   }}
                 >
-                  Two decades of sequenced mixes, all in one place.
+                  Years of sequenced mixes, all in one place.
                 </span>
                 <span
                   style={{
