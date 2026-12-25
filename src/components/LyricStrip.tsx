@@ -24,7 +24,9 @@ export function LyricStrip({
       </p>
       {entry ? (
         <>
-          <p className="lyric-quote">{entry.lyric}</p>
+          <p className="lyric-quote" style={{ maxWidth: "none" }}>
+            {entry.lyric}
+          </p>
           <div
             className="lyric-foot"
             style={{
@@ -38,7 +40,7 @@ export function LyricStrip({
             <p className="lyric-credit" style={{ margin: 0 }}>
               {lyricCredit(entry)}
             </p>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", marginLeft: "auto" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.55rem", marginLeft: "auto" }}>
               {listen ? (
                 <p className="lyric-listen" style={{ margin: 0 }}>
                   <a href={listen} target="_blank" rel="noopener noreferrer">
@@ -46,6 +48,27 @@ export function LyricStrip({
                   </a>
                 </p>
               ) : null}
+              <Link
+                href="/lyric-match"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: "0.42rem 0.85rem",
+                  border: "1px solid #10b981",
+                  background: "rgba(16, 185, 129, 0.14)",
+                  color: "#34d399",
+                  fontFamily: "var(--mono)",
+                  fontSize: "0.7rem",
+                  fontWeight: 700,
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  textDecoration: "none",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Lyric Match →
+              </Link>
               <Link
                 href="/song-of-the-day"
                 style={{
