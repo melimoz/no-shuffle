@@ -55,19 +55,20 @@ export function LyricStrip({
                   alignItems: "center",
                   justifyContent: "center",
                   padding: "0.42rem 0.85rem",
-                  border: "1px solid #10b981",
-                  background: "rgba(16, 185, 129, 0.14)",
-                  color: "#34d399",
+                  border: "2px solid #009963",
+                  background: "#009963",
+                  color: "#061a12",
                   fontFamily: "var(--mono)",
                   fontSize: "0.7rem",
-                  fontWeight: 700,
-                  letterSpacing: "0.06em",
+                  fontWeight: 800,
+                  letterSpacing: "0.07em",
                   textTransform: "uppercase",
                   textDecoration: "none",
                   whiteSpace: "nowrap",
+                  boxShadow: "2px 2px 0 #f6f4ef",
                 }}
               >
-                Lyric Match →
+                Play Lyric Match →
               </Link>
               <Link
                 href="/song-of-the-day"
