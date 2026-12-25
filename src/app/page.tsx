@@ -246,7 +246,7 @@ export default async function HomePage() {
                 Shuffle Grid · Weekly
               </span>
               <span style={{ fontSize: "0.86rem", fontWeight: 700, color: "#f6f4ef" }}>
-                Nine squares, nine guesses. Verified against iTunes metadata.
+                A 3x3 music trivia grid. Can you go 9 for 9?
               </span>
             </div>
           </div>
