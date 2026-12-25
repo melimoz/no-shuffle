@@ -582,7 +582,7 @@ export const GRID_RULES = {
     hint: "spring, summer, fall, autumn, winter",
     match: (t) => hasAnyWord(t.title, ["spring", "summer", "fall", "autumn", "winter"]),
   },
-  animal_in_title: {
+  mammal_in_title: {
     id: "mammal_in_title",
     label: "Mammal in title",
     hint: "dog, cat, wolf, bear, etc.",
