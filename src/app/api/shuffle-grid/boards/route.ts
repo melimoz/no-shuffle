@@ -26,6 +26,7 @@ export async function POST(request: Request) {
     rows?: unknown;
     cols?: unknown;
     active?: unknown;
+    publishDate?: unknown;
   } | null;
 
   if (!body) {
@@ -53,6 +54,7 @@ export async function POST(request: Request) {
       rows: body.rows,
       cols: body.cols,
       active: body.active,
+      publishDate: body.publishDate,
     });
     if ("error" in result) {
       return NextResponse.json({ error: result.error }, { status: result.status });
