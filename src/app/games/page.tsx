@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageIntro } from "@/components/PageIntro";
 
 export const metadata: Metadata = {
   title: "Games",
@@ -35,11 +34,99 @@ const GAMES = [
 export default function GamesPage() {
   return (
     <div className="page">
-      <PageIntro
-        kicker="No Shuffle · Arcade"
-        title="Games"
-        lede="Quick music games pulled straight from the playlists, reviews, and Lyric Bank."
-      />
+      <header
+        style={{
+          margin: "0 0 1.25rem",
+          padding: "0.9rem 1.15rem",
+          background: "#061a12",
+          color: "#f6f4ef",
+          border: "2px solid #009963",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "1rem",
+        }}
+      >
+        <div style={{ minWidth: 0 }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "0.5rem",
+              marginBottom: "0.35rem",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.66rem",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+            }}
+          >
+            <span
+              style={{
+                background: "#009963",
+                color: "#061a12",
+                fontWeight: 800,
+                padding: "0.12rem 0.45rem",
+              }}
+            >
+              No Shuffle · Arcade
+            </span>
+            <span style={{ opacity: 0.78 }}>By Melissa Shain</span>
+            <span style={{ opacity: 0.45 }}>·</span>
+            <span style={{ color: "#009963", fontWeight: 700 }}>
+              3 Games Live
+            </span>
+          </div>
+
+          <h1
+            style={{
+              margin: 0,
+              fontSize: "clamp(1.7rem, 4.5vw, 2.35rem)",
+              fontWeight: 900,
+              lineHeight: 0.95,
+              letterSpacing: "-0.03em",
+              textTransform: "uppercase",
+            }}
+          >
+            <span>NO SHUFFLE </span>
+            <span style={{ color: "#009963" }}>GAMES</span>
+          </h1>
+
+          <p
+            style={{
+              margin: "0.35rem 0 0",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.72rem",
+              lineHeight: 1.35,
+              color: "rgba(246, 244, 239, 0.84)",
+            }}
+          >
+            Quick music games pulled straight from the playlists, reviews, and
+            Lyric Bank.
+          </p>
+        </div>
+
+        {/* Crisp 3-tile arcade mark */}
+        <div
+          aria-hidden="true"
+          style={{
+            flexShrink: 0,
+            display: "grid",
+            gridTemplateColumns: "repeat(3, 16px)",
+            gap: "4px",
+            padding: "7px",
+            background: "#f6f4ef",
+            border: "2px solid #009963",
+            alignItems: "end",
+            height: "52px",
+          }}
+        >
+          <span style={{ display: "block", height: "22px", background: "#061a12" }} />
+          <span style={{ display: "block", height: "34px", background: "#009963" }} />
+          <span style={{ display: "block", height: "16px", background: "#061a12" }} />
+        </div>
+      </header>
+
       <div
         style={{
           display: "grid",
