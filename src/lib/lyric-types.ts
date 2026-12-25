@@ -53,9 +53,9 @@ export function cleanListenUrl(value: unknown) {
 
 export function parseLyricInput(input: unknown): { value: LyricInput } | { error: string } {
   const body = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
-  const lyric = clip(body.lyric, 320).replace(/\r\n/g, "\n");
+  const lyric = clip(body.lyric, 600).replace(/\r\n/g, "\n");
   if (!lyric) return { error: "The line needs a few words." };
-  if (lyric.split("\n").length > 3) return { error: "Keep the line to three rows." };
+  if (lyric.split("\n").length > 6) return { error: "Keep the line to six rows." };
   const artist = clip(body.artist, 80);
   const song = clip(body.song, 120);
   if (!artist || !song) return { error: "Artist and song keep the credit honest." };
