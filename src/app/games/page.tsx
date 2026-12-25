@@ -17,14 +17,14 @@ const GAMES = [
     cta: "Play Shuffle Grid →",
   },
   {
-    href: "/games/odd-one-out",
+    href: "/odd-one-out",
     kicker: "Playlists",
     title: "Odd One Out",
     blurb: "Three tracks belong on the same No Shuffle playlist. One is an intruder. Spot it.",
     cta: "Play Odd One Out →",
   },
   {
-    href: "/games/lyric-match",
+    href: "/lyric-match",
     kicker: "Lyric Bank",
     title: "Lyric Match",
     blurb: "A line from the No Shuffle Lyric Bank and four songs. Pick the track it belongs to.",
