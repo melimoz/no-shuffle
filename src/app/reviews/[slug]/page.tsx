@@ -9,6 +9,7 @@ import { Player, ServiceToggle } from "@/components/Player";
 import { ProseBlocks } from "@/components/ProseBlocks";
 import { Rating } from "@/components/Rating";
 import { RichText } from "@/components/RichText";
+import { ShuffleGridSidebarCard } from "@/components/ShuffleGridSidebarCard";
 import { Sleeve } from "@/components/Sleeve";
 import { VerdictKey } from "@/components/VerdictKey";
 import { artistSlug } from "@/lib/artists";
@@ -464,6 +465,9 @@ export default async function ReviewPage({
               </Link>
             </div>
           ) : null}
+          <div className="side-section">
+            <ShuffleGridSidebarCard />
+          </div>
         </aside>
       </div>
       <div className="more-row">
