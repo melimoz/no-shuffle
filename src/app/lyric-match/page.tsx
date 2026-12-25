@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Lyric Match · Games",
   description: "Guess which song each line from the No Shuffle Lyric Bank belongs to.",
-  alternates: { canonical: "/games/lyric-match" },
+  alternates: { canonical: "/lyric-match" },
 };
 
 export default async function LyricMatchPage() {
