@@ -8,7 +8,7 @@ const LINKS = [
   { href: "/reviews", label: "Reviews" },
   { href: "/song-of-the-day", label: "On Rotation" },
   { href: "/playlists", label: "Playlists" },
-  { href: "/shuffle-grid", label: "Games" },
+  { href: "/games", label: "Games" },
   { href: "/listicles", label: "Best Of" },
   { href: "/about", label: "About" },
 ];
