@@ -70,7 +70,23 @@ export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
             const byline = [post.artist, post.work].filter(Boolean).join(" - ");
             return (
               <article key={post.slug} className={mark.record ? "card is-record" : "card"}>
-                {post.cover ? <Sleeve src={post.cover} alt={byline || post.title} /> : null}
+                {post.cover ? (
+                  <Link
+                    href={href}
+                    aria-label={post.title}
+                    style={{
+                      display: "block",
+                      width: "100%",
+                      aspectRatio: "16 / 10",
+                      overflow: "hidden",
+                      marginBottom: "0.85rem",
+                      background: "#f6f4ef",
+                      border: "1px solid rgba(0, 0, 0, 0.1)",
+                    }}
+                  >
+                    <Sleeve src={post.cover} alt={byline || post.title} />
+                  </Link>
+                ) : null}
                 <p className="piece-row">
                   <PieceBadge mark={mark} />
                   <span className="piece-when">{formatStamp(post.date)}</span>
