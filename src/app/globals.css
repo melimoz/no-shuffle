@@ -2032,48 +2032,44 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 .lyric-row.is-off { opacity: 0.62; }
 @media (max-width: 900px) {
   .nav-scroll {
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.25rem 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+    padding: 0.45rem 0 0.5rem;
   }
   .nav-main {
-    flex: 1 1 auto;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    gap: 0.15rem;
-    min-width: 0;
-    padding-right: 0.25rem;
-  }
-  .nav-main::-webkit-scrollbar {
-    display: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.2rem 0.25rem;
+    width: 100%;
+    overflow: visible;
   }
   .nav-scroll a {
-    flex: 0 0 auto;
-    min-height: 2rem;
-    padding: 0.15rem 0.5rem;
+    flex: none;
+    min-height: 1.9rem;
+    padding: 0.15rem 0.25rem;
     font-size: 0.68rem;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
+    text-align: center;
     white-space: nowrap;
   }
   .nav-main a:not(:last-child)::after {
     display: none;
   }
   .nav-actions {
-    flex: 0 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
     margin-left: 0;
-    padding: 0;
-    gap: 0.35rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid rgba(247, 249, 248, 0.12);
+    gap: 0.5rem;
   }
   .nav-scroll .nav-submit {
     margin-left: 0;
-    padding: 0.25rem 0.7rem;
-    min-height: 30px;
+    padding: 0.28rem 0.9rem;
+    min-height: 32px;
   }
   .verdict-key li {
     grid-template-columns: 1fr;
