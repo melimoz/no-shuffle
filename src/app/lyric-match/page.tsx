@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LyricMatchGame, type LyricDecoy } from "@/components/LyricMatchGame";
 import { SongFeature } from "@/components/SongFeature";
+import { coverFromUri } from "@/lib/artwork";
 import { pacificDayNumber } from "@/lib/format";
 import { listLyrics } from "@/lib/lyrics";
 import { publishedPlaylists, publishedRecentSongs, publishedSiteSettings } from "@/lib/published";
@@ -27,7 +28,11 @@ export default async function LyricMatchPage() {
   const [song, ...recentSongs] = recentList;
 
   const decoys: LyricDecoy[] = playlists.flatMap((playlist) =>
-    playlist.tracks.map((t) => ({ artist: t.artist, song: t.title })),
+    playlist.tracks.map((t) => ({
+      artist: t.artist,
+      song: t.title,
+      cover: coverFromUri(t.uri),
+    })),
   );
 
   return (
