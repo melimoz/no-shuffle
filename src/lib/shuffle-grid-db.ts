@@ -93,6 +93,9 @@ function fromRow(row: GridRow): StoredShuffleGrid | null {
   };
 }
 
+/**
+ * Returns ALL boards (including future-scheduled ones) for The Desk.
+ */
 export async function listShuffleGrids(): Promise<StoredShuffleGrid[]> {
   await ensureTable();
   const rows = await sql<GridRow>(
@@ -105,13 +108,29 @@ export async function listShuffleGrids(): Promise<StoredShuffleGrid[]> {
   return rows.map(fromRow).filter((item): item is StoredShuffleGrid => item !== null);
 }
 
+/**
+ * Returns ONLY published boards (hides future-scheduled ones) for the live site.
+ */
+export async function listPublicShuffleGrids(): Promise<StoredShuffleGrid[]> {
+  await ensureTable();
+  const today = new Date().toISOString().slice(0, 10);
+  const rows = await sql<GridRow>(
+    `select g.id, g.number, g.title, g.rows_json, g.cols_json, g.active, g.publish_date, g.created_at,
+            (select count(*)::int from shuffle_grid_plays p where p.board_id = g.id) as plays,
+            (select round(avg(p.score)::numeric, 1)::text from shuffle_grid_plays p where p.board_id = g.id) as avg_score
+     from shuffle_grids g
+     where g.publish_date is null or g.publish_date <= $1
+     order by g.active desc, g.publish_date desc nulls last, g.number desc, g.created_at desc`,
+    [today],
+  );
+  return rows.map(fromRow).filter((item): item is StoredShuffleGrid => item !== null);
+}
+
 export async function getActiveShuffleGrid(): Promise<ShuffleGridBoard> {
   try {
     await ensureTable();
     const today = new Date().toISOString().slice(0, 10);
 
-    // Prefer an explicitly active board (unless it is scheduled for a future date)
-    // Otherwise fall back to the most recent board with publish_date <= today
     const rows = await sql<GridRow>(
       `select id, number, title, rows_json, cols_json, active, publish_date, created_at
        from shuffle_grids
