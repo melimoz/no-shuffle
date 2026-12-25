@@ -9,6 +9,7 @@ import {
 
 export type StoredShuffleGrid = ShuffleGridBoard & {
   active: boolean;
+  publishDate?: string;
   plays: number;
   average: number | null;
   createdAt: string;
@@ -21,6 +22,7 @@ type GridRow = {
   rows_json: GridRuleId[] | string;
   cols_json: GridRuleId[] | string;
   active: boolean | string | number;
+  publish_date?: string | Date | null;
   created_at: Date | string;
   plays?: number | string | null;
   avg_score?: number | string | null;
@@ -37,15 +39,26 @@ function ensureTable() {
         rows_json jsonb not null,
         cols_json jsonb not null,
         active boolean not null default false,
+        publish_date text,
         created_at timestamptz not null default now()
       )`,
-    ).then(() => undefined);
+    )
+      .then(() =>
+        sql(`alter table shuffle_grids add column if not exists publish_date text`),
+      )
+      .then(() => undefined);
   }
   return tableReady;
 }
 
 function asBool(value: unknown) {
   return value === true || value === "t" || value === "true" || value === 1 || value === "1";
+}
+
+function parsePublishDate(raw: unknown): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  const trimmed = raw.trim().slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? trimmed : undefined;
 }
 
 function parseRules(raw: GridRuleId[] | string): [GridRuleId, GridRuleId, GridRuleId] | null {
@@ -61,6 +74,11 @@ function fromRow(row: GridRow): StoredShuffleGrid | null {
   if (!rows || !cols) return null;
   const plays = Number(row.plays ?? 0);
   const average = plays > 0 && row.avg_score !== null && row.avg_score !== undefined ? Number(row.avg_score) : null;
+  const publishDate =
+    row.publish_date instanceof Date
+      ? row.publish_date.toISOString().slice(0, 10)
+      : parsePublishDate(row.publish_date);
+
   return {
     id: row.id,
     number: Number(row.number),
@@ -68,6 +86,7 @@ function fromRow(row: GridRow): StoredShuffleGrid | null {
     rows,
     cols,
     active: asBool(row.active),
+    publishDate,
     plays,
     average,
     createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
@@ -77,11 +96,11 @@ function fromRow(row: GridRow): StoredShuffleGrid | null {
 export async function listShuffleGrids(): Promise<StoredShuffleGrid[]> {
   await ensureTable();
   const rows = await sql<GridRow>(
-    `select g.id, g.number, g.title, g.rows_json, g.cols_json, g.active, g.created_at,
+    `select g.id, g.number, g.title, g.rows_json, g.cols_json, g.active, g.publish_date, g.created_at,
             (select count(*)::int from shuffle_grid_plays p where p.board_id = g.id) as plays,
             (select round(avg(p.score)::numeric, 1)::text from shuffle_grid_plays p where p.board_id = g.id) as avg_score
      from shuffle_grids g
-     order by g.active desc, g.number desc, g.created_at desc`,
+     order by g.active desc, g.publish_date desc nulls last, g.number desc, g.created_at desc`,
   );
   return rows.map(fromRow).filter((item): item is StoredShuffleGrid => item !== null);
 }
@@ -89,12 +108,22 @@ export async function listShuffleGrids(): Promise<StoredShuffleGrid[]> {
 export async function getActiveShuffleGrid(): Promise<ShuffleGridBoard> {
   try {
     await ensureTable();
+    const today = new Date().toISOString().slice(0, 10);
+
+    // Prefer an explicitly active board (unless it is scheduled for a future date)
+    // Otherwise fall back to the most recent board with publish_date <= today
     const rows = await sql<GridRow>(
-      `select id, number, title, rows_json, cols_json, active, created_at
+      `select id, number, title, rows_json, cols_json, active, publish_date, created_at
        from shuffle_grids
-       where active = true
-       order by number desc, created_at desc
+       where (active = true and (publish_date is null or publish_date <= $1))
+          or (publish_date is not null and publish_date <= $1)
+       order by
+         case when active = true and (publish_date is null or publish_date <= $1) then 0 else 1 end asc,
+         publish_date desc nulls last,
+         number desc,
+         created_at desc
        limit 1`,
+      [today],
     );
     const active = rows[0] ? fromRow(rows[0]) : null;
     if (active) {
@@ -119,6 +148,7 @@ export async function saveShuffleGrid(input: {
   rows?: unknown;
   cols?: unknown;
   active?: unknown;
+  publishDate?: unknown;
 }) {
   await ensureTable();
   const rawId = typeof input.id === "string" ? input.id.trim() : "";
@@ -141,21 +171,27 @@ export async function saveShuffleGrid(input: {
     return { error: "Pick 3 valid rows and 3 valid columns.", status: 400 as const };
   }
 
-  const active = Boolean(input.active);
+  const publishDate = parsePublishDate(input.publishDate) ?? null;
+  const today = new Date().toISOString().slice(0, 10);
+  const isScheduledFuture = Boolean(publishDate && publishDate > today);
+
+  // Never mark a future-dated board as immediately active
+  const active = isScheduledFuture ? false : Boolean(input.active);
   if (active) {
     await sql(`update shuffle_grids set active = false where id <> $1`, [id]);
   }
 
   await sql(
-    `insert into shuffle_grids (id, number, title, rows_json, cols_json, active)
-     values ($1, $2, $3, $4::jsonb, $5::jsonb, $6)
+    `insert into shuffle_grids (id, number, title, rows_json, cols_json, active, publish_date)
+     values ($1, $2, $3, $4::jsonb, $5::jsonb, $6, $7)
      on conflict (id) do update
      set number = excluded.number,
          title = excluded.title,
          rows_json = excluded.rows_json,
          cols_json = excluded.cols_json,
-         active = excluded.active`,
-    [id, number, title, JSON.stringify(rows), JSON.stringify(cols), active],
+         active = excluded.active,
+         publish_date = excluded.publish_date`,
+    [id, number, title, JSON.stringify(rows), JSON.stringify(cols), active, publishDate],
   );
 
   return { boards: await listShuffleGrids() };
