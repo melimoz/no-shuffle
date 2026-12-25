@@ -14,7 +14,7 @@ import { formatStamp, pacificDayNumber } from "@/lib/format";
 import { lyricForDay } from "@/lib/lyric-types";
 import { listLyrics } from "@/lib/lyrics";
 import { byNewest } from "@/lib/order";
-import { publishedLead, publishedListicles, publishedPinned, publishedPlaylists, publishedPosts, publishedRecentSongs, publishedSiteSettings } from "@/lib/published";
+import { publishedLead, publishedListicles, publishedPlaylists, publishedPosts, publishedRecentSongs, publishedSiteSettings } from "@/lib/published";
 import type { Metadata } from "next";
 import { RichText } from "@/components/RichText";
 
@@ -93,15 +93,14 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
   return byNewest(cards)
     .map((item) => item.card)
     .filter((card) => card.key !== skip)
-    .slice(0, 4);
+    .slice(0, 7);
 }
 
 export default async function HomePage() {
   const day = pacificDayNumber();
-  const [recentList, posts, pinned, lyrics, listicles, homepageLead, settings, playlists] = await Promise.all([
+  const [recentList, posts, lyrics, listicles, homepageLead, settings, playlists] = await Promise.all([
     publishedRecentSongs(7, day),
     publishedPosts(),
-    publishedPinned(),
     listLyrics(),
     publishedListicles(),
     publishedLead(),
@@ -117,6 +116,7 @@ export default async function HomePage() {
   const allLately = latelyCards(posts, listicles, skip);
   const lately = allLately.slice(0, 3);
   const nextRead = allLately[3];
+  const moreReads = allLately.slice(4, 7);
   const latestPlaylists = playlists.slice(0, 9);
 
   return (
@@ -341,15 +341,37 @@ export default async function HomePage() {
         <LyricStrip entry={lyric} />
       </div>
       {nextRead ? (
-        <Link className="now-watching home-now-watching" href={nextRead.href}>
-          {nextRead.cover ? <img src={nextRead.cover} alt={nextRead.alt} /> : <div className="video-fallback">{nextRead.mark.label}</div>}
-          <div>
-            <p className="kicker">Also on No Shuffle · {nextRead.when}</p>
-            <h2>{nextRead.title}</h2>
-            <p>{nextRead.dek}</p>
-            <span>Read it →</span>
-          </div>
-        </Link>
+        <section className="also-on-split" aria-label="Also on No Shuffle">
+          <Link className="now-watching home-now-watching" href={nextRead.href} style={{ margin: 0, borderTop: 0, borderBottom: 0 }}>
+            {nextRead.cover ? <img src={nextRead.cover} alt={nextRead.alt} /> : <div className="video-fallback">{nextRead.mark.label}</div>}
+            <div>
+              <p className="kicker">Also on No Shuffle · {nextRead.when}</p>
+              <h2>{nextRead.title}</h2>
+              <p>{nextRead.dek}</p>
+              <span>Read it →</span>
+            </div>
+          </Link>
+          {moreReads.length > 0 ? (
+            <div className="also-on-list">
+              <div className="also-on-list-head">
+                <p className="kicker" style={{ margin: 0 }}>More from the archive</p>
+                <Link href="/reviews">All writing →</Link>
+              </div>
+              <ul>
+                {moreReads.map((item) => (
+                  <li key={item.key}>
+                    <Link href={item.href}>
+                      <span className="also-on-meta">
+                        {item.mark.label} · {item.when}
+                      </span>
+                      <strong>{item.title}</strong>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </section>
       ) : null}
     </div>
   );
