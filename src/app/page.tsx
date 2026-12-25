@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Rating } from "@/components/Rating";
-import { PinnedPhoto } from "@/components/PinnedPhoto";
+import { GamesHubCard } from "@/components/GamesHubCard";
 import { Sleeve } from "@/components/Sleeve";
 import { ScrollRail } from "@/components/ScrollRail";
 import { HomepageLead } from "@/components/HomepageLead";
@@ -337,7 +337,7 @@ export default async function HomePage() {
         </section>
       ) : null}
       <div className="desk-pair is-compact">
-        <PinnedPhoto photo={pinned} />
+        <GamesHubCard />
         <LyricStrip entry={lyric} />
       </div>
       {nextRead ? (
