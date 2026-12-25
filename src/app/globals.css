@@ -3835,21 +3835,21 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 }
 
 .desk-pair.is-compact {
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
   gap: 1rem;
   margin: 1.5rem 0 1.4rem;
 }
 .is-compact .pinned {
   display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
-  column-gap: 0.85rem;
+  grid-template-columns: 145px minmax(0, 1fr);
+  column-gap: 0.75rem;
   align-content: start;
   padding: 0.6rem;
 }
 .is-compact .pinned img {
   grid-column: 1;
   grid-row: 1 / span 3;
-  height: 150px;
+  height: 145px;
   object-fit: cover;
 }
 .is-compact .pinned .kicker {
@@ -3859,7 +3859,7 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 .is-compact .pinned-note {
   grid-column: 2;
   margin: 0 0 0.3rem;
-  font-size: 0.96rem;
+  font-size: 0.94rem;
   line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 4;
@@ -3872,11 +3872,12 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   align-self: end;
 }
 .is-compact .lyric-band {
-  padding: 0.9rem 1.1rem 0.85rem;
+  padding: 0.95rem 1.2rem 0.9rem;
 }
 .is-compact .lyric-quote {
   margin: 0.45rem 0 0.6rem;
-  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+  max-width: none;
+  font-size: clamp(1.05rem, 1.55vw, 1.28rem);
 }
 .is-compact .lyric-quote::before {
   font-size: 1.6rem;
