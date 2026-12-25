@@ -6,10 +6,10 @@ import { usePathname, useRouter } from "next/navigation";
 
 const LINKS = [
   { href: "/reviews", label: "Reviews" },
-  { href: "/listicles", label: "Best Of" },
   { href: "/song-of-the-day", label: "On Rotation" },
   { href: "/playlists", label: "Playlists" },
-  { href: "/archive", label: "Archive" },
+  { href: "/shuffle-grid", label: "Games" },
+  { href: "/listicles", label: "Best Of" },
   { href: "/about", label: "About" },
 ];
 
