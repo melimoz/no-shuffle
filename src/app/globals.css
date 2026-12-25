@@ -377,6 +377,8 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 }
 .service-toggle button[aria-pressed="true"], .filter-row button[aria-pressed="true"] {
   background: var(--lime);
+  color: #061a12;
+  font-weight: 700;
   box-shadow: 3px 3px 0 var(--blue);
 }
 .service-toggle a, .solid { background: var(--blue); color: #fff; }
