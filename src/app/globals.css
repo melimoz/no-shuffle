@@ -2032,30 +2032,53 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 .lyric-row.is-off { opacity: 0.62; }
 @media (max-width: 900px) {
   .nav-scroll {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.45rem 0.55rem;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.25rem 0;
   }
   .nav-main {
-    flex-wrap: wrap;
-    justify-content: center;
-    row-gap: 0.1rem;
-    column-gap: 0.65rem;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 0.15rem;
+    min-width: 0;
+    padding-right: 0.25rem;
+  }
+  .nav-main::-webkit-scrollbar {
+    display: none;
   }
   .nav-scroll a {
-    flex: none;
-    min-height: 1.75rem;
-    padding: 0.08rem 0.3rem;
+    flex: 0 0 auto;
+    min-height: 2rem;
+    padding: 0.15rem 0.5rem;
     font-size: 0.68rem;
     letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+  .nav-main a:not(:last-child)::after {
+    display: none;
+  }
+  .nav-actions {
+    flex: 0 0 auto;
+    margin-left: 0;
+    padding: 0;
+    gap: 0.35rem;
   }
   .nav-scroll .nav-submit {
     margin-left: 0;
-    padding: 0.25rem 0.75rem;
+    padding: 0.25rem 0.7rem;
     min-height: 30px;
   }
-  .nav-main a:not(:last-child)::after { display: none; }
-  .verdict-key li { grid-template-columns: 1fr; gap: 0.2rem; }
+  .verdict-key li {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
 }
 @media (max-width: 860px) {
   .desk-pair { grid-template-columns: 1fr; }
@@ -4303,12 +4326,6 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 }
 .mast-search button:hover {
   background: var(--moss-deep);
-}
-@media (max-width: 900px) {
-  .nav-actions {
-    margin-left: 0;
-    padding: 0.25rem 0 0.35rem;
-  }
 }
 
 /* Playlist sidebar Opener / Closer / Runtime details */
