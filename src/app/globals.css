@@ -2032,24 +2032,26 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 .lyric-row.is-off { opacity: 0.62; }
 @media (max-width: 900px) {
   .nav-scroll {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.4rem;
-    padding: 0.45rem 0 0.5rem;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    padding: 0.3rem 0;
   }
   .nav-main {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.2rem 0.25rem;
-    width: 100%;
+    gap: 0.1rem 0.2rem;
+    flex: 1 1 auto;
+    min-width: 0;
     overflow: visible;
   }
   .nav-scroll a {
     flex: none;
-    min-height: 1.9rem;
-    padding: 0.15rem 0.25rem;
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
+    min-height: 1.65rem;
+    padding: 0.08rem 0.15rem;
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
     text-align: center;
     white-space: nowrap;
   }
@@ -2058,18 +2060,27 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
   }
   .nav-actions {
     display: flex;
+    flex-direction: column;
+    align-items: stretch;
     justify-content: center;
-    align-items: center;
-    width: 100%;
+    flex: 0 0 auto;
+    width: auto;
     margin-left: 0;
-    padding-top: 0.35rem;
-    border-top: 1px solid rgba(247, 249, 248, 0.12);
-    gap: 0.5rem;
+    padding: 0;
+    border-top: 0;
+    gap: 0.25rem;
+  }
+  .nav-search-btn {
+    min-width: 0;
+    min-height: 24px;
+    padding: 0.15rem 0.45rem;
   }
   .nav-scroll .nav-submit {
     margin-left: 0;
-    padding: 0.28rem 0.9rem;
-    min-height: 32px;
+    padding: 0.18rem 0.5rem;
+    min-height: 24px;
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
   }
   .verdict-key li {
     grid-template-columns: 1fr;
