@@ -354,7 +354,7 @@ export default async function HomePage() {
           {moreReads.length > 0 ? (
             <div className="also-on-list">
               <div className="also-on-list-head">
-                <p className="kicker" style={{ margin: 0 }}>More from the archive</p>
+                <p className="kicker" style={{ margin: 0 }}>Keep reading</p>
                 <Link href="/reviews">All writing →</Link>
               </div>
               <ul>
