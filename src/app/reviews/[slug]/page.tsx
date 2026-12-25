@@ -419,8 +419,11 @@ export default async function ReviewPage({
         </div>
         <aside className="scrap side-card">
           {rating ? <Rating detail rating={rating} /> : null}
-          <div className="side-section">
-            <p className="kicker">Share</p>
+          <div
+            className={rating ? "side-section" : undefined}
+            style={rating ? undefined : { marginTop: 0, paddingTop: 0, borderTop: "none" }}
+          >
+            <p className="kicker" style={rating ? undefined : { marginTop: 0 }}>Share</p>
             <ShareBar url={`${SITE_ORIGIN}/reviews/${post.slug}`} title={post.title} />
           </div>
           {related.length ? (
