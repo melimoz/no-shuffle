@@ -9,6 +9,8 @@ export type GridTrack = {
   explicit: boolean;
   artworkUrl: string;
   trackNumber?: number;
+  trackCount?: number;
+  releaseDate?: string;
 };
 
 export type GridRuleDef = {
@@ -189,6 +191,12 @@ export const GRID_RULES = {
     hint: "Track length 6:00 or longer",
     match: (t) => t.durationMs >= 360000,
   },
+  album_opener: {
+    id: "album_opener",
+    label: "Album opener",
+    hint: "Track 1 on the album",
+    match: (t) => t.trackNumber === 1,
+  },
 
   // Rating / Advisory
   explicit: {
@@ -266,6 +274,24 @@ export const GRID_RULES = {
     label: "Starts with S",
     hint: "Title begins with S",
     match: (t) => /^s/i.test(cleanTitle(t.title)),
+  },
+  has_q_x_z: {
+    id: "has_q_x_z",
+    label: "Has Q, X, or Z",
+    hint: "Title contains a Q, X, or Z",
+    match: (t) => /[qxz]/i.test(cleanTitle(t.title)),
+  },
+  no_letter_e: {
+    id: "no_letter_e",
+    label: 'No letter "E"',
+    hint: "Song title has zero E's",
+    match: (t) => !/e/i.test(cleanTitle(t.title)),
+  },
+  ends_with_exclamation: {
+    id: "ends_with_exclamation",
+    label: "Ends with !",
+    hint: "Title includes an exclamation mark",
+    match: (t) => /!/.test(cleanTitle(t.title)),
   },
   alliteration: {
     id: "alliteration",
@@ -365,16 +391,125 @@ export const GRID_RULES = {
       Boolean(t.album) &&
       cleanTitle(t.album ?? "").toLowerCase() === t.artist.trim().toLowerCase(),
   },
+  two_word_artist: {
+    id: "two_word_artist",
+    label: "Two-word artist",
+    hint: "Artist name is two words",
+    match: (t) => t.artist.trim().split(/\s+/).filter(Boolean).length === 2,
+  },
+  artist_has_number: {
+    id: "artist_has_number",
+    label: "Number in artist",
+    hint: "e.g. Blink-182, The 1975, Maroon 5",
+    match: (t) => /\d/.test(t.artist),
+  },
+  artist_has_punctuation: {
+    id: "artist_has_punctuation",
+    label: "Punctuation in artist",
+    hint: "e.g. !, ?, ., &, -",
+    match: (t) => /[!?.,&'\-/]/.test(t.artist),
+  },
+  album_has_number: {
+    id: "album_has_number",
+    label: "Number in album name",
+    hint: "e.g. 1989, 21, 808s",
+    match: (t) => Boolean(t.album && /\d/.test(t.album)),
+  },
+  from_soundtrack: {
+    id: "from_soundtrack",
+    label: "From a soundtrack",
+    hint: "Album is a soundtrack / OST",
+    match: (t) => Boolean(t.album && /soundtrack|original motion picture|\bost\b/i.test(t.album)),
+  },
+  greatest_hits: {
+    id: "greatest_hits",
+    label: "Compilation / Best Of",
+    hint: "Greatest hits, Best of, or Anthology",
+    match: (t) => Boolean(t.album && /greatest hits|best of|anthology|singles collection/i.test(t.album)),
+  },
+  live_track: {
+    id: "live_track",
+    label: "Live version",
+    hint: "Title or album mentions Live",
+    match: (t) => /\blive\b/i.test(t.title) || Boolean(t.album && /\blive\b/i.test(t.album)),
+  },
 
+  // Track Position & Album Size (needs trackCount)
+  album_closer: {
+    id: "album_closer",
+    label: "Album closer",
+    hint: "Final track on the album",
+    match: (t) =>
+      Boolean(t.trackNumber && t.trackCount && t.trackNumber === t.trackCount),
+  },
+  short_album_ep: {
+    id: "short_album_ep",
+    label: "Short album / EP",
+    hint: "6 tracks or fewer",
+    match: (t) => Boolean(t.trackCount && t.trackCount > 0 && t.trackCount <= 6),
+  },
+  massive_album: {
+    id: "massive_album",
+    label: "Massive album",
+    hint: "15 tracks or more",
+    match: (t) => Boolean(t.trackCount && t.trackCount >= 15),
+  },
+
+  // Release Seasons (needs releaseDate)
+  released_spring: {
+    id: "released_spring",
+    label: "Released in Spring",
+    hint: "March, April, or May release",
+    match: (t) => {
+      if (!t.releaseDate) return false;
+      const month = new Date(t.releaseDate).getUTCMonth() + 1;
+      return month >= 3 && month <= 5;
+    },
+  },
+  released_summer: {
+    id: "released_summer",
+    label: "Released in Summer",
+    hint: "June, July, or August release",
+    match: (t) => {
+      if (!t.releaseDate) return false;
+      const month = new Date(t.releaseDate).getUTCMonth() + 1;
+      return month >= 6 && month <= 8;
+    },
+  },
+  released_fall: {
+    id: "released_fall",
+    label: "Released in Fall",
+    hint: "September, October, or November release",
+    match: (t) => {
+      if (!t.releaseDate) return false;
+      const month = new Date(t.releaseDate).getUTCMonth() + 1;
+      return month >= 9 && month <= 11;
+    },
+  },
+  released_winter: {
+    id: "released_winter",
+    label: "Released in Winter",
+    hint: "December, January, or February release",
+    match: (t) => {
+      if (!t.releaseDate) return false;
+      const month = new Date(t.releaseDate).getUTCMonth() + 1;
+      return month === 12 || month === 1 || month === 2;
+    },
+  },
+  
   // Thematic Word Clues
   color_in_title: {
     id: "color_in_title",
     label: "Color in title",
-    hint: "e.g. red, blue, gold, black",
+    hint: "e.g. red, blue, amber, gold, black",
     match: (t) =>
       hasAnyWord(t.title, [
         "red", "blue", "green", "yellow", "black", "white", "gold", "golden",
         "silver", "pink", "purple", "orange", "grey", "gray", "brown", "violet",
+        "amber", "crimson", "scarlet", "maroon", "burgundy", "magenta", "indigo",
+        "teal", "cyan", "turquoise", "beige", "tan", "navy", "rose", "ivory",
+        "emerald", "jade", "lime", "olive", "peach", "coral", "lavender", "lilac",
+        "plum", "bronze", "copper", "blonde", "blond",
       ]),
   },
   time_of_day: {
@@ -387,6 +522,44 @@ export const GRID_RULES = {
         "dawn", "dusk", "day", "tonight", "sunrise", "sunset", "twilight",
       ]),
   },
+  day_or_month_in_title: {
+    id: "day_or_month_in_title",
+    label: "Day or month in title",
+    hint: "Monday, Friday, July, October, etc.",
+    match: (t) =>
+      hasAnyWord(t.title, [
+        "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+        "january", "february", "march", "april", "may", "june", "july", "august",
+        "september", "october", "november", "december",
+      ]),
+  },
+  movement_in_title: {
+    id: "movement_in_title",
+    label: "Vehicle or movement",
+    hint: "car, drive, train, run, walk, dance",
+    match: (t) =>
+      hasAnyWord(t.title, [
+        "car", "cars", "drive", "driving", "train", "plane", "bike", "ride", "jump", "jumping", "jumpin'",
+        "run", "running", "walk", "walking", "dance", "dancing", "fly", "flying",
+      ]),
+  },
+  us_state_in_title: {
+    id: "us_state_in_title",
+    label: "US state in title",
+    hint: "e.g. California, Texas, Georgia, New York",
+    match: (t) =>
+      hasAnyWord(t.title, [
+        "california", "texas", "florida", "georgia", "virginia",
+        "carolina", "tennessee", "kentucky", "ohio", "michigan",
+        "oregon", "washington", "colorado", "montana", "alaska",
+        "hawaii", "maine", "alabama", "louisiana", "mississippi",
+        "indiana", "illinois", "arizona", "nevada", "utah",
+        "arkansas", "connecticut", "delaware", "idaho", "iowa", 
+        "kansas", "maryland", "mass", "minnesota", "missouri", "nebraska",
+        "hampshire", "jersey","new mexico", "new york", "ny", "dakota",
+        "oklahoma", "penn", "rhode island", "vermont", "wisconsin", "wyoming"
+      ]),
+  },
   weather_in_title: {
     id: "weather_in_title",
     label: "Weather in title",
@@ -395,6 +568,12 @@ export const GRID_RULES = {
       hasAnyWord(t.title, [
         "rain", "sun", "sunny", "snow", "storm", "wind", "cloud", "clouds",
         "fog", "thunder", "lightning", "hail", "ice", "heat", "cold",
+        "rainy", "rains", "raining", "sunshine", "sunlight", "snowy", "snowing",
+        "stormy", "storms", "windy", "winds", "cloudy", "foggy", "mist", "misty",
+        "haze", "hazy", "frost", "freeze", "frozen", "icy", "breeze", "breezy",
+        "hurricane", "tornado", "blizzard", "drought", "heatwave", "flood",
+        "rainbow", "drizzle", "shower", "showers", "sleet", "gale", "cyclone",
+        "monsoon", "chill", "chilly", "overcast", "humidity", "humid",
       ]),
   },
   season_in_title: {
@@ -404,14 +583,25 @@ export const GRID_RULES = {
     match: (t) => hasAnyWord(t.title, ["spring", "summer", "fall", "autumn", "winter"]),
   },
   animal_in_title: {
-    id: "animal_in_title",
-    label: "Animal in title",
-    hint: "dog, cat, bird, wolf, bear, etc.",
+    id: "mammal_in_title",
+    label: "Mammal in title",
+    hint: "dog, cat, wolf, bear, etc.",
     match: (t) =>
       hasAnyWord(t.title, [
-        "dog", "dogs", "cat", "cats", "bird", "birds", "wolf", "wolves",
-        "bear", "horse", "horses", "fish", "crow", "owl", "fox", "lion",
-        "tiger", "rabbit", "deer", "snake", "spider", "bee", "butterfly",
+        "dog", "dogs", "cat", "cats", "wolf", "wolves", "bear", "horse", "horses", "crow", 
+        "owl", "fox", "lion","tiger", "rabbit", "deer", 
+        "bears", "foxes", "lions", "tigers", "rabbits", "puppy", "puppies",
+        "kitten", "kittens", "hound", "hounds", "pony", "ponies", "mare",
+        "stallion", "colt", "cow", "cows", "bull", "bulls", "calf", "pig",
+        "pigs", "sheep", "lamb", "lambs", "goat", "goats", "mouse", "mice",
+        "rat", "rats", "bat", "bats", "squirrel", "squirrels", "raccoon",
+        "skunk", "badger", "otter", "beaver", "moose", "elk", "bison",
+        "buffalo", "coyote", "jackal", "hyena", "cheetah", "leopard",
+        "panther", "jaguar", "cougar", "lynx", "whale", "whales", "dolphin",
+        "dolphins", "seal", "seals", "walrus", "monkey", "monkeys", "ape",
+        "apes", "gorilla", "chimp", "elephant", "elephants", "giraffe",
+        "zebra", "rhino", "hippo", "kangaroo", "koala", "panda", "sloth",
+        "hedgehog", "hamster", "ferret", "weasel", "llama", "camel", "donkey",
       ]),
   },
   body_part: {
@@ -422,6 +612,14 @@ export const GRID_RULES = {
       hasAnyWord(t.title, [
         "heart", "hearts", "eye", "eyes", "hand", "hands", "head", "bone",
         "bones", "skin", "blood", "mouth", "lips", "face", "teeth", "arms",
+        "arm", "leg", "legs", "foot", "feet", "toe", "toes", "finger", "fingers",
+        "thumb", "thumbs", "knee", "knees", "shoulder", "shoulders", "neck",
+        "throat", "spine", "back", "chest", "rib", "ribs", "ribcage", "lung",
+        "lungs", "brain", "mind", "tongue", "tooth", "jaw", "chin", "cheek",
+        "cheeks", "nose", "ear", "ears", "hair", "fist", "fists", "palm",
+        "palms", "wrist", "wrists", "ankle", "ankles", "heel", "heels", "elbow",
+        "hip", "hips", "waist", "belly", "stomach", "gut", "guts", "vein",
+        "veins", "muscle", "muscles", "skull", "skeleton", "tear", "tears",
       ]),
   },
   love_or_heart: {
