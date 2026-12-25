@@ -139,6 +139,15 @@ export async function CatalogArticle({
               </p>
             ) : null}
           </div>
+          {piece.kind === "playlist" ? (
+            <div className="side-section">
+              <p className="kicker">Archive</p>
+              <p className="side-track-title">
+                <Link href="/archive">Browse the Archive →</Link>
+              </p>
+              <p className="byline">Monthly playlists going back to 2006.</p>
+            </div>
+          ) : null}
         </aside>
       </div>
       {resolvedKeyTracks.length > 0 ? (
