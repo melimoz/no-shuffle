@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-const SHUFFLE_GRID_COVER_URL = "/images/shuffle-cover.jpg"; // update with your uploaded image path or site-media URL
+const SHUFFLE_GRID_COVER_URL =
+  "https://noshuffle.net/api/site-media/post-5ee549314408";
 
 export function ShuffleGridSidebarCard({
   boardNumber = 1,
