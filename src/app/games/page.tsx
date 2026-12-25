@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { listLyrics } from "@/lib/lyrics";
+import { publishedListicles, publishedPlaylists } from "@/lib/published";
+import { listShuffleGrids } from "@/lib/shuffle-grid-db";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Games",
@@ -7,36 +12,102 @@ export const metadata: Metadata = {
   alternates: { canonical: "/games" },
 };
 
-const GAMES = [
-  {
-    href: "/shuffle-grid",
-    kicker: "Daily Grid",
-    title: "Shuffle Grid",
-    blurb: "Match songs to intersecting musical clues. One fresh grid at a time.",
-    cta: "Play Shuffle Grid →",
-  },
-  {
-    href: "/odd-one-out",
-    kicker: "Playlists",
-    title: "Odd One Out",
-    blurb: "Three tracks belong on the same No Shuffle playlist. One is an intruder. Spot it.",
-    cta: "Play Odd One Out →",
-  },
-  {
-    href: "/lyric-match",
-    kicker: "Lyric Bank",
-    title: "Lyric Match",
-    blurb: "A line from the No Shuffle Lyric Bank and four songs. Pick the track it belongs to.",
-    cta: "Play Lyric Match →",
-  },
-];
+function GridIcon() {
+  const pattern = [true, false, true, false, true, true, true, false, false];
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        flexShrink: 0,
+        display: "grid",
+        gridTemplateColumns: "repeat(3, 14px)",
+        gridTemplateRows: "repeat(3, 14px)",
+        gap: "3px",
+        padding: "5px",
+        background: "#f6f4ef",
+        border: "2px solid #009963",
+      }}
+    >
+      {pattern.map((filled, i) => (
+        <span
+          key={i}
+          style={{
+            display: "block",
+            background: filled ? "#009963" : "#061a12",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
 
-export default function GamesPage() {
+function OddIcon() {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        flexShrink: 0,
+        display: "grid",
+        gridTemplateColumns: "repeat(2, 18px)",
+        gridTemplateRows: "repeat(2, 18px)",
+        gap: "4px",
+        padding: "5px",
+        background: "#f6f4ef",
+        border: "2px solid #009963",
+      }}
+    >
+      <span style={{ display: "block", background: "#061a12" }} />
+      <span style={{ display: "block", background: "#061a12" }} />
+      <span style={{ display: "block", background: "#061a12" }} />
+      <span style={{ display: "block", background: "#009963" }} />
+    </div>
+  );
+}
+
+function LyricIcon() {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        flexShrink: 0,
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        gap: "4px",
+        width: "52px",
+        height: "52px",
+        padding: "7px",
+        background: "#f6f4ef",
+        border: "2px solid #009963",
+      }}
+    >
+      <span style={{ display: "block", height: "5px", width: "100%", background: "#061a12" }} />
+      <span style={{ display: "block", height: "5px", width: "78%", background: "#009963" }} />
+      <span style={{ display: "block", height: "5px", width: "90%", background: "#061a12" }} />
+      <span style={{ display: "block", height: "5px", width: "55%", background: "#061a12" }} />
+    </div>
+  );
+}
+
+export default async function GamesPage() {
+  const [grids, playlists, listicles, lyrics] = await Promise.all([
+    listShuffleGrids().catch(() => []),
+    publishedPlaylists().catch(() => []),
+    publishedListicles().catch(() => []),
+    listLyrics().catch(() => []),
+  ]);
+
+  const gridCount = grids.length;
+  const mixCount = [...playlists, ...listicles].filter(
+    (item) => Array.isArray(item.tracks) && item.tracks.length >= 3,
+  ).length;
+  const activeLyricCount = lyrics.filter((l) => l.active && l.lyric.trim()).length;
+
   return (
     <div className="page">
       <header
         style={{
-          margin: "0 0 1.25rem",
+          margin: "0 0 1.5rem",
           padding: "0.9rem 1.15rem",
           background: "#061a12",
           color: "#f6f4ef",
@@ -127,35 +198,127 @@ export default function GamesPage() {
         </div>
       </header>
 
+      {/* Featured weekly game */}
+      <Link
+        href="/shuffle-grid"
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "1.25rem",
+          textDecoration: "none",
+          background: "#061a12",
+          color: "#f6f4ef",
+          border: "2px solid #009963",
+          boxShadow: "5px 5px 0 #009963",
+          padding: "1.35rem 1.4rem",
+          marginBottom: "1.25rem",
+        }}
+      >
+        <div style={{ flex: "1 1 320px", minWidth: 0 }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "0.5rem",
+              marginBottom: "0.45rem",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.68rem",
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+            }}
+          >
+            <span
+              style={{
+                background: "#009963",
+                color: "#061a12",
+                padding: "0.12rem 0.45rem",
+                fontWeight: 800,
+              }}
+            >
+              Featured · Weekly
+            </span>
+            {gridCount > 0 ? (
+              <span style={{ color: "rgba(246, 244, 239, 0.72)" }}>
+                {gridCount} {gridCount === 1 ? "board" : "boards"} live
+              </span>
+            ) : null}
+          </div>
+          <h2
+            style={{
+              margin: "0 0 0.4rem",
+              fontSize: "clamp(1.55rem, 3vw, 2rem)",
+              fontWeight: 900,
+              lineHeight: 1.05,
+              color: "#f6f4ef",
+            }}
+          >
+            Shuffle Grid
+          </h2>
+          <p
+            style={{
+              margin: "0 0 0.9rem",
+              fontSize: "0.96rem",
+              lineHeight: 1.45,
+              color: "rgba(246, 244, 239, 0.84)",
+              maxWidth: "560px",
+            }}
+          >
+            A 3x3 music trivia puzzle. Match every square using real release
+            years, track lengths, genres, and title clues. Nine guesses, no
+            repeats.
+          </p>
+          <span
+            style={{
+              display: "inline-block",
+              background: "#009963",
+              color: "#061a12",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.7rem",
+              fontWeight: 800,
+              letterSpacing: "0.07em",
+              textTransform: "uppercase",
+              padding: "0.35rem 0.75rem",
+            }}
+          >
+            Play Shuffle Grid →
+          </span>
+        </div>
+        <GridIcon />
+      </Link>
+
+      {/* Secondary quick-play games */}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-          gap: "1rem",
-          marginTop: "1rem",
+          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+          gap: "1.25rem",
         }}
       >
-        {GAMES.map((game) => (
-          <Link
-            key={game.href}
-            href={game.href}
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "space-between",
-              gap: "0.75rem",
-              textDecoration: "none",
-              background: "#061a12",
-              color: "#f6f4ef",
-              border: "2px solid #009963",
-              padding: "1.2rem 1.25rem",
-            }}
-          >
+        <Link
+          href="/odd-one-out"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            gap: "1rem",
+            textDecoration: "none",
+            background: "#061a12",
+            color: "#f6f4ef",
+            border: "2px solid #009963",
+            boxShadow: "5px 5px 0 #009963",
+            padding: "1.25rem 1.3rem",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "1rem" }}>
             <div>
               <p
                 style={{
                   margin: "0 0 0.35rem",
-                  fontFamily: "var(--mono)",
+                  fontFamily: "var(--font-mono)",
                   fontSize: "0.68rem",
                   fontWeight: 700,
                   letterSpacing: "0.08em",
@@ -163,7 +326,8 @@ export default function GamesPage() {
                   color: "#009963",
                 }}
               >
-                {game.kicker}
+                Playlists
+                {mixCount > 0 ? ` · ${mixCount} mixes` : ""}
               </p>
               <h2
                 style={{
@@ -174,7 +338,7 @@ export default function GamesPage() {
                   color: "#f6f4ef",
                 }}
               >
-                {game.title}
+                Odd One Out
               </h2>
               <p
                 style={{
@@ -184,27 +348,103 @@ export default function GamesPage() {
                   color: "rgba(246, 244, 239, 0.82)",
                 }}
               >
-                {game.blurb}
+                Three tracks belong on the same No Shuffle playlist. One is an
+                intruder. Spot it.
               </p>
             </div>
-            <span
-              style={{
-                display: "inline-block",
-                alignSelf: "flex-start",
-                background: "#009963",
-                color: "#061a12",
-                fontFamily: "var(--mono)",
-                fontSize: "0.68rem",
-                fontWeight: 800,
-                letterSpacing: "0.07em",
-                textTransform: "uppercase",
-                padding: "0.3rem 0.65rem",
-              }}
-            >
-              {game.cta}
-            </span>
-          </Link>
-        ))}
+            <OddIcon />
+          </div>
+          <span
+            style={{
+              display: "inline-block",
+              alignSelf: "flex-start",
+              background: "#009963",
+              color: "#061a12",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.68rem",
+              fontWeight: 800,
+              letterSpacing: "0.07em",
+              textTransform: "uppercase",
+              padding: "0.3rem 0.65rem",
+            }}
+          >
+            Play Odd One Out →
+          </span>
+        </Link>
+
+        <Link
+          href="/lyric-match"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            gap: "1rem",
+            textDecoration: "none",
+            background: "#061a12",
+            color: "#f6f4ef",
+            border: "2px solid #009963",
+            boxShadow: "5px 5px 0 #009963",
+            padding: "1.25rem 1.3rem",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "1rem" }}>
+            <div>
+              <p
+                style={{
+                  margin: "0 0 0.35rem",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.68rem",
+                  fontWeight: 700,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  color: "#009963",
+                }}
+              >
+                Lyric Bank
+                {activeLyricCount > 0 ? ` · ${activeLyricCount} lines` : ""}
+              </p>
+              <h2
+                style={{
+                  margin: "0 0 0.45rem",
+                  fontSize: "1.45rem",
+                  fontWeight: 800,
+                  lineHeight: 1.15,
+                  color: "#f6f4ef",
+                }}
+              >
+                Lyric Match
+              </h2>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: "0.94rem",
+                  lineHeight: 1.45,
+                  color: "rgba(246, 244, 239, 0.82)",
+                }}
+              >
+                A line from the No Shuffle Lyric Bank and four songs. Pick the
+                track it belongs to.
+              </p>
+            </div>
+            <LyricIcon />
+          </div>
+          <span
+            style={{
+              display: "inline-block",
+              alignSelf: "flex-start",
+              background: "#009963",
+              color: "#061a12",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.68rem",
+              fontWeight: 800,
+              letterSpacing: "0.07em",
+              textTransform: "uppercase",
+              padding: "0.3rem 0.65rem",
+            }}
+          >
+            Play Lyric Match →
+          </span>
+        </Link>
       </div>
     </div>
   );
