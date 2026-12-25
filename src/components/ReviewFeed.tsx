@@ -6,7 +6,6 @@ import { pieceMark, type FeedEntry, type ReviewFormat } from "@/lib/content";
 import { formatLiveLine, formatStamp } from "@/lib/format";
 import { PieceBadge } from "./PieceBadge";
 import { Rating } from "./Rating";
-import { Sleeve } from "./Sleeve";
 
 const FILTERS = [
   { id: "all", label: "All" },
@@ -75,16 +74,46 @@ export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
                     href={href}
                     aria-label={post.title}
                     style={{
-                      display: "block",
+                      position: "relative",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                       width: "100%",
                       aspectRatio: "16 / 10",
                       overflow: "hidden",
                       marginBottom: "0.85rem",
-                      background: "#f6f4ef",
-                      border: "1px solid rgba(0, 0, 0, 0.1)",
+                      background: "#061a12",
+                      border: "1px solid rgba(0, 0, 0, 0.12)",
                     }}
                   >
-                    <Sleeve src={post.cover} alt={byline || post.title} />
+                    <img
+                      src={post.cover}
+                      alt=""
+                      aria-hidden="true"
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                        transform: "scale(1.12)",
+                        filter: "blur(18px) brightness(0.75)",
+                        pointerEvents: "none",
+                      }}
+                    />
+                    <img
+                      src={post.cover}
+                      alt={byline || post.title}
+                      style={{
+                        position: "relative",
+                        maxWidth: "100%",
+                        maxHeight: "100%",
+                        width: "auto",
+                        height: "auto",
+                        objectFit: "contain",
+                        display: "block",
+                      }}
+                    />
                   </Link>
                 ) : null}
                 <p className="piece-row">
