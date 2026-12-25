@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TrackCover } from "@/components/TrackCover";
 import { lyricCredit, type Lyric } from "@/lib/lyric-types";
 
 export function LyricStrip({
@@ -9,6 +10,12 @@ export function LyricStrip({
   preview?: boolean;
 }) {
   const listen = entry?.listenUrl || "";
+  const showCover =
+    entry &&
+    entry.artist.trim() &&
+    entry.song.trim() &&
+    entry.artist.trim().toLowerCase() !== "artist" &&
+    entry.song.trim().toLowerCase() !== "song";
 
   return (
     <section className={preview ? "lyric-band is-preview" : "lyric-band"} aria-label="Lyric of the day">
@@ -24,9 +31,32 @@ export function LyricStrip({
       </p>
       {entry ? (
         <>
-          <p className="lyric-quote" style={{ maxWidth: "none" }}>
-            {entry.lyric}
-          </p>
+          <div
+            style={{
+              flex: 1,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "1.25rem",
+              margin: "0.45rem 0 0.75rem",
+            }}
+          >
+            <p className="lyric-quote" style={{ maxWidth: "none", margin: 0, flex: 1, minWidth: 0 }}>
+              {entry.lyric}
+            </p>
+            {showCover ? (
+              <div
+                style={{
+                  flexShrink: 0,
+                  border: "1px solid rgba(52, 211, 153, 0.35)",
+                  padding: "3px",
+                  background: "rgba(247, 249, 248, 0.06)",
+                }}
+              >
+                <TrackCover title={entry.song} artist={entry.artist} size={112} />
+              </div>
+            ) : null}
+          </div>
           <div
             className="lyric-foot"
             style={{
