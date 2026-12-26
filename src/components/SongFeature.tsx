@@ -57,45 +57,91 @@ export function SongFeature({
     return (
       <article className="hero hero-compact" style={{ gridTemplateColumns: "1fr" }}>
         <style>{`
+          .sotd-compact-feature {
+            display: grid;
+            grid-template-columns: 156px minmax(0, 1fr);
+            gap: 1.25rem;
+            align-items: start;
+          }
+          .sotd-compact-feature .sotd-cover {
+            float: none !important;
+            margin: 0 !important;
+            width: 156px !important;
+          }
+          .sotd-compact-details {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+          }
+          .sotd-compact-details .sticker {
+            margin: 0 0 0.25rem !important;
+            align-self: flex-start;
+          }
+          .sotd-compact-details .kicker {
+            margin: 0 !important;
+          }
+          .sotd-compact-details h1,
+          .sotd-compact-details h2,
+          .sotd-compact-details h3 {
+            margin: 0 !important;
+          }
+          .sotd-compact-details .sotd-blurb {
+            margin: 0 !important;
+          }
+          .sotd-compact-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.85rem;
+            margin-top: 0.15rem;
+          }
           @media (max-width: 640px) {
-            .sotd-compact-head {
-              display: flex !important;
-              align-items: flex-start !important;
-              gap: 0.75rem !important;
+            .sotd-compact-feature {
+              grid-template-columns: 76px minmax(0, 1fr);
+              gap: 0.65rem;
+              align-items: start;
             }
-            .sotd-compact-head .sotd-cover {
-              float: none !important;
-              margin: 0 !important;
-              width: 88px !important;
-              flex: 0 0 88px !important;
+            .sotd-compact-feature .sotd-cover {
+              width: 76px !important;
             }
-            .sotd-compact-meta {
+            .sotd-compact-details {
+              display: contents;
+            }
+            .sotd-compact-top {
               min-width: 0;
-              flex: 1;
             }
-            .sotd-compact-meta .sticker {
-              margin: 0 0 0.35rem !important;
+            .sotd-compact-top .sticker {
+              display: inline-block !important;
+              margin: 0 0 0.3rem !important;
+              font-size: 0.58rem !important;
+              line-height: 1.2 !important;
+              letter-spacing: 0.04em !important;
+              padding: 0.14rem 0.36rem !important;
+              white-space: nowrap !important;
+            }
+            .sotd-compact-top .kicker {
+              margin: 0 0 0.2rem !important;
               font-size: 0.62rem !important;
-              padding: 0.16rem 0.42rem !important;
+              line-height: 1.25 !important;
             }
-            .sotd-compact-meta .kicker {
-              margin: 0 0 0.25rem !important;
-              font-size: 0.64rem !important;
-            }
-            .sotd-compact-meta h1,
-            .sotd-compact-meta h2,
-            .sotd-compact-meta h3 {
+            .sotd-compact-top h1,
+            .sotd-compact-top h2,
+            .sotd-compact-top h3 {
               margin: 0 !important;
-              font-size: 1.15rem !important;
+              font-size: 1.05rem !important;
               line-height: 1.18 !important;
             }
-            .sotd-compact-grid .sotd-blurb {
-              margin: 0.65rem 0 0 !important;
-              font-size: 0.9rem !important;
+            .sotd-compact-feature .sotd-blurb {
+              grid-column: 1 / -1;
+              margin: 0.15rem 0 0 !important;
+              font-size: 0.88rem !important;
               line-height: 1.4 !important;
             }
             .sotd-compact-links {
-              gap: 0.55rem 0.85rem !important;
+              grid-column: 1 / -1;
+              gap: 0.5rem 0.8rem !important;
+              margin-top: 0 !important;
             }
             .sotd-compact-links a {
               font-size: 0.68rem !important;
@@ -113,83 +159,80 @@ export function SongFeature({
         >
           <div className="tape" aria-hidden="true" />
 
-          {/* Left column: SOTD details + compact inline links */}
-          <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-            <div>
-              <div className="sotd-compact-head">
-                <div className="sotd-cover">
-                  <Link href={songHref} aria-label={`Open ${song.title} by ${song.artist}`} style={{ display: "block" }}>
-                    <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
+          {/* Left column: larger cover + flush-aligned text and streaming links */}
+          <div className="sotd-compact-feature">
+            <div className="sotd-cover">
+              <Link href={songHref} aria-label={`Open ${song.title} by ${song.artist}`} style={{ display: "block" }}>
+                <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
+              </Link>
+            </div>
+
+            <div className="sotd-compact-details">
+              <div className="sotd-compact-top">
+                <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
+                <p className="kicker">
+                  {showYear ? `${song.year}` : ""}
+                  {showYear && listText ? " · " : ""}
+                  {listText}
+                </p>
+                <Title>
+                  <Link href={songHref} style={{ color: "inherit", textDecoration: "none" }}>
+                    “{song.title}”{" "}
+                    <span className="sotd-artist" style={{ fontWeight: 400, opacity: 0.78 }}>
+                      {song.artist}
+                    </span>
                   </Link>
-                </div>
-                <div className="sotd-compact-meta">
-                  <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
-                  <p className="kicker">
-                    {showYear ? `${song.year}` : ""}
-                    {showYear && listText ? " · " : ""}
-                    {listText}
-                  </p>
-                  <Title>
-                    <Link href={songHref} style={{ color: "inherit", textDecoration: "none" }}>
-                      “{song.title}”{" "}
-                      <span className="sotd-artist" style={{ fontWeight: 400, opacity: 0.78 }}>
-                        {song.artist}
-                      </span>
-                    </Link>
-                  </Title>
-                </div>
+                </Title>
               </div>
+
               {first ? (
-                <p className="sotd-blurb" style={{ maxWidth: "56ch", marginBottom: 0 }}>
+                <p className="sotd-blurb" style={{ maxWidth: "56ch" }}>
                   <RichText text={first} />
                 </p>
               ) : null}
-            </div>
 
-            {links.length > 0 || song.commentary.length > 1 ? (
-              <div
-                className="sotd-compact-links"
-                style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.85rem" }}
-              >
-                {links.map((item) => (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      fontFamily: "var(--mono)",
-                      fontSize: "0.72rem",
-                      fontWeight: 600,
-                      letterSpacing: "0.08em",
-                      textTransform: "uppercase",
-                      color: "var(--moss-deep)",
-                      textDecoration: "underline",
-                      textUnderlineOffset: "0.2em",
-                    }}
-                  >
-                    {item.label} {"\u2197\uFE0E"}
-                  </a>
-                ))}
-                {song.commentary.length > 1 ? (
-                  <Link
-                    href={songHref}
-                    style={{
-                      fontFamily: "var(--mono)",
-                      fontSize: "0.72rem",
-                      fontWeight: 600,
-                      letterSpacing: "0.08em",
-                      textTransform: "uppercase",
-                      color: "var(--moss-deep)",
-                      textDecoration: "underline",
-                      textUnderlineOffset: "0.2em",
-                    }}
-                  >
-                    Read the rest {"\u2192"}
-                  </Link>
-                ) : null}
-              </div>
-            ) : null}
+              {links.length > 0 || song.commentary.length > 1 ? (
+                <div className="sotd-compact-links">
+                  {links.map((item) => (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        fontFamily: "var(--mono)",
+                        fontSize: "0.72rem",
+                        fontWeight: 600,
+                        letterSpacing: "0.08em",
+                        textTransform: "uppercase",
+                        color: "var(--moss-deep)",
+                        textDecoration: "underline",
+                        textUnderlineOffset: "0.2em",
+                      }}
+                    >
+                      {item.label} {"\u2197\uFE0E"}
+                    </a>
+                  ))}
+                  {song.commentary.length > 1 ? (
+                    <Link
+                      href={songHref}
+                      style={{
+                        fontFamily: "var(--mono)",
+                        fontSize: "0.72rem",
+                        fontWeight: 600,
+                        letterSpacing: "0.08em",
+                        textTransform: "uppercase",
+                        color: "var(--moss-deep)",
+                        textDecoration: "underline",
+                        textUnderlineOffset: "0.2em",
+                      }}
+                    >
+                      Read the rest {"\u2192"}
+                    </Link>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
           </div>
 
           {/* Right column: compact vertical Recent Spins list */}
