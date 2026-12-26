@@ -121,6 +121,54 @@ export default async function HomePage() {
 
   return (
     <div className="page">
+      <style>{`
+        @media (max-width: 640px) {
+          .lately-compact {
+            gap: 0.7rem !important;
+          }
+          .lately-mini {
+            display: grid !important;
+            grid-template-columns: 64px 1fr;
+            column-gap: 0.75rem;
+            row-gap: 0;
+            padding: 0.85rem !important;
+            align-items: start;
+          }
+          .lately-mini > a {
+            width: 64px !important;
+            flex: none !important;
+          }
+          .lately-mini-body {
+            min-width: 0;
+          }
+          .lately-mini-body .piece-row {
+            margin-bottom: 0.25rem !important;
+          }
+          .lately-mini-body h3 {
+            font-size: 1.02rem !important;
+            line-height: 1.2 !important;
+            margin-bottom: 0.2rem !important;
+          }
+          .lately-mini-body .byline {
+            font-size: 0.68rem !important;
+            margin-bottom: 0.35rem !important;
+          }
+          .lately-mini-body .lately-mini-dek {
+            font-size: 0.88rem !important;
+            line-height: 1.38 !important;
+            margin: 0 !important;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+          }
+          .lately-mini-body .card-foot {
+            margin-top: 0.5rem !important;
+            padding-top: 0.45rem !important;
+            border-top: 1px solid rgba(6, 26, 18, 0.08);
+          }
+        }
+      `}</style>
       <HomepageLead lead={homepageLead} heading={settings.leadSubhead} listicles={listicles} />
       <div className="section-head">
         <h2>{settings.latelyHeading}</h2>
