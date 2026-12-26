@@ -234,7 +234,7 @@ export default async function HomePage() {
             display: none;
           }
 
-          /* Variant 3: Unboxed editorial ledger row with hairline dividers & clean cover crop */
+          /* Variant 3: Unboxed editorial ledger row with square covers */
           .page .lately-compact.is-editorial {
             display: grid !important;
             grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -262,8 +262,8 @@ export default async function HomePage() {
             border-left: 1px solid rgba(6, 26, 18, 0.16) !important;
           }
           .page .lately-compact.is-editorial .lately-banner-link {
-            aspect-ratio: 16 / 10;
-            margin-bottom: 0.8rem;
+            aspect-ratio: 1 / 1;
+            margin-bottom: 0.85rem;
             background: transparent;
             border: 1px solid rgba(6, 26, 18, 0.14);
           }
@@ -273,6 +273,9 @@ export default async function HomePage() {
           .page .lately-compact.is-editorial .lately-banner-fg {
             object-fit: cover !important;
             object-position: center !important;
+          }
+          .page .lately-compact.is-editorial .card.lately-mini.is-live .lately-banner-fg {
+            object-position: center 15% !important;
           }
           .page .lately-compact.is-editorial .lately-mini-head {
             display: block;
@@ -346,46 +349,57 @@ export default async function HomePage() {
         <Link href="/reviews">{settings.latelyLink}</Link>
       </div>
       <div className={`lately-compact is-${LATELY_DESKTOP_VARIANT}`}>
-        {lately.map((item) => (
-          <article key={item.key} className={item.mark.record ? "card lately-mini is-record" : "card lately-mini"}>
-            <div className="lately-mini-body">
-              {item.cover && (LATELY_DESKTOP_VARIANT === "banner" || LATELY_DESKTOP_VARIANT === "editorial") ? (
-                <Link href={item.href} aria-label={`Read ${item.title}`} className="lately-banner-link">
-                  <img src={item.cover} alt="" aria-hidden="true" className="lately-banner-bg" />
-                  <img src={item.cover} alt={item.alt} className="lately-banner-fg" />
-                </Link>
-              ) : null}
-              <div className="lately-mini-head">
-                {item.cover ? (
-                  <Link href={item.href} aria-label={`Read ${item.title}`} className="lately-mini-thumb">
-                    <Sleeve src={item.cover} alt={item.alt} />
+        {lately.map((item) => {
+          const cardClasses = [
+            "card",
+            "lately-mini",
+            item.mark.record ? "is-record" : "",
+            item.live ? "is-live" : "",
+          ]
+            .filter(Boolean)
+            .join(" ");
+
+          return (
+            <article key={item.key} className={cardClasses}>
+              <div className="lately-mini-body">
+                {item.cover && (LATELY_DESKTOP_VARIANT === "banner" || LATELY_DESKTOP_VARIANT === "editorial") ? (
+                  <Link href={item.href} aria-label={`Read ${item.title}`} className="lately-banner-link">
+                    <img src={item.cover} alt="" aria-hidden="true" className="lately-banner-bg" />
+                    <img src={item.cover} alt={item.alt} className="lately-banner-fg" />
                   </Link>
                 ) : null}
-                <div className="lately-mini-meta">
-                  <p className="piece-row">
-                    <PieceBadge mark={item.mark} />
-                    <span className="piece-when">{item.when}</span>
-                  </p>
-                  <h3>
-                    <Link href={item.href}>{item.title}</Link>
-                  </h3>
-                  {item.byline ? <p className="byline">{item.byline}</p> : null}
+                <div className="lately-mini-head">
+                  {item.cover ? (
+                    <Link href={item.href} aria-label={`Read ${item.title}`} className="lately-mini-thumb">
+                      <Sleeve src={item.cover} alt={item.alt} />
+                    </Link>
+                  ) : null}
+                  <div className="lately-mini-meta">
+                    <p className="piece-row">
+                      <PieceBadge mark={item.mark} />
+                      <span className="piece-when">{item.when}</span>
+                    </p>
+                    <h3>
+                      <Link href={item.href}>{item.title}</Link>
+                    </h3>
+                    {item.byline ? <p className="byline">{item.byline}</p> : null}
+                  </div>
+                </div>
+                <p className="lately-mini-dek">{item.dek}</p>
+                <div className="lately-mini-foot">
+                  {item.rating ? <Rating rating={item.rating} compact /> : <span />}
+                  <Link
+                    className="text-link lately-mini-readmore"
+                    href={item.href}
+                    style={{ fontWeight: 700, whiteSpace: "nowrap" }}
+                  >
+                    Read it →
+                  </Link>
                 </div>
               </div>
-              <p className="lately-mini-dek">{item.dek}</p>
-              <div className="lately-mini-foot">
-                {item.rating ? <Rating rating={item.rating} compact /> : <span />}
-                <Link
-                  className="text-link lately-mini-readmore"
-                  href={item.href}
-                  style={{ fontWeight: 700, whiteSpace: "nowrap" }}
-                >
-                  Read it →
-                </Link>
-              </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
       <section className="home-sotd-box" aria-labelledby="home-sotd-heading">
         <div className="home-sotd-head">
