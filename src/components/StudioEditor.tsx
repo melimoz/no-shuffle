@@ -163,7 +163,7 @@ export function StudioEditor({
   const [trackSyncBusy, setTrackSyncBusy] = useState(false);
   const [trackSyncNote, setTrackSyncNote] = useState("");
 
-function groupForKey(itemKey: string) {
+  function groupForKey(itemKey: string) {
     if (itemKey === "lead" || itemKey === "pinned" || itemKey === "favorites") return "Homepage";
     if (itemKey === "about" || itemKey === "settings") return "Site & Pages";
     if (itemKey === "draft-post" || itemKey.startsWith("post:")) return "Articles";
@@ -217,7 +217,7 @@ function groupForKey(itemKey: string) {
     });
   }
 
-const groups = [
+  const groups = [
     { label: "Homepage", items: [lead, pinned] },
     { label: "Site & Pages", items: [about, settings] },
     { label: "Articles", items: sortStudioItems(posts, "date") },
@@ -680,6 +680,7 @@ const groups = [
         bandcampUrl: "",
         status: "published",
         cover: "",
+        coverPosition: "",
         venue: "",
         city: "",
         showDate: "",
@@ -998,7 +999,7 @@ const groups = [
 
   const filterTerm = query.trim().toLowerCase();
   const pendingMixes = mixes.filter((mix) => mix.status === "pending").length;
-const deskLinks = [
+  const deskLinks = [
     { id: "shuffle-grid", label: "Shuffle Grid", badge: "" },
     { id: "videos", label: "Videos", badge: catalog.videos.custom ? "edited" : "" },
     { id: "media", label: "Media", badge: "" },
@@ -1638,6 +1639,12 @@ const deskLinks = [
                 {/^(https:\/\/|\/api\/site-media\/post-[a-f0-9]{12}$)/.test(String(body.image ?? "").trim()) ? (
                   <div className="artist-photo-current">
                     <img className="song-cover-preview" src={String(body.image).trim()} alt="" />
+                    <CoverFocalPicker
+                      src={String(body.image).trim()}
+                      value={String(body.coverPosition ?? "")}
+                      onChange={(pos) => update("coverPosition", pos)}
+                      defaultPosition="50% 15%"
+                    />
                     {String(body.imageCredit ?? "").trim() || String(body.imageLicense ?? "").trim() ? (
                       <p className="hint">
                         {[
@@ -1826,6 +1833,12 @@ const deskLinks = [
                 {/^(https:\/\/|\/api\/site-media\/post-[a-f0-9]{12}$)/.test(String(body.image ?? "").trim()) ? (
                   <div className="artist-photo-current">
                     <img className="song-cover-preview" src={String(body.image).trim()} alt="" />
+                    <CoverFocalPicker
+                      src={String(body.image).trim()}
+                      value={String(body.coverPosition ?? "")}
+                      onChange={(pos) => update("coverPosition", pos)}
+                      defaultPosition="50% 50%"
+                    />
                     {String(body.imageCredit ?? "").trim() || String(body.imageLicense ?? "").trim() ? (
                       <p className="hint">
                         {[
@@ -1971,7 +1984,17 @@ const deskLinks = [
                   {photoNote || "Leave Artwork or Apple Music blank to auto-fill from Spotify when you save, search Wikimedia Commons, or upload your own photo."}
                 </p>
                 {/^(https:\/\/|\/api\/site-media\/post-[a-f0-9]{12}$)/.test(String(body.cover ?? "").trim()) ? (
-                  <img className="song-cover-preview" src={String(body.cover).trim()} alt="" />
+                  <>
+                    <img className="song-cover-preview" src={String(body.cover).trim()} alt="" />
+                    {String(body.category ?? "review") !== "review" ? (
+                      <CoverFocalPicker
+                        src={String(body.cover).trim()}
+                        value={String(body.coverPosition ?? "")}
+                        onChange={(pos) => update("coverPosition", pos)}
+                        defaultPosition="50% 50%"
+                      />
+                    ) : null}
+                  </>
                 ) : null}
                 <Field
                   label="Photo credit (optional)"
@@ -2823,7 +2846,6 @@ function VerdictPreview({ verdict, skips, sideTags }: { verdict: Verdict; skips:
 function wrapSelection(value: string, start: number, end: number, marker: string, fallback: string) {
   const selected = value.slice(start, end);
   const len = marker.length;
-  // Unwrap if already wrapped right around selection
   if (
     selected &&
     start >= len &&
@@ -2833,7 +2855,6 @@ function wrapSelection(value: string, start: number, end: number, marker: string
     const next = `${value.slice(0, start - len)}${selected}${value.slice(end + len)}`;
     return { next, from: start - len, to: end - len };
   }
-  // Unwrap if selection itself includes leading and trailing marker
   if (selected.length > len * 2 && selected.startsWith(marker) && selected.endsWith(marker)) {
     const inner = selected.slice(len, selected.length - len);
     const next = `${value.slice(0, start)}${inner}${value.slice(end)}`;
@@ -2959,7 +2980,7 @@ function Field({
               <del>S</del>
             </button>
             <button type="button" className="fmt-btn" title="Bullet list (great for tour dates & tracklists)" onClick={addList}>
-- List
+              - List
             </button>
             <button type="button" className="link-add" title="Add link (Cmd/Ctrl+K)" onClick={addLink}>
               Link
@@ -3069,6 +3090,109 @@ function ImageField({
       <p className="hint">Paste an https link, or upload a photo from your computer.</p>
       {previewSrc ? <img className={preview === "wide" ? "site-photo-preview" : "site-avatar-preview"} src={previewSrc} alt="" /> : null}
       {note ? <p className="hint">{note}</p> : null}
+    </div>
+  );
+}
+
+function CoverFocalPicker({
+  src,
+  value,
+  onChange,
+  defaultPosition = "50% 50%",
+}: {
+  src: string;
+  value: string;
+  onChange: (pos: string) => void;
+  defaultPosition?: string;
+}) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const draggingRef = useRef(false);
+
+  const activePos = value.trim() || defaultPosition;
+  const parts = activePos.split(/\s+/);
+  const xPct = parts[0] || "50%";
+  const yPct = parts[1] || "50%";
+
+  function setFromPointer(clientX: number, clientY: number) {
+    const el = frameRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, Math.round(((clientX - rect.left) / rect.width) * 100)));
+    const y = Math.max(0, Math.min(100, Math.round(((clientY - rect.top) / rect.height) * 100)));
+    onChange(`${x}% ${y}%`);
+  }
+
+  return (
+    <div className="studio-field" style={{ marginTop: "0.5rem" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", marginBottom: "0.35rem" }}>
+        <span className="hint" style={{ margin: 0 }}>
+          <strong>Homepage 4:3 crop</strong> — click or drag the focal point ({activePos})
+        </span>
+        {value.trim() ? (
+          <button type="button" className="inline-button" onClick={() => onChange("")}>
+            Reset
+          </button>
+        ) : null}
+      </div>
+      <div
+        ref={frameRef}
+        role="application"
+        aria-label="Set cover image focal point"
+        onPointerDown={(e) => {
+          draggingRef.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          setFromPointer(e.clientX, e.clientY);
+        }}
+        onPointerMove={(e) => {
+          if (!draggingRef.current) return;
+          setFromPointer(e.clientX, e.clientY);
+        }}
+        onPointerUp={() => {
+          draggingRef.current = false;
+        }}
+        style={{
+          position: "relative",
+          width: "100%",
+          maxWidth: "360px",
+          aspectRatio: "4 / 3",
+          overflow: "hidden",
+          border: "2px solid #061a12",
+          cursor: "crosshair",
+          userSelect: "none",
+          touchAction: "none",
+          background: "#061a12",
+        }}
+      >
+        <img
+          src={src}
+          alt=""
+          draggable={false}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: activePos,
+            display: "block",
+            pointerEvents: "none",
+          }}
+        />
+        <span
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            left: xPct,
+            top: yPct,
+            width: "18px",
+            height: "18px",
+            transform: "translate(-50%, -50%)",
+            borderRadius: "999px",
+            border: "2px solid #ffffff",
+            background: "rgba(0, 153, 99, 0.75)",
+            boxShadow: "0 0 0 1px rgba(6, 26, 18, 0.9)",
+            pointerEvents: "none",
+          }}
+        />
+      </div>
     </div>
   );
 }
