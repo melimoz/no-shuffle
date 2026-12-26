@@ -89,6 +89,30 @@ export function RankedTracks({
 
   return (
     <div className="rank-block">
+      <style>{`
+        .rank-block .rank-picks,
+        .rank-block .liner-notes {
+          display: block;
+          column-count: 2;
+          column-gap: 2rem;
+        }
+        .rank-block .rank-picks > li,
+        .rank-block .liner-notes > li {
+          break-inside: avoid;
+        }
+        .rank-block .pick-name,
+        .rank-block .liner-notes a > span:last-child {
+          white-space: normal;
+          overflow: visible;
+          text-overflow: clip;
+        }
+        @media (max-width: 640px) {
+          .rank-block .rank-picks,
+          .rank-block .liner-notes {
+            column-count: 1;
+          }
+        }
+      `}</style>
       <div className="section-head rank-head">
         <Heading className="rank-heading">{heading}</Heading>
       </div>
