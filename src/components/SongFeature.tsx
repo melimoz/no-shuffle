@@ -159,11 +159,13 @@ export function SongFeature({
               line-height: 1.18 !important;
             }
             .sotd-compact-feature .sotd-blurb {
+              grid-column: 1 / -1 !important;
               margin: 0 !important;
               font-size: 0.88rem !important;
               line-height: 1.4 !important;
             }
             .sotd-compact-links {
+              grid-column: 1 / -1 !important;
               gap: 0.5rem 0.85rem !important;
               margin-top: 0 !important;
             }
