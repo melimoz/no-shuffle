@@ -90,6 +90,8 @@ export default async function ReviewPage({
   ]);
   const media = post.media ? mediaLinks(post.media) : null;
   const cover = postCover(post);
+  const rawCoverPosition = (post as typeof post & { coverPosition?: string }).coverPosition;
+  const coverPosition = typeof rawCoverPosition === "string" && rawCoverPosition.trim() ? rawCoverPosition.trim() : "";
   const isValidBylinePart = (part?: string) => {
     const normalized = part?.trim().toLowerCase();
     return Boolean(
@@ -191,7 +193,12 @@ export default async function ReviewPage({
           <div className={showSideCover ? "article-top" : "article-top-plain"}>
             {artistPhoto ? (
               <figure className="live-figure">
-                <img className="live-photo" src={artistPhoto.src} alt={artistPhoto.alt} />
+                <img
+                  className="live-photo"
+                  src={artistPhoto.src}
+                  alt={artistPhoto.alt}
+                  style={coverPosition ? { objectPosition: coverPosition } : undefined}
+                />
                 {hasPhotoCredit ? (
                   <figcaption className="live-photo-credit">
                     {artistPhoto.credit ? (
