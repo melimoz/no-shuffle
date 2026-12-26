@@ -56,6 +56,56 @@ export function SongFeature({
 
     return (
       <article className="hero hero-compact" style={{ gridTemplateColumns: "1fr" }}>
+        <style>{`
+          @media (max-width: 640px) {
+            .sotd-compact-head {
+              display: flex !important;
+              align-items: flex-start !important;
+              gap: 0.75rem !important;
+            }
+            .sotd-compact-head .sotd-cover {
+              float: none !important;
+              margin: 0 !important;
+              width: 88px !important;
+              flex: 0 0 88px !important;
+            }
+            .sotd-compact-meta {
+              min-width: 0;
+              flex: 1;
+            }
+            .sotd-compact-meta .sticker {
+              margin: 0 0 0.35rem !important;
+              font-size: 0.62rem !important;
+              padding: 0.16rem 0.42rem !important;
+            }
+            .sotd-compact-meta .kicker {
+              margin: 0 0 0.25rem !important;
+              font-size: 0.64rem !important;
+            }
+            .sotd-compact-meta h1,
+            .sotd-compact-meta h2,
+            .sotd-compact-meta h3 {
+              margin: 0 !important;
+              font-size: 1.15rem !important;
+              line-height: 1.18 !important;
+            }
+            .sotd-compact-grid .sotd-blurb {
+              margin: 0.65rem 0 0 !important;
+              font-size: 0.9rem !important;
+              line-height: 1.4 !important;
+            }
+            .sotd-compact-links {
+              gap: 0.55rem 0.85rem !important;
+            }
+            .sotd-compact-links a {
+              font-size: 0.68rem !important;
+            }
+            .sotd-compact-recent {
+              padding-top: 0.75rem !important;
+              margin-top: 0.25rem !important;
+            }
+          }
+        `}</style>
         <div
           className={`hero-copy scrap sotd-copy sotd-compact-grid${
             recent.length > 0 ? " has-recent" : ""
@@ -66,25 +116,29 @@ export function SongFeature({
           {/* Left column: SOTD details + compact inline links */}
           <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: "0.75rem" }}>
             <div>
-              <div className="sotd-cover">
-                <Link href={songHref} aria-label={`Open ${song.title} by ${song.artist}`} style={{ display: "block" }}>
-                  <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
-                </Link>
+              <div className="sotd-compact-head">
+                <div className="sotd-cover">
+                  <Link href={songHref} aria-label={`Open ${song.title} by ${song.artist}`} style={{ display: "block" }}>
+                    <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
+                  </Link>
+                </div>
+                <div className="sotd-compact-meta">
+                  <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
+                  <p className="kicker">
+                    {showYear ? `${song.year}` : ""}
+                    {showYear && listText ? " · " : ""}
+                    {listText}
+                  </p>
+                  <Title>
+                    <Link href={songHref} style={{ color: "inherit", textDecoration: "none" }}>
+                      “{song.title}”{" "}
+                      <span className="sotd-artist" style={{ fontWeight: 400, opacity: 0.78 }}>
+                        {song.artist}
+                      </span>
+                    </Link>
+                  </Title>
+                </div>
               </div>
-              <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
-              <p className="kicker">
-                {showYear ? `${song.year}` : ""}
-                {showYear && listText ? " · " : ""}
-                {listText}
-              </p>
-              <Title>
-                <Link href={songHref} style={{ color: "inherit", textDecoration: "none" }}>
-                  “{song.title}”{" "}
-                  <span className="sotd-artist" style={{ fontWeight: 400, opacity: 0.78 }}>
-                    {song.artist}
-                  </span>
-                </Link>
-              </Title>
               {first ? (
                 <p className="sotd-blurb" style={{ maxWidth: "56ch", marginBottom: 0 }}>
                   <RichText text={first} />
@@ -93,7 +147,10 @@ export function SongFeature({
             </div>
 
             {links.length > 0 || song.commentary.length > 1 ? (
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.85rem" }}>
+              <div
+                className="sotd-compact-links"
+                style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.85rem" }}
+              >
                 {links.map((item) => (
                   <a
                     key={item.label}
