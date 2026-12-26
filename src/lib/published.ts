@@ -61,6 +61,7 @@ export type PostEdit = {
   imageLicenseUrl?: string;
   imagePage?: string;
   cover?: string;
+  coverPosition?: string;
   heroImage?: string;
   heroCaption?: string;
   featureLayout?: boolean;
@@ -218,6 +219,7 @@ function coercePost(body: PostEdit): PostEdit {
     bandcampUrl: body.bandcampUrl ?? "",
     status: body.status === "draft" ? "draft" : "published",
     cover: body.cover ?? "",
+    coverPosition: typeof body.coverPosition === "string" ? body.coverPosition : "",
     format: storedFormat(body),
     verdict,
     skips: live || unrated ? "" : (body.skips ?? ""),
@@ -232,6 +234,7 @@ export function postEdit(post: Post): PostEdit {
   const spotifyUrl =
     post.media?.spotifyId ? `https://open.spotify.com/${post.media.kind}/${post.media.spotifyId}` : "";
   const rating = ratingFrom(post.rating.verdict ?? "", post.rating.skips, post.rating.sideTags);
+  const rawPos = (post as Post & { coverPosition?: string }).coverPosition;
   return {
     title: post.title,
     dek: post.dek,
@@ -257,6 +260,7 @@ export function postEdit(post: Post): PostEdit {
     newsActionLabel: post.news?.actionLabel ?? "",
     youtubeId: post.news?.youtubeId ?? "",
     cover: post.cover ?? coverFor(post.media?.spotifyId) ?? "",
+    coverPosition: typeof rawPos === "string" ? rawPos : "",
     heroImage: post.heroImage ?? "",
     heroCaption: post.heroCaption ?? "",
     featureLayout: Boolean(post.featureLayout),
@@ -317,7 +321,8 @@ export function postFromEdit(edit: PostEdit, seed: Post | null, slug: string): P
       : ratingFrom(edit.verdict, edit.skips, edit.sideTags);
   const show: LiveShow = liveFields(edit);
   const dispatch: NewsDetails = newsFields(edit);
-  return {
+  const seedPos = seed ? (seed as Post & { coverPosition?: string }).coverPosition : undefined;
+  const post: Post & { coverPosition?: string } = {
     slug,
     title: edit.title,
     dek: edit.dek,
@@ -337,6 +342,7 @@ export function postFromEdit(edit: PostEdit, seed: Post | null, slug: string): P
     live: live ? show : undefined,
     news: news ? dispatch : undefined,
     cover: edit.cover || seed?.cover || undefined,
+    coverPosition: edit.coverPosition || seedPos || undefined,
     imageCredit: edit.imageCredit || seed?.imageCredit || undefined,
     imagePage: edit.imagePage || seed?.imagePage || undefined,
     heroImage: edit.heroImage || seed?.heroImage || undefined,
@@ -344,6 +350,7 @@ export function postFromEdit(edit: PostEdit, seed: Post | null, slug: string): P
     featureLayout: Boolean(edit.featureLayout ?? seed?.featureLayout),
     dropCap: Boolean(edit.dropCap ?? seed?.dropCap),
   };
+  return post;
 }
 
 function songEdit(song: Song, pinDate = ""): SongEdit {
