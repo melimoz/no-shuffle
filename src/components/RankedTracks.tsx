@@ -37,27 +37,6 @@ function Pick({ track }: { track: TrackWithCover }) {
   );
 }
 
-function Liner({ track }: { track: TrackWithCover }) {
-  return (
-    <li>
-      <a
-        href={track.href}
-        title={`${track.title} - ${track.artist}`}
-        data-uri={track.uri}
-        data-rank={track.rank}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <span>{track.rank}</span>
-        <span>
-          {track.title}
-          <em> - {track.artist}</em>
-        </span>
-      </a>
-    </li>
-  );
-}
-
 export function RankedTracks({
   tracks,
   name,
@@ -74,16 +53,13 @@ export function RankedTracks({
   limit?: number;
 }) {
   const inputId = useId();
-  const isListicle = mode === "listicle";
-  const preview = limit ?? (isListicle ? tracks.length : 20);
+  const preview = limit ?? tracks.length;
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(isListicle);
+  const [open, setOpen] = useState(limit === undefined);
   const needle = query.trim();
   const searching = needle.length > 0;
   const matched = useMemo(() => tracks.filter((track) => matches(track, needle)), [tracks, needle]);
   const shown = searching || open ? matched : matched.filter((track) => track.rank <= preview);
-  const picks = isListicle ? shown : [];
-  const liner = isListicle ? [] : shown;
   const Heading = level === 2 ? "h2" : "h3";
   const moreLabel =
     mode === "playlist" ? `Show full ${tracks.length}-song tracklist` : `Show all ${tracks.length} tracks`;
@@ -91,25 +67,21 @@ export function RankedTracks({
   return (
     <div className="rank-block">
       <style>{`
-        .rank-block .rank-picks,
-        .rank-block .liner-notes {
+        .rank-block .rank-picks {
           display: block;
           column-count: 2;
           column-gap: 2rem;
         }
-        .rank-block .rank-picks > li,
-        .rank-block .liner-notes > li {
+        .rank-block .rank-picks > li {
           break-inside: avoid;
         }
-        .rank-block .pick-name,
-        .rank-block .liner-notes a > span:last-child {
+        .rank-block .pick-name {
           white-space: normal;
           overflow: visible;
           text-overflow: clip;
         }
         @media (max-width: 640px) {
-          .rank-block .rank-picks,
-          .rank-block .liner-notes {
+          .rank-block .rank-picks {
             column-count: 1;
           }
         }
@@ -144,20 +116,11 @@ export function RankedTracks({
         </p>
       ) : (
         <div className="rank-groups">
-          {picks.length > 0 ? (
-            <ol className="rank-picks">
-              {picks.map((track) => (
-                <Pick key={`${track.rank}-${track.uri}`} track={track} />
-              ))}
-            </ol>
-          ) : null}
-          {liner.length > 0 ? (
-            <ol className="liner-notes">
-              {liner.map((track) => (
-                <Liner key={`${track.rank}-${track.uri}`} track={track} />
-              ))}
-            </ol>
-          ) : null}
+          <ol className="rank-picks">
+            {shown.map((track) => (
+              <Pick key={`${track.rank}-${track.uri}`} track={track} />
+            ))}
+          </ol>
         </div>
       )}
       {!searching && tracks.length > preview ? (
