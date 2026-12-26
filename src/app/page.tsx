@@ -36,6 +36,7 @@ type HomeCard = {
   byline: string;
   dek: string;
   cover: string | null;
+  coverPosition: string | null;
   alt: string;
   rating: RatingValue | null;
   live: LiveShow | null;
@@ -52,6 +53,7 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
         post.category === "news" && post.news
           ? [post.news.keyDate, post.news.labelOrTour].filter(Boolean).join(" · ")
           : "";
+      const rawPos = (post as Post & { coverPosition?: string }).coverPosition;
       return {
         date: post.date,
         category: post.category,
@@ -63,6 +65,7 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
           byline,
           dek: post.dek,
           cover: postCover(post),
+          coverPosition: typeof rawPos === "string" && rawPos.trim() ? rawPos.trim() : null,
           alt: byline || post.title,
           rating: visibleRating(post),
           live: post.category === "live" ? post.live ?? null : null,
@@ -86,6 +89,7 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
           byline,
           dek: piece.dek,
           cover: piece.cover ?? coverFromUri(first?.uri),
+          coverPosition: null,
           alt: first ? `${first.artist} - ${first.title}` : piece.title,
           rating: null,
           live: null,
@@ -99,7 +103,7 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
   return byNewest(cards)
     .map((item) => item.card)
     .filter((card) => card.key !== skip)
-    .slice(0, 7);
+    .slice(0, 10);
 }
 
 export default async function HomePage() {
@@ -121,8 +125,8 @@ export default async function HomePage() {
       : `${homepageLead.kind}:${homepageLead.piece.slug}`;
   const allLately = latelyCards(posts, listicles, skip);
   const lately = allLately.slice(0, 3);
-  const nextRead = allLately[3];
-  const moreReads = allLately.slice(4, 7);
+  const nextReads = allLately.slice(3, 5);
+  const moreReads = allLately.slice(5, 10);
   const latestPlaylists = playlists.slice(0, 9);
 
   return (
@@ -184,6 +188,16 @@ export default async function HomePage() {
           object-fit: contain;
           object-position: center;
           display: block;
+        }
+        .also-on-left-stack {
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+        }
+        .also-on-left-stack .home-now-watching + .home-now-watching {
+          border-top: 1px solid rgba(6, 26, 18, 0.12) !important;
+          padding-top: 1.15rem !important;
+          margin-top: 1.15rem !important;
         }
 
         @media (min-width: 641px) {
@@ -269,10 +283,10 @@ export default async function HomePage() {
           }
           .page .lately-compact.is-editorial .lately-banner-fg {
             object-fit: cover !important;
-            object-position: center !important;
+            object-position: center;
           }
           .page .lately-compact.is-editorial .card.lately-mini.is-live .lately-banner-fg {
-            object-position: center 15% !important;
+            object-position: center 15%;
           }
           /* Reviews category only: keep full square album art with blurred side fill */
           .page .lately-compact.is-editorial .card.lately-mini.is-review .lately-banner-link {
@@ -377,7 +391,12 @@ export default async function HomePage() {
                 {item.cover && (LATELY_DESKTOP_VARIANT === "banner" || LATELY_DESKTOP_VARIANT === "editorial") ? (
                   <Link href={item.href} aria-label={`Read ${item.title}`} className="lately-banner-link">
                     <img src={item.cover} alt="" aria-hidden="true" className="lately-banner-bg" />
-                    <img src={item.cover} alt={item.alt} className="lately-banner-fg" />
+                    <img
+                      src={item.cover}
+                      alt={item.alt}
+                      className="lately-banner-fg"
+                      style={!isReview && item.coverPosition ? { objectPosition: item.coverPosition } : undefined}
+                    />
                   </Link>
                 ) : null}
                 <div className="lately-mini-head">
@@ -581,17 +600,26 @@ export default async function HomePage() {
         <GamesHubCard />
         <LyricStrip entry={lyric} />
       </div>
-      {nextRead ? (
+      {nextReads.length > 0 ? (
         <section className="also-on-split" aria-label="Also on No Shuffle">
-          <Link className="now-watching home-now-watching" href={nextRead.href} style={{ margin: 0, borderTop: 0, borderBottom: 0 }}>
-            {nextRead.cover ? <img src={nextRead.cover} alt={nextRead.alt} /> : <div className="video-fallback">{nextRead.mark.label}</div>}
-            <div>
-              <p className="kicker">Also on No Shuffle · {nextRead.when}</p>
-              <h2>{nextRead.title}</h2>
-              <p>{nextRead.dek}</p>
-              <span>Read it →</span>
-            </div>
-          </Link>
+          <div className="also-on-left-stack">
+            {nextReads.map((item) => (
+              <Link
+                key={item.key}
+                className="now-watching home-now-watching"
+                href={item.href}
+                style={{ margin: 0, borderTop: 0, borderBottom: 0 }}
+              >
+                {item.cover ? <img src={item.cover} alt={item.alt} /> : <div className="video-fallback">{item.mark.label}</div>}
+                <div>
+                  <p className="kicker">Also on No Shuffle · {item.when}</p>
+                  <h2>{item.title}</h2>
+                  <p>{item.dek}</p>
+                  <span>Read it →</span>
+                </div>
+              </Link>
+            ))}
+          </div>
           {moreReads.length > 0 ? (
             <div className="also-on-list">
               <div className="also-on-list-head">
