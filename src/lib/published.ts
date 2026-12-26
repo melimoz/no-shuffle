@@ -31,6 +31,7 @@ import type { CatalogTrack } from "./tracks";
 export type PostEdit = {
   title: string;
   dek: string;
+  shortDek?: string;
   date: string;
   artist: string;
   work: string;
@@ -210,6 +211,7 @@ function coercePost(body: PostEdit): PostEdit {
   return {
     ...body,
     ...liveFields(body),
+    shortDek: typeof body.shortDek === "string" ? body.shortDek : "",
     newsKeyDate: body.newsKeyDate ?? "",
     newsLabel: body.newsLabel ?? "",
     newsActionUrl: body.newsActionUrl ?? "",
@@ -235,9 +237,11 @@ export function postEdit(post: Post): PostEdit {
     post.media?.spotifyId ? `https://open.spotify.com/${post.media.kind}/${post.media.spotifyId}` : "";
   const rating = ratingFrom(post.rating.verdict ?? "", post.rating.skips, post.rating.sideTags);
   const rawPos = (post as Post & { coverPosition?: string }).coverPosition;
+  const rawShortDek = (post as Post & { shortDek?: string }).shortDek;
   return {
     title: post.title,
     dek: post.dek,
+    shortDek: typeof rawShortDek === "string" ? rawShortDek : "",
     date: post.date,
     artist: post.artist,
     work: post.work,
@@ -322,10 +326,12 @@ export function postFromEdit(edit: PostEdit, seed: Post | null, slug: string): P
   const show: LiveShow = liveFields(edit);
   const dispatch: NewsDetails = newsFields(edit);
   const seedPos = seed ? (seed as Post & { coverPosition?: string }).coverPosition : undefined;
-  const post: Post & { coverPosition?: string } = {
+  const seedShortDek = seed ? (seed as Post & { shortDek?: string }).shortDek : undefined;
+  const post: Post & { coverPosition?: string; shortDek?: string } = {
     slug,
     title: edit.title,
     dek: edit.dek,
+    shortDek: edit.shortDek || seedShortDek || undefined,
     category: edit.category,
     format: edit.category === "review" ? storedFormat(edit) : undefined,
     date: edit.date,
