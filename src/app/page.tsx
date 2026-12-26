@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 const MINI_GRID_PATTERN = [true, false, true, true, true, false, true, true, false];
 
 // Switch between: "banner" | "bigger-left" | "editorial"
-const LATELY_DESKTOP_VARIANT: "banner" | "bigger-left" | "editorial" = "bigger-left";
+const LATELY_DESKTOP_VARIANT: "banner" | "bigger-left" | "editorial" = "editorial";
 
 type HomeCard = {
   key: string;
@@ -183,98 +183,116 @@ export default async function HomePage() {
           display: block;
         }
 
-        /* Variant 1: Full-width banner art on desktop */
         @media (min-width: 641px) {
-          .lately-compact.is-banner .lately-mini {
+          /* Variant 1: Full-width banner art inside boxed cards */
+          .page .lately-compact.is-banner .card.lately-mini {
             display: flex;
             flex-direction: column;
             padding: 0.9rem;
           }
-          .lately-compact.is-banner .lately-mini-head {
+          .page .lately-compact.is-banner .lately-mini-head {
             display: block;
           }
-          .lately-compact.is-banner .lately-mini-thumb {
+          .page .lately-compact.is-banner .lately-mini-thumb {
             display: none;
           }
-          .lately-compact.is-banner .lately-mini-meta h3 {
+          .page .lately-compact.is-banner .lately-mini-meta h3 {
             font-size: 1.12rem;
             line-height: 1.22;
             margin: 0.2rem 0 0.25rem;
           }
-          .lately-compact.is-banner .lately-mini-dek {
+          .page .lately-compact.is-banner .lately-mini-dek {
             margin: 0.35rem 0 0;
           }
 
           /* Variant 2: Bigger left-side square art, tighter copy, no Read it link */
-          .lately-compact.is-bigger-left .lately-mini {
+          .page .lately-compact.is-bigger-left .card.lately-mini {
             padding: 1rem;
           }
-          .lately-compact.is-bigger-left .lately-banner-link {
+          .page .lately-compact.is-bigger-left .lately-banner-link {
             display: none;
           }
-          .lately-compact.is-bigger-left .lately-mini-thumb {
+          .page .lately-compact.is-bigger-left .lately-mini-thumb {
             flex: 0 0 108px;
             width: 108px;
           }
-          .lately-compact.is-bigger-left .lately-mini-meta h3 {
+          .page .lately-compact.is-bigger-left .lately-mini-meta h3 {
             font-size: 1.08rem;
             line-height: 1.2;
             margin: 0.2rem 0 0;
           }
-          .lately-compact.is-bigger-left .lately-mini-meta .byline {
+          .page .lately-compact.is-bigger-left .lately-mini-meta .byline {
             display: none;
           }
-          .lately-compact.is-bigger-left .lately-mini-dek {
+          .page .lately-compact.is-bigger-left .lately-mini-dek {
             margin: 0.65rem 0 0;
           }
-          .lately-compact.is-bigger-left .lately-mini-foot {
+          .page .lately-compact.is-bigger-left .lately-mini-foot {
             padding-top: 0.5rem;
           }
-          .lately-compact.is-bigger-left .lately-mini-readmore {
+          .page .lately-compact.is-bigger-left .lately-mini-readmore {
             display: none;
           }
 
-          /* Variant 3: Unboxed editorial ledger row with hairline dividers */
-          .lately-compact.is-editorial {
+          /* Variant 3: Unboxed editorial ledger row with hairline dividers & clean cover crop */
+          .page .lately-compact.is-editorial {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
             gap: 0 !important;
-            border-top: 2px solid #061a12;
-            border-bottom: 1px solid rgba(6, 26, 18, 0.16);
+            border-top: 2px solid #061a12 !important;
+            border-bottom: 1px solid rgba(6, 26, 18, 0.16) !important;
+            background: transparent !important;
           }
-          .lately-compact.is-editorial .lately-mini {
+          .page .lately-compact.is-editorial .card.lately-mini {
             background: transparent !important;
             border: 0 !important;
+            border-radius: 0 !important;
             box-shadow: none !important;
-            padding: 1.1rem 1.15rem !important;
+            padding: 1.15rem 1.25rem !important;
+            display: flex !important;
+            flex-direction: column !important;
           }
-          .lately-compact.is-editorial .lately-mini:first-child {
+          .page .lately-compact.is-editorial .card.lately-mini:first-child {
             padding-left: 0 !important;
           }
-          .lately-compact.is-editorial .lately-mini:last-child {
+          .page .lately-compact.is-editorial .card.lately-mini:last-child {
             padding-right: 0 !important;
           }
-          .lately-compact.is-editorial .lately-mini + .lately-mini {
-            border-left: 1px solid rgba(6, 26, 18, 0.14) !important;
+          .page .lately-compact.is-editorial .card.lately-mini + .card.lately-mini {
+            border-left: 1px solid rgba(6, 26, 18, 0.16) !important;
           }
-          .lately-compact.is-editorial .lately-banner-link {
+          .page .lately-compact.is-editorial .lately-banner-link {
             aspect-ratio: 16 / 10;
-            margin-bottom: 0.7rem;
+            margin-bottom: 0.8rem;
+            background: transparent;
+            border: 1px solid rgba(6, 26, 18, 0.14);
           }
-          .lately-compact.is-editorial .lately-mini-head {
+          .page .lately-compact.is-editorial .lately-banner-bg {
+            display: none !important;
+          }
+          .page .lately-compact.is-editorial .lately-banner-fg {
+            object-fit: cover !important;
+            object-position: center !important;
+          }
+          .page .lately-compact.is-editorial .lately-mini-head {
             display: block;
           }
-          .lately-compact.is-editorial .lately-mini-thumb {
+          .page .lately-compact.is-editorial .lately-mini-thumb {
             display: none;
           }
-          .lately-compact.is-editorial .lately-mini-meta h3 {
-            font-size: 1.14rem;
+          .page .lately-compact.is-editorial .lately-mini-meta h3 {
+            font-size: 1.15rem;
             line-height: 1.2;
-            margin: 0.2rem 0 0.25rem;
+            margin: 0.25rem 0 0.25rem;
           }
-          .lately-compact.is-editorial .lately-mini-dek {
-            margin: 0.3rem 0 0;
+          .page .lately-compact.is-editorial .lately-mini-dek {
+            margin: 0.35rem 0 0;
           }
-          .lately-compact.is-editorial .lately-mini-foot {
-            padding-top: 0.65rem;
+          .page .lately-compact.is-editorial .lately-mini-foot {
+            padding-top: 0.5rem;
+          }
+          .page .lately-compact.is-editorial .lately-mini-readmore {
+            display: none;
           }
         }
 
