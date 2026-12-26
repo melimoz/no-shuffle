@@ -27,6 +27,7 @@ import { normalizeVideoItems } from "@/lib/videos";
 export const dynamic = "force-dynamic";
 
 const UPLOADED_MEDIA_RE = /^\/api\/site-media\/post-[a-f0-9]{12}$/;
+const COVER_POSITION_RE = /^\d{1,3}%\s+\d{1,3}%$/;
 
 async function gate(request: Request) {
   if (!studioPassword()) {
@@ -127,10 +128,13 @@ export async function PUT(request: Request) {
   if (kind === "post") {
     const raw = payload?.body as {
       cover?: unknown;
+      coverPosition?: unknown;
       appleUrl?: unknown;
       bandcampUrl?: unknown;
       newsActionUrl?: unknown;
     };
+    const rawPos = typeof raw?.coverPosition === "string" ? raw.coverPosition.trim() : "";
+    (body as Record<string, unknown>).coverPosition = COVER_POSITION_RE.test(rawPos) ? rawPos : "";
     if (typeof raw?.cover === "string" && raw.cover.trim() && !("cover" in body && body.cover)) {
       return NextResponse.json({ error: "The artwork link has to be an https URL or an uploaded photo." }, { status: 400 });
     }
