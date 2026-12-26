@@ -122,48 +122,57 @@ export default async function HomePage() {
   return (
     <div className="page">
       <style>{`
+        .lately-mini-body {
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+          min-width: 0;
+        }
+        .lately-mini-head {
+          display: flex;
+          align-items: flex-start;
+          gap: 0.75rem;
+        }
+        .lately-mini-thumb {
+          display: block;
+          flex: 0 0 72px;
+          width: 72px;
+        }
+        .lately-mini-meta {
+          min-width: 0;
+          flex: 1;
+        }
         @media (max-width: 640px) {
           .lately-compact {
-            gap: 0.7rem !important;
+            gap: 0.65rem !important;
           }
           .lately-mini {
-            display: grid !important;
-            grid-template-columns: 64px 1fr;
-            column-gap: 0.75rem;
-            row-gap: 0;
+            display: block !important;
             padding: 0.85rem !important;
-            align-items: start;
           }
-          .lately-mini > a {
-            width: 64px !important;
-            flex: none !important;
+          .lately-mini-thumb {
+            flex: 0 0 64px;
+            width: 64px;
           }
-          .lately-mini-body {
-            min-width: 0;
-          }
-          .lately-mini-body .piece-row {
+          .lately-mini-meta .piece-row {
             margin-bottom: 0.25rem !important;
           }
-          .lately-mini-body h3 {
-            font-size: 1.02rem !important;
+          .lately-mini-meta h3 {
+            font-size: 1rem !important;
             line-height: 1.2 !important;
             margin-bottom: 0.2rem !important;
           }
-          .lately-mini-body .byline {
+          .lately-mini-meta .byline {
             font-size: 0.68rem !important;
-            margin-bottom: 0.35rem !important;
+            margin: 0 !important;
           }
-          .lately-mini-body .lately-mini-dek {
+          .lately-mini-dek {
             font-size: 0.88rem !important;
             line-height: 1.38 !important;
-            margin: 0 !important;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
+            margin: 0.6rem 0 0 !important;
           }
-          .lately-mini-body .card-foot {
-            margin-top: 0.5rem !important;
+          .lately-mini .card-foot {
+            margin-top: 0.55rem !important;
             padding-top: 0.45rem !important;
             border-top: 1px solid rgba(6, 26, 18, 0.08);
           }
@@ -177,24 +186,24 @@ export default async function HomePage() {
       <div className="lately-compact">
         {lately.map((item) => (
           <article key={item.key} className={item.mark.record ? "card lately-mini is-record" : "card lately-mini"}>
-            {item.cover ? (
-              <Link
-                href={item.href}
-                aria-label={`Read ${item.title}`}
-                style={{ display: "block", flex: "0 0 72px", width: "72px", alignSelf: "flex-start" }}
-              >
-                <Sleeve src={item.cover} alt={item.alt} />
-              </Link>
-            ) : null}
-            <div className="lately-mini-body" style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-              <p className="piece-row">
-                <PieceBadge mark={item.mark} />
-                <span className="piece-when">{item.when}</span>
-              </p>
-              <h3>
-                <Link href={item.href}>{item.title}</Link>
-              </h3>
-              {item.byline ? <p className="byline">{item.byline}</p> : null}
+            <div className="lately-mini-body">
+              <div className="lately-mini-head">
+                {item.cover ? (
+                  <Link href={item.href} aria-label={`Read ${item.title}`} className="lately-mini-thumb">
+                    <Sleeve src={item.cover} alt={item.alt} />
+                  </Link>
+                ) : null}
+                <div className="lately-mini-meta">
+                  <p className="piece-row">
+                    <PieceBadge mark={item.mark} />
+                    <span className="piece-when">{item.when}</span>
+                  </p>
+                  <h3>
+                    <Link href={item.href}>{item.title}</Link>
+                  </h3>
+                  {item.byline ? <p className="byline">{item.byline}</p> : null}
+                </div>
+              </div>
               <p className="lately-mini-dek">{item.dek}</p>
               <div
                 className="card-foot"
