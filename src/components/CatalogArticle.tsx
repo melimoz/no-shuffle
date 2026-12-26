@@ -54,8 +54,7 @@ export async function CatalogArticle({
   const enrichedTracks =
     piece.tracks.length > 0
       ? await Promise.all(
-          piece.tracks.map(async (track, index) => {
-            if (index >= 10) return track;
+          piece.tracks.map(async (track) => {
             let art = coverFromUri(track.uri);
             if (!art && track.uri) {
               const id = track.uri.split(":").pop();
