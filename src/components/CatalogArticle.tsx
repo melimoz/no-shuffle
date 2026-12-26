@@ -56,14 +56,14 @@ export async function CatalogArticle({
       ? await Promise.all(
           piece.tracks.map(async (track, index) => {
             if (index >= 10) return track;
-            let art = track.cover || coverFromUri(track.uri);
+            let art = coverFromUri(track.uri);
             if (!art && track.uri) {
               const id = track.uri.split(":").pop();
               if (id) {
                 art = await fetchSpotifyCover("track", id).catch(() => null);
               }
             }
-            return art ? { ...track, cover: art } : track;
+            return art ? ({ ...track, cover: art } as typeof track) : track;
           }),
         )
       : [];
