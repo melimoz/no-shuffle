@@ -664,6 +664,7 @@ export function StudioEditor({
       body: {
         title: "",
         dek: "",
+        shortDek: "",
         date: new Date().toISOString().slice(0, 10),
         artist: "",
         work: "",
@@ -1546,6 +1547,13 @@ export function StudioEditor({
               </>
             ) : null}
             <Field label="Dek" value={String(body.dek ?? "")} onChange={(value) => update("dek", value)} area />
+            <Field
+              label="Short dek (optional, homepage only)"
+              value={String(body.shortDek ?? "")}
+              onChange={(value) => update("shortDek", value)}
+              area
+              placeholder="Optional 1-line summary for the homepage Lately row. Leave blank to use the main dek."
+            />
             <Field label="Artist" value={String(body.artist ?? "")} onChange={(value) => update("artist", value)} />
             <Field label="Track or record" value={String(body.work ?? "")} onChange={(value) => update("work", value)} />
             <Field label="Date" value={String(body.date ?? "")} onChange={(value) => update("date", value)} />
