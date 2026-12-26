@@ -234,7 +234,7 @@ export default async function HomePage() {
             display: none;
           }
 
-          /* Variant 3: Unboxed editorial ledger row with square covers */
+          /* Variant 3: Unboxed editorial ledger row with equal columns & 4/3 covers */
           .page .lately-compact.is-editorial {
             display: grid !important;
             grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -248,22 +248,16 @@ export default async function HomePage() {
             border: 0 !important;
             border-radius: 0 !important;
             box-shadow: none !important;
-            padding: 1.15rem 1.25rem !important;
+            padding: 1rem 1rem 1.05rem !important;
             display: flex !important;
             flex-direction: column !important;
-          }
-          .page .lately-compact.is-editorial .card.lately-mini:first-child {
-            padding-left: 0 !important;
-          }
-          .page .lately-compact.is-editorial .card.lately-mini:last-child {
-            padding-right: 0 !important;
           }
           .page .lately-compact.is-editorial .card.lately-mini + .card.lately-mini {
             border-left: 1px solid rgba(6, 26, 18, 0.16) !important;
           }
           .page .lately-compact.is-editorial .lately-banner-link {
-            aspect-ratio: 1 / 1;
-            margin-bottom: 0.85rem;
+            aspect-ratio: 4 / 3;
+            margin-bottom: 0.75rem;
             background: transparent;
             border: 1px solid rgba(6, 26, 18, 0.14);
           }
@@ -284,15 +278,15 @@ export default async function HomePage() {
             display: none;
           }
           .page .lately-compact.is-editorial .lately-mini-meta h3 {
-            font-size: 1.15rem;
+            font-size: 1.12rem;
             line-height: 1.2;
-            margin: 0.25rem 0 0.25rem;
+            margin: 0.25rem 0 0.2rem;
           }
           .page .lately-compact.is-editorial .lately-mini-dek {
-            margin: 0.35rem 0 0;
+            margin: 0.3rem 0 0;
           }
           .page .lately-compact.is-editorial .lately-mini-foot {
-            padding-top: 0.5rem;
+            padding-top: 0.4rem;
           }
           .page .lately-compact.is-editorial .lately-mini-readmore {
             display: none;
