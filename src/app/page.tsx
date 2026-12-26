@@ -54,6 +54,9 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
           ? [post.news.keyDate, post.news.labelOrTour].filter(Boolean).join(" · ")
           : "";
       const rawPos = (post as Post & { coverPosition?: string }).coverPosition;
+      const rawShortDek = (post as Post & { shortDek?: string }).shortDek;
+      const cardDek =
+        typeof rawShortDek === "string" && rawShortDek.trim() ? rawShortDek.trim() : post.dek;
       return {
         date: post.date,
         category: post.category,
@@ -63,7 +66,7 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
           category: post.category,
           title: post.title,
           byline,
-          dek: post.dek,
+          dek: cardDek,
           cover: postCover(post),
           coverPosition: typeof rawPos === "string" && rawPos.trim() ? rawPos.trim() : null,
           alt: byline || post.title,
