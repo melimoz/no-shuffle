@@ -25,6 +25,9 @@ export const metadata: Metadata = {
 
 const MINI_GRID_PATTERN = [true, false, true, true, true, false, true, true, false];
 
+// Switch between: "banner" | "bigger-left" | "editorial"
+const LATELY_DESKTOP_VARIANT: "banner" | "bigger-left" | "editorial" = "banner";
+
 type HomeCard = {
   key: string;
   href: string;
@@ -150,7 +153,136 @@ export default async function HomePage() {
           justify-content: space-between;
           gap: 0.75rem;
         }
+        .lately-banner-link {
+          position: relative;
+          display: block;
+          width: 100%;
+          aspect-ratio: 16 / 9;
+          overflow: hidden;
+          margin-bottom: 0.75rem;
+          background: #061a12;
+          border: 1px solid rgba(6, 26, 18, 0.14);
+        }
+        .lately-banner-bg {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          transform: scale(1.14);
+          filter: blur(18px) brightness(0.75);
+          pointer-events: none;
+        }
+        .lately-banner-fg {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          object-position: center;
+          display: block;
+        }
+
+        /* Variant 1: Full-width banner art on desktop */
+        @media (min-width: 641px) {
+          .lately-compact.is-banner .lately-mini {
+            display: flex;
+            flex-direction: column;
+            padding: 0.9rem;
+          }
+          .lately-compact.is-banner .lately-mini-head {
+            display: block;
+          }
+          .lately-compact.is-banner .lately-mini-thumb {
+            display: none;
+          }
+          .lately-compact.is-banner .lately-mini-meta h3 {
+            font-size: 1.12rem;
+            line-height: 1.22;
+            margin: 0.2rem 0 0.25rem;
+          }
+          .lately-compact.is-banner .lately-mini-dek {
+            margin: 0.35rem 0 0;
+          }
+
+          /* Variant 2: Bigger left-side square art, tighter copy, no Read it link */
+          .lately-compact.is-bigger-left .lately-mini {
+            padding: 1rem;
+          }
+          .lately-compact.is-bigger-left .lately-banner-link {
+            display: none;
+          }
+          .lately-compact.is-bigger-left .lately-mini-thumb {
+            flex: 0 0 108px;
+            width: 108px;
+          }
+          .lately-compact.is-bigger-left .lately-mini-meta h3 {
+            font-size: 1.08rem;
+            line-height: 1.2;
+            margin: 0.2rem 0 0;
+          }
+          .lately-compact.is-bigger-left .lately-mini-meta .byline {
+            display: none;
+          }
+          .lately-compact.is-bigger-left .lately-mini-dek {
+            margin: 0.65rem 0 0;
+          }
+          .lately-compact.is-bigger-left .lately-mini-foot {
+            padding-top: 0.5rem;
+          }
+          .lately-compact.is-bigger-left .lately-mini-readmore {
+            display: none;
+          }
+
+          /* Variant 3: Unboxed editorial ledger row with hairline dividers */
+          .lately-compact.is-editorial {
+            gap: 0 !important;
+            border-top: 2px solid #061a12;
+            border-bottom: 1px solid rgba(6, 26, 18, 0.16);
+          }
+          .lately-compact.is-editorial .lately-mini {
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            padding: 1.1rem 1.15rem !important;
+          }
+          .lately-compact.is-editorial .lately-mini:first-child {
+            padding-left: 0 !important;
+          }
+          .lately-compact.is-editorial .lately-mini:last-child {
+            padding-right: 0 !important;
+          }
+          .lately-compact.is-editorial .lately-mini + .lately-mini {
+            border-left: 1px solid rgba(6, 26, 18, 0.14) !important;
+          }
+          .lately-compact.is-editorial .lately-banner-link {
+            aspect-ratio: 16 / 10;
+            margin-bottom: 0.7rem;
+          }
+          .lately-compact.is-editorial .lately-mini-head {
+            display: block;
+          }
+          .lately-compact.is-editorial .lately-mini-thumb {
+            display: none;
+          }
+          .lately-compact.is-editorial .lately-mini-meta h3 {
+            font-size: 1.14rem;
+            line-height: 1.2;
+            margin: 0.2rem 0 0.25rem;
+          }
+          .lately-compact.is-editorial .lately-mini-dek {
+            margin: 0.3rem 0 0;
+          }
+          .lately-compact.is-editorial .lately-mini-foot {
+            padding-top: 0.65rem;
+          }
+        }
+
+        /* Compact mobile layout stays consistent across all variants */
         @media (max-width: 640px) {
+          .lately-banner-link {
+            display: none !important;
+          }
           .lately-compact {
             gap: 0.6rem !important;
           }
@@ -195,10 +327,16 @@ export default async function HomePage() {
         <h2>{settings.latelyHeading}</h2>
         <Link href="/reviews">{settings.latelyLink}</Link>
       </div>
-      <div className="lately-compact">
+      <div className={`lately-compact is-${LATELY_DESKTOP_VARIANT}`}>
         {lately.map((item) => (
           <article key={item.key} className={item.mark.record ? "card lately-mini is-record" : "card lately-mini"}>
             <div className="lately-mini-body">
+              {item.cover && (LATELY_DESKTOP_VARIANT === "banner" || LATELY_DESKTOP_VARIANT === "editorial") ? (
+                <Link href={item.href} aria-label={`Read ${item.title}`} className="lately-banner-link">
+                  <img src={item.cover} alt="" aria-hidden="true" className="lately-banner-bg" />
+                  <img src={item.cover} alt={item.alt} className="lately-banner-fg" />
+                </Link>
+              ) : null}
               <div className="lately-mini-head">
                 {item.cover ? (
                   <Link href={item.href} aria-label={`Read ${item.title}`} className="lately-mini-thumb">
@@ -220,7 +358,7 @@ export default async function HomePage() {
               <div className="lately-mini-foot">
                 {item.rating ? <Rating rating={item.rating} compact /> : <span />}
                 <Link
-                  className="text-link"
+                  className="text-link lately-mini-readmore"
                   href={item.href}
                   style={{ fontWeight: 700, whiteSpace: "nowrap" }}
                 >
