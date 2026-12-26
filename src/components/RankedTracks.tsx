@@ -5,15 +5,17 @@ import { coverFromUri } from "@/lib/artwork";
 import type { CatalogTrack } from "@/lib/tracks";
 import { Sleeve } from "./Sleeve";
 
-function matches(track: CatalogTrack, query: string) {
+type TrackWithCover = CatalogTrack & { cover?: string | null };
+
+function matches(track: TrackWithCover, query: string) {
   if (!query) return true;
   if (/^\d+$/.test(query) && String(track.rank) === String(Number(query))) return true;
   const titleAndArtist = `${track.title} ${track.artist}`.toLowerCase();
   return titleAndArtist.includes(query.toLowerCase());
 }
 
-function Pick({ track }: { track: CatalogTrack }) {
-  const cover = coverFromUri(track.uri);
+function Pick({ track }: { track: TrackWithCover }) {
+  const cover = track.cover ?? coverFromUri(track.uri);
   return (
     <li>
       <a
@@ -35,7 +37,7 @@ function Pick({ track }: { track: CatalogTrack }) {
   );
 }
 
-function Liner({ track }: { track: CatalogTrack }) {
+function Liner({ track }: { track: TrackWithCover }) {
   return (
     <li>
       <a
@@ -64,7 +66,7 @@ export function RankedTracks({
   mode = "listicle",
   limit,
 }: {
-  tracks: CatalogTrack[];
+  tracks: TrackWithCover[];
   name: string;
   heading: string;
   level?: 2 | 3;
