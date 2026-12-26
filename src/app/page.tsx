@@ -142,38 +142,50 @@ export default async function HomePage() {
           min-width: 0;
           flex: 1;
         }
+        .lately-mini-foot {
+          margin-top: auto;
+          padding-top: 0.75rem;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.75rem;
+        }
         @media (max-width: 640px) {
           .lately-compact {
-            gap: 0.65rem !important;
+            gap: 0.6rem !important;
           }
           .lately-mini {
             display: block !important;
-            padding: 0.85rem !important;
+            min-height: 0 !important;
+            padding: 0.75rem !important;
+          }
+          .lately-mini-head {
+            gap: 0.65rem;
           }
           .lately-mini-thumb {
-            flex: 0 0 64px;
-            width: 64px;
+            flex: 0 0 58px;
+            width: 58px;
           }
           .lately-mini-meta .piece-row {
-            margin-bottom: 0.25rem !important;
+            margin: 0 0 0.2rem !important;
           }
           .lately-mini-meta h3 {
-            font-size: 1rem !important;
-            line-height: 1.2 !important;
-            margin-bottom: 0.2rem !important;
+            font-size: 0.98rem !important;
+            line-height: 1.18 !important;
+            margin: 0 0 0.15rem !important;
           }
           .lately-mini-meta .byline {
-            font-size: 0.68rem !important;
+            font-size: 0.66rem !important;
             margin: 0 !important;
           }
           .lately-mini-dek {
-            font-size: 0.88rem !important;
-            line-height: 1.38 !important;
-            margin: 0.6rem 0 0 !important;
+            font-size: 0.85rem !important;
+            line-height: 1.35 !important;
+            margin: 0.45rem 0 0 !important;
           }
-          .lately-mini .card-foot {
-            margin-top: 0.55rem !important;
-            padding-top: 0.45rem !important;
+          .lately-mini-foot {
+            margin-top: 0.45rem !important;
+            padding-top: 0.4rem !important;
             border-top: 1px solid rgba(6, 26, 18, 0.08);
           }
         }
@@ -205,17 +217,7 @@ export default async function HomePage() {
                 </div>
               </div>
               <p className="lately-mini-dek">{item.dek}</p>
-              <div
-                className="card-foot"
-                style={{
-                  marginTop: "auto",
-                  paddingTop: "0.75rem",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "0.75rem",
-                }}
-              >
+              <div className="lately-mini-foot">
                 {item.rating ? <Rating rating={item.rating} compact /> : <span />}
                 <Link
                   className="text-link"
