@@ -129,12 +129,15 @@ export async function PUT(request: Request) {
     const raw = payload?.body as {
       cover?: unknown;
       coverPosition?: unknown;
+      shortDek?: unknown;
       appleUrl?: unknown;
       bandcampUrl?: unknown;
       newsActionUrl?: unknown;
     };
     const rawPos = typeof raw?.coverPosition === "string" ? raw.coverPosition.trim() : "";
     (body as Record<string, unknown>).coverPosition = COVER_POSITION_RE.test(rawPos) ? rawPos : "";
+    const rawShortDek = typeof raw?.shortDek === "string" ? raw.shortDek.trim() : "";
+    (body as Record<string, unknown>).shortDek = rawShortDek;
     if (typeof raw?.cover === "string" && raw.cover.trim() && !("cover" in body && body.cover)) {
       return NextResponse.json({ error: "The artwork link has to be an https URL or an uploaded photo." }, { status: 400 });
     }
