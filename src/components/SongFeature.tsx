@@ -63,6 +63,9 @@ export function SongFeature({
             gap: 1.5rem;
             align-items: center;
           }
+          .sotd-compact-mobile-top {
+            display: contents;
+          }
           .sotd-compact-feature .sotd-cover {
             float: none !important;
             margin: 0 !important;
@@ -71,10 +74,14 @@ export function SongFeature({
             position: relative !important;
             z-index: 1;
           }
+          .sotd-compact-feature .sotd-cover > a,
+          .sotd-compact-feature .sotd-cover .sleeve,
+          .sotd-compact-feature .sotd-cover figure,
           .sotd-compact-feature .sotd-cover img {
             width: 100% !important;
+            max-width: none !important;
             height: auto !important;
-            display: block;
+            display: block !important;
           }
           .sotd-compact-details {
             min-width: 0;
@@ -178,7 +185,7 @@ export function SongFeature({
 
           {/* Left column: larger cover + flush-aligned text and streaming links */}
           <div className="sotd-compact-feature">
-            <div className="sotd-compact-mobile-top" style={{ display: "contents" }}>
+            <div className="sotd-compact-mobile-top">
               <div className="sotd-cover">
                 <Link href={songHref} aria-label={`Open ${song.title} by ${song.artist}`} style={{ display: "block" }}>
                   <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
