@@ -1,484 +1,593 @@
 import Link from "next/link";
-import { Player } from "./Player";
-import { RichText } from "./RichText";
-import { Sleeve } from "./Sleeve";
-import { TagList } from "./TagList";
-import { AUTHOR } from "@/lib/author";
-import { formatStamp } from "@/lib/format";
-import type { PresentedSong } from "@/lib/content";
+import { Rating } from "@/components/Rating";
+import { GamesHubCard } from "@/components/GamesHubCard";
+import { Sleeve } from "@/components/Sleeve";
+import { ScrollRail } from "@/components/ScrollRail";
+import { HomepageLead } from "@/components/HomepageLead";
+import { SongFeature } from "@/components/SongFeature";
+import { coverFromUri } from "@/lib/artwork";
+import type { CatalogPiece } from "@/lib/catalog";
+import { pieceMark, postCover, visibleRating, type LiveShow, type PieceMark, type Post, type Rating as RatingValue } from "@/lib/content";
+import { PieceBadge } from "@/components/PieceBadge";
+import { LyricStrip } from "@/components/LyricStrip";
+import { formatStamp, pacificDayNumber } from "@/lib/format";
+import { lyricForDay } from "@/lib/lyric-types";
+import { listLyrics } from "@/lib/lyrics";
+import { byNewest } from "@/lib/order";
+import { publishedLead, publishedListicles, publishedPlaylists, publishedPosts, publishedRecentSongs, publishedSiteSettings } from "@/lib/published";
+import type { Metadata } from "next";
+import { RichText } from "@/components/RichText";
 
-function dayLabel(iso: string) {
-  return formatStamp(iso).replace(/, \d{4}$/, "");
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+const MINI_GRID_PATTERN = [true, false, true, true, true, false, true, true, false];
+
+// Switch between: "banner" | "bigger-left" | "editorial"
+const LATELY_DESKTOP_VARIANT: "banner" | "bigger-left" | "editorial" = "editorial";
+
+type HomeCard = {
+  key: string;
+  href: string;
+  title: string;
+  byline: string;
+  dek: string;
+  cover: string | null;
+  alt: string;
+  rating: RatingValue | null;
+  live: LiveShow | null;
+  newsLine: string;
+  when: string;
+  mark: PieceMark;
+};
+
+function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
+  const cards = [
+    ...posts.map((post) => {
+      const byline = [post.artist, post.work].filter(Boolean).join(" - ");
+      const newsLine =
+        post.category === "news" && post.news
+          ? [post.news.keyDate, post.news.labelOrTour].filter(Boolean).join(" · ")
+          : "";
+      return {
+        date: post.date,
+        category: post.category,
+        card: {
+          key: `post:${post.slug}`,
+          href: `/reviews/${post.slug}`,
+          title: post.title,
+          byline,
+          dek: post.dek,
+          cover: postCover(post),
+          alt: byline || post.title,
+          rating: visibleRating(post),
+          live: post.category === "live" ? post.live ?? null : null,
+          newsLine,
+          when: formatStamp(post.date),
+          mark: pieceMark(post),
+        } satisfies HomeCard,
+      };
+    }),
+    ...listicles.map((piece) => {
+      const first = piece.tracks[0];
+      const byline = first ? `${first.artist} - ${first.title}` : piece.subtitle;
+      return {
+        date: piece.date,
+        category: "listicles" as const,
+        card: {
+          key: `listicle:${piece.slug}`,
+          href: piece.path,
+          title: piece.title,
+          byline,
+          dek: piece.dek,
+          cover: piece.cover ?? coverFromUri(first?.uri),
+          alt: first ? `${first.artist} - ${first.title}` : piece.title,
+          rating: null,
+          live: null,
+          newsLine: "",
+          when: formatStamp(piece.date),
+          mark: pieceMark({ category: "listicles" }),
+        } satisfies HomeCard,
+      };
+    }),
+  ];
+  return byNewest(cards)
+    .map((item) => item.card)
+    .filter((card) => card.key !== skip)
+    .slice(0, 7);
 }
 
-function splitListLabels(raw: string | undefined | null): string[] {
-  if (!raw) return [];
-  return raw
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
+export default async function HomePage() {
+  const day = pacificDayNumber();
+  const [recentList, posts, lyrics, listicles, homepageLead, settings, playlists] = await Promise.all([
+    publishedRecentSongs(7, day),
+    publishedPosts(),
+    listLyrics(),
+    publishedListicles(),
+    publishedLead(),
+    publishedSiteSettings(),
+    publishedPlaylists(),
+  ]);
+  const [song, ...recentSongs] = recentList;
+  const lyric = lyricForDay(lyrics, day);
+  const skip =
+    homepageLead.kind === "post"
+      ? `post:${homepageLead.post.slug}`
+      : `${homepageLead.kind}:${homepageLead.piece.slug}`;
+  const allLately = latelyCards(posts, listicles, skip);
+  const lately = allLately.slice(0, 3);
+  const nextRead = allLately[3];
+  const moreReads = allLately.slice(4, 7);
+  const latestPlaylists = playlists.slice(0, 9);
 
-function listenLinks(song: PresentedSong) {
-  const links: { label: string; key: "spotify" | "apple" | "bandcamp"; href: string }[] = [];
-  if (song.spotify?.open) links.push({ label: "Spotify", key: "spotify", href: song.spotify.open });
-  if (song.apple?.open) links.push({ label: "Apple Music", key: "apple", href: song.apple.open });
-  if (song.bandcamp) links.push({ label: "Bandcamp", key: "bandcamp", href: song.bandcamp });
-  return links;
-}
-
-function ServiceIcon({ kind }: { kind: "spotify" | "apple" | "bandcamp" }) {
-  if (kind === "spotify") {
-    return (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.58 14.44a.62.62 0 0 1-.86.2c-2.36-1.44-5.33-1.77-8.83-.97a.62.62 0 1 1-.28-1.22c3.83-.87 7.12-.5 9.77 1.12a.62.62 0 0 1 .2.87Zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.7-1.66-6.82-2.14-10.01-1.17a.78.78 0 1 1-.45-1.5c3.65-1.1 8.19-.57 11.27 1.33.37.23.49.71.26 1.08Zm.11-2.83C14.68 8.97 9.35 8.8 6.26 9.73a.94.94 0 1 1-.54-1.8c3.55-1.08 9.45-.87 13.18 1.34a.94.94 0 0 1-.99 1.62Z" />
-      </svg>
-    );
-  }
-  if (kind === "apple") {
-    return (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M19.5 3.25a.75.75 0 0 0-.9-.73l-9.5 1.9a.75.75 0 0 0-.6.73v10.22a3.25 3.25 0 1 0 1.5 2.74V10.1l8-1.6v5.87a3.25 3.25 0 1 0 1.5 2.74V3.25Z" />
-      </svg>
-    );
-  }
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M3 17.5 8.4 6.5H21l-5.4 11H3Z" />
-    </svg>
-  );
-}
+    <div className="page">
+      <style>{`
+        .lately-mini-body {
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+          min-width: 0;
+        }
+        .lately-mini-head {
+          display: flex;
+          align-items: flex-start;
+          gap: 0.75rem;
+        }
+        .lately-mini-thumb {
+          display: block;
+          flex: 0 0 72px;
+          width: 72px;
+        }
+        .lately-mini-meta {
+          min-width: 0;
+          flex: 1;
+        }
+        .lately-mini-foot {
+          margin-top: auto;
+          padding-top: 0.75rem;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.75rem;
+        }
+        .lately-banner-link {
+          position: relative;
+          display: block;
+          width: 100%;
+          aspect-ratio: 16 / 9;
+          overflow: hidden;
+          margin-bottom: 0.75rem;
+          background: #061a12;
+          border: 1px solid rgba(6, 26, 18, 0.14);
+        }
+        .lately-banner-bg {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          transform: scale(1.14);
+          filter: blur(18px) brightness(0.75);
+          pointer-events: none;
+        }
+        .lately-banner-fg {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          object-position: center;
+          display: block;
+        }
 
-export function SongFeature({
-  song,
-  recent = [],
-  level = "h2",
-  recentHeading = "Recent songs of the day",
-  recentLink = "Full rotation \u2192",
-  compact = false,
-}: {
-  song: PresentedSong;
-  recent?: PresentedSong[];
-  level?: "h1" | "h2" | "h3";
-  recentHeading?: string;
-  recentLink?: string;
-  compact?: boolean;
-}) {
-  const Title = level;
-  const songHref = `/song-of-the-day#${song.iso}`;
-  const postYear = Number(song.iso.slice(0, 4));
-  const labels = splitListLabels(song.list);
-  const isBackCatalog = labels.some((label) => label.toLowerCase().includes("back catalog"));
-  const showYear = Boolean(song.year) && !(isBackCatalog && Number(song.year) === postYear);
-  const listText = labels.join(" · ");
-
-  if (compact) {
-    const [first] = song.commentary;
-    const links = listenLinks(song);
-
-    return (
-      <article className="hero hero-compact" style={{ gridTemplateColumns: "1fr" }}>
-        <style>{`
-          .sotd-compact-feature {
-            display: grid;
-            grid-template-columns: 200px minmax(0, 1fr);
-            gap: 1.5rem;
-            align-items: center;
-          }
-          .sotd-compact-mobile-top {
-            display: contents;
-          }
-          .sotd-compact-feature .sotd-cover {
-            float: none !important;
-            margin: 0 !important;
-            width: 200px !important;
-            max-width: 200px !important;
-            position: relative !important;
-            z-index: 1;
-          }
-          .sotd-compact-feature .sotd-cover > a,
-          .sotd-compact-feature .sotd-cover .sleeve,
-          .sotd-compact-feature .sotd-cover figure,
-          .sotd-compact-feature .sotd-cover img {
-            width: 100% !important;
-            max-width: none !important;
-            height: auto !important;
-            display: block !important;
-          }
-          .sotd-compact-details {
-            min-width: 0;
+        @media (min-width: 641px) {
+          /* Variant 1: Full-width banner art inside boxed cards */
+          .page .lately-compact.is-banner .card.lately-mini {
             display: flex;
             flex-direction: column;
-            gap: 0.6rem;
+            padding: 0.9rem;
           }
-          .sotd-compact-details .sticker {
-            margin: 0 0 0.25rem !important;
-            align-self: flex-start;
+          .page .lately-compact.is-banner .lately-mini-head {
+            display: block;
           }
-          .sotd-compact-details .kicker {
-            margin: 0 !important;
-          }
-          .sotd-compact-details h1,
-          .sotd-compact-details h2,
-          .sotd-compact-details h3 {
-            margin: 0 !important;
-          }
-          .sotd-compact-details .sotd-blurb {
-            margin: 0 !important;
-          }
-          .sotd-compact-links {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.85rem;
-            margin-top: 0.15rem;
-          }
-          .sotd-service-links {
-            display: flex;
-            align-items: center;
-            gap: 0.85rem;
-          }
-          .sotd-service-icon {
+          .page .lately-compact.is-banner .lately-mini-thumb {
             display: none;
           }
-          .sotd-service-text {
-            display: inline;
+          .page .lately-compact.is-banner .lately-mini-meta h3 {
+            font-size: 1.12rem;
+            line-height: 1.22;
+            margin: 0.2rem 0 0.25rem;
           }
-          @media (max-width: 640px) {
-            .sotd-compact-feature {
-              display: flex;
-              flex-direction: column;
-              gap: 0.65rem;
-              align-items: stretch;
-            }
-            .sotd-compact-mobile-top {
-              display: grid;
-              grid-template-columns: 84px minmax(0, 1fr);
-              gap: 0.75rem;
-              align-items: start;
-              width: 100%;
-            }
-            .sotd-compact-feature .sotd-cover {
-              width: 84px !important;
-              max-width: 84px !important;
-            }
-            .sotd-compact-details {
-              display: contents;
-            }
-            .sotd-compact-top {
-              min-width: 0;
-              overflow: hidden;
-            }
-            .sotd-compact-top .sticker {
-              display: inline-block !important;
-              max-width: 100% !important;
-              white-space: normal !important;
-              margin: 0 0 0.3rem !important;
-              font-size: 0.58rem !important;
-              line-height: 1.25 !important;
-              letter-spacing: 0.04em !important;
-              padding: 0.14rem 0.38rem !important;
-            }
-            .sotd-compact-top .kicker {
-              margin: 0 0 0.2rem !important;
-              font-size: 0.62rem !important;
-              line-height: 1.25 !important;
-            }
-            .sotd-compact-top h1,
-            .sotd-compact-top h2,
-            .sotd-compact-top h3 {
-              margin: 0 !important;
-              font-size: 1.08rem !important;
-              line-height: 1.18 !important;
-            }
-            .sotd-compact-feature .sotd-blurb {
-              grid-column: 1 / -1 !important;
-              margin: 0 !important;
-              font-size: 0.88rem !important;
-              line-height: 1.4 !important;
-            }
-            .sotd-compact-links {
-              grid-column: 1 / -1 !important;
-              flex-wrap: nowrap !important;
-              justify-content: space-between !important;
-              gap: 0.75rem !important;
-              margin-top: 0 !important;
-            }
-            .sotd-service-links {
-              gap: 0.45rem;
-            }
-            .sotd-service-text {
-              display: none !important;
-            }
-            .sotd-service-icon {
-              display: inline-flex !important;
-              align-items: center;
-              justify-content: center;
-              width: 30px;
-              height: 30px;
-              border: 1px solid rgba(15, 91, 63, 0.25);
-              background: rgba(15, 91, 63, 0.05);
-              color: var(--moss-deep);
-              text-decoration: none !important;
-            }
-            .sotd-read-rest {
-              font-size: 0.68rem !important;
-              white-space: nowrap !important;
-            }
-            .sotd-compact-recent {
-              padding-top: 0.75rem !important;
-              margin-top: 0.25rem !important;
-            }
+          .page .lately-compact.is-banner .lately-mini-dek {
+            margin: 0.35rem 0 0;
           }
-        `}</style>
-        <div
-          className={`hero-copy scrap sotd-copy sotd-compact-grid${
-            recent.length > 0 ? " has-recent" : ""
-          }`}
-        >
-          <div className="tape" aria-hidden="true" />
 
-          {/* Left column: larger cover + flush-aligned text and streaming links */}
-          <div className="sotd-compact-feature">
-            <div className="sotd-compact-mobile-top">
-              <div className="sotd-cover">
-                <Link href={songHref} aria-label={`Open ${song.title} by ${song.artist}`} style={{ display: "block" }}>
-                  <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
+          /* Variant 2: Bigger left-side square art, tighter copy, no Read it link */
+          .page .lately-compact.is-bigger-left .card.lately-mini {
+            padding: 1rem;
+          }
+          .page .lately-compact.is-bigger-left .lately-banner-link {
+            display: none;
+          }
+          .page .lately-compact.is-bigger-left .lately-mini-thumb {
+            flex: 0 0 108px;
+            width: 108px;
+          }
+          .page .lately-compact.is-bigger-left .lately-mini-meta h3 {
+            font-size: 1.08rem;
+            line-height: 1.2;
+            margin: 0.2rem 0 0;
+          }
+          .page .lately-compact.is-bigger-left .lately-mini-meta .byline {
+            display: none;
+          }
+          .page .lately-compact.is-bigger-left .lately-mini-dek {
+            margin: 0.65rem 0 0;
+          }
+          .page .lately-compact.is-bigger-left .lately-mini-foot {
+            padding-top: 0.5rem;
+          }
+          .page .lately-compact.is-bigger-left .lately-mini-readmore {
+            display: none;
+          }
+
+          /* Variant 3: Unboxed editorial ledger row with hairline dividers & clean cover crop */
+          .page .lately-compact.is-editorial {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 0 !important;
+            border-top: 2px solid #061a12 !important;
+            border-bottom: 1px solid rgba(6, 26, 18, 0.16) !important;
+            background: transparent !important;
+          }
+          .page .lately-compact.is-editorial .card.lately-mini {
+            background: transparent !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            padding: 1.15rem 1.25rem !important;
+            display: flex !important;
+            flex-direction: column !important;
+          }
+          .page .lately-compact.is-editorial .card.lately-mini:first-child {
+            padding-left: 0 !important;
+          }
+          .page .lately-compact.is-editorial .card.lately-mini:last-child {
+            padding-right: 0 !important;
+          }
+          .page .lately-compact.is-editorial .card.lately-mini + .card.lately-mini {
+            border-left: 1px solid rgba(6, 26, 18, 0.16) !important;
+          }
+          .page .lately-compact.is-editorial .lately-banner-link {
+            aspect-ratio: 16 / 10;
+            margin-bottom: 0.8rem;
+            background: transparent;
+            border: 1px solid rgba(6, 26, 18, 0.14);
+          }
+          .page .lately-compact.is-editorial .lately-banner-bg {
+            display: none !important;
+          }
+          .page .lately-compact.is-editorial .lately-banner-fg {
+            object-fit: cover !important;
+            object-position: center !important;
+          }
+          .page .lately-compact.is-editorial .lately-mini-head {
+            display: block;
+          }
+          .page .lately-compact.is-editorial .lately-mini-thumb {
+            display: none;
+          }
+          .page .lately-compact.is-editorial .lately-mini-meta h3 {
+            font-size: 1.15rem;
+            line-height: 1.2;
+            margin: 0.25rem 0 0.25rem;
+          }
+          .page .lately-compact.is-editorial .lately-mini-dek {
+            margin: 0.35rem 0 0;
+          }
+          .page .lately-compact.is-editorial .lately-mini-foot {
+            padding-top: 0.5rem;
+          }
+          .page .lately-compact.is-editorial .lately-mini-readmore {
+            display: none;
+          }
+        }
+
+        /* Compact mobile layout stays consistent across all variants */
+        @media (max-width: 640px) {
+          .lately-banner-link {
+            display: none !important;
+          }
+          .lately-compact {
+            gap: 0.6rem !important;
+          }
+          .lately-mini {
+            display: block !important;
+            min-height: 0 !important;
+            padding: 0.75rem !important;
+          }
+          .lately-mini-head {
+            gap: 0.65rem;
+          }
+          .lately-mini-thumb {
+            flex: 0 0 58px;
+            width: 58px;
+          }
+          .lately-mini-meta .piece-row {
+            margin: 0 0 0.2rem !important;
+          }
+          .lately-mini-meta h3 {
+            font-size: 0.98rem !important;
+            line-height: 1.18 !important;
+            margin: 0 0 0.15rem !important;
+          }
+          .lately-mini-meta .byline {
+            font-size: 0.66rem !important;
+            margin: 0 !important;
+          }
+          .lately-mini-dek {
+            font-size: 0.85rem !important;
+            line-height: 1.35 !important;
+            margin: 0.45rem 0 0 !important;
+          }
+          .lately-mini-foot {
+            margin-top: 0.45rem !important;
+            padding-top: 0.4rem !important;
+            border-top: 1px solid rgba(6, 26, 18, 0.08);
+          }
+        }
+      `}</style>
+      <HomepageLead lead={homepageLead} heading={settings.leadSubhead} listicles={listicles} />
+      <div className="section-head">
+        <h2>{settings.latelyHeading}</h2>
+        <Link href="/reviews">{settings.latelyLink}</Link>
+      </div>
+      <div className={`lately-compact is-${LATELY_DESKTOP_VARIANT}`}>
+        {lately.map((item) => (
+          <article key={item.key} className={item.mark.record ? "card lately-mini is-record" : "card lately-mini"}>
+            <div className="lately-mini-body">
+              {item.cover && (LATELY_DESKTOP_VARIANT === "banner" || LATELY_DESKTOP_VARIANT === "editorial") ? (
+                <Link href={item.href} aria-label={`Read ${item.title}`} className="lately-banner-link">
+                  <img src={item.cover} alt="" aria-hidden="true" className="lately-banner-bg" />
+                  <img src={item.cover} alt={item.alt} className="lately-banner-fg" />
                 </Link>
-              </div>
-
-              <div className="sotd-compact-details">
-                <div className="sotd-compact-top">
-                  <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
-                  <p className="kicker">
-                    {showYear ? `${song.year}` : ""}
-                    {showYear && listText ? " · " : ""}
-                    {listText}
+              ) : null}
+              <div className="lately-mini-head">
+                {item.cover ? (
+                  <Link href={item.href} aria-label={`Read ${item.title}`} className="lately-mini-thumb">
+                    <Sleeve src={item.cover} alt={item.alt} />
+                  </Link>
+                ) : null}
+                <div className="lately-mini-meta">
+                  <p className="piece-row">
+                    <PieceBadge mark={item.mark} />
+                    <span className="piece-when">{item.when}</span>
                   </p>
-                  <Title>
-                    <Link href={songHref} style={{ color: "inherit", textDecoration: "none" }}>
-                      “{song.title}”{" "}
-                      <span className="sotd-artist" style={{ fontWeight: 400, opacity: 0.78 }}>
-                        {song.artist}
-                      </span>
-                    </Link>
-                  </Title>
+                  <h3>
+                    <Link href={item.href}>{item.title}</Link>
+                  </h3>
+                  {item.byline ? <p className="byline">{item.byline}</p> : null}
                 </div>
-
-                {first ? (
-                  <p className="sotd-blurb" style={{ maxWidth: "56ch" }}>
-                    <RichText text={first} />
-                  </p>
-                ) : null}
-
-                {links.length > 0 || song.commentary.length > 1 ? (
-                  <div className="sotd-compact-links">
-                    {links.length > 0 ? (
-                      <div className="sotd-service-links">
-                        {links.map((item) => (
-                          <a
-                            key={item.label}
-                            href={item.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`Listen on ${item.label}`}
-                            title={`Listen on ${item.label}`}
-                            style={{
-                              fontFamily: "var(--mono)",
-                              fontSize: "0.72rem",
-                              fontWeight: 600,
-                              letterSpacing: "0.08em",
-                              textTransform: "uppercase",
-                              color: "var(--moss-deep)",
-                              textDecoration: "underline",
-                              textUnderlineOffset: "0.2em",
-                            }}
-                          >
-                            <span className="sotd-service-text">
-                              {item.label} {"\u2197\uFE0E"}
-                            </span>
-                            <span className="sotd-service-icon">
-                              <ServiceIcon kind={item.key} />
-                            </span>
-                          </a>
-                        ))}
-                      </div>
-                    ) : null}
-                    {song.commentary.length > 1 ? (
-                      <Link
-                        href={songHref}
-                        className="sotd-read-rest"
-                        style={{
-                          fontFamily: "var(--mono)",
-                          fontSize: "0.72rem",
-                          fontWeight: 600,
-                          letterSpacing: "0.08em",
-                          textTransform: "uppercase",
-                          color: "var(--moss-deep)",
-                          textDecoration: "underline",
-                          textUnderlineOffset: "0.2em",
-                        }}
-                      >
-                        Read the rest {"\u2192"}
-                      </Link>
-                    ) : null}
-                  </div>
-                ) : null}
+              </div>
+              <p className="lately-mini-dek">{item.dek}</p>
+              <div className="lately-mini-foot">
+                {item.rating ? <Rating rating={item.rating} compact /> : <span />}
+                <Link
+                  className="text-link lately-mini-readmore"
+                  href={item.href}
+                  style={{ fontWeight: 700, whiteSpace: "nowrap" }}
+                >
+                  Read it →
+                </Link>
               </div>
             </div>
-          </div>
-
-          {/* Right column: compact vertical Recent Spins list */}
-          {recent.length > 0 ? (
-            <aside className="sotd-compact-recent" aria-label={recentHeading}>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "0.5rem",
-                  borderBottom: "1px solid rgba(15, 91, 63, 0.14)",
-                  paddingBottom: "0.4rem",
-                }}
-              >
+          </article>
+        ))}
+      </div>
+      <section className="home-sotd-box" aria-labelledby="home-sotd-heading">
+        <div className="home-sotd-head">
+          <h2 id="home-sotd-heading">{settings.homeSotdHeading}</h2>
+          <Link href="/song-of-the-day">{settings.homeSotdLink}</Link>
+        </div>
+        <div className="home-sotd-body">
+          <SongFeature
+            song={song}
+            recent={recentSongs}
+            level="h3"
+            recentHeading={settings.homeRecentHeading}
+            recentLink={settings.homeRecentLink}
+            compact
+          />
+        </div>
+        <Link
+          href="/shuffle-grid"
+          aria-label="Play Shuffle Grid"
+          className="home-sotd-spinning"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "0.75rem",
+            textDecoration: "none",
+            background: "#061a12",
+            color: "#f6f4ef",
+            border: "2px solid #009963",
+            padding: "0.55rem 0.75rem",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", minWidth: 0 }}>
+            <div
+              aria-hidden="true"
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: "2px",
+                width: "42px",
+                height: "42px",
+                padding: "3px",
+                background: "#061a12",
+                border: "1px solid #009963",
+                flexShrink: 0,
+              }}
+            >
+              {MINI_GRID_PATTERN.map((filled, idx) => (
                 <span
+                  key={idx}
                   style={{
-                    fontFamily: "var(--mono)",
-                    fontSize: "0.7rem",
-                    fontWeight: 700,
-                    letterSpacing: "0.08em",
-                    textTransform: "uppercase",
-                    color: "var(--moss-deep)",
+                    display: "block",
+                    borderRadius: "1px",
+                    background: filled ? "#009963" : "rgba(246, 244, 239, 0.22)",
                   }}
-                >
-                  Recent spins
-                </span>
-                <Link
-                  href="/song-of-the-day"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    padding: "0.38rem 0.8rem",
-                    background: "var(--moss-deep, #0f5b3f)",
-                    color: "#f7f4ee",
-                    fontFamily: "var(--mono)",
-                    fontSize: "0.7rem",
-                    fontWeight: 600,
-                    letterSpacing: "0.06em",
-                    textTransform: "uppercase",
-                    textDecoration: "none",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  Full rotation →
-                </Link>
-              </div>
-
-              <ol
+                />
+              ))}
+            </div>
+            <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.35rem 0.65rem", minWidth: 0 }}>
+              <span
+                className="sticker"
                 style={{
-                  listStyle: "none",
                   margin: 0,
-                  padding: 0,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "0.55rem",
+                  background: "#009963",
+                  color: "#061a12",
+                  border: "none",
+                  fontSize: "0.66rem",
+                  fontWeight: 800,
+                  letterSpacing: "0.07em",
+                  padding: "0.14rem 0.42rem",
                 }}
               >
-                {recent.slice(0, 4).map((item) => (
-                  <li key={item.iso}>
-                    <Link
-                      href={`/song-of-the-day#${item.iso}`}
-                      style={{
-                        display: "flex",
-                        alignItems: "baseline",
-                        justifyContent: "space-between",
-                        gap: "0.75rem",
-                        textDecoration: "none",
-                        color: "inherit",
-                        fontSize: "0.9rem",
-                        lineHeight: 1.35,
-                      }}
-                    >
-                      <span style={{ minWidth: 0 }}>
-                        <strong style={{ fontWeight: 700 }}>{item.title}</strong>{" "}
-                        <em style={{ opacity: 0.72 }}>{item.artist}</em>
+                Shuffle Grid · Weekly
+              </span>
+              <span style={{ fontSize: "0.86rem", fontWeight: 700, color: "#f6f4ef" }}>
+                A 3x3 music trivia grid. Can you go 9 for 9?
+              </span>
+            </div>
+          </div>
+          <span
+            style={{
+              flexShrink: 0,
+              background: "#009963",
+              color: "#061a12",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.68rem",
+              fontWeight: 800,
+              letterSpacing: "0.07em",
+              textTransform: "uppercase",
+              padding: "0.28rem 0.6rem",
+              whiteSpace: "nowrap",
+            }}
+          >
+            Play →
+          </span>
+        </Link>
+      </section>
+      {latestPlaylists.length > 0 ? (
+        <section className="home-playlists" aria-labelledby="home-playlists-heading">
+          <ScrollRail
+            label="playlists"
+            intro={
+              <>
+                <p className="sticker">{settings.playlistTeaseKicker}</p>
+                <h2 id="home-playlists-heading">
+                  {settings.playlistTeaseHeading === "Indie Remix. Turn Up. Vintage BIRP."
+                    ? "Sequenced mixes"
+                    : settings.playlistTeaseHeading}
+                </h2>
+                {settings.playlistTeaseCopy ? (
+                  <p className="home-playlists-copy">
+                    <RichText text={settings.playlistTeaseCopy} />
+                  </p>
+                ) : null}
+              </>
+            }
+            actions={
+              <Link className="tease-cta-primary" href="/playlists">
+                {settings.playlistTeaseLink}
+              </Link>
+            }
+          >
+            {latestPlaylists.map((piece) => {
+              const cover = piece.cover || (piece.tracks[0] ? coverFromUri(piece.tracks[0].uri) : null);
+              return (
+                <Link key={piece.slug} className="home-playlist-card" href={piece.path}>
+                  <div className="home-playlist-art">
+                    {cover ? (
+                      <Sleeve src={cover} alt={piece.title} />
+                    ) : (
+                      <div className="home-playlist-fallback" aria-hidden="true">
+                        <span>{piece.stamp}</span>
+                      </div>
+                    )}
+                  </div>
+                  <p className="home-playlist-meta">
+                    <span className="home-playlist-stamp">{piece.stamp}</span>
+                    {piece.trackCount > 0 ? (
+                      <span className="home-playlist-count">{piece.trackCount} tracks</span>
+                    ) : (
+                      <span className="home-playlist-count">{formatStamp(piece.date)}</span>
+                    )}
+                  </p>
+                  <h3>{piece.title}</h3>
+                  <p className="home-playlist-dek">{piece.dek}</p>
+                  <p className="home-playlist-cta">
+                    {piece.tracks.length > 0 ? "Listen & search tracklist →" : "Open playlist →"}
+                  </p>
+                </Link>
+              );
+            })}
+          </ScrollRail>
+          <div className="home-playlists-foot">
+            <p>Got a track or a full sequence I should hear?</p>
+            <div className="playlist-tease-actions">
+              <Link className="tease-cta-secondary" href="/submit">
+                Nominate a song
+              </Link>
+              <Link className="tease-cta-secondary" href="/submit?tab=mix">
+                Send a mix
+              </Link>
+            </div>
+          </div>
+        </section>
+      ) : null}
+      <div className="desk-pair is-compact">
+        <GamesHubCard />
+        <LyricStrip entry={lyric} />
+      </div>
+      {nextRead ? (
+        <section className="also-on-split" aria-label="Also on No Shuffle">
+          <Link className="now-watching home-now-watching" href={nextRead.href} style={{ margin: 0, borderTop: 0, borderBottom: 0 }}>
+            {nextRead.cover ? <img src={nextRead.cover} alt={nextRead.alt} /> : <div className="video-fallback">{nextRead.mark.label}</div>}
+            <div>
+              <p className="kicker">Also on No Shuffle · {nextRead.when}</p>
+              <h2>{nextRead.title}</h2>
+              <p>{nextRead.dek}</p>
+              <span>Read it →</span>
+            </div>
+          </Link>
+          {moreReads.length > 0 ? (
+            <div className="also-on-list">
+              <div className="also-on-list-head">
+                <p className="kicker" style={{ margin: 0 }}>Keep reading</p>
+                <Link href="/reviews">All writing →</Link>
+              </div>
+              <ul>
+                {moreReads.map((item) => (
+                  <li key={item.key}>
+                    <Link href={item.href}>
+                      <span className="also-on-meta">
+                        {item.mark.label} · {item.when}
                       </span>
-                      <time
-                        dateTime={item.iso}
-                        style={{
-                          fontFamily: "var(--mono)",
-                          fontSize: "0.68rem",
-                          opacity: 0.65,
-                          whiteSpace: "nowrap",
-                          flexShrink: 0,
-                        }}
-                      >
-                        {dayLabel(item.iso)}
-                      </time>
+                      <strong>{item.title}</strong>
                     </Link>
                   </li>
                 ))}
-              </ol>
-            </aside>
+              </ul>
+            </div>
           ) : null}
-        </div>
-      </article>
-    );
-  }
-
-  return (
-    <article className="hero">
-      <div className="hero-copy scrap sotd-copy">
-        <div className="tape" aria-hidden="true" />
-        <div className="sotd-cover">
-          <Link href={songHref} aria-label={`Open ${song.title} by ${song.artist}`} style={{ display: "block" }}>
-            <Sleeve src={song.cover} alt={`${song.artist} - ${song.title}`} />
-          </Link>
-        </div>
-        <p className="sticker">Song of the day · {formatStamp(song.iso)}</p>
-        <p className="byline">{AUTHOR}</p>
-        <p className="kicker">
-          {song.artist}
-          {showYear ? ` · ${song.year}` : ""}
-          {listText ? ` · ${listText}` : ""}
-        </p>
-        <Title>{song.title}</Title>
-        {song.commentary.map((paragraph, index) => (
-          <p key={`${index}-${paragraph.slice(0, 24)}`}>
-            <RichText text={paragraph} />
-          </p>
-        ))}
-        {song.youtubeId ? (
-          <p>
-            <a href={`https://www.youtube.com/watch?v=${song.youtubeId}`} target="_blank" rel="noopener noreferrer">
-              Watch the video
-            </a>
-          </p>
-        ) : null}
-        <TagList tags={song.tags} />
-      </div>
-      <div className="sotd-side">
-        <Player title={song.title} kind={song.kind ?? "track"} spotify={song.spotify} apple={song.apple} bandcamp={song.bandcamp} eager />
-        <aside className="sotd-recent" aria-labelledby="recent-songs-heading">
-          <header>
-            <p id="recent-songs-heading">{recentHeading}</p>
-            <Link href="/song-of-the-day">{recentLink}</Link>
-          </header>
-          <ol>
-            {recent.map((item) => (
-              <li key={item.iso}>
-                <Link href={`/song-of-the-day#${item.iso}`}>
-                  <span>
-                    <strong>{item.title}</strong> <em>by {item.artist}</em>
-                  </span>
-                  <time dateTime={item.iso}>{dayLabel(item.iso)}</time>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </aside>
-      </div>
-    </article>
+        </section>
+      ) : null}
+    </div>
   );
 }
