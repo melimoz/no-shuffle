@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 const MINI_GRID_PATTERN = [true, false, true, true, true, false, true, true, false];
 
 // Switch between: "banner" | "bigger-left" | "editorial"
-const LATELY_DESKTOP_VARIANT: "banner" | "bigger-left" | "editorial" = "editorial";
+const LATELY_DESKTOP_VARIANT: "banner" | "bigger-left" | "editorial" = "bigger-left";
 
 type HomeCard = {
   key: string;
