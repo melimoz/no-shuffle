@@ -20,12 +20,23 @@ const SURPRISE_INTROS = [
   "No algorithm picked this, just a dice roll.",
 ];
 
+const DECADE_LABEL_RE = /^'?\d{2}s$/i;
+
+function decadeFromYear(year: string | undefined | null): string {
+  if (!year) return "";
+  const match = String(year).match(/^\d{4}$/);
+  if (!match) return "";
+  const num = Number(match[0]);
+  const decade = Math.floor((num % 100) / 10) * 10;
+  return `'${String(decade).padStart(2, "0")}s`;
+}
+
 function splitListLabels(raw: string | undefined | null): string[] {
   if (!raw) return [];
   return raw
     .split(",")
     .map((item) => item.trim())
-    .filter(Boolean);
+    .filter((item) => item.length > 0 && !DECADE_LABEL_RE.test(item));
 }
 
 function formatLinkLabel(link: ContentLink): string {
@@ -50,6 +61,7 @@ export function ArchiveList({
   const [query, setQuery] = useState("");
   const [listFilter, setListFilter] = useState("all");
   const [yearFilter, setYearFilter] = useState("all");
+  const [decadeFilter, setDecadeFilter] = useState("all");
   const [limit, setLimit] = useState(INITIAL_LIMIT);
   const [surpriseNote, setSurpriseNote] = useState<{ iso: string; text: string } | null>(null);
 
@@ -72,6 +84,20 @@ export function ArchiveList({
     return [...set].sort((a, b) => b.localeCompare(a));
   }, [songs]);
 
+  const decades = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const song of songs) {
+      const label = decadeFromYear(song.year);
+      if (!label) continue;
+      const numericYear = Number(song.year);
+      const decadeStart = Math.floor(numericYear / 10) * 10;
+      map.set(label, decadeStart);
+    }
+    return [...map.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([label]) => label);
+  }, [songs]);
+
   const lists = useMemo(() => {
     const set = new Set<string>();
     for (const song of songs) {
@@ -85,7 +111,9 @@ export function ArchiveList({
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
     return songs.filter((song) => {
+      const songDecade = decadeFromYear(song.year);
       if (yearFilter !== "all" && song.year !== yearFilter) return false;
+      if (decadeFilter !== "all" && songDecade !== decadeFilter) return false;
       if (listFilter !== "all" && !splitListLabels(song.list).includes(listFilter)) return false;
       if (!term) return true;
       const haystack = [
@@ -93,6 +121,7 @@ export function ArchiveList({
         song.artist,
         song.list,
         song.year,
+        songDecade,
         ...song.tags,
         ...song.commentary,
       ]
@@ -100,9 +129,13 @@ export function ArchiveList({
         .toLowerCase();
       return haystack.includes(term);
     });
-  }, [songs, query, listFilter, yearFilter]);
+  }, [songs, query, listFilter, yearFilter, decadeFilter]);
 
-  const isFiltering = query.trim().length > 0 || listFilter !== "all" || yearFilter !== "all";
+  const isFiltering =
+    query.trim().length > 0 ||
+    listFilter !== "all" ||
+    yearFilter !== "all" ||
+    decadeFilter !== "all";
   const visible = isFiltering ? filtered : filtered.slice(0, limit);
   const hasMore = !isFiltering && filtered.length > limit;
   const todayIso = songs[0]?.iso ?? "";
@@ -111,6 +144,7 @@ export function ArchiveList({
     setQuery("");
     setListFilter("all");
     setYearFilter("all");
+    setDecadeFilter("all");
     setSurpriseNote(null);
   }
 
@@ -175,7 +209,10 @@ export function ArchiveList({
             {years.length > 0 ? (
               <select
                 value={yearFilter}
-                onChange={(event) => setYearFilter(event.target.value)}
+                onChange={(event) => {
+                  setYearFilter(event.target.value);
+                  if (event.target.value !== "all") setDecadeFilter("all");
+                }}
                 aria-label="Filter by release year"
                 style={{
                   padding: "0.45rem 0.65rem",
@@ -238,7 +275,7 @@ export function ArchiveList({
         </div>
         <div
           role="group"
-          aria-label="Filter Song of the Day archive by list"
+          aria-label="Filter Song of the Day archive by category and decade"
           style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", alignItems: "center" }}
         >
           <span
@@ -255,9 +292,12 @@ export function ArchiveList({
           </span>
           <button
             type="button"
-            className={`filter-pill${listFilter === "all" ? " is-on" : ""}`}
-            aria-pressed={listFilter === "all"}
-            onClick={() => setListFilter("all")}
+            className={`filter-pill${listFilter === "all" && decadeFilter === "all" ? " is-on" : ""}`}
+            aria-pressed={listFilter === "all" && decadeFilter === "all"}
+            onClick={() => {
+              setListFilter("all");
+              setDecadeFilter("all");
+            }}
             style={{
               fontFamily: "var(--font-mono)",
               fontSize: "0.72rem",
@@ -265,8 +305,8 @@ export function ArchiveList({
               textTransform: "uppercase",
               padding: "0.3rem 0.65rem",
               border: "1px solid var(--line)",
-              background: listFilter === "all" ? "var(--moss-deep, #0f5b3f)" : "transparent",
-              color: listFilter === "all" ? "#f7f4ee" : "inherit",
+              background: listFilter === "all" && decadeFilter === "all" ? "var(--moss-deep, #0f5b3f)" : "transparent",
+              color: listFilter === "all" && decadeFilter === "all" ? "#f7f4ee" : "inherit",
               cursor: "pointer",
             }}
           >
@@ -296,6 +336,47 @@ export function ArchiveList({
               </button>
             );
           })}
+          {decades.length > 0 ? (
+            <>
+              <span
+                aria-hidden="true"
+                style={{
+                  width: "1px",
+                  height: "16px",
+                  background: "var(--line)",
+                  margin: "0 0.25rem",
+                  opacity: 0.7,
+                }}
+              />
+              {decades.map((decade) => {
+                const active = decadeFilter === decade;
+                return (
+                  <button
+                    key={decade}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setDecadeFilter(active ? "all" : decade);
+                      if (!active) setYearFilter("all");
+                    }}
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "0.72rem",
+                      letterSpacing: "0.06em",
+                      textTransform: "uppercase",
+                      padding: "0.3rem 0.65rem",
+                      border: "1px solid var(--line)",
+                      background: active ? "var(--moss-deep, #0f5b3f)" : "transparent",
+                      color: active ? "#f7f4ee" : "inherit",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {decade}
+                  </button>
+                );
+              })}
+            </>
+          ) : null}
           {isFiltering ? (
             <button
               type="button"
