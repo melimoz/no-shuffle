@@ -31,6 +31,7 @@ const LATELY_DESKTOP_VARIANT: "banner" | "bigger-left" | "editorial" = "editoria
 type HomeCard = {
   key: string;
   href: string;
+  category: string;
   title: string;
   byline: string;
   dek: string;
@@ -57,6 +58,7 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
         card: {
           key: `post:${post.slug}`,
           href: `/reviews/${post.slug}`,
+          category: post.category,
           title: post.title,
           byline,
           dek: post.dek,
@@ -79,6 +81,7 @@ function latelyCards(posts: Post[], listicles: CatalogPiece[], skip: string) {
         card: {
           key: `listicle:${piece.slug}`,
           href: piece.path,
+          category: "listicles",
           title: piece.title,
           byline,
           dek: piece.dek,
@@ -271,6 +274,17 @@ export default async function HomePage() {
           .page .lately-compact.is-editorial .card.lately-mini.is-live .lately-banner-fg {
             object-position: center 15% !important;
           }
+          /* Reviews category only: keep full square album art with blurred side fill */
+          .page .lately-compact.is-editorial .card.lately-mini.is-review .lately-banner-link {
+            background: #061a12 !important;
+          }
+          .page .lately-compact.is-editorial .card.lately-mini.is-review .lately-banner-bg {
+            display: block !important;
+          }
+          .page .lately-compact.is-editorial .card.lately-mini.is-review .lately-banner-fg {
+            object-fit: contain !important;
+            object-position: center !important;
+          }
           .page .lately-compact.is-editorial .lately-mini-head {
             display: block;
           }
@@ -344,11 +358,15 @@ export default async function HomePage() {
       </div>
       <div className={`lately-compact is-${LATELY_DESKTOP_VARIANT}`}>
         {lately.map((item) => {
+          const isReview =
+            item.category?.toLowerCase() === "review" ||
+            item.category?.toLowerCase() === "reviews";
           const cardClasses = [
             "card",
             "lately-mini",
             item.mark.record ? "is-record" : "",
             item.live ? "is-live" : "",
+            isReview ? "is-review" : "",
           ]
             .filter(Boolean)
             .join(" ");
