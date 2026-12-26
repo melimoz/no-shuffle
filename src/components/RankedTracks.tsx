@@ -74,15 +74,16 @@ export function RankedTracks({
   limit?: number;
 }) {
   const inputId = useId();
-  const preview = limit ?? (mode === "playlist" ? 20 : 10);
+  const isListicle = mode === "listicle";
+  const preview = limit ?? (isListicle ? tracks.length : 20);
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(isListicle);
   const needle = query.trim();
   const searching = needle.length > 0;
   const matched = useMemo(() => tracks.filter((track) => matches(track, needle)), [tracks, needle]);
   const shown = searching || open ? matched : matched.filter((track) => track.rank <= preview);
-  const picks = mode === "listicle" ? shown.filter((track) => track.rank <= 10) : [];
-  const liner = mode === "listicle" ? shown.filter((track) => track.rank > 10) : shown;
+  const picks = isListicle ? shown : [];
+  const liner = isListicle ? [] : shown;
   const Heading = level === 2 ? "h2" : "h3";
   const moreLabel =
     mode === "playlist" ? `Show full ${tracks.length}-song tracklist` : `Show all ${tracks.length} tracks`;
@@ -129,7 +130,7 @@ export function RankedTracks({
         <p className="hint" aria-live="polite">
           {searching
             ? `${matched.length} of ${tracks.length}`
-            : open
+            : open || tracks.length <= preview
               ? `All ${tracks.length}`
               : `${mode === "playlist" ? "First" : "Top"} ${Math.min(preview, tracks.length)}`}
         </p>
