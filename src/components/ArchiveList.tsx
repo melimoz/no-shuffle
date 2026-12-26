@@ -12,6 +12,14 @@ import type { ContentLink } from "@/lib/published";
 
 const INITIAL_LIMIT = 15;
 
+const SURPRISE_INTROS = [
+  "Here’s something you might have missed.",
+  "Pulled from the crate.",
+  "Random spin from the archive.",
+  "A good one to drop the needle on.",
+  "No algorithm picked this, just a dice roll.",
+];
+
 function splitListLabels(raw: string | undefined | null): string[] {
   if (!raw) return [];
   return raw
@@ -43,6 +51,7 @@ export function ArchiveList({
   const [listFilter, setListFilter] = useState("all");
   const [yearFilter, setYearFilter] = useState("all");
   const [limit, setLimit] = useState(INITIAL_LIMIT);
+  const [surpriseNote, setSurpriseNote] = useState<{ iso: string; text: string } | null>(null);
 
   useEffect(() => {
     const iso = window.location.hash.replace(/^#/, "");
@@ -98,6 +107,13 @@ export function ArchiveList({
   const hasMore = !isFiltering && filtered.length > limit;
   const todayIso = songs[0]?.iso ?? "";
 
+  function clearFilters() {
+    setQuery("");
+    setListFilter("all");
+    setYearFilter("all");
+    setSurpriseNote(null);
+  }
+
   function pickRandomSong() {
     const pool = filtered.length > 0 ? filtered : songs;
     if (pool.length === 0) return;
@@ -110,6 +126,8 @@ export function ArchiveList({
       setLimit(pickIndex + 1);
     }
 
+    const intro = SURPRISE_INTROS[Math.floor(Math.random() * SURPRISE_INTROS.length)];
+    setSurpriseNote({ iso: pick.iso, text: intro });
     setOpen(pick.iso);
     window.history.replaceState(null, "", `#${pick.iso}`);
     requestAnimationFrame(() => {
@@ -221,8 +239,20 @@ export function ArchiveList({
         <div
           role="group"
           aria-label="Filter Song of the Day archive by list"
-          style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}
+          style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", alignItems: "center" }}
         >
+          <span
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.68rem",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              opacity: 0.65,
+              marginRight: "0.2rem",
+            }}
+          >
+            Filter:
+          </span>
           <button
             type="button"
             className={`filter-pill${listFilter === "all" ? " is-on" : ""}`}
@@ -266,6 +296,26 @@ export function ArchiveList({
               </button>
             );
           })}
+          {isFiltering ? (
+            <button
+              type="button"
+              onClick={clearFilters}
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.68rem",
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                padding: "0.3rem 0.5rem",
+                background: "none",
+                border: 0,
+                color: "var(--moss-deep, #0f5b3f)",
+                textDecoration: "underline",
+                cursor: "pointer",
+              }}
+            >
+              Clear filters
+            </button>
+          ) : null}
         </div>
       </div>
 
@@ -274,11 +324,7 @@ export function ArchiveList({
           No songs matched that filter.{" "}
           <button
             type="button"
-            onClick={() => {
-              setQuery("");
-              setListFilter("all");
-              setYearFilter("all");
-            }}
+            onClick={clearFilters}
             style={{
               background: "none",
               border: 0,
@@ -299,12 +345,22 @@ export function ArchiveList({
             const links = appearances[song.spotifyId] ?? [];
             const isToday = song.iso === todayIso;
             const labels = splitListLabels(song.list);
+            const metaLine = [...labels, song.year].filter(Boolean).join(" · ");
+            const isSurprisePick = surpriseNote?.iso === song.iso;
             return (
               <li key={song.iso} id={song.iso} className={expanded ? "archive-item is-open" : "archive-item"}>
                 <button
                   type="button"
                   aria-expanded={expanded}
-                  onClick={() => setOpen(expanded ? "" : song.iso)}
+                  onClick={() => {
+                    if (expanded) {
+                      setOpen("");
+                      setSurpriseNote(null);
+                    } else {
+                      setOpen(song.iso);
+                      setSurpriseNote(null);
+                    }
+                  }}
                 >
                   <Sleeve kind="row" src={song.cover} alt="" />
                   <span className="archive-date">{formatStamp(song.iso)}</span>
@@ -314,12 +370,28 @@ export function ArchiveList({
                       “{song.title}”{" "}
                       <span style={{ fontWeight: 400, opacity: 0.78 }}>{song.artist}</span>
                     </strong>
-                    <em>{labels.join(" · ")}</em>
+                    <em>{metaLine}</em>
                   </span>
                   <span className="archive-action">{expanded ? "Close" : "Play"}</span>
                 </button>
                 {expanded ? (
                   <div className="archive-body">
+                    {isSurprisePick && surpriseNote ? (
+                      <p
+                        style={{
+                          margin: "0 0 0.85rem",
+                          padding: "0.45rem 0.75rem",
+                          borderLeft: "3px solid var(--moss-deep, #0f5b3f)",
+                          background: "rgba(15, 91, 63, 0.06)",
+                          fontFamily: "var(--font-mono)",
+                          fontSize: "0.74rem",
+                          letterSpacing: "0.04em",
+                          color: "var(--moss-deep, #0f5b3f)",
+                        }}
+                      >
+                        <strong>Random spin:</strong> {surpriseNote.text}
+                      </p>
+                    ) : null}
                     {song.youtubeId ? (
                       <div
                         style={{
