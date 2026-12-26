@@ -51,6 +51,23 @@ export async function CatalogArticle({
     (entry): entry is NonNullable<typeof entry> => entry !== null,
   );
 
+  const enrichedTracks =
+    piece.tracks.length > 0
+      ? await Promise.all(
+          piece.tracks.map(async (track, index) => {
+            if (index >= 10) return track;
+            let art = track.cover || coverFromUri(track.uri);
+            if (!art && track.uri) {
+              const id = track.uri.split(":").pop();
+              if (id) {
+                art = await fetchSpotifyCover("track", id).catch(() => null);
+              }
+            }
+            return art ? { ...track, cover: art } : track;
+          }),
+        )
+      : [];
+
   return (
     <article className="page" data-playlist-id={piece.id}>
       <p className="kicker">
@@ -260,9 +277,9 @@ export async function CatalogArticle({
           </div>
         </section>
       ) : null}
-      {piece.tracks.length > 0 ? (
+      {enrichedTracks.length > 0 ? (
         <RankedTracks
-          tracks={piece.tracks}
+          tracks={enrichedTracks}
           name={piece.title}
           heading={piece.kind === "playlist" ? "The tracklist" : "The full ranking"}
           mode={piece.kind === "playlist" ? "playlist" : "listicle"}
