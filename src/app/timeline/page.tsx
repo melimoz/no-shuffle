@@ -1,16 +1,25 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { TimelineGame, type TimelineTrack } from "@/components/TimelineGame";
+import { SongFeature } from "@/components/SongFeature";
 import { coverFromUri } from "@/lib/artwork";
 import { pacificDayNumber } from "@/lib/format";
-import { publishedListicles, publishedPlaylists, publishedRecentSongs } from "@/lib/published";
+import {
+  publishedListicles,
+  publishedPlaylists,
+  publishedRecentSongs,
+  publishedSiteSettings,
+} from "@/lib/published";
 
 export const metadata: Metadata = {
-  title: "Timeline",
+  title: "Timeline · Games",
   description: "Put songs from the No Shuffle archive in chronological order.",
   alternates: { canonical: "/timeline" },
 };
 
 export const dynamic = "force-dynamic";
+
+const MINI_GRID_PATTERN = [true, false, true, true, true, false, true, true, false];
 
 function parseYear(value: unknown): number | null {
   if (typeof value === "number" && value >= 1950 && value <= 2030) {
@@ -29,11 +38,14 @@ function trackKey(artist: string, title: string) {
 
 export default async function TimelinePage() {
   const day = pacificDayNumber();
-  const [listicles, playlists, recentSongs] = await Promise.all([
+  const [listicles, playlists, recentSongs, settings] = await Promise.all([
     publishedListicles(),
     publishedPlaylists(),
     publishedRecentSongs(200, day),
+    publishedSiteSettings(),
   ]);
+  const [song, ...otherSongs] = recentSongs;
+  const latestSeven = otherSongs.slice(0, 6);
 
   const byKey = new Map<string, TimelineTrack>();
 
@@ -63,8 +75,8 @@ export default async function TimelinePage() {
   }
 
   // 2. Song of the Day / On Rotation tracks (uses actual release year if present)
-  for (const song of recentSongs) {
-    const raw = song as typeof song & {
+  for (const entry of recentSongs) {
+    const raw = entry as typeof entry & {
       title?: string;
       song?: string;
       artist?: string;
@@ -118,14 +130,257 @@ export default async function TimelinePage() {
 
   return (
     <div className="page">
-      <header style={{ marginBottom: "1.25rem" }}>
-        <p className="kicker">No Shuffle Games</p>
-        <h1 style={{ margin: "0.2rem 0 0.4rem" }}>Timeline</h1>
-        <p className="lede" style={{ margin: 0 }}>
-          Place each track before, between, or after the songs already on the board. Built from Best Of lists, playlists, and On Rotation.
-        </p>
+      <header
+        style={{
+          margin: "0 0 1.25rem",
+          padding: "0.9rem 1.15rem",
+          background: "#061a12",
+          color: "#f6f4ef",
+          border: "2px solid #009963",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "1rem",
+        }}
+      >
+        <div style={{ minWidth: 0 }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "0.5rem",
+              marginBottom: "0.35rem",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.66rem",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+            }}
+          >
+            <Link
+              href="/games"
+              style={{
+                background: "#009963",
+                color: "#061a12",
+                fontWeight: 800,
+                padding: "0.12rem 0.45rem",
+                textDecoration: "none",
+              }}
+            >
+              Games · Archive
+            </Link>
+            <span style={{ opacity: 0.78 }}>By Melissa Shain</span>
+            <span style={{ opacity: 0.45 }}>·</span>
+            <span style={{ color: "#009963", fontWeight: 700 }}>
+              Order the Years
+            </span>
+          </div>
+
+          <h1
+            style={{
+              margin: 0,
+              fontSize: "clamp(1.7rem, 4.5vw, 2.35rem)",
+              fontWeight: 900,
+              lineHeight: 0.95,
+              letterSpacing: "-0.03em",
+              textTransform: "uppercase",
+            }}
+          >
+            <span>TIME</span>
+            <span style={{ color: "#009963" }}>LINE</span>
+          </h1>
+
+          <p
+            style={{
+              margin: "0.35rem 0 0",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.72rem",
+              lineHeight: 1.35,
+              color: "rgba(246, 244, 239, 0.84)",
+            }}
+          >
+            Place each track before, between, or after the songs already on the
+            board. Built from Best Of lists, playlists, and On Rotation.
+          </p>
+        </div>
+
+        {/* Crisp mini timeline-axis mark */}
+        <div
+          aria-hidden="true"
+          style={{
+            flexShrink: 0,
+            position: "relative",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            width: "62px",
+            height: "62px",
+            padding: "9px 8px",
+            background: "#f6f4ef",
+            border: "2px solid #009963",
+          }}
+        >
+          <span
+            style={{
+              position: "absolute",
+              left: "13px",
+              top: "12px",
+              bottom: "12px",
+              width: "2px",
+              background: "#061a12",
+            }}
+          />
+          {[
+            { dot: "#061a12", width: "26px", bar: "#061a12" },
+            { dot: "#009963", width: "30px", bar: "#009963" },
+            { dot: "#061a12", width: "20px", bar: "#061a12" },
+          ].map((row, idx) => (
+            <div
+              key={idx}
+              style={{
+                position: "relative",
+                display: "flex",
+                alignItems: "center",
+                gap: "6px",
+              }}
+            >
+              <span
+                style={{
+                  display: "block",
+                  width: "12px",
+                  height: "12px",
+                  borderRadius: "999px",
+                  background: row.dot,
+                  border: "2px solid #f6f4ef",
+                  flexShrink: 0,
+                }}
+              />
+              <span
+                style={{
+                  display: "block",
+                  height: "6px",
+                  width: row.width,
+                  background: row.bar,
+                }}
+              />
+            </div>
+          ))}
+        </div>
       </header>
+
       <TimelineGame tracks={tracks} />
+
+      <div
+        style={{
+          marginTop: "2.75rem",
+          paddingTop: "1.5rem",
+          borderTop: "2px dashed var(--line)",
+        }}
+      >
+        <p
+          className="kicker"
+          style={{ margin: "0 0 0.75rem", opacity: 0.7 }}
+        >
+          After the game · Around No Shuffle
+        </p>
+
+        <section className="home-sotd-box" aria-labelledby="home-sotd-heading">
+          <div className="home-sotd-head">
+            <h2 id="home-sotd-heading">{settings.homeSotdHeading}</h2>
+            <Link href="/song-of-the-day">{settings.homeSotdLink}</Link>
+          </div>
+          <div className="home-sotd-body">
+            <SongFeature
+              song={song}
+              recent={latestSeven}
+              level="h3"
+              recentHeading={settings.homeRecentHeading}
+              recentLink={settings.homeRecentLink}
+              compact
+            />
+          </div>
+          <Link
+            href="/shuffle-grid"
+            aria-label="Play Shuffle Grid"
+            className="home-sotd-spinning"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "0.75rem",
+              textDecoration: "none",
+              background: "#061a12",
+              color: "#f6f4ef",
+              border: "2px solid #009963",
+              padding: "0.55rem 0.75rem",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", minWidth: 0 }}>
+              <div
+                aria-hidden="true"
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(3, 1fr)",
+                  gap: "2px",
+                  width: "42px",
+                  height: "42px",
+                  padding: "3px",
+                  background: "#061a12",
+                  border: "1px solid #009963",
+                  flexShrink: 0,
+                }}
+              >
+                {MINI_GRID_PATTERN.map((filled, idx) => (
+                  <span
+                    key={idx}
+                    style={{
+                      display: "block",
+                      borderRadius: "1px",
+                      background: filled ? "#009963" : "rgba(246, 244, 239, 0.22)",
+                    }}
+                  />
+                ))}
+              </div>
+              <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.35rem 0.65rem", minWidth: 0 }}>
+                <span
+                  className="sticker"
+                  style={{
+                    margin: 0,
+                    background: "#009963",
+                    color: "#061a12",
+                    border: "none",
+                    fontSize: "0.66rem",
+                    fontWeight: 800,
+                    letterSpacing: "0.07em",
+                    padding: "0.14rem 0.42rem",
+                  }}
+                >
+                  Shuffle Grid · Weekly
+                </span>
+                <span style={{ fontSize: "0.86rem", fontWeight: 700, color: "#f6f4ef" }}>
+                  A 3x3 music trivia grid. Can you go 9 for 9?
+                </span>
+              </div>
+            </div>
+            <span
+              style={{
+                flexShrink: 0,
+                background: "#009963",
+                color: "#061a12",
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.68rem",
+                fontWeight: 800,
+                letterSpacing: "0.07em",
+                textTransform: "uppercase",
+                padding: "0.28rem 0.6rem",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Play →
+            </span>
+          </Link>
+        </section>
+      </div>
     </div>
   );
 }
