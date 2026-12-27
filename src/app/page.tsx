@@ -197,6 +197,15 @@ export default async function HomePage() {
           flex-direction: column;
           min-width: 0;
         }
+        .also-on-left-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.75rem;
+          padding-bottom: 0.5rem;
+          margin-bottom: 1rem;
+          border-bottom: 1px solid rgba(6, 26, 18, 0.14);
+        }
         .also-on-left-stack .home-now-watching + .home-now-watching {
           border-top: 1px solid rgba(6, 26, 18, 0.12) !important;
           padding-top: 1.15rem !important;
@@ -606,6 +615,9 @@ export default async function HomePage() {
       {nextReads.length > 0 ? (
         <section className="also-on-split" aria-label="Also on No Shuffle">
           <div className="also-on-left-stack">
+            <div className="also-on-left-head">
+              <p className="kicker" style={{ margin: 0 }}>Also on No Shuffle</p>
+            </div>
             {nextReads.map((item) => (
               <Link
                 key={item.key}
@@ -615,7 +627,9 @@ export default async function HomePage() {
               >
                 {item.cover ? <img src={item.cover} alt={item.alt} /> : <div className="video-fallback">{item.mark.label}</div>}
                 <div>
-                  <p className="kicker">Also on No Shuffle · {item.when}</p>
+                  <p className="kicker">
+                    {item.mark.label} · {item.when}
+                  </p>
                   <h2>{item.title}</h2>
                   <p>{item.dek}</p>
                   <span>Read it →</span>
