@@ -10,7 +10,7 @@ import { listMixes } from "@/lib/submissions";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Playlists · Curated Mixes from No Shuffle",
+  title: "Playlists · Curated Mixes",
   description: "Browse curated indie rock and pop playlists from No Shuffle. Themed mixes, seasonal picks, and throwback sets with tracklists and listening links.",
   alternates: { canonical: "/playlists" },
 };
