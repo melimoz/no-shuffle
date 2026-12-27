@@ -8,7 +8,7 @@ import { getActiveShuffleGridBestScore, listShuffleGrids } from "@/lib/shuffle-g
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "No Shuffle Arcade · Free Music Trivia & Indie Games",
+  title: { absolute: "No Shuffle Arcade · Free Music Trivia Games" },
   description:
     "Play free music trivia games built from No Shuffle playlists, " +
     "reviews, and lyric notes. No sign-up required. Jump into Shuffle Grid, " +
