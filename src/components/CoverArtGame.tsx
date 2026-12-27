@@ -5,7 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 
 export type CoverArtTrack = {
   id: string;
-  title: string;
+  label: string;
+  isAlbum: boolean;
   artist: string;
   cover: string;
   sourceLabel: string;
@@ -40,8 +41,8 @@ function shuffle<T>(list: T[]) {
   return copy;
 }
 
-function trackKey(artist: string, title: string) {
-  return `${artist.trim().toLowerCase()}::${title.trim().toLowerCase()}`;
+function itemKey(artist: string, label: string) {
+  return `${artist.trim().toLowerCase()}::${label.trim().toLowerCase()}`;
 }
 
 function buildRound(tracks: CoverArtTrack[], lastId?: string): Round | null {
@@ -49,12 +50,12 @@ function buildRound(tracks: CoverArtTrack[], lastId?: string): Round | null {
 
   const pool = tracks.length > 4 ? tracks.filter((t) => t.id !== lastId) : tracks;
   const answer = pool[Math.floor(Math.random() * pool.length)];
-  const answerKey = trackKey(answer.artist, answer.title);
+  const answerKey = itemKey(answer.artist, answer.label);
 
   const decoys: CoverArtTrack[] = [];
   const used = new Set<string>([answerKey]);
   for (const candidate of shuffle(tracks)) {
-    const key = trackKey(candidate.artist, candidate.title);
+    const key = itemKey(candidate.artist, candidate.label);
     if (used.has(key)) continue;
     used.add(key);
     decoys.push(candidate);
@@ -115,7 +116,7 @@ export function CoverArtGame({ tracks }: { tracks: CoverArtTrack[] }) {
   if (tracks.length < 4) {
     return (
       <div className="scrap">
-        <p className="lede">Need at least four tracks with synced cover art to play Cover Art.</p>
+        <p className="lede">Need at least four releases with synced cover art to play Cover Art.</p>
       </div>
     );
   }
@@ -185,7 +186,7 @@ export function CoverArtGame({ tracks }: { tracks: CoverArtTrack[] }) {
               display: "flex",
               flexWrap: "wrap",
               gap: "1rem",
-              fontFamily: "var(--mono)",
+              fontFamily: "var(--font-mono)",
               fontSize: "0.74rem",
               letterSpacing: "0.08em",
               textTransform: "uppercase",
@@ -219,7 +220,7 @@ export function CoverArtGame({ tracks }: { tracks: CoverArtTrack[] }) {
           >
             <img
               src={round.answer.cover}
-              alt={revealed ? `${round.answer.artist} - ${round.answer.title}` : "Mystery album cover"}
+              alt={revealed ? `${round.answer.artist} - ${round.answer.label}` : "Mystery album cover"}
               draggable={false}
               style={{
                 width: "100%",
@@ -244,7 +245,7 @@ export function CoverArtGame({ tracks }: { tracks: CoverArtTrack[] }) {
                   background: canZoomOut ? "#eef7f2" : "rgba(246, 244, 239, 0.14)",
                   color: canZoomOut ? "#061a12" : "rgba(246, 244, 239, 0.5)",
                   border: canZoomOut ? "1.5px solid #009963" : "1px solid rgba(246, 244, 239, 0.2)",
-                  fontFamily: "var(--mono)",
+                  fontFamily: "var(--font-mono)",
                   fontSize: "0.72rem",
                   fontWeight: 700,
                   letterSpacing: "0.07em",
@@ -303,10 +304,10 @@ export function CoverArtGame({ tracks }: { tracks: CoverArtTrack[] }) {
                 gap: "0.2rem",
               }}
             >
-              <strong style={{ fontSize: "1rem", lineHeight: 1.25 }}>{choice.title}</strong>
+              <strong style={{ fontSize: "1rem", lineHeight: 1.25 }}>{choice.label}</strong>
               <span
                 style={{
-                  fontFamily: "var(--mono)",
+                  fontFamily: "var(--font-mono)",
                   fontSize: "0.74rem",
                   letterSpacing: "0.05em",
                   textTransform: "uppercase",
@@ -337,7 +338,8 @@ export function CoverArtGame({ tracks }: { tracks: CoverArtTrack[] }) {
               {isCorrect ? "Good eye" : "Not quite"}
             </p>
             <p style={{ margin: 0 }}>
-              <strong>{round.answer.artist}</strong> - “{round.answer.title}” (from{" "}
+              <strong>{round.answer.artist}</strong> -{" "}
+              {round.answer.isAlbum ? round.answer.label : `“${round.answer.label}”`} (from{" "}
               <Link href={round.answer.sourcePath}>{round.answer.sourceLabel}</Link>).
             </p>
           </div>
