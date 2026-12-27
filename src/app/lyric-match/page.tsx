@@ -10,10 +10,14 @@ import { publishedPlaylists, publishedRecentSongs, publishedSiteSettings } from 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Lyric Match · Free Song Lyric Guessing Game",
-  description: "A free lyric trivia game. Match a line from the No Shuffle Lyric Bank " +
-    "to one of four songs and test your indie music memory.",
+  title: "Lyric Match · Free Lyric Guessing Game",
+  description: "Match the lyric line to the right track and artist.",
   alternates: { canonical: "/lyric-match" },
+  openGraph: {
+    title: "Lyric Match · No Shuffle Arcade",
+    description: "Match the lyric line to the right track and artist.",
+    url: "/lyric-match",
+  },
 };
 
 const MINI_GRID_PATTERN = [true, false, true, true, true, false, true, true, false];
