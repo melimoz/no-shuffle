@@ -7,8 +7,8 @@ import { Sleeve } from "@/components/Sleeve";
 import { SpotifyEmbed } from "@/components/SpotifyEmbed";
 
 export const metadata: Metadata = {
-  title: "Best Of",
-  description: "Melissa Shain’s ranked year lists, 2009 through 2026.",
+  title: "Best Of (2009–2026) · Annual Song Lists & Rankings",
+  description: "Browse No Shuffle's best-of song lists from 2009 to 2026. Nearly two decades of annual rankings, notes, and streaming playlists.",
   alternates: { canonical: "/listicles" },
 };
 
