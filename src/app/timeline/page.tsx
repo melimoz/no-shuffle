@@ -12,8 +12,9 @@ import {
 } from "@/lib/published";
 
 export const metadata: Metadata = {
-  title: "Timeline · Games",
-  description: "Put songs from the No Shuffle archive in chronological order.",
+  title: "Timeline · Free Music Release Date Game",
+  description: "A free music timeline game. Place No Shuffle picks in chronological " +
+    "order by release year. One wrong drop ends your run.",
   alternates: { canonical: "/timeline" },
 };
 
