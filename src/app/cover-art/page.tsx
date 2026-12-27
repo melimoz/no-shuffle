@@ -15,7 +15,8 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Cover Art · Free Album Cover Game",
-  description: "A free cover art trivia game. Guess the song and artist from a zoomed-in " +
+  description:
+    "A free cover art trivia game. Guess the song and artist from a zoomed-in " +
     "crop of its sleeve. Zoom out if you need a clue.",
   alternates: { canonical: "/cover-art" },
 };
@@ -28,13 +29,13 @@ function itemKey(artist: string, label: string) {
 
 export default async function CoverArtPage() {
   const day = pacificDayNumber();
-  const [listicles, playlists, recentSongs, settings] = await Promise.all([
+  const [listicles, playlists, allSongs, settings] = await Promise.all([
     publishedListicles(),
     publishedPlaylists(),
-    publishedRecentSongs(7, day),
+    publishedRecentSongs(500, day),
     publishedSiteSettings(),
   ]);
-  const [song, ...otherSongs] = recentSongs;
+  const [song, ...otherSongs] = allSongs.slice(0, 7);
 
   const byKey = new Map<string, CoverArtTrack>();
 
@@ -78,6 +79,25 @@ export default async function CoverArtPage() {
         sourcePath: playlist.path,
       });
     }
+  }
+
+  for (const sotd of allSongs) {
+    const raw = sotd as typeof sotd & { album?: string | null };
+    const cover = sotd.cover ?? coverFromUri(sotd.spotify?.uri);
+    const albumName = typeof raw.album === "string" ? raw.album.trim() : "";
+    const label = albumName || sotd.title;
+    if (!cover || !sotd.artist || !label) continue;
+    const key = itemKey(sotd.artist, label);
+    if (byKey.has(key)) continue;
+    byKey.set(key, {
+      id: `sotd-${sotd.iso}-${key}`,
+      label,
+      isAlbum: Boolean(albumName),
+      artist: sotd.artist,
+      cover,
+      sourceLabel: "Song of the Day",
+      sourcePath: `/song-of-the-day#${sotd.iso}`,
+    });
   }
 
   const tracks = Array.from(byKey.values());
