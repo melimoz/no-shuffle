@@ -2,6 +2,7 @@ export type CatalogTrack = {
   rank: number;
   title: string;
   artist: string;
+  album?: string;
   uri: string;
   href: string;
   durationMs?: number;
