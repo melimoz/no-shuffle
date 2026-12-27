@@ -228,6 +228,34 @@ export function OddOneOutGame({ playlists }: { playlists: OddPlaylist[] }) {
         </div>
       </div>
 
+      {picked ? (
+        <div
+          className="scrap"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            textAlign: "center",
+            gap: "0.75rem",
+            border: isCorrect ? "2px solid #009963" : "1px solid var(--line)",
+          }}
+        >
+          <div>
+            <p className="kicker" style={{ margin: "0 0 0.25rem" }}>
+              {isCorrect ? "Nailed it" : "Not quite"}
+            </p>
+            <p style={{ margin: 0 }}>
+              The three matches are from <Link href={round.mainPath}>{round.mainTitle}</Link>. The intruder came from{" "}
+              <Link href={round.intruderPath}>{round.intruderTitle}</Link>.
+            </p>
+          </div>
+          <button type="button" className="solid" onClick={nextRound}>
+            Next round →
+          </button>
+        </div>
+      ) : null}
+
       <div className="odd-choices-grid">
         {round.choices.map((choice) => {
           const revealed = picked !== null;
@@ -299,33 +327,6 @@ export function OddOneOutGame({ playlists }: { playlists: OddPlaylist[] }) {
           );
         })}
       </div>
-
-      {picked ? (
-        <div
-          className="scrap"
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "1rem",
-            border: isCorrect ? "2px solid #009963" : "1px solid var(--line)",
-          }}
-        >
-          <div>
-            <p className="kicker" style={{ margin: "0 0 0.25rem" }}>
-              {isCorrect ? "Nailed it" : "Not quite"}
-            </p>
-            <p style={{ margin: 0 }}>
-              The three matches are from <Link href={round.mainPath}>{round.mainTitle}</Link>. The intruder came from{" "}
-              <Link href={round.intruderPath}>{round.intruderTitle}</Link>.
-            </p>
-          </div>
-          <button type="button" className="solid" onClick={nextRound}>
-            Next round →
-          </button>
-        </div>
-      ) : null}
 
       <GameLeaderboard
         game="odd-one-out"
