@@ -10,8 +10,8 @@ import { publishedPosts } from "@/lib/published";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "News",
-  description: "Album announcements, tour dates, and new singles.",
+  title: "News · Indie Music Releases, Tours & Updates",
+  description: "Album announcements, tour dates, and indie music news covered on No Shuffle.",
   alternates: { canonical: "/news" },
 };
 
