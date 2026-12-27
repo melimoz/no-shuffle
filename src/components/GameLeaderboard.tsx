@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { GameScoreRow, GameSlug } from "@/lib/game-scores";
 
 const NAME_STORAGE_KEY = "noshuffle_player_name";
@@ -13,6 +13,7 @@ type GameLeaderboardProps = {
   streakLabel?: string;
   streakSuffix?: string;
   canSubmit?: boolean;
+  autoSubmit?: boolean;
 };
 
 export function GameLeaderboard({
@@ -23,14 +24,17 @@ export function GameLeaderboard({
   streakLabel = "Streak",
   streakSuffix = "",
   canSubmit = true,
+  autoSubmit = false,
 }: GameLeaderboardProps) {
   const [scope, setScope] = useState<"all" | "today">("all");
   const [scores, setScores] = useState<GameScoreRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [playerName, setPlayerName] = useState("");
+  const [nameLoaded, setNameLoaded] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submittedKey, setSubmittedKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const autoAttemptedRef = useRef<string | null>(null);
 
   const currentRunKey = `${game}:${score}:${streak}`;
 
@@ -40,6 +44,8 @@ export function GameLeaderboard({
       if (saved) setPlayerName(saved);
     } catch {
       // Ignore storage errors
+    } finally {
+      setNameLoaded(true);
     }
   }, []);
 
@@ -67,57 +73,77 @@ export function GameLeaderboard({
     };
   }, [game, scope]);
 
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    setError(null);
-    const trimmed = playerName.trim();
-    if (!trimmed) {
-      setError("Enter a nickname first.");
-      return;
-    }
-    if (score <= 0 && streak <= 0) {
-      setError("Score at least 1 point before submitting.");
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const res = await fetch("/api/games/leaderboard", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ game, playerName: trimmed, score, streak }),
-      });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        scores?: GameScoreRow[];
-      };
-      if (!res.ok || !data.ok) {
-        setError(data.error ?? "Could not save score.");
+  const submitScore = useCallback(
+    async (nameToUse: string) => {
+      const trimmed = nameToUse.trim();
+      if (!trimmed) {
+        setError("Enter a nickname first.");
         return;
       }
+      if (score <= 0 && streak <= 0) {
+        setError("Score at least 1 point before submitting.");
+        return;
+      }
+
+      setError(null);
+      setSubmitting(true);
       try {
-        window.localStorage.setItem(NAME_STORAGE_KEY, trimmed);
-      } catch {
-        // Ignore storage errors
-      }
-      setSubmittedKey(currentRunKey);
-      if (scope === "all" && Array.isArray(data.scores)) {
-        setScores(data.scores);
-      } else {
-        const refreshed = await fetch(
-          `/api/games/leaderboard?game=${encodeURIComponent(game)}&scope=${scope}&limit=10`,
-          { cache: "no-store" },
-        ).then((r) => r.json());
-        if (refreshed.ok && Array.isArray(refreshed.scores)) {
-          setScores(refreshed.scores);
+        const res = await fetch("/api/games/leaderboard", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ game, playerName: trimmed, score, streak }),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          scores?: GameScoreRow[];
+        };
+        if (!res.ok || !data.ok) {
+          setError(data.error ?? "Could not save score.");
+          return;
         }
+        try {
+          window.localStorage.setItem(NAME_STORAGE_KEY, trimmed);
+        } catch {
+          // Ignore storage errors
+        }
+        setSubmittedKey(currentRunKey);
+        if (scope === "all" && Array.isArray(data.scores)) {
+          setScores(data.scores);
+        } else {
+          const refreshed = await fetch(
+            `/api/games/leaderboard?game=${encodeURIComponent(game)}&scope=${scope}&limit=10`,
+            { cache: "no-store" },
+          ).then((r) => r.json());
+          if (refreshed.ok && Array.isArray(refreshed.scores)) {
+            setScores(refreshed.scores);
+          }
+        }
+      } catch {
+        setError("Could not save score. Try again.");
+      } finally {
+        setSubmitting(false);
       }
-    } catch {
-      setError("Could not save score. Try again.");
-    } finally {
-      setSubmitting(false);
-    }
+    },
+    [currentRunKey, game, scope, score, streak],
+  );
+
+  useEffect(() => {
+    if (!autoSubmit || !nameLoaded || !canSubmit) return;
+    if (score <= 0 && streak <= 0) return;
+    if (submittedKey === currentRunKey) return;
+    if (autoAttemptedRef.current === currentRunKey) return;
+
+    const trimmed = playerName.trim();
+    if (!trimmed) return;
+
+    autoAttemptedRef.current = currentRunKey;
+    void submitScore(trimmed);
+  }, [autoSubmit, nameLoaded, canSubmit, score, streak, submittedKey, currentRunKey, playerName, submitScore]);
+
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    void submitScore(playerName);
   }
 
   return (
@@ -172,7 +198,7 @@ export function GameLeaderboard({
         </form>
       ) : submittedKey === currentRunKey ? (
         <p className="mt-4 border-b border-black/10 pb-4 text-xs font-semibold text-[#062e23]">
-          Score posted to the global board.
+          Score posted to the global board{playerName.trim() ? ` as ${playerName.trim()}` : ""}.
         </p>
       ) : null}
 
