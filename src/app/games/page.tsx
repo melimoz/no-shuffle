@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getAllGamesQuickStats, type GameQuickStats, type GameSlug } from "@/lib/game-scores";
 import { listLyrics } from "@/lib/lyrics";
 import { publishedListicles, publishedPlaylists } from "@/lib/published";
 import { listShuffleGrids } from "@/lib/shuffle-grid-db";
@@ -13,6 +14,14 @@ export const metadata: Metadata = {
 };
 
 const SHUFFLE_GRID_IMAGE = "https://noshuffle.net/api/site-media/post-5ee549314408";
+
+const GAME_META: Record<GameSlug, { label: string; href: string }> = {
+  "shuffle-grid": { label: "Shuffle Grid", href: "/shuffle-grid" },
+  "odd-one-out": { label: "Odd One Out", href: "/odd-one-out" },
+  "lyric-match": { label: "Lyric Match", href: "/lyric-match" },
+  "cover-art": { label: "Cover Art", href: "/cover-art" },
+  timeline: { label: "Timeline", href: "/timeline" },
+};
 
 function OddIcon() {
   return (
@@ -62,12 +71,85 @@ function LyricIcon() {
   );
 }
 
+function CoverIcon() {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        flexShrink: 0,
+        position: "relative",
+        width: "52px",
+        height: "52px",
+        padding: "6px",
+        background: "#f6f4ef",
+        border: "2px solid #009963",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <span
+        style={{
+          display: "block",
+          width: "34px",
+          height: "34px",
+          border: "3px solid #061a12",
+          background: "#009963",
+          boxSizing: "border-box",
+        }}
+      />
+      <span
+        style={{
+          position: "absolute",
+          width: "14px",
+          height: "14px",
+          background: "#061a12",
+        }}
+      />
+    </div>
+  );
+}
+
+function TimelineIcon() {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        flexShrink: 0,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        width: "52px",
+        height: "52px",
+        padding: "7px",
+        background: "#f6f4ef",
+        border: "2px solid #009963",
+        position: "relative",
+      }}
+    >
+      <span
+        style={{
+          position: "absolute",
+          left: "7px",
+          right: "7px",
+          height: "3px",
+          background: "#061a12",
+        }}
+      />
+      <span style={{ position: "relative", width: "9px", height: "9px", background: "#061a12" }} />
+      <span style={{ position: "relative", width: "11px", height: "11px", background: "#009963" }} />
+      <span style={{ position: "relative", width: "9px", height: "9px", background: "#061a12" }} />
+    </div>
+  );
+}
+
 export default async function GamesPage() {
-  const [grids, playlists, listicles, lyrics] = await Promise.all([
+  const [grids, playlists, listicles, lyrics, allStats] = await Promise.all([
     listShuffleGrids().catch(() => []),
     publishedPlaylists().catch(() => []),
     publishedListicles().catch(() => []),
     listLyrics().catch(() => []),
+    getAllGamesQuickStats().catch(() => [] as GameQuickStats[]),
   ]);
 
   const gridCount = grids.length;
@@ -75,6 +157,21 @@ export default async function GamesPage() {
     (item) => Array.isArray(item.tracks) && item.tracks.length >= 3,
   ).length;
   const activeLyricCount = lyrics.filter((l) => l.active && l.lyric.trim()).length;
+
+  const statsByGame = new Map<GameSlug, GameQuickStats>();
+  for (const row of allStats) {
+    statsByGame.set(row.game, row);
+  }
+
+  const orderedSlugs: GameSlug[] = [
+    "shuffle-grid",
+    "odd-one-out",
+    "lyric-match",
+    "cover-art",
+    "timeline",
+  ];
+
+  const totalPlays = allStats.reduce((sum, item) => sum + item.plays, 0);
 
   return (
     <div className="page">
@@ -118,7 +215,7 @@ export default async function GamesPage() {
             <span style={{ opacity: 0.78 }}>By Melissa Shain</span>
             <span style={{ opacity: 0.45 }}>·</span>
             <span style={{ color: "#009963", fontWeight: 700 }}>
-              3 Games Live
+              5 Games Live
             </span>
           </div>
 
@@ -285,12 +382,13 @@ export default async function GamesPage() {
         </div>
       </Link>
 
-      {/* Secondary quick-play games */}
+      {/* Quick-play games grid */}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
           gap: "1.25rem",
+          marginBottom: "1.5rem",
         }}
       >
         <Link
@@ -440,7 +538,295 @@ export default async function GamesPage() {
             Play Lyric Match →
           </span>
         </Link>
+
+        <Link
+          href="/cover-art"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            gap: "1rem",
+            textDecoration: "none",
+            background: "#061a12",
+            color: "#f6f4ef",
+            border: "2px solid #009963",
+            boxShadow: "5px 5px 0 #009963",
+            padding: "1.25rem 1.3rem",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "1rem" }}>
+            <div>
+              <p
+                style={{
+                  margin: "0 0 0.35rem",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.68rem",
+                  fontWeight: 700,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  color: "#009963",
+                }}
+              >
+                Spot The Sleeve
+              </p>
+              <h2
+                style={{
+                  margin: "0 0 0.45rem",
+                  fontSize: "1.45rem",
+                  fontWeight: 800,
+                  lineHeight: 1.15,
+                  color: "#f6f4ef",
+                }}
+              >
+                Cover Art
+              </h2>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: "0.94rem",
+                  lineHeight: 1.45,
+                  color: "rgba(246, 244, 239, 0.82)",
+                }}
+              >
+                Guess the song/artist from a zoomed-in crop of its cover art.
+                Zoom out if you need a clue.
+              </p>
+            </div>
+            <CoverIcon />
+          </div>
+          <span
+            style={{
+              display: "inline-block",
+              alignSelf: "flex-start",
+              background: "#009963",
+              color: "#061a12",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.68rem",
+              fontWeight: 800,
+              letterSpacing: "0.07em",
+              textTransform: "uppercase",
+              padding: "0.3rem 0.65rem",
+            }}
+          >
+            Play Cover Art →
+          </span>
+        </Link>
+
+        <Link
+          href="/timeline"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            gap: "1rem",
+            textDecoration: "none",
+            background: "#061a12",
+            color: "#f6f4ef",
+            border: "2px solid #009963",
+            boxShadow: "5px 5px 0 #009963",
+            padding: "1.25rem 1.3rem",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "1rem" }}>
+            <div>
+              <p
+                style={{
+                  margin: "0 0 0.35rem",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.68rem",
+                  fontWeight: 700,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  color: "#009963",
+                }}
+              >
+                Release Order
+              </p>
+              <h2
+                style={{
+                  margin: "0 0 0.45rem",
+                  fontSize: "1.45rem",
+                  fontWeight: 800,
+                  lineHeight: 1.15,
+                  color: "#f6f4ef",
+                }}
+              >
+                Timeline
+              </h2>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: "0.94rem",
+                  lineHeight: 1.45,
+                  color: "rgba(246, 244, 239, 0.82)",
+                }}
+              >
+                Put No Shuffle picks in chronological order. How well do you
+                actually know the release dates?
+              </p>
+            </div>
+            <TimelineIcon />
+          </div>
+          <span
+            style={{
+              display: "inline-block",
+              alignSelf: "flex-start",
+              background: "#009963",
+              color: "#061a12",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.68rem",
+              fontWeight: 800,
+              letterSpacing: "0.07em",
+              textTransform: "uppercase",
+              padding: "0.3rem 0.65rem",
+            }}
+          >
+            Play Timeline →
+          </span>
+        </Link>
       </div>
+
+      {/* Global Leaderboard Quick Stats */}
+      <section
+        style={{
+          background: "#ffffff",
+          color: "#061a12",
+          border: "2px solid #061a12",
+          boxShadow: "5px 5px 0 #009963",
+          padding: "1.25rem 1.35rem",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "baseline",
+            justifyContent: "space-between",
+            gap: "0.5rem",
+            borderBottom: "2px solid #061a12",
+            paddingBottom: "0.65rem",
+            marginBottom: "0.85rem",
+          }}
+        >
+          <div>
+            <p
+              style={{
+                margin: "0 0 0.15rem",
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.66rem",
+                fontWeight: 700,
+                letterSpacing: "0.09em",
+                textTransform: "uppercase",
+                color: "#009963",
+              }}
+            >
+              Global Leaderboard
+            </p>
+            <h2
+              style={{
+                margin: 0,
+                fontSize: "1.3rem",
+                fontWeight: 900,
+                letterSpacing: "-0.02em",
+                textTransform: "uppercase",
+              }}
+            >
+              Arcade Quick Stats
+            </h2>
+          </div>
+          <span
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.7rem",
+              fontWeight: 700,
+              color: "rgba(6, 26, 18, 0.7)",
+              textTransform: "uppercase",
+            }}
+          >
+            {totalPlays} {totalPlays === 1 ? "posted score" : "posted scores"}
+          </span>
+        </div>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(185px, 1fr))",
+            gap: "0.75rem",
+          }}
+        >
+          {orderedSlugs.map((slug) => {
+            const stat = statsByGame.get(slug);
+            const meta = GAME_META[slug];
+            const hasScores = (stat?.plays ?? 0) > 0;
+
+            return (
+              <Link
+                key={slug}
+                href={meta.href}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "space-between",
+                  gap: "0.45rem",
+                  textDecoration: "none",
+                  background: "#f6f4ef",
+                  color: "#061a12",
+                  border: "2px solid #061a12",
+                  padding: "0.75rem 0.85rem",
+                }}
+              >
+                <div
+                  style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "0.7rem",
+                    fontWeight: 800,
+                    letterSpacing: "0.06em",
+                    textTransform: "uppercase",
+                    color: "#061a12",
+                  }}
+                >
+                  {meta.label}
+                </div>
+                {hasScores && stat ? (
+                  <div style={{ fontSize: "0.84rem", lineHeight: 1.35 }}>
+                    <div>
+                      <strong style={{ fontWeight: 800 }}>Top:</strong>{" "}
+                      <span>{stat.topScore}</span>
+                      {stat.topPlayer ? (
+                        <span style={{ color: "rgba(6, 26, 18, 0.7)" }}>
+                          {" "}
+                          ({stat.topPlayer})
+                        </span>
+                      ) : null}
+                    </div>
+                    <div
+                      style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "0.66rem",
+                        color: "rgba(6, 26, 18, 0.65)",
+                        marginTop: "0.15rem",
+                      }}
+                    >
+                      Best streak: {stat.topStreak} · {stat.plays}{" "}
+                      {stat.plays === 1 ? "entry" : "entries"}
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "0.68rem",
+                      color: "rgba(6, 26, 18, 0.6)",
+                    }}
+                  >
+                    No scores yet. Claim #1 →
+                  </div>
+                )}
+              </Link>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }
