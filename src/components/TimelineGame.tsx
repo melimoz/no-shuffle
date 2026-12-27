@@ -65,7 +65,19 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
       setStreak(0);
       return;
     }
-    const [anchor, next, ...rest] = shuffled;
+
+    const [anchor, ...remaining] = shuffled;
+    const diffYearIdx = remaining.findIndex((item) => item.year !== anchor.year);
+    let next: TimelineTrack;
+    let rest: TimelineTrack[];
+
+    if (diffYearIdx >= 0) {
+      next = remaining[diffYearIdx];
+      rest = [...remaining.slice(0, diffYearIdx), ...remaining.slice(diffYearIdx + 1)];
+    } else {
+      [next, ...rest] = remaining;
+    }
+
     setTimeline([{ ...anchor, status: "anchor" }]);
     setCurrent(next);
     setDeck(rest);
@@ -149,12 +161,12 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
 
   function slotLabel(index: number) {
     if (timeline.length === 0) return "Place here";
-    if (index === 0) return `Before ${timeline[0].year}`;
-    if (index === timeline.length) return `After ${timeline[timeline.length - 1].year}`;
+    if (index === 0) return `${timeline[0].year} or earlier`;
+    if (index === timeline.length) return `${timeline[timeline.length - 1].year} or later`;
     const prev = timeline[index - 1].year;
     const next = timeline[index].year;
     if (prev === next) return `Also ${prev}`;
-    return `Between ${prev} and ${next}`;
+    return `${prev} to ${next}`;
   }
 
   return (
