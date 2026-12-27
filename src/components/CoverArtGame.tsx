@@ -160,6 +160,19 @@ export function CoverArtGame({ tracks }: { tracks: CoverArtTrack[] }) {
 
   return (
     <div style={{ display: "grid", gap: "1rem" }}>
+      <style>{`
+        .cover-choices-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0.75rem;
+        }
+        @media (max-width: 600px) {
+          .cover-choices-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+      `}</style>
+
       <div
         style={{
           background: "#061a12",
@@ -264,13 +277,36 @@ export function CoverArtGame({ tracks }: { tracks: CoverArtTrack[] }) {
         </div>
       </div>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: "0.75rem",
-        }}
-      >
+      {revealed ? (
+        <div
+          className="scrap"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            textAlign: "center",
+            gap: "0.75rem",
+            border: isCorrect ? "2px solid #009963" : "1px solid var(--line)",
+          }}
+        >
+          <div>
+            <p className="kicker" style={{ margin: "0 0 0.25rem" }}>
+              {isCorrect ? "Good eye" : "Not quite"}
+            </p>
+            <p style={{ margin: 0 }}>
+              <strong>{round.answer.artist}</strong> -{" "}
+              {round.answer.isAlbum ? round.answer.label : `“${round.answer.label}”`} (from{" "}
+              <Link href={round.answer.sourcePath}>{round.answer.sourceLabel}</Link>).
+            </p>
+          </div>
+          <button type="button" className="solid" onClick={nextRound}>
+            Next cover →
+          </button>
+        </div>
+      ) : null}
+
+      <div className="cover-choices-grid">
         {round.choices.map((choice) => {
           const isThisPicked = picked === choice.key;
           let bg = "#ffffff";
@@ -321,34 +357,6 @@ export function CoverArtGame({ tracks }: { tracks: CoverArtTrack[] }) {
           );
         })}
       </div>
-
-      {revealed ? (
-        <div
-          className="scrap"
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "1rem",
-            border: isCorrect ? "2px solid #009963" : "1px solid var(--line)",
-          }}
-        >
-          <div>
-            <p className="kicker" style={{ margin: "0 0 0.25rem" }}>
-              {isCorrect ? "Good eye" : "Not quite"}
-            </p>
-            <p style={{ margin: 0 }}>
-              <strong>{round.answer.artist}</strong> -{" "}
-              {round.answer.isAlbum ? round.answer.label : `“${round.answer.label}”`} (from{" "}
-              <Link href={round.answer.sourcePath}>{round.answer.sourceLabel}</Link>).
-            </p>
-          </div>
-          <button type="button" className="solid" onClick={nextRound}>
-            Next cover →
-          </button>
-        </div>
-      ) : null}
 
       <GameLeaderboard
         game="cover-art"
