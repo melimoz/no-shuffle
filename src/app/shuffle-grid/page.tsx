@@ -58,8 +58,8 @@ export default async function ShuffleGridPage({
       <header
         style={{
           maxWidth: "760px",
-          margin: "0 auto 1rem",
-          padding: "0.9rem 1.15rem",
+          margin: "0 auto 0.75rem",
+          padding: "0.85rem 1.15rem",
           background: "#061a12",
           color: "#f6f4ef",
           border: "2px solid #009963",
@@ -76,23 +76,25 @@ export default async function ShuffleGridPage({
               flexWrap: "wrap",
               alignItems: "center",
               gap: "0.5rem",
-              marginBottom: "0.35rem",
+              marginBottom: "0.3rem",
               fontFamily: "var(--font-mono)",
               fontSize: "0.66rem",
               letterSpacing: "0.08em",
               textTransform: "uppercase",
             }}
           >
-            <span
+            <Link
+              href="/games"
               style={{
                 background: "#009963",
                 color: "#061a12",
                 fontWeight: 800,
                 padding: "0.12rem 0.45rem",
+                textDecoration: "none",
               }}
             >
               Games · #{board.number}
-            </span>
+            </Link>
             <span style={{ opacity: 0.78 }}>By Melissa Shain</span>
             <span style={{ opacity: 0.45 }}>·</span>
             <span style={{ color: "#009963", fontWeight: 700 }}>
@@ -113,19 +115,6 @@ export default async function ShuffleGridPage({
             <span>SHUFFLE </span>
             <span style={{ color: "#009963" }}>GRID</span>
           </h1>
-
-          <p
-            style={{
-              margin: "0.35rem 0 0",
-              fontFamily: "var(--font-mono)",
-              fontSize: "0.72rem",
-              lineHeight: 1.35,
-              color: "rgba(246, 244, 239, 0.84)",
-            }}
-          >
-            Nine squares, nine guesses. Every pick is verified against iTunes
-            metadata.
-          </p>
         </div>
 
         {/* Crisp mini 3x3 grid mark */}
@@ -134,8 +123,8 @@ export default async function ShuffleGridPage({
           style={{
             flexShrink: 0,
             display: "grid",
-            gridTemplateColumns: "repeat(3, 18px)",
-            gridTemplateRows: "repeat(3, 18px)",
+            gridTemplateColumns: "repeat(3, 15px)",
+            gridTemplateRows: "repeat(3, 15px)",
             gap: "3px",
             padding: "5px",
             background: "#f6f4ef",
@@ -153,6 +142,59 @@ export default async function ShuffleGridPage({
           ))}
         </div>
       </header>
+
+      <div
+        style={{
+          maxWidth: "760px",
+          margin: "0 auto 1.25rem",
+          padding: "0.45rem 0 0.45rem 0.85rem",
+          borderLeft: "3px solid #009963",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "0.5rem 1rem",
+        }}
+      >
+        <p
+          style={{
+            margin: 0,
+            fontSize: "0.98rem",
+            lineHeight: 1.4,
+            color: "var(--ink)",
+          }}
+        >
+          <strong
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.7rem",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "#009963",
+              marginRight: "0.55rem",
+            }}
+          >
+            How to play
+          </strong>
+          Nine squares, nine guesses. Pick a song that fits both the row and column clues. Every pick is verified against iTunes metadata.
+        </p>
+
+        <Link
+          href="/games"
+          style={{
+            flexShrink: 0,
+            fontFamily: "var(--font-mono)",
+            fontSize: "0.7rem",
+            fontWeight: 700,
+            letterSpacing: "0.07em",
+            textTransform: "uppercase",
+            textDecoration: "none",
+            color: "var(--muted)",
+          }}
+        >
+          ← All Games
+        </Link>
+      </div>
 
       <ShuffleGridGame key={board.id} board={board} />
 
@@ -290,85 +332,134 @@ export default async function ShuffleGridPage({
         </section>
       ) : null}
 
-      <section className="home-sotd-box" aria-labelledby="home-sotd-heading">
-        <div className="home-sotd-head">
-          <h2 id="home-sotd-heading">{settings.homeSotdHeading}</h2>
-          <Link href="/song-of-the-day">{settings.homeSotdLink}</Link>
-        </div>
-        <div className="home-sotd-body">
-          <SongFeature
-            song={song}
-            recent={recentSongs}
-            level="h3"
-            recentHeading={settings.homeRecentHeading}
-            recentLink={settings.homeRecentLink}
-            compact
-          />
-        </div>
-        <div
-          className="home-sotd-spinning"
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "0.75rem",
-            background: "#061a12",
-            color: "#f6f4ef",
-            border: "2px solid #009963",
-            padding: "0.65rem 0.85rem",
-          }}
+      <div
+        style={{
+          marginTop: "2.75rem",
+          paddingTop: "1.5rem",
+          borderTop: "2px dashed var(--line)",
+        }}
+      >
+        <p
+          className="kicker"
+          style={{ margin: "0 0 0.75rem", opacity: 0.7 }}
         >
-          <span
+          After the game · Around No Shuffle
+        </p>
+
+        <section className="home-sotd-box" aria-labelledby="home-sotd-heading">
+          <div className="home-sotd-head">
+            <h2 id="home-sotd-heading">{settings.homeSotdHeading}</h2>
+            <Link href="/song-of-the-day">{settings.homeSotdLink}</Link>
+          </div>
+          <div className="home-sotd-body">
+            <SongFeature
+              song={song}
+              recent={recentSongs}
+              level="h3"
+              recentHeading={settings.homeRecentHeading}
+              recentLink={settings.homeRecentLink}
+              compact
+            />
+          </div>
+          <div
+            className="home-sotd-spinning"
             style={{
-              fontFamily: "var(--font-mono)",
-              fontSize: "0.72rem",
-              fontWeight: 700,
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              color: "#009963",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "0.75rem",
+              background: "#061a12",
+              color: "#f6f4ef",
+              border: "2px solid #009963",
+              padding: "0.65rem 0.85rem",
             }}
           >
-            More Games
-          </span>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-            <Link
-              href="/odd-one-out"
+            <span
               style={{
-                background: "#009963",
-                color: "#061a12",
                 fontFamily: "var(--font-mono)",
-                fontSize: "0.68rem",
-                fontWeight: 800,
-                letterSpacing: "0.07em",
+                fontSize: "0.72rem",
+                fontWeight: 700,
+                letterSpacing: "0.08em",
                 textTransform: "uppercase",
-                textDecoration: "none",
-                padding: "0.28rem 0.65rem",
-                whiteSpace: "nowrap",
+                color: "#009963",
               }}
             >
-              Odd One Out →
-            </Link>
-            <Link
-              href="/lyric-match"
-              style={{
-                background: "#009963",
-                color: "#061a12",
-                fontFamily: "var(--font-mono)",
-                fontSize: "0.68rem",
-                fontWeight: 800,
-                letterSpacing: "0.07em",
-                textTransform: "uppercase",
-                textDecoration: "none",
-                padding: "0.28rem 0.65rem",
-                whiteSpace: "nowrap",
-              }}
-            >
-              Lyric Match →
-            </Link>
+              More Games
+            </span>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+              <Link
+                href="/odd-one-out"
+                style={{
+                  background: "#009963",
+                  color: "#061a12",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.68rem",
+                  fontWeight: 800,
+                  letterSpacing: "0.07em",
+                  textTransform: "uppercase",
+                  textDecoration: "none",
+                  padding: "0.28rem 0.65rem",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Odd One Out →
+              </Link>
+              <Link
+                href="/lyric-match"
+                style={{
+                  background: "#009963",
+                  color: "#061a12",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.68rem",
+                  fontWeight: 800,
+                  letterSpacing: "0.07em",
+                  textTransform: "uppercase",
+                  textDecoration: "none",
+                  padding: "0.28rem 0.65rem",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Lyric Match →
+              </Link>
+              <Link
+                href="/timeline"
+                style={{
+                  background: "#009963",
+                  color: "#061a12",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.68rem",
+                  fontWeight: 800,
+                  letterSpacing: "0.07em",
+                  textTransform: "uppercase",
+                  textDecoration: "none",
+                  padding: "0.28rem 0.65rem",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Timeline →
+              </Link>
+              <Link
+                href="/cover-art"
+                style={{
+                  background: "#009963",
+                  color: "#061a12",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.68rem",
+                  fontWeight: 800,
+                  letterSpacing: "0.07em",
+                  textTransform: "uppercase",
+                  textDecoration: "none",
+                  padding: "0.28rem 0.65rem",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Cover Art →
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }
