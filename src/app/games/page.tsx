@@ -17,11 +17,19 @@ const SHUFFLE_GRID_IMAGE = "https://noshuffle.net/api/site-media/post-5ee5493144
 
 const GAME_META: Record<
   GameSlug,
-  { label: string; href: string; scoreSuffix: string; secondaryLabel: string; secondarySuffix: string }
+  {
+    label: string;
+    href: string;
+    scoreCaption: string;
+    scoreSuffix: string;
+    secondaryLabel: string;
+    secondarySuffix: string;
+  }
 > = {
   "shuffle-grid": {
     label: "Shuffle Grid",
     href: "/shuffle-grid",
+    scoreCaption: "All-time best",
     scoreSuffix: "/9",
     secondaryLabel: "This week",
     secondarySuffix: "/9",
@@ -29,6 +37,7 @@ const GAME_META: Record<
   "odd-one-out": {
     label: "Odd One Out",
     href: "/odd-one-out",
+    scoreCaption: "Top score",
     scoreSuffix: "",
     secondaryLabel: "Best streak",
     secondarySuffix: "",
@@ -36,6 +45,7 @@ const GAME_META: Record<
   "lyric-match": {
     label: "Lyric Match",
     href: "/lyric-match",
+    scoreCaption: "Top score",
     scoreSuffix: "",
     secondaryLabel: "Best streak",
     secondarySuffix: "",
@@ -43,6 +53,7 @@ const GAME_META: Record<
   "cover-art": {
     label: "Cover Art",
     href: "/cover-art",
+    scoreCaption: "Top score",
     scoreSuffix: "",
     secondaryLabel: "Best streak",
     secondarySuffix: "",
@@ -50,6 +61,7 @@ const GAME_META: Record<
   timeline: {
     label: "Timeline",
     href: "/timeline",
+    scoreCaption: "Top run",
     scoreSuffix: "",
     secondaryLabel: "Best streak",
     secondarySuffix: "",
@@ -268,9 +280,9 @@ export default async function GamesPage() {
           grid-template-columns: repeat(5, minmax(0, 1fr));
           gap: 0.75rem;
         }
-        @media (max-width: 960px) {
+        @media (max-width: 1020px) {
           .arcade-stats-grid {
-            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
           }
         }
         @media (max-width: 680px) {
@@ -884,9 +896,9 @@ export default async function GamesPage() {
                     color: hasScores ? "#f6f4ef" : "rgba(6, 26, 18, 0.72)",
                     padding: "0.42rem 0.65rem",
                     fontFamily: "var(--font-mono)",
-                    fontSize: "0.64rem",
+                    fontSize: "0.62rem",
                     fontWeight: 800,
-                    letterSpacing: "0.06em",
+                    letterSpacing: "0.05em",
                     textTransform: "uppercase",
                   }}
                 >
@@ -897,11 +909,12 @@ export default async function GamesPage() {
                     <span
                       style={{
                         color: "#009963",
-                        fontSize: "0.6rem",
+                        fontSize: "0.58rem",
                         flexShrink: 0,
+                        whiteSpace: "nowrap",
                       }}
                     >
-                      {stat.plays}
+                      {stat.plays} {stat.plays === 1 ? "score" : "scores"}
                     </span>
                   ) : null}
                 </div>
@@ -913,65 +926,102 @@ export default async function GamesPage() {
                       display: "flex",
                       flexDirection: "column",
                       justifyContent: "space-between",
-                      gap: "0.65rem",
-                      padding: "0.75rem 0.7rem",
+                      gap: "0.6rem",
+                      padding: "0.75rem 0.7rem 0.65rem",
                     }}
                   >
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "baseline",
-                        justifyContent: "space-between",
-                        gap: "0.4rem",
-                      }}
-                    >
+                    <div>
                       <span
                         style={{
+                          display: "block",
                           fontFamily: "var(--font-mono)",
-                          fontSize: "1.65rem",
-                          fontWeight: 900,
-                          lineHeight: 1,
-                          letterSpacing: "-0.03em",
-                          color: "#061a12",
+                          fontSize: "0.56rem",
+                          fontWeight: 700,
+                          letterSpacing: "0.07em",
+                          textTransform: "uppercase",
+                          color: "rgba(6, 26, 18, 0.55)",
+                          marginBottom: "0.2rem",
                         }}
                       >
-                        {stat.topScore}
-                        <span style={{ fontSize: "0.95rem", opacity: 0.55 }}>{meta.scoreSuffix}</span>
+                        {meta.scoreCaption}
                       </span>
-                      {stat.topPlayer ? (
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "baseline",
+                          justifyContent: "space-between",
+                          gap: "0.4rem",
+                        }}
+                      >
                         <span
                           style={{
-                            background: "#009963",
-                            color: "#061a12",
                             fontFamily: "var(--font-mono)",
-                            fontSize: "0.6rem",
-                            fontWeight: 800,
-                            padding: "0.14rem 0.4rem",
-                            maxWidth: "90px",
-                            whiteSpace: "nowrap",
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
+                            fontSize: "1.7rem",
+                            fontWeight: 900,
+                            lineHeight: 1,
+                            letterSpacing: "-0.03em",
+                            color: "#061a12",
                           }}
                         >
-                          #1 {stat.topPlayer}
+                          {stat.topScore}
+                          <span style={{ fontSize: "0.95rem", opacity: 0.55 }}>{meta.scoreSuffix}</span>
                         </span>
-                      ) : null}
+                        {stat.topPlayer ? (
+                          <span
+                            style={{
+                              background: "#009963",
+                              color: "#061a12",
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "0.6rem",
+                              fontWeight: 800,
+                              padding: "0.14rem 0.4rem",
+                              maxWidth: "88px",
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            #1 {stat.topPlayer}
+                          </span>
+                        ) : null}
+                      </div>
                     </div>
 
                     <div
                       style={{
                         borderTop: "1px solid rgba(6, 26, 18, 0.14)",
                         paddingTop: "0.45rem",
-                        fontFamily: "var(--font-mono)",
-                        fontSize: "0.62rem",
-                        fontWeight: 700,
-                        letterSpacing: "0.04em",
-                        textTransform: "uppercase",
-                        color: "rgba(6, 26, 18, 0.7)",
-                        whiteSpace: "nowrap",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "0.28rem",
                       }}
                     >
-                      {secondaryText}
+                      <span
+                        style={{
+                          fontFamily: "var(--font-mono)",
+                          fontSize: "0.62rem",
+                          fontWeight: 700,
+                          letterSpacing: "0.03em",
+                          textTransform: "uppercase",
+                          color: "rgba(6, 26, 18, 0.72)",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {secondaryText}
+                      </span>
+                      <span
+                        style={{
+                          fontFamily: "var(--font-mono)",
+                          fontSize: "0.6rem",
+                          fontWeight: 800,
+                          letterSpacing: "0.06em",
+                          textTransform: "uppercase",
+                          color: "#009963",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        View board →
+                      </span>
                     </div>
                   </div>
                 ) : (
@@ -982,19 +1032,35 @@ export default async function GamesPage() {
                       flexDirection: "column",
                       justifyContent: "space-between",
                       gap: "0.6rem",
-                      padding: "0.75rem 0.7rem",
+                      padding: "0.75rem 0.7rem 0.65rem",
                     }}
                   >
-                    <div
-                      style={{
-                        fontFamily: "var(--font-mono)",
-                        fontSize: "1.4rem",
-                        fontWeight: 800,
-                        lineHeight: 1,
-                        color: "rgba(6, 26, 18, 0.22)",
-                      }}
-                    >
-                      --
+                    <div>
+                      <span
+                        style={{
+                          display: "block",
+                          fontFamily: "var(--font-mono)",
+                          fontSize: "0.56rem",
+                          fontWeight: 700,
+                          letterSpacing: "0.07em",
+                          textTransform: "uppercase",
+                          color: "rgba(6, 26, 18, 0.4)",
+                          marginBottom: "0.2rem",
+                        }}
+                      >
+                        {meta.scoreCaption}
+                      </span>
+                      <div
+                        style={{
+                          fontFamily: "var(--font-mono)",
+                          fontSize: "1.45rem",
+                          fontWeight: 800,
+                          lineHeight: 1,
+                          color: "rgba(6, 26, 18, 0.22)",
+                        }}
+                      >
+                        --
+                      </div>
                     </div>
                     <span
                       style={{
