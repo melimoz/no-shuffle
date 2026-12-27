@@ -59,6 +59,121 @@ export function GamesHubCard() {
           </div>
           <span className="games-hub-cta">Play →</span>
         </Link>
+
+        <Link href="/cover-art" className="games-hub-row">
+          <div
+            className="games-hub-mark"
+            aria-hidden="true"
+            style={{
+              position: "relative",
+              padding: "4px",
+              background: "#f6f4ef",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <div
+              style={{
+                width: "100%",
+                height: "100%",
+                background: "#061a12",
+                position: "relative",
+                overflow: "hidden",
+              }}
+            >
+              <span
+                style={{
+                  position: "absolute",
+                  width: "14px",
+                  height: "14px",
+                  borderRadius: "999px",
+                  background: "#009963",
+                  bottom: "-4px",
+                  right: "-4px",
+                }}
+              />
+              <span
+                style={{
+                  position: "absolute",
+                  inset: "3px",
+                  border: "1.5px dashed #f6f4ef",
+                }}
+              />
+            </div>
+          </div>
+          <div className="games-hub-copy">
+            <strong>Cover Art</strong>
+            <span>Guess the song/artist</span>
+          </div>
+          <span className="games-hub-cta">Play →</span>
+        </Link>
+
+        <Link href="/timeline" className="games-hub-row">
+          <div
+            className="games-hub-mark"
+            aria-hidden="true"
+            style={{
+              position: "relative",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              padding: "5px 4px",
+              background: "#f6f4ef",
+            }}
+          >
+            <span
+              style={{
+                position: "absolute",
+                left: "7px",
+                top: "7px",
+                bottom: "7px",
+                width: "1.5px",
+                background: "#061a12",
+              }}
+            />
+            {[
+              { dot: "#061a12", width: "13px", bar: "#061a12" },
+              { dot: "#009963", width: "16px", bar: "#009963" },
+              { dot: "#061a12", width: "10px", bar: "#061a12" },
+            ].map((row, idx) => (
+              <div
+                key={idx}
+                style={{
+                  position: "relative",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "3px",
+                }}
+              >
+                <span
+                  style={{
+                    display: "block",
+                    width: "7px",
+                    height: "7px",
+                    borderRadius: "999px",
+                    background: row.dot,
+                    border: "1.5px solid #f6f4ef",
+                    flexShrink: 0,
+                  }}
+                />
+                <span
+                  style={{
+                    display: "block",
+                    height: "3.5px",
+                    width: row.width,
+                    background: row.bar,
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+          <div className="games-hub-copy">
+            <strong>Timeline</strong>
+            <span>Order the years</span>
+          </div>
+          <span className="games-hub-cta">Play →</span>
+        </Link>
       </div>
     </section>
   );
