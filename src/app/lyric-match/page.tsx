@@ -121,16 +121,57 @@ export default async function LyricMatchPage() {
         </div>
       </header>
 
-      <p
+      <div
         style={{
           margin: "0 0 1.25rem",
-          fontSize: "1rem",
-          lineHeight: 1.45,
-          color: "var(--ink)",
+          padding: "0.45rem 0 0.45rem 0.85rem",
+          borderLeft: "3px solid #009963",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "0.5rem 1rem",
         }}
       >
-        A favorite line from the No Shuffle Lyric Bank and four tracks. Pick the one it belongs to.
-      </p>
+        <p
+          style={{
+            margin: 0,
+            fontSize: "0.98rem",
+            lineHeight: 1.4,
+            color: "var(--ink)",
+          }}
+        >
+          <strong
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.7rem",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "#009963",
+              marginRight: "0.55rem",
+            }}
+          >
+            How to play
+          </strong>
+          A favorite line from the No Shuffle Lyric Bank and four tracks. Pick the one it belongs to.
+        </p>
+
+        <Link
+          href="/games"
+          style={{
+            flexShrink: 0,
+            fontFamily: "var(--font-mono)",
+            fontSize: "0.7rem",
+            fontWeight: 700,
+            letterSpacing: "0.07em",
+            textTransform: "uppercase",
+            textDecoration: "none",
+            color: "var(--muted)",
+          }}
+        >
+          ← All Games
+        </Link>
+      </div>
 
       <LyricMatchGame lyrics={lyrics} decoys={decoys} />
 
