@@ -14,7 +14,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Cover Art · Free Album Sleeve Guessing Game",
+  title: "Cover Art · Free Album Cover Game",
   description: "A free cover art trivia game. Guess the song and artist from a zoomed-in " +
     "crop of its sleeve. Zoom out if you need a clue.",
   alternates: { canonical: "/cover-art" },
