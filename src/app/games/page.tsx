@@ -78,9 +78,9 @@ function CoverIcon() {
       style={{
         flexShrink: 0,
         position: "relative",
-        width: "52px",
-        height: "52px",
-        padding: "6px",
+        width: "58px",
+        height: "58px",
+        padding: "8px",
         background: "#f6f4ef",
         border: "2px solid #009963",
         display: "flex",
@@ -88,24 +88,34 @@ function CoverIcon() {
         justifyContent: "center",
       }}
     >
-      <span
+      <div
         style={{
-          display: "block",
-          width: "34px",
-          height: "34px",
-          border: "3px solid #061a12",
-          background: "#009963",
-          boxSizing: "border-box",
-        }}
-      />
-      <span
-        style={{
-          position: "absolute",
-          width: "14px",
-          height: "14px",
+          width: "100%",
+          height: "100%",
           background: "#061a12",
+          position: "relative",
+          overflow: "hidden",
         }}
-      />
+      >
+        <span
+          style={{
+            position: "absolute",
+            width: "24px",
+            height: "24px",
+            borderRadius: "999px",
+            background: "#009963",
+            bottom: "-6px",
+            right: "-6px",
+          }}
+        />
+        <span
+          style={{
+            position: "absolute",
+            inset: "5px",
+            border: "2px dashed #f6f4ef",
+          }}
+        />
+      </div>
     </div>
   );
 }
@@ -116,29 +126,62 @@ function TimelineIcon() {
       aria-hidden="true"
       style={{
         flexShrink: 0,
+        position: "relative",
         display: "flex",
-        alignItems: "center",
+        flexDirection: "column",
         justifyContent: "space-between",
-        width: "52px",
-        height: "52px",
-        padding: "7px",
+        width: "58px",
+        height: "58px",
+        padding: "8px 7px",
         background: "#f6f4ef",
         border: "2px solid #009963",
-        position: "relative",
       }}
     >
       <span
         style={{
           position: "absolute",
-          left: "7px",
-          right: "7px",
-          height: "3px",
+          left: "12px",
+          top: "11px",
+          bottom: "11px",
+          width: "2px",
           background: "#061a12",
         }}
       />
-      <span style={{ position: "relative", width: "9px", height: "9px", background: "#061a12" }} />
-      <span style={{ position: "relative", width: "11px", height: "11px", background: "#009963" }} />
-      <span style={{ position: "relative", width: "9px", height: "9px", background: "#061a12" }} />
+      {[
+        { dot: "#061a12", width: "24px", bar: "#061a12" },
+        { dot: "#009963", width: "28px", bar: "#009963" },
+        { dot: "#061a12", width: "18px", bar: "#061a12" },
+      ].map((row, idx) => (
+        <div
+          key={idx}
+          style={{
+            position: "relative",
+            display: "flex",
+            alignItems: "center",
+            gap: "5px",
+          }}
+        >
+          <span
+            style={{
+              display: "block",
+              width: "11px",
+              height: "11px",
+              borderRadius: "999px",
+              background: row.dot,
+              border: "2px solid #f6f4ef",
+              flexShrink: 0,
+            }}
+          />
+          <span
+            style={{
+              display: "block",
+              height: "6px",
+              width: row.width,
+              background: row.bar,
+            }}
+          />
+        </div>
+      ))}
     </div>
   );
 }
@@ -175,6 +218,20 @@ export default async function GamesPage() {
 
   return (
     <div className="page">
+      <style>{`
+        .arcade-secondary-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 1.25rem;
+          margin-bottom: 1.5rem;
+        }
+        @media (max-width: 680px) {
+          .arcade-secondary-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+      `}</style>
+
       <header
         style={{
           margin: "0 0 1.5rem",
@@ -382,15 +439,8 @@ export default async function GamesPage() {
         </div>
       </Link>
 
-      {/* Quick-play games grid */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-          gap: "1.25rem",
-          marginBottom: "1.5rem",
-        }}
-      >
+      {/* Quick-play games 2x2 grid */}
+      <div className="arcade-secondary-grid">
         <Link
           href="/odd-one-out"
           style={{
