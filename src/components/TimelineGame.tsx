@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { GameLeaderboard } from "@/components/GameLeaderboard";
 import { TrackCover } from "@/components/TrackCover";
 
 export type TimelineTrack = {
@@ -445,6 +446,14 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
           );
         })}
       </div>
+
+      <GameLeaderboard
+        game="timeline"
+        score={streak}
+        streak={bestStreak}
+        scoreLabel="Streak"
+        canSubmit={streak > 0}
+      />
     </div>
   );
 }
