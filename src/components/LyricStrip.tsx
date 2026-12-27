@@ -18,13 +18,22 @@ export function LyricStrip({
     entry.song.trim().toLowerCase() !== "song";
 
   return (
-    <section className={preview ? "lyric-band is-preview" : "lyric-band"} aria-label="Lyric of the day">
+    <section
+      className={preview ? "lyric-band is-preview" : "lyric-band"}
+      aria-label="Lyric of the day"
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+      }}
+    >
       <p
         className="lyric-kicker"
         style={{
           fontSize: "0.88rem",
           fontWeight: 700,
           letterSpacing: "0.08em",
+          marginBottom: 0,
         }}
       >
         Lyric of the day
@@ -37,23 +46,36 @@ export function LyricStrip({
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              gap: "1.25rem",
-              margin: "0.45rem 0 0.75rem",
+              gap: "1.5rem",
+              margin: "0.85rem 0 1rem",
+              padding: "0.85rem 0",
+              borderTop: "1px solid rgba(247, 244, 238, 0.14)",
+              borderBottom: "1px solid rgba(247, 244, 238, 0.14)",
             }}
           >
-            <p className="lyric-quote" style={{ maxWidth: "none", margin: 0, flex: 1, minWidth: 0 }}>
+            <p
+              className="lyric-quote"
+              style={{
+                maxWidth: "none",
+                margin: 0,
+                flex: 1,
+                minWidth: 0,
+                fontSize: "clamp(1.22rem, 1.9vw, 1.55rem)",
+                lineHeight: 1.42,
+              }}
+            >
               {entry.lyric}
             </p>
             {showCover ? (
               <div
                 style={{
                   flexShrink: 0,
-                  border: "1px solid rgba(52, 211, 153, 0.35)",
-                  padding: "3px",
+                  border: "1px solid rgba(52, 211, 153, 0.45)",
+                  padding: "4px",
                   background: "rgba(247, 249, 248, 0.06)",
                 }}
               >
-                <TrackCover title={entry.song} artist={entry.artist} size={112} />
+                <TrackCover title={entry.song} artist={entry.artist} size={144} />
               </div>
             ) : null}
           </div>
