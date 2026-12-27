@@ -15,14 +15,14 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Cover Art · Games",
-  description: "Guess the track from a zoomed-in crop of its album cover.",
+  description: "Guess the album from a zoomed-in crop of its cover art.",
   alternates: { canonical: "/cover-art" },
 };
 
 const MINI_GRID_PATTERN = [true, false, true, true, true, false, true, true, false];
 
-function trackKey(artist: string, title: string) {
-  return `${artist.trim().toLowerCase()}::${title.trim().toLowerCase()}`;
+function itemKey(artist: string, label: string) {
+  return `${artist.trim().toLowerCase()}::${label.trim().toLowerCase()}`;
 }
 
 export default async function CoverArtPage() {
@@ -39,14 +39,17 @@ export default async function CoverArtPage() {
 
   for (const list of listicles) {
     for (const track of list.tracks) {
-      const raw = track as typeof track & { cover?: string | null };
+      const raw = track as typeof track & { cover?: string | null; album?: string | null };
       const cover = raw.cover ?? coverFromUri(track.uri);
-      if (!cover || !track.artist || !track.title) continue;
-      const key = trackKey(track.artist, track.title);
+      const albumName = typeof raw.album === "string" ? raw.album.trim() : "";
+      const label = albumName || track.title;
+      if (!cover || !track.artist || !label) continue;
+      const key = itemKey(track.artist, label);
       if (byKey.has(key)) continue;
       byKey.set(key, {
         id: `list-${list.slug}-${key}`,
-        title: track.title,
+        label,
+        isAlbum: Boolean(albumName),
         artist: track.artist,
         cover,
         sourceLabel: list.title,
@@ -57,14 +60,17 @@ export default async function CoverArtPage() {
 
   for (const playlist of playlists) {
     for (const track of playlist.tracks) {
-      const raw = track as typeof track & { cover?: string | null };
+      const raw = track as typeof track & { cover?: string | null; album?: string | null };
       const cover = raw.cover ?? coverFromUri(track.uri);
-      if (!cover || !track.artist || !track.title) continue;
-      const key = trackKey(track.artist, track.title);
+      const albumName = typeof raw.album === "string" ? raw.album.trim() : "";
+      const label = albumName || track.title;
+      if (!cover || !track.artist || !label) continue;
+      const key = itemKey(track.artist, label);
       if (byKey.has(key)) continue;
       byKey.set(key, {
         id: `pl-${playlist.slug}-${key}`,
-        title: track.title,
+        label,
+        isAlbum: Boolean(albumName),
         artist: track.artist,
         cover,
         sourceLabel: playlist.title,
@@ -217,7 +223,7 @@ export default async function CoverArtPage() {
           >
             How to play
           </strong>
-          Guess the track from a zoomed-in crop of its album cover. Tap Zoom out if you need a clue.
+          Guess the album from a zoomed-in crop of its cover art. Tap Zoom out if you need a clue.
         </p>
 
         <Link
