@@ -9,12 +9,12 @@ import { getActiveShuffleGrid, listPublicShuffleGrids } from "@/lib/shuffle-grid
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Shuffle Grid",
+  title: "Shuffle Grid · Free 3x3 Music Trivia Puzzle",
   description:
-    "A 3x3 music puzzle. Match every square using real release years, track lengths, genres, and title clues.",
+    "A free weekly 3x3 music trivia puzzle. Match every square using real " +
+    "release years, track lengths, genres, and title clues. Nine guesses, no repeats.",
   alternates: { canonical: "/shuffle-grid" },
 };
-
 export default async function ShuffleGridPage({
   searchParams,
 }: {
