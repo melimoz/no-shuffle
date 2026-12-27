@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { GameLeaderboard } from "./GameLeaderboard";
 
 export type CoverArtTrack = {
   id: string;
@@ -348,6 +349,14 @@ export function CoverArtGame({ tracks }: { tracks: CoverArtTrack[] }) {
           </button>
         </div>
       ) : null}
+
+      <GameLeaderboard
+        game="cover-art"
+        score={won}
+        streak={bestStreak}
+        scoreLabel="Score"
+        canSubmit={played > 0}
+      />
     </div>
   );
 }
