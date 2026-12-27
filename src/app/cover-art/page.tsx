@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Cover Art · Games",
-  description: "Guess the album from a zoomed-in crop of its cover art.",
+  description: "Guess the song/artist from a zoomed-in crop of its cover art.",
   alternates: { canonical: "/cover-art" },
 };
 
@@ -223,7 +223,7 @@ export default async function CoverArtPage() {
           >
             How to play
           </strong>
-          Guess the album from a zoomed-in crop of its cover art. Tap Zoom out if you need a clue.
+          Guess the song/artist from a zoomed-in crop of its cover art. Tap Zoom out if you need a clue.
         </p>
 
         <Link
