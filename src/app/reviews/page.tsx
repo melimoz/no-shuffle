@@ -8,7 +8,7 @@ import { byNewest } from "@/lib/order";
 import { publishedListicles, publishedPosts, publishedSiteSettings } from "@/lib/published";
 
 export const metadata: Metadata = {
-  title: "Reviews, News & Opinions",
+  title: "Reviews, News & Opinions · Albums, Portland Shows & Essays",
   description: "Album, EP, and song reviews, Portland live show recaps, music news, essays, and indie music opinions from No Shuffle.",
   alternates: { canonical: "/reviews" },
 };
