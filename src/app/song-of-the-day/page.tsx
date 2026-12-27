@@ -6,7 +6,7 @@ import { PageIntro } from "@/components/PageIntro";
 import { publishedAppearancesForSong, publishedRecentSongs, publishedSiteSettings, type ContentLink } from "@/lib/published";
 
 export const metadata: Metadata = {
-  title: "On Rotation · Song of the Day from No Shuffle",
+  title: "On Rotation · Song of the Day",
   description: "Daily song recommendations from No Shuffle. New releases, tracks still spinning, and back-catalog favorites with notes and listening links.",
   alternates: { canonical: "/song-of-the-day" },
 };
