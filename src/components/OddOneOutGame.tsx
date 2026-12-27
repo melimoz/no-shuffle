@@ -180,6 +180,19 @@ export function OddOneOutGame({ playlists }: { playlists: OddPlaylist[] }) {
 
   return (
     <div style={{ display: "grid", gap: "1rem" }}>
+      <style>{`
+        .odd-choices-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0.75rem;
+        }
+        @media (max-width: 600px) {
+          .odd-choices-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+      `}</style>
+
       <div
         style={{
           display: "flex",
@@ -215,13 +228,7 @@ export function OddOneOutGame({ playlists }: { playlists: OddPlaylist[] }) {
         </div>
       </div>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: "0.75rem",
-        }}
-      >
+      <div className="odd-choices-grid">
         {round.choices.map((choice) => {
           const revealed = picked !== null;
           const isThisPicked = picked === choice.key;
@@ -248,19 +255,19 @@ export function OddOneOutGame({ playlists }: { playlists: OddPlaylist[] }) {
               onClick={() => guess(choice)}
               style={{
                 textAlign: "left",
-                padding: "0.85rem",
+                padding: "0.9rem 1rem",
                 background: bg,
                 color,
                 border,
                 cursor: revealed ? "default" : "pointer",
                 display: "flex",
                 alignItems: "center",
-                gap: "0.75rem",
+                gap: "0.85rem",
               }}
             >
-              <TrackCover title={choice.title} artist={choice.artist} initialCover={choice.cover} size={56} />
+              <TrackCover title={choice.title} artist={choice.artist} initialCover={choice.cover} size={64} />
               <span style={{ display: "grid", gap: "0.2rem", minWidth: 0 }}>
-                <strong style={{ fontSize: "1rem", lineHeight: 1.25 }}>{choice.title}</strong>
+                <strong style={{ fontSize: "1.02rem", lineHeight: 1.22 }}>{choice.title}</strong>
                 <span
                   style={{
                     fontFamily: "var(--mono)",
