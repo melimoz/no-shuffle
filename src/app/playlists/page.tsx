@@ -10,8 +10,8 @@ import { listMixes } from "@/lib/submissions";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Playlists",
-  description: "Playlists by Melissa Shain on Spotify and Apple Music, plus guest mixes from readers.",
+  title: "Playlists · Curated Mixes from No Shuffle",
+  description: "Browse curated indie rock and pop playlists from No Shuffle. Themed mixes, seasonal picks, and throwback sets with tracklists and listening links.",
   alternates: { canonical: "/playlists" },
 };
 
