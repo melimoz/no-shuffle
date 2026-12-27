@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { GameLeaderboard } from "@/components/GameLeaderboard";
 import { TrackCover } from "@/components/TrackCover";
 
@@ -17,6 +17,12 @@ export type TimelineTrack = {
 
 type PlacedTrack = TimelineTrack & {
   status: "anchor" | "correct" | "wrong";
+};
+
+type YearGroup = {
+  year: number;
+  items: PlacedTrack[];
+  startIndex: number;
 };
 
 const BEST_STREAK_STORAGE_KEY = "noshuffle_timeline_best_streak";
@@ -105,6 +111,20 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
     }
   }, []);
 
+  const yearGroups = useMemo<YearGroup[]>(() => {
+    const groups: YearGroup[] = [];
+    for (let i = 0; i < timeline.length; i += 1) {
+      const item = timeline[i];
+      const last = groups[groups.length - 1];
+      if (last && last.year === item.year) {
+        last.items.push(item);
+      } else {
+        groups.push({ year: item.year, items: [item], startIndex: i });
+      }
+    }
+    return groups;
+  }, [timeline]);
+
   if (tracks.length < 2) {
     return (
       <div className="scrap">
@@ -160,16 +180,6 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
     }
   }
 
-  function slotLabel(index: number) {
-    if (timeline.length === 0) return "Place here";
-    if (index === 0) return `▲ ${timeline[0].year} or earlier`;
-    if (index === timeline.length) return `▼ ${timeline[timeline.length - 1].year} or later`;
-    const prev = timeline[index - 1].year;
-    const next = timeline[index].year;
-    if (prev === next) return `↔ Also ${prev}`;
-    return `↔ ${prev} to ${next}`;
-  }
-
   return (
     <div style={{ display: "grid", gap: "0.75rem" }}>
       <style>{`
@@ -190,6 +200,26 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
         }
         .timeline-slot-btn:hover,
         .timeline-slot-btn:focus-visible {
+          background: #009963;
+          color: #061a12;
+          outline: none;
+        }
+        .timeline-same-year-btn {
+          border: 1px dashed rgba(0, 153, 99, 0.85);
+          background: rgba(0, 153, 99, 0.14);
+          color: #061a12;
+          font-family: var(--mono);
+          font-size: 0.66rem;
+          font-weight: 800;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          padding: 0.24rem 0.6rem;
+          cursor: pointer;
+          transition: background 120ms ease, color 120ms ease;
+          white-space: nowrap;
+        }
+        .timeline-same-year-btn:hover,
+        .timeline-same-year-btn:focus-visible {
           background: #009963;
           color: #061a12;
           outline: none;
@@ -346,105 +376,197 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
         </div>
       ) : null}
 
-      <div style={{ display: "grid", gap: "0.28rem" }}>
-        {Array.from({ length: timeline.length + 1 }).map((_, index) => {
-          const item = index < timeline.length ? timeline[index] : null;
+      <div style={{ display: "grid", gap: "0.42rem" }}>
+        {yearGroups.map((group, groupIdx) => {
+          const prevYear = groupIdx > 0 ? yearGroups[groupIdx - 1].year : null;
+          const slotLabel =
+            prevYear === null
+              ? `▲ Before ${group.year}`
+              : `↔ Between ${prevYear} & ${group.year}`;
+          const hasWrong = group.items.some((item) => item.status === "wrong");
+          const allCorrect = group.items.every((item) => item.status === "correct");
+
           return (
-            <div key={`slot-wrap-${index}`} style={{ display: "grid", gap: "0.28rem" }}>
+            <div key={`year-group-${group.year}`} style={{ display: "grid", gap: "0.42rem" }}>
               {!gameOver && current ? (
                 <button
                   type="button"
-                  onClick={() => placeAt(index)}
+                  onClick={() => placeAt(group.startIndex)}
                   className="timeline-slot-btn"
                 >
-                  {slotLabel(index)}
+                  {slotLabel}
                 </button>
               ) : null}
 
-              {item ? (
+              <div
+                style={{
+                  border: hasWrong
+                    ? "2px solid #b42318"
+                    : allCorrect
+                      ? "1.5px solid #009963"
+                      : "1.5px solid var(--line)",
+                  background: hasWrong
+                    ? "#f8ecec"
+                    : allCorrect
+                      ? "#061a12"
+                      : "#ffffff",
+                  overflow: "hidden",
+                }}
+              >
                 <div
                   style={{
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
                     gap: "0.65rem",
-                    padding: "0.38rem 0.65rem",
-                    background:
-                      item.status === "wrong"
-                        ? "#f8ecec"
-                        : item.status === "correct"
-                          ? "#061a12"
-                          : "#ffffff",
-                    color: item.status === "correct" ? "#f6f4ef" : "var(--ink)",
-                    border:
-                      item.status === "wrong"
-                        ? "2px solid #b42318"
-                        : item.status === "correct"
-                          ? "1px solid #009963"
-                          : "1px solid var(--line)",
+                    padding: "0.35rem 0.65rem",
+                    background: hasWrong
+                      ? "rgba(180, 35, 24, 0.1)"
+                      : allCorrect
+                        ? "rgba(0, 153, 99, 0.16)"
+                        : "#eef1ee",
+                    borderBottom: hasWrong
+                      ? "1px solid rgba(180, 35, 24, 0.25)"
+                      : allCorrect
+                        ? "1px solid rgba(0, 153, 99, 0.35)"
+                        : "1px solid var(--line)",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", minWidth: 0 }}>
-                    <div
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                    <span
                       style={{
-                        flexShrink: 0,
-                        minWidth: "46px",
-                        padding: "0.2rem 0.35rem",
-                        textAlign: "center",
                         fontFamily: "var(--mono)",
-                        fontSize: "0.74rem",
-                        fontWeight: 800,
-                        background:
-                          item.status === "wrong"
-                            ? "#b42318"
-                            : item.status === "correct"
-                              ? "#009963"
-                              : "#061a12",
-                        color: item.status === "correct" ? "#061a12" : "#f6f4ef",
+                        fontSize: "0.82rem",
+                        fontWeight: 900,
+                        letterSpacing: "0.02em",
+                        color: hasWrong ? "#b42318" : allCorrect ? "#009963" : "#061a12",
                       }}
                     >
-                      {item.year}
-                    </div>
-                    <TrackCover
-                      title={item.title}
-                      artist={item.artist}
-                      initialCover={item.cover}
-                      size={32}
-                    />
-                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "0.15rem 0.5rem", minWidth: 0 }}>
-                      <strong style={{ fontSize: "0.88rem", lineHeight: 1.15 }}>{item.title}</strong>
+                      {group.year}
+                    </span>
+                    {group.items.length > 1 ? (
                       <span
                         style={{
                           fontFamily: "var(--mono)",
-                          fontSize: "0.66rem",
-                          letterSpacing: "0.04em",
+                          fontSize: "0.64rem",
+                          letterSpacing: "0.06em",
                           textTransform: "uppercase",
-                          opacity: item.status === "correct" ? 0.8 : 0.68,
+                          color: allCorrect ? "rgba(246, 244, 239, 0.72)" : "rgba(6, 26, 18, 0.62)",
                         }}
                       >
-                        {item.artist}
+                        {group.items.length} tracks
                       </span>
-                    </div>
+                    ) : null}
                   </div>
-                  <Link
-                    href={item.sourcePath}
-                    style={{
-                      flexShrink: 0,
-                      fontFamily: "var(--mono)",
-                      fontSize: "0.62rem",
-                      letterSpacing: "0.06em",
-                      textTransform: "uppercase",
-                      textDecoration: "none",
-                      color: item.status === "correct" ? "#009963" : "var(--muted)",
-                    }}
-                  >
-                    {item.sourceLabel} →
-                  </Link>
+
+                  {!gameOver && current ? (
+                    <button
+                      type="button"
+                      onClick={() => placeAt(group.startIndex + 1)}
+                      className="timeline-same-year-btn"
+                      style={
+                        allCorrect
+                          ? {
+                              background: "rgba(0, 153, 99, 0.22)",
+                              color: "#f6f4ef",
+                              borderColor: "#009963",
+                            }
+                          : undefined
+                      }
+                    >
+                      + Also {group.year}
+                    </button>
+                  ) : null}
                 </div>
-              ) : null}
+
+                <div style={{ display: "grid" }}>
+                  {group.items.map((item, idx) => (
+                    <div
+                      key={item.id}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "0.65rem",
+                        padding: "0.42rem 0.65rem",
+                        borderTop:
+                          idx > 0
+                            ? allCorrect
+                              ? "1px solid rgba(246, 244, 239, 0.12)"
+                              : "1px solid rgba(6, 26, 18, 0.1)"
+                            : "none",
+                        background:
+                          item.status === "wrong"
+                            ? "#f8ecec"
+                            : item.status === "correct"
+                              ? "#061a12"
+                              : "#ffffff",
+                        color: item.status === "correct" ? "#f6f4ef" : "var(--ink)",
+                      }}
+                    >
+                      <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", minWidth: 0 }}>
+                        <TrackCover
+                          title={item.title}
+                          artist={item.artist}
+                          initialCover={item.cover}
+                          size={32}
+                        />
+                        <div
+                          style={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            alignItems: "baseline",
+                            gap: "0.15rem 0.5rem",
+                            minWidth: 0,
+                          }}
+                        >
+                          <strong style={{ fontSize: "0.88rem", lineHeight: 1.15 }}>
+                            {item.title}
+                          </strong>
+                          <span
+                            style={{
+                              fontFamily: "var(--mono)",
+                              fontSize: "0.66rem",
+                              letterSpacing: "0.04em",
+                              textTransform: "uppercase",
+                              opacity: item.status === "correct" ? 0.8 : 0.68,
+                            }}
+                          >
+                            {item.artist}
+                          </span>
+                        </div>
+                      </div>
+                      <Link
+                        href={item.sourcePath}
+                        style={{
+                          flexShrink: 0,
+                          fontFamily: "var(--mono)",
+                          fontSize: "0.62rem",
+                          letterSpacing: "0.06em",
+                          textTransform: "uppercase",
+                          textDecoration: "none",
+                          color: item.status === "correct" ? "#009963" : "var(--muted)",
+                        }}
+                      >
+                        {item.sourceLabel} →
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           );
         })}
+
+        {!gameOver && current && yearGroups.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => placeAt(timeline.length)}
+            className="timeline-slot-btn"
+          >
+            ▼ After {yearGroups[yearGroups.length - 1].year}
+          </button>
+        ) : null}
       </div>
 
       <GameLeaderboard
