@@ -132,8 +132,8 @@ export default async function TimelinePage() {
     <div className="page">
       <header
         style={{
-          margin: "0 0 1.25rem",
-          padding: "0.9rem 1.15rem",
+          margin: "0 0 0.75rem",
+          padding: "0.85rem 1.15rem",
           background: "#061a12",
           color: "#f6f4ef",
           border: "2px solid #009963",
@@ -150,7 +150,7 @@ export default async function TimelinePage() {
               flexWrap: "wrap",
               alignItems: "center",
               gap: "0.5rem",
-              marginBottom: "0.35rem",
+              marginBottom: "0.3rem",
               fontFamily: "var(--font-mono)",
               fontSize: "0.66rem",
               letterSpacing: "0.08em",
@@ -189,19 +189,6 @@ export default async function TimelinePage() {
             <span>TIME</span>
             <span style={{ color: "#009963" }}>LINE</span>
           </h1>
-
-          <p
-            style={{
-              margin: "0.35rem 0 0",
-              fontFamily: "var(--font-mono)",
-              fontSize: "0.72rem",
-              lineHeight: 1.35,
-              color: "rgba(246, 244, 239, 0.84)",
-            }}
-          >
-            Place each track before, between, or after the songs already on the
-            board. Built from Best Of lists, playlists, and On Rotation.
-          </p>
         </div>
 
         {/* Crisp mini timeline-axis mark */}
@@ -213,9 +200,9 @@ export default async function TimelinePage() {
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            width: "62px",
-            height: "62px",
-            padding: "9px 8px",
+            width: "58px",
+            height: "58px",
+            padding: "8px 7px",
             background: "#f6f4ef",
             border: "2px solid #009963",
           }}
@@ -223,17 +210,17 @@ export default async function TimelinePage() {
           <span
             style={{
               position: "absolute",
-              left: "13px",
-              top: "12px",
-              bottom: "12px",
+              left: "12px",
+              top: "11px",
+              bottom: "11px",
               width: "2px",
               background: "#061a12",
             }}
           />
           {[
-            { dot: "#061a12", width: "26px", bar: "#061a12" },
-            { dot: "#009963", width: "30px", bar: "#009963" },
-            { dot: "#061a12", width: "20px", bar: "#061a12" },
+            { dot: "#061a12", width: "24px", bar: "#061a12" },
+            { dot: "#009963", width: "28px", bar: "#009963" },
+            { dot: "#061a12", width: "18px", bar: "#061a12" },
           ].map((row, idx) => (
             <div
               key={idx}
@@ -241,14 +228,14 @@ export default async function TimelinePage() {
                 position: "relative",
                 display: "flex",
                 alignItems: "center",
-                gap: "6px",
+                gap: "5px",
               }}
             >
               <span
                 style={{
                   display: "block",
-                  width: "12px",
-                  height: "12px",
+                  width: "11px",
+                  height: "11px",
                   borderRadius: "999px",
                   background: row.dot,
                   border: "2px solid #f6f4ef",
@@ -267,6 +254,58 @@ export default async function TimelinePage() {
           ))}
         </div>
       </header>
+
+      <div
+        style={{
+          margin: "0 0 1.25rem",
+          padding: "0.45rem 0 0.45rem 0.85rem",
+          borderLeft: "3px solid #009963",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "0.5rem 1rem",
+        }}
+      >
+        <p
+          style={{
+            margin: 0,
+            fontSize: "0.98rem",
+            lineHeight: 1.4,
+            color: "var(--ink)",
+          }}
+        >
+          <strong
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.7rem",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "#009963",
+              marginRight: "0.55rem",
+            }}
+          >
+            How to play
+          </strong>
+          Place each track before, between, or after the songs on the board. Same-year ties count as right, and one wrong placement ends your run.
+        </p>
+
+        <Link
+          href="/games"
+          style={{
+            flexShrink: 0,
+            fontFamily: "var(--font-mono)",
+            fontSize: "0.7rem",
+            fontWeight: 700,
+            letterSpacing: "0.07em",
+            textTransform: "uppercase",
+            textDecoration: "none",
+            color: "var(--muted)",
+          }}
+        >
+          ← All Games
+        </Link>
+      </div>
 
       <TimelineGame tracks={tracks} />
 
