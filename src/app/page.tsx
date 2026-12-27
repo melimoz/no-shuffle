@@ -20,6 +20,10 @@ import { RichText } from "@/components/RichText";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
+  title: { absolute: "No Shuffle · Indie Music Blog, Reviews & Playlists" },
+  description:
+    "Indie rock and pop reviews, live show recaps, curated " +
+    "playlists, daily song picks, and free music trivia games by Melissa Shain.",
   alternates: { canonical: "/" },
 };
 
