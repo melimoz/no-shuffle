@@ -82,8 +82,8 @@ export default async function CoverArtPage() {
   }
 
   for (const sotd of allSongs) {
-    const raw = sotd as typeof sotd & { album?: string | null };
-    const cover = sotd.cover ?? coverFromUri(sotd.spotify?.uri);
+    const raw = sotd as typeof sotd & { album?: string | null; uri?: string };
+    const cover = sotd.cover ?? coverFromUri(raw.uri);
     const albumName = typeof raw.album === "string" ? raw.album.trim() : "";
     const label = albumName || sotd.title;
     if (!cover || !sotd.artist || !label) continue;
