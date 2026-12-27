@@ -39,8 +39,8 @@ export default async function LyricMatchPage() {
     <div className="page">
       <header
         style={{
-          margin: "0 0 1.25rem",
-          padding: "1rem 1.2rem",
+          margin: "0 0 0.75rem",
+          padding: "0.85rem 1.15rem",
           background: "#061a12",
           color: "#f6f4ef",
           border: "2px solid #009963",
@@ -57,7 +57,7 @@ export default async function LyricMatchPage() {
               flexWrap: "wrap",
               alignItems: "center",
               gap: "0.5rem",
-              marginBottom: "0.35rem",
+              marginBottom: "0.3rem",
               fontFamily: "var(--font-mono)",
               fontSize: "0.66rem",
               letterSpacing: "0.08em",
@@ -96,19 +96,6 @@ export default async function LyricMatchPage() {
             <span>LYRIC </span>
             <span style={{ color: "#009963" }}>MATCH</span>
           </h1>
-
-          <p
-            style={{
-              margin: "0.5rem 0 0",
-              fontSize: "0.98rem",
-              lineHeight: 1.4,
-              color: "rgba(246, 244, 239, 0.94)",
-              maxWidth: "60ch",
-            }}
-          >
-            A favorite line from the No Shuffle Lyric Bank and four tracks. Pick
-            the one it belongs to.
-          </p>
         </div>
 
         {/* Crisp mini quote-card mark */}
@@ -120,8 +107,8 @@ export default async function LyricMatchPage() {
             flexDirection: "column",
             justifyContent: "center",
             gap: "5px",
-            width: "62px",
-            height: "62px",
+            width: "58px",
+            height: "58px",
             padding: "8px",
             background: "#f6f4ef",
             border: "2px solid #009963",
@@ -133,6 +120,17 @@ export default async function LyricMatchPage() {
           <span style={{ display: "block", height: "6px", width: "55%", background: "#061a12" }} />
         </div>
       </header>
+
+      <p
+        style={{
+          margin: "0 0 1.25rem",
+          fontSize: "1rem",
+          lineHeight: 1.45,
+          color: "var(--ink)",
+        }}
+      >
+        A favorite line from the No Shuffle Lyric Bank and four tracks. Pick the one it belongs to.
+      </p>
 
       <LyricMatchGame lyrics={lyrics} decoys={decoys} />
 
