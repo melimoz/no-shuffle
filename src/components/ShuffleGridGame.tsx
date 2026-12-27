@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { GameLeaderboard } from "@/components/GameLeaderboard";
 import {
   GRID_RULES,
   formatDuration,
@@ -826,6 +827,14 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
           </p>
         </div>
       </div>
+
+      <GameLeaderboard
+        game="shuffle-grid"
+        score={solvedCount}
+        streak={isFinished ? guessesLeft : 0}
+        scoreLabel="Solved"
+        canSubmit={isFinished && solvedCount > 0}
+      />
 
       {/* Search modal */}
       {activeCell ? (
