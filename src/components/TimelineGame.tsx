@@ -161,16 +161,40 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
 
   function slotLabel(index: number) {
     if (timeline.length === 0) return "Place here";
-    if (index === 0) return `${timeline[0].year} or earlier`;
-    if (index === timeline.length) return `${timeline[timeline.length - 1].year} or later`;
+    if (index === 0) return `▲ ${timeline[0].year} or earlier`;
+    if (index === timeline.length) return `▼ ${timeline[timeline.length - 1].year} or later`;
     const prev = timeline[index - 1].year;
     const next = timeline[index].year;
-    if (prev === next) return `Also ${prev}`;
-    return `${prev} to ${next}`;
+    if (prev === next) return `↔ Also ${prev}`;
+    return `↔ ${prev} to ${next}`;
   }
 
   return (
     <div style={{ display: "grid", gap: "0.75rem" }}>
+      <style>{`
+        .timeline-slot-btn {
+          width: 100%;
+          padding: 0.42rem 0.75rem;
+          background: #eef7f2;
+          border: 1.5px solid #009963;
+          color: #061a12;
+          font-family: var(--mono);
+          font-size: 0.78rem;
+          font-weight: 700;
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
+          cursor: pointer;
+          transition: background 120ms ease, color 120ms ease;
+          text-align: center;
+        }
+        .timeline-slot-btn:hover,
+        .timeline-slot-btn:focus-visible {
+          background: #009963;
+          color: #061a12;
+          outline: none;
+        }
+      `}</style>
+
       <div
         style={{
           position: "sticky",
@@ -321,30 +345,18 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
         </div>
       ) : null}
 
-      <div style={{ display: "grid", gap: "0.18rem" }}>
+      <div style={{ display: "grid", gap: "0.28rem" }}>
         {Array.from({ length: timeline.length + 1 }).map((_, index) => {
           const item = index < timeline.length ? timeline[index] : null;
           return (
-            <div key={`slot-wrap-${index}`} style={{ display: "grid", gap: "0.18rem" }}>
+            <div key={`slot-wrap-${index}`} style={{ display: "grid", gap: "0.28rem" }}>
               {!gameOver && current ? (
                 <button
                   type="button"
                   onClick={() => placeAt(index)}
-                  style={{
-                    width: "100%",
-                    padding: "0.22rem 0.6rem",
-                    background: "transparent",
-                    border: "1px dashed rgba(0, 153, 99, 0.6)",
-                    color: "var(--moss-deep, #0f5b3f)",
-                    fontFamily: "var(--mono)",
-                    fontSize: "0.64rem",
-                    fontWeight: 700,
-                    letterSpacing: "0.07em",
-                    textTransform: "uppercase",
-                    cursor: "pointer",
-                  }}
+                  className="timeline-slot-btn"
                 >
-                  + Place here ({slotLabel(index)})
+                  {slotLabel(index)}
                 </button>
               ) : null}
 
