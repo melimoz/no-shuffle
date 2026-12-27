@@ -78,6 +78,7 @@ type RawEmbedTrack = {
   name?: unknown;
   subtitle?: unknown;
   artists?: { name?: unknown }[];
+  album?: { name?: unknown } | unknown;
   uri?: unknown;
   uid?: unknown;
   id?: unknown;
@@ -119,8 +120,8 @@ function pickCover(entity: RawEmbedEntity): string | null {
 }
 
 /**
- * Extracts tracklist, cover, and title from Spotify's public embed playlist HTML
- * (`__NEXT_DATA__` payload). Pure helper exported for unit testing.
+- Extracts tracklist, cover, and title from Spotify's public embed playlist HTML
+- (`__NEXT_DATA__` payload). Pure helper exported for unit testing.
  */
 export function parseEmbedPlaylistHtml(html: string): SyncedPlaylist | null {
   const match = html.match(/<script[^>]*id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i);
@@ -144,6 +145,11 @@ export function parseEmbedPlaylistHtml(html: string): SyncedPlaylist | null {
       ? item.artists.map((artist) => cleanSpaces(artist?.name, 80)).filter(Boolean).join(", ")
       : "";
     const artist = cleanSpaces(item.subtitle, 160) || artistFromArray;
+    const rawAlbum =
+      item.album && typeof item.album === "object"
+        ? (item.album as { name?: unknown }).name
+        : item.album;
+    const album = cleanSpaces(rawAlbum, 160);
     const uri = toSpotifyUri(item.uri, item.id);
     if (!title || !uri) continue;
     const durationMs = validDurationMs(item.duration ?? item.duration_ms);
@@ -151,6 +157,7 @@ export function parseEmbedPlaylistHtml(html: string): SyncedPlaylist | null {
       rank: tracks.length + 1,
       title,
       artist: artist || "Unknown Artist",
+      ...(album ? { album } : {}),
       uri,
       href: trackHref(uri),
       ...(durationMs ? { durationMs } : {}),
@@ -190,7 +197,7 @@ async function fetchViaWebApi(spotifyId: string): Promise<SyncedPlaylist | null>
     if (!token) return null;
 
     const metaRes = await fetch(
-      `https://api.spotify.com/v1/playlists/${spotifyId}?fields=name,images,tracks(items(track(id,name,uri,duration_ms,artists(name))),next)`,
+      `https://api.spotify.com/v1/playlists/${spotifyId}?fields=name,images,tracks(items(track(id,name,uri,duration_ms,album(name),artists(name))),next)`,
       {
         headers: { authorization: `Bearer ${token}` },
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
@@ -199,7 +206,14 @@ async function fetchViaWebApi(spotifyId: string): Promise<SyncedPlaylist | null>
     );
     if (!metaRes.ok) return null;
     type ApiTrackItem = {
-      track?: { id?: string; name?: string; uri?: string; duration_ms?: number; artists?: { name?: string }[] } | null;
+      track?: {
+        id?: string;
+        name?: string;
+        uri?: string;
+        duration_ms?: number;
+        album?: { name?: string };
+        artists?: { name?: string }[];
+      } | null;
     };
     type ApiPage = {
       items?: ApiTrackItem[];
@@ -221,6 +235,7 @@ async function fetchViaWebApi(spotifyId: string): Promise<SyncedPlaylist | null>
           .map((item) => cleanSpaces(item?.name, 80))
           .filter(Boolean)
           .join(", ");
+        const album = cleanSpaces(track.album?.name, 160);
         const uri = toSpotifyUri(track.uri, track.id);
         if (!title || !uri) continue;
         const durationMs = validDurationMs(track.duration_ms);
@@ -228,6 +243,7 @@ async function fetchViaWebApi(spotifyId: string): Promise<SyncedPlaylist | null>
           rank: tracks.length + 1,
           title,
           artist: artist || "Unknown Artist",
+          ...(album ? { album } : {}),
           uri,
           href: trackHref(uri),
           ...(durationMs ? { durationMs } : {}),
@@ -291,9 +307,9 @@ function remember(spotifyId: string, data: SyncedPlaylist | null) {
 }
 
 /**
- * Fetches tracklist, cover art, and title for a public Spotify playlist.
- * Uses Spotify Web API if credentials are configured, otherwise extracts from
- * Spotify's public embed page (`__NEXT_DATA__`, up to 100 tracks, zero auth).
+- Fetches tracklist, cover art, and title for a public Spotify playlist.
+- Uses Spotify Web API if credentials are configured, otherwise extracts from
+- Spotify's public embed page (`__NEXT_DATA__`, up to 100 tracks, zero auth).
  */
 export async function fetchSpotifyPlaylistTracks(
   spotifyId: string,
