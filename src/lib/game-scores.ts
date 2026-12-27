@@ -205,3 +205,84 @@ export async function getAllGamesQuickStats(): Promise<GameQuickStats[]> {
       },
   );
 }
+
+export async function listRecentGameScores(options?: {
+  game?: GameSlug;
+  limit?: number;
+}): Promise<GameScoreRow[]> {
+  await ensureGameScoresTable();
+  const limit = Math.min(Math.max(options?.limit ?? 100, 1), 200);
+
+  const rows = options?.game
+    ? await sql<{
+        id: string;
+        game: GameSlug;
+        player_name: string;
+        score: number;
+        streak: number;
+        created_at: string | Date;
+      }>(
+        `
+          select id::text, game, player_name, score, streak, created_at
+          from game_scores
+          where game = $1
+          order by created_at desc
+          limit $2
+        `,
+        [options.game, limit],
+      )
+    : await sql<{
+        id: string;
+        game: GameSlug;
+        player_name: string;
+        score: number;
+        streak: number;
+        created_at: string | Date;
+      }>(
+        `
+          select id::text, game, player_name, score, streak, created_at
+          from game_scores
+          order by created_at desc
+          limit $1
+        `,
+        [limit],
+      );
+
+  return rows.map((row) => ({
+    id: row.id,
+    game: row.game,
+    playerName: row.player_name,
+    score: Number(row.score),
+    streak: Number(row.streak),
+    createdAt: new Date(row.created_at).toISOString(),
+  }));
+}
+
+export async function deleteGameScore(id: string): Promise<boolean> {
+  await ensureGameScoresTable();
+  const trimmed = id.trim();
+  if (!/^\d+$/.test(trimmed)) return false;
+
+  const rows = await sql<{ id: string }>(
+    `
+      delete from game_scores
+      where id = $1::bigint
+      returning id::text
+    `,
+    [trimmed],
+  );
+  return rows.length > 0;
+}
+
+export async function clearGameScores(game: GameSlug): Promise<number> {
+  await ensureGameScoresTable();
+  const rows = await sql<{ id: string }>(
+    `
+      delete from game_scores
+      where game = $1
+      returning id::text
+    `,
+    [game],
+  );
+  return rows.length;
+}
