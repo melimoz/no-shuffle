@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { GameLeaderboard } from "@/components/GameLeaderboard";
 import { TrackCover } from "@/components/TrackCover";
 
 export type OddPlaylist = {
@@ -318,6 +319,14 @@ export function OddOneOutGame({ playlists }: { playlists: OddPlaylist[] }) {
           </button>
         </div>
       ) : null}
+
+      <GameLeaderboard
+        game="odd-one-out"
+        score={won}
+        streak={bestStreak}
+        scoreLabel="Score"
+        canSubmit={played > 0}
+      />
     </div>
   );
 }
