@@ -9,8 +9,9 @@ import { publishedListicles, publishedPlaylists, publishedRecentSongs, published
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Odd One Out · Games",
-  description: "Spot the track that doesn’t belong on the No Shuffle playlist.",
+  title: "Odd One Out · Free Playlist Trivia Game",
+  description: "A free music trivia game. Three tracks belong on the same No Shuffle " +
+    "playlist and one is an intruder. Spot the odd song out and build your streak.",
   alternates: { canonical: "/odd-one-out" },
 };
 
