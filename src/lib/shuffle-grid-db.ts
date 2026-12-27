@@ -94,7 +94,7 @@ function fromRow(row: GridRow): StoredShuffleGrid | null {
 }
 
 /**
- * Returns ALL boards (including future-scheduled ones) for The Desk.
+- Returns ALL boards (including future-scheduled ones) for The Desk.
  */
 export async function listShuffleGrids(): Promise<StoredShuffleGrid[]> {
   await ensureTable();
@@ -109,7 +109,7 @@ export async function listShuffleGrids(): Promise<StoredShuffleGrid[]> {
 }
 
 /**
- * Returns ONLY published boards (hides future-scheduled ones) for the live site.
+- Returns ONLY published boards (hides future-scheduled ones) for the live site.
  */
 export async function listPublicShuffleGrids(): Promise<StoredShuffleGrid[]> {
   await ensureTable();
@@ -158,6 +158,38 @@ export async function getActiveShuffleGrid(): Promise<ShuffleGridBoard> {
     // Fall back to starter board if DB is unavailable
   }
   return STARTER_BOARD;
+}
+
+export async function getActiveShuffleGridBestScore(): Promise<{
+  boardId: string;
+  boardNumber: number;
+  bestScore: number | null;
+}> {
+  try {
+    const active = await getActiveShuffleGrid();
+    const rows = await sql<{ best_score: number | string | null }>(
+      `select max(score)::int as best_score
+       from shuffle_grid_plays
+       where board_id = $1`,
+      [active.id],
+    );
+    const raw = rows[0]?.best_score;
+    const bestScore =
+      raw !== null && raw !== undefined && Number.isFinite(Number(raw))
+        ? Number(raw)
+        : null;
+    return {
+      boardId: active.id,
+      boardNumber: active.number,
+      bestScore,
+    };
+  } catch {
+    return {
+      boardId: STARTER_BOARD.id,
+      boardNumber: STARTER_BOARD.number,
+      bestScore: null,
+    };
+  }
 }
 
 export async function saveShuffleGrid(input: {
