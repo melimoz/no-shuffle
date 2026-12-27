@@ -3,6 +3,8 @@ import { trackHref, type CatalogTrack } from "./tracks";
 
 const SPOTIFY_ID = /^[A-Za-z0-9]{10,40}$/;
 const FETCH_TIMEOUT_MS = 6000;
+const ITUNES_TIMEOUT_MS = 2500;
+const ITUNES_CONCURRENCY = 6;
 const MAX_CACHE_ENTRIES = 200;
 const POSITIVE_TTL_MS = 6 * 60 * 60 * 1000;
 const NEGATIVE_TTL_MS = 10 * 60 * 1000;
@@ -73,6 +75,72 @@ function validDurationMs(value: unknown): number | undefined {
   return rounded > 0 && rounded < 7_200_000 ? rounded : undefined;
 }
 
+function normMatch(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+async function lookupItunesAlbum(artist: string, title: string): Promise<string> {
+  const primaryArtist = artist.split(",")[0]?.trim() || artist;
+  const term = `${primaryArtist} ${title}`.trim();
+  if (!term) return "";
+  try {
+    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=3`;
+    const res = await fetch(url, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(ITUNES_TIMEOUT_MS),
+      cache: "no-store",
+    });
+    if (!res.ok) return "";
+    const data = (await res.json()) as {
+      results?: { artistName?: string; trackName?: string; collectionName?: string }[];
+    };
+    const results = data.results ?? [];
+    if (results.length === 0) return "";
+
+    const targetArtist = normMatch(primaryArtist);
+    const targetTitle = normMatch(title);
+
+    const exact = results.find((r) => {
+      const a = normMatch(r.artistName ?? "");
+      const t = normMatch(r.trackName ?? "");
+      return (a === targetArtist || a.includes(targetArtist) || targetArtist.includes(a)) && t === targetTitle;
+    });
+
+    const pick = exact ?? results[0];
+    const rawAlbum = cleanSpaces(pick?.collectionName, 160);
+    if (!rawAlbum) return "";
+    return rawAlbum.replace(/\s*-\s*(Single|EP)$/i, "").trim();
+  } catch {
+    return "";
+  }
+}
+
+async function backfillAlbumsFromItunes(tracks: CatalogTrack[]): Promise<CatalogTrack[]> {
+  const missingIndices = tracks
+    .map((track, idx) => (!track.album && track.artist && track.title ? idx : -1))
+    .filter((idx) => idx >= 0);
+
+  if (missingIndices.length === 0) return tracks;
+
+  const updated = [...tracks];
+  for (let i = 0; i < missingIndices.length; i += ITUNES_CONCURRENCY) {
+    const batch = missingIndices.slice(i, i + ITUNES_CONCURRENCY);
+    await Promise.all(
+      batch.map(async (idx) => {
+        const track = updated[idx];
+        const album = await lookupItunesAlbum(track.artist, track.title);
+        if (album) {
+          updated[idx] = { ...track, album };
+        }
+      }),
+    );
+  }
+  return updated;
+}
+
 type RawEmbedTrack = {
   title?: unknown;
   name?: unknown;
@@ -120,8 +188,8 @@ function pickCover(entity: RawEmbedEntity): string | null {
 }
 
 /**
-- Extracts tracklist, cover, and title from Spotify's public embed playlist HTML
-- (`__NEXT_DATA__` payload). Pure helper exported for unit testing.
+ * Extracts tracklist, cover, and title from Spotify's public embed playlist HTML
+ * (`__NEXT_DATA__` payload). Pure helper exported for unit testing.
  */
 export function parseEmbedPlaylistHtml(html: string): SyncedPlaylist | null {
   const match = html.match(/<script[^>]*id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i);
@@ -290,7 +358,10 @@ async function fetchViaEmbed(spotifyId: string): Promise<SyncedPlaylist | null> 
     });
     if (!response.ok) return null;
     const html = await response.text();
-    return parseEmbedPlaylistHtml(html);
+    const parsed = parseEmbedPlaylistHtml(html);
+    if (!parsed) return null;
+    const enrichedTracks = await backfillAlbumsFromItunes(parsed.tracks);
+    return { ...parsed, tracks: enrichedTracks };
   } catch {
     return null;
   }
@@ -307,9 +378,10 @@ function remember(spotifyId: string, data: SyncedPlaylist | null) {
 }
 
 /**
-- Fetches tracklist, cover art, and title for a public Spotify playlist.
-- Uses Spotify Web API if credentials are configured, otherwise extracts from
-- Spotify's public embed page (`__NEXT_DATA__`, up to 100 tracks, zero auth).
+ * Fetches tracklist, cover art, and title for a public Spotify playlist.
+ * Uses Spotify Web API if credentials are configured, otherwise extracts from
+ * Spotify's public embed page (`__NEXT_DATA__`, up to 100 tracks, zero auth)
+ * and backfills missing album names from the public iTunes Search API.
  */
 export async function fetchSpotifyPlaylistTracks(
   spotifyId: string,
