@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getAllGamesQuickStats, type GameQuickStats, type GameSlug } from "@/lib/game-scores";
 import { listLyrics } from "@/lib/lyrics";
 import { publishedListicles, publishedPlaylists } from "@/lib/published";
-import { listShuffleGrids } from "@/lib/shuffle-grid-db";
+import { getActiveShuffleGridBestScore, listShuffleGrids } from "@/lib/shuffle-grid-db";
 
 export const dynamic = "force-dynamic";
 
@@ -15,12 +15,45 @@ export const metadata: Metadata = {
 
 const SHUFFLE_GRID_IMAGE = "https://noshuffle.net/api/site-media/post-5ee549314408";
 
-const GAME_META: Record<GameSlug, { label: string; href: string }> = {
-  "shuffle-grid": { label: "Shuffle Grid", href: "/shuffle-grid" },
-  "odd-one-out": { label: "Odd One Out", href: "/odd-one-out" },
-  "lyric-match": { label: "Lyric Match", href: "/lyric-match" },
-  "cover-art": { label: "Cover Art", href: "/cover-art" },
-  timeline: { label: "Timeline", href: "/timeline" },
+const GAME_META: Record<
+  GameSlug,
+  { label: string; href: string; scoreSuffix: string; secondaryLabel: string; secondarySuffix: string }
+> = {
+  "shuffle-grid": {
+    label: "Shuffle Grid",
+    href: "/shuffle-grid",
+    scoreSuffix: "/9",
+    secondaryLabel: "This week",
+    secondarySuffix: "/9",
+  },
+  "odd-one-out": {
+    label: "Odd One Out",
+    href: "/odd-one-out",
+    scoreSuffix: "",
+    secondaryLabel: "Best streak",
+    secondarySuffix: "",
+  },
+  "lyric-match": {
+    label: "Lyric Match",
+    href: "/lyric-match",
+    scoreSuffix: "",
+    secondaryLabel: "Best streak",
+    secondarySuffix: "",
+  },
+  "cover-art": {
+    label: "Cover Art",
+    href: "/cover-art",
+    scoreSuffix: "",
+    secondaryLabel: "Best streak",
+    secondarySuffix: "",
+  },
+  timeline: {
+    label: "Timeline",
+    href: "/timeline",
+    scoreSuffix: "",
+    secondaryLabel: "Best streak",
+    secondarySuffix: "",
+  },
 };
 
 function OddIcon() {
@@ -187,12 +220,17 @@ function TimelineIcon() {
 }
 
 export default async function GamesPage() {
-  const [grids, playlists, listicles, lyrics, allStats] = await Promise.all([
+  const [grids, playlists, listicles, lyrics, allStats, activeGridStats] = await Promise.all([
     listShuffleGrids().catch(() => []),
     publishedPlaylists().catch(() => []),
     publishedListicles().catch(() => []),
     listLyrics().catch(() => []),
     getAllGamesQuickStats().catch(() => [] as GameQuickStats[]),
+    getActiveShuffleGridBestScore().catch(() => ({
+      boardId: "",
+      boardNumber: 1,
+      bestScore: null as number | null,
+    })),
   ]);
 
   const gridCount = grids.length;
@@ -224,6 +262,16 @@ export default async function GamesPage() {
           grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 1.25rem;
           margin-bottom: 1.5rem;
+        }
+        .arcade-stats-grid {
+          display: grid;
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: 0.75rem;
+        }
+        @media (max-width: 960px) {
+          .arcade-stats-grid {
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+          }
         }
         @media (max-width: 680px) {
           .arcade-secondary-grid {
@@ -750,12 +798,12 @@ export default async function GamesPage() {
           style={{
             display: "flex",
             flexWrap: "wrap",
-            alignItems: "baseline",
+            alignItems: "center",
             justifyContent: "space-between",
             gap: "0.5rem",
             borderBottom: "2px solid #061a12",
-            paddingBottom: "0.65rem",
-            marginBottom: "0.85rem",
+            paddingBottom: "0.7rem",
+            marginBottom: "1rem",
           }}
         >
           <div>
@@ -775,7 +823,7 @@ export default async function GamesPage() {
             <h2
               style={{
                 margin: 0,
-                fontSize: "1.3rem",
+                fontSize: "1.35rem",
                 fontWeight: 900,
                 letterSpacing: "-0.02em",
                 textTransform: "uppercase",
@@ -786,10 +834,13 @@ export default async function GamesPage() {
           </div>
           <span
             style={{
+              background: "#061a12",
+              color: "#009963",
               fontFamily: "var(--font-mono)",
-              fontSize: "0.7rem",
-              fontWeight: 700,
-              color: "rgba(6, 26, 18, 0.7)",
+              fontSize: "0.68rem",
+              fontWeight: 800,
+              letterSpacing: "0.07em",
+              padding: "0.28rem 0.65rem",
               textTransform: "uppercase",
             }}
           >
@@ -797,17 +848,17 @@ export default async function GamesPage() {
           </span>
         </div>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(185px, 1fr))",
-            gap: "0.75rem",
-          }}
-        >
+        <div className="arcade-stats-grid">
           {orderedSlugs.map((slug) => {
             const stat = statsByGame.get(slug);
             const meta = GAME_META[slug];
             const hasScores = (stat?.plays ?? 0) > 0;
+            const secondaryText =
+              slug === "shuffle-grid"
+                ? activeGridStats.bestScore !== null
+                  ? `This week (#${activeGridStats.boardNumber}): ${activeGridStats.bestScore}/9`
+                  : `This week (#${activeGridStats.boardNumber}): --`
+                : `${meta.secondaryLabel}: ${stat?.topStreak ?? 0}${meta.secondarySuffix}`;
 
             return (
               <Link
@@ -816,60 +867,149 @@ export default async function GamesPage() {
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  justifyContent: "space-between",
-                  gap: "0.45rem",
                   textDecoration: "none",
-                  background: "#f6f4ef",
+                  background: hasScores ? "#f6f4ef" : "#ffffff",
                   color: "#061a12",
-                  border: "2px solid #061a12",
-                  padding: "0.75rem 0.85rem",
+                  border: hasScores ? "2px solid #061a12" : "2px dashed rgba(6, 26, 18, 0.28)",
+                  overflow: "hidden",
                 }}
               >
                 <div
                   style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "0.4rem",
+                    background: hasScores ? "#061a12" : "#eef1ee",
+                    color: hasScores ? "#f6f4ef" : "rgba(6, 26, 18, 0.72)",
+                    padding: "0.42rem 0.65rem",
                     fontFamily: "var(--font-mono)",
-                    fontSize: "0.7rem",
+                    fontSize: "0.64rem",
                     fontWeight: 800,
                     letterSpacing: "0.06em",
                     textTransform: "uppercase",
-                    color: "#061a12",
                   }}
                 >
-                  {meta.label}
+                  <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {meta.label}
+                  </span>
+                  {hasScores && stat ? (
+                    <span
+                      style={{
+                        color: "#009963",
+                        fontSize: "0.6rem",
+                        flexShrink: 0,
+                      }}
+                    >
+                      {stat.plays}
+                    </span>
+                  ) : null}
                 </div>
+
                 {hasScores && stat ? (
-                  <div style={{ fontSize: "0.84rem", lineHeight: 1.35 }}>
-                    <div>
-                      <strong style={{ fontWeight: 800 }}>Top:</strong>{" "}
-                      <span>{stat.topScore}</span>
+                  <div
+                    style={{
+                      flex: 1,
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
+                      gap: "0.65rem",
+                      padding: "0.75rem 0.7rem",
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "baseline",
+                        justifyContent: "space-between",
+                        gap: "0.4rem",
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontFamily: "var(--font-mono)",
+                          fontSize: "1.65rem",
+                          fontWeight: 900,
+                          lineHeight: 1,
+                          letterSpacing: "-0.03em",
+                          color: "#061a12",
+                        }}
+                      >
+                        {stat.topScore}
+                        <span style={{ fontSize: "0.95rem", opacity: 0.55 }}>{meta.scoreSuffix}</span>
+                      </span>
                       {stat.topPlayer ? (
-                        <span style={{ color: "rgba(6, 26, 18, 0.7)" }}>
-                          {" "}
-                          ({stat.topPlayer})
+                        <span
+                          style={{
+                            background: "#009963",
+                            color: "#061a12",
+                            fontFamily: "var(--font-mono)",
+                            fontSize: "0.6rem",
+                            fontWeight: 800,
+                            padding: "0.14rem 0.4rem",
+                            maxWidth: "90px",
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                          }}
+                        >
+                          #1 {stat.topPlayer}
                         </span>
                       ) : null}
                     </div>
+
                     <div
                       style={{
+                        borderTop: "1px solid rgba(6, 26, 18, 0.14)",
+                        paddingTop: "0.45rem",
                         fontFamily: "var(--font-mono)",
-                        fontSize: "0.66rem",
-                        color: "rgba(6, 26, 18, 0.65)",
-                        marginTop: "0.15rem",
+                        fontSize: "0.62rem",
+                        fontWeight: 700,
+                        letterSpacing: "0.04em",
+                        textTransform: "uppercase",
+                        color: "rgba(6, 26, 18, 0.7)",
+                        whiteSpace: "nowrap",
                       }}
                     >
-                      Best streak: {stat.topStreak} · {stat.plays}{" "}
-                      {stat.plays === 1 ? "entry" : "entries"}
+                      {secondaryText}
                     </div>
                   </div>
                 ) : (
                   <div
                     style={{
-                      fontFamily: "var(--font-mono)",
-                      fontSize: "0.68rem",
-                      color: "rgba(6, 26, 18, 0.6)",
+                      flex: 1,
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
+                      gap: "0.6rem",
+                      padding: "0.75rem 0.7rem",
                     }}
                   >
-                    No scores yet. Claim #1 →
+                    <div
+                      style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "1.4rem",
+                        fontWeight: 800,
+                        lineHeight: 1,
+                        color: "rgba(6, 26, 18, 0.22)",
+                      }}
+                    >
+                      --
+                    </div>
+                    <span
+                      style={{
+                        alignSelf: "flex-start",
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "0.62rem",
+                        fontWeight: 800,
+                        letterSpacing: "0.06em",
+                        textTransform: "uppercase",
+                        color: "#009963",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      Claim #1 →
+                    </span>
                   </div>
                 )}
               </Link>
