@@ -11,8 +11,8 @@ import { isVoterId, VOTER_COOKIE } from "@/lib/voter";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Submit",
-  description: "Nominate a song, send Melissa Shain a full mix, or submit your own music.",
+  title: "Submit · Send Your Music to No Shuffle",
+  description: "Nominate your favorite song, send new releases, share tour news, or give your indie music tips to No Shuffle for review and playlist consideration.",
   alternates: { canonical: "/submit" },
 };
 
