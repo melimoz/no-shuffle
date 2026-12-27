@@ -5,7 +5,7 @@ const MINI_GRID_PATTERN = [true, false, true, true, true, false, true, true, fal
 export function GamesHubCard() {
   return (
     <section className="games-hub-card" aria-label="No Shuffle Games">
-      <div className="games-hub-head">
+      <div className="games-hub-head" style={{ marginBottom: "0.65rem" }}>
         <p className="kicker" style={{ margin: 0, color: "#009963" }}>
           Play No Shuffle
         </p>
@@ -14,8 +14,12 @@ export function GamesHubCard() {
         </Link>
       </div>
 
-      <div className="games-hub-list">
-        <Link href="/shuffle-grid" className="games-hub-row">
+      <div className="games-hub-list" style={{ display: "grid", gap: "0.45rem" }}>
+        <Link
+          href="/shuffle-grid"
+          className="games-hub-row"
+          style={{ padding: "0.48rem 0.65rem" }}
+        >
           <div className="games-hub-mark is-grid" aria-hidden="true">
             {MINI_GRID_PATTERN.map((filled, idx) => (
               <span
@@ -33,7 +37,11 @@ export function GamesHubCard() {
           <span className="games-hub-cta">Play →</span>
         </Link>
 
-        <Link href="/odd-one-out" className="games-hub-row">
+        <Link
+          href="/odd-one-out"
+          className="games-hub-row"
+          style={{ padding: "0.48rem 0.65rem" }}
+        >
           <div className="games-hub-mark is-odd" aria-hidden="true">
             <span style={{ background: "#061a12" }} />
             <span style={{ background: "#061a12" }} />
@@ -47,7 +55,11 @@ export function GamesHubCard() {
           <span className="games-hub-cta">Play →</span>
         </Link>
 
-        <Link href="/lyric-match" className="games-hub-row">
+        <Link
+          href="/lyric-match"
+          className="games-hub-row"
+          style={{ padding: "0.48rem 0.65rem" }}
+        >
           <div className="games-hub-mark is-lyric" aria-hidden="true">
             <span />
             <span className="is-short" />
@@ -60,7 +72,11 @@ export function GamesHubCard() {
           <span className="games-hub-cta">Play →</span>
         </Link>
 
-        <Link href="/cover-art" className="games-hub-row">
+        <Link
+          href="/cover-art"
+          className="games-hub-row"
+          style={{ padding: "0.48rem 0.65rem" }}
+        >
           <div
             className="games-hub-mark"
             aria-hidden="true"
@@ -109,7 +125,11 @@ export function GamesHubCard() {
           <span className="games-hub-cta">Play →</span>
         </Link>
 
-        <Link href="/timeline" className="games-hub-row">
+        <Link
+          href="/timeline"
+          className="games-hub-row"
+          style={{ padding: "0.48rem 0.65rem" }}
+        >
           <div
             className="games-hub-mark"
             aria-hidden="true"
