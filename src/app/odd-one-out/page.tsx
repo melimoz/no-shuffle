@@ -43,8 +43,8 @@ export default async function OddOneOutPage() {
     <div className="page">
       <header
         style={{
-          margin: "0 0 1.25rem",
-          padding: "0.9rem 1.15rem",
+          margin: "0 0 0.75rem",
+          padding: "0.85rem 1.15rem",
           background: "#061a12",
           color: "#f6f4ef",
           border: "2px solid #009963",
@@ -61,7 +61,7 @@ export default async function OddOneOutPage() {
               flexWrap: "wrap",
               alignItems: "center",
               gap: "0.5rem",
-              marginBottom: "0.35rem",
+              marginBottom: "0.3rem",
               fontFamily: "var(--font-mono)",
               fontSize: "0.66rem",
               letterSpacing: "0.08em",
@@ -100,19 +100,6 @@ export default async function OddOneOutPage() {
             <span>ODD ONE </span>
             <span style={{ color: "#009963" }}>OUT</span>
           </h1>
-
-          <p
-            style={{
-              margin: "0.35rem 0 0",
-              fontFamily: "var(--font-mono)",
-              fontSize: "0.72rem",
-              lineHeight: 1.35,
-              color: "rgba(246, 244, 239, 0.84)",
-            }}
-          >
-            Three tracks come from the same No Shuffle mix or ranking. One snuck
-            in from somewhere else.
-          </p>
         </div>
 
         {/* Crisp mini 2x2 mark showing 3 matching + 1 intruder */}
@@ -121,8 +108,8 @@ export default async function OddOneOutPage() {
           style={{
             flexShrink: 0,
             display: "grid",
-            gridTemplateColumns: "repeat(2, 24px)",
-            gridTemplateRows: "repeat(2, 24px)",
+            gridTemplateColumns: "repeat(2, 20px)",
+            gridTemplateRows: "repeat(2, 20px)",
             gap: "4px",
             padding: "5px",
             background: "#f6f4ef",
@@ -135,6 +122,58 @@ export default async function OddOneOutPage() {
           <span style={{ display: "block", background: "#009963" }} />
         </div>
       </header>
+
+      <div
+        style={{
+          margin: "0 0 1.25rem",
+          padding: "0.45rem 0 0.45rem 0.85rem",
+          borderLeft: "3px solid #009963",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "0.5rem 1rem",
+        }}
+      >
+        <p
+          style={{
+            margin: 0,
+            fontSize: "0.98rem",
+            lineHeight: 1.4,
+            color: "var(--ink)",
+          }}
+        >
+          <strong
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.7rem",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "#009963",
+              marginRight: "0.55rem",
+            }}
+          >
+            How to play
+          </strong>
+          Three tracks come from the same No Shuffle mix or ranking. Spot the one that snuck in from somewhere else.
+        </p>
+
+        <Link
+          href="/games"
+          style={{
+            flexShrink: 0,
+            fontFamily: "var(--font-mono)",
+            fontSize: "0.7rem",
+            fontWeight: 700,
+            letterSpacing: "0.07em",
+            textTransform: "uppercase",
+            textDecoration: "none",
+            color: "var(--muted)",
+          }}
+        >
+          ← All Games
+        </Link>
+      </div>
 
       <OddOneOutGame playlists={pool} />
 
