@@ -246,6 +246,41 @@ export function LyricMatchGame({
         </blockquote>
       </div>
 
+      {picked ? (
+        <div
+          className="scrap"
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "1rem",
+            border: isCorrect ? "2px solid #009963" : "1px solid var(--line)",
+          }}
+        >
+          <div>
+            <p className="kicker" style={{ margin: "0 0 0.25rem" }}>
+              {isCorrect ? "Spot on" : "Close"}
+            </p>
+            <p style={{ margin: 0 }}>
+              <strong>{round.entry.artist}</strong> - “{round.entry.song}”
+              {round.entry.year ? ` (${round.entry.year})` : ""}
+              {round.entry.listenUrl ? (
+                <>
+                  {" · "}
+                  <a href={round.entry.listenUrl} target="_blank" rel="noopener noreferrer">
+                    Listen →
+                  </a>
+                </>
+              ) : null}
+            </p>
+          </div>
+          <button type="button" className="solid" onClick={nextRound}>
+            Next lyric →
+          </button>
+        </div>
+      ) : null}
+
       <div className="lyric-choices-grid">
         {round.choices.map((choice) => {
           const revealed = picked !== null;
@@ -302,41 +337,6 @@ export function LyricMatchGame({
           );
         })}
       </div>
-
-      {picked ? (
-        <div
-          className="scrap"
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "1rem",
-            border: isCorrect ? "2px solid #009963" : "1px solid var(--line)",
-          }}
-        >
-          <div>
-            <p className="kicker" style={{ margin: "0 0 0.25rem" }}>
-              {isCorrect ? "Spot on" : "Close"}
-            </p>
-            <p style={{ margin: 0 }}>
-              <strong>{round.entry.artist}</strong> - “{round.entry.song}”
-              {round.entry.year ? ` (${round.entry.year})` : ""}
-              {round.entry.listenUrl ? (
-                <>
-                  {" · "}
-                  <a href={round.entry.listenUrl} target="_blank" rel="noopener noreferrer">
-                    Listen →
-                  </a>
-                </>
-              ) : null}
-            </p>
-          </div>
-          <button type="button" className="solid" onClick={nextRound}>
-            Next lyric →
-          </button>
-        </div>
-      ) : null}
 
       <GameLeaderboard
         game="lyric-match"
