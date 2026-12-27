@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { GameLeaderboard } from "@/components/GameLeaderboard";
 import { TrackCover } from "@/components/TrackCover";
 import type { Lyric } from "@/lib/lyric-types";
 
@@ -329,6 +330,14 @@ export function LyricMatchGame({
           </button>
         </div>
       ) : null}
+
+      <GameLeaderboard
+        game="lyric-match"
+        score={won}
+        streak={bestStreak}
+        scoreLabel="Score"
+        canSubmit={played > 0}
+      />
     </div>
   );
 }
