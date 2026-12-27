@@ -5,8 +5,8 @@ import { getArtistIndex } from "@/lib/artists";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Artists",
-  description: "Every artist featured across No Shuffle reviews, Songs of the Day, playlists, and Best Of lists.",
+  title: "Artists · Indie Music Index & Archive",
+  description: "Browse every artist covered on No Shuffle. Explore album reviews, live show notes, Songs of the Day, and playlists from across the archive.",
   alternates: { canonical: "/artists" },
 };
 
