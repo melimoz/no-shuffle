@@ -40,7 +40,7 @@ export default async function LyricMatchPage() {
       <header
         style={{
           margin: "0 0 1.25rem",
-          padding: "0.9rem 1.15rem",
+          padding: "1rem 1.2rem",
           background: "#061a12",
           color: "#f6f4ef",
           border: "2px solid #009963",
@@ -99,11 +99,11 @@ export default async function LyricMatchPage() {
 
           <p
             style={{
-              margin: "0.35rem 0 0",
-              fontFamily: "var(--font-mono)",
-              fontSize: "0.72rem",
-              lineHeight: 1.35,
-              color: "rgba(246, 244, 239, 0.84)",
+              margin: "0.5rem 0 0",
+              fontSize: "0.98rem",
+              lineHeight: 1.4,
+              color: "rgba(246, 244, 239, 0.94)",
+              maxWidth: "60ch",
             }}
           >
             A favorite line from the No Shuffle Lyric Bank and four tracks. Pick
