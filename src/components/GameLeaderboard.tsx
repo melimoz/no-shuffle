@@ -10,6 +10,8 @@ type GameLeaderboardProps = {
   score: number;
   streak?: number;
   scoreLabel?: string;
+  streakLabel?: string;
+  streakSuffix?: string;
   canSubmit?: boolean;
 };
 
@@ -18,6 +20,8 @@ export function GameLeaderboard({
   score,
   streak = 0,
   scoreLabel = "Score",
+  streakLabel = "Streak",
+  streakSuffix = "",
   canSubmit = true,
 }: GameLeaderboardProps) {
   const [scope, setScope] = useState<"all" | "today">("all");
@@ -184,7 +188,7 @@ export function GameLeaderboard({
                 <th className="py-2 pr-3">#</th>
                 <th className="py-2 pr-3">Player</th>
                 <th className="py-2 pr-3 text-right">{scoreLabel}</th>
-                <th className="py-2 text-right">Streak</th>
+                <th className="py-2 text-right">{streakLabel}</th>
               </tr>
             </thead>
             <tbody>
@@ -193,7 +197,10 @@ export function GameLeaderboard({
                   <td className="py-2 pr-3 font-mono text-xs text-black/50">{idx + 1}</td>
                   <td className="py-2 pr-3 font-semibold">{row.playerName}</td>
                   <td className="py-2 pr-3 text-right font-mono">{row.score}</td>
-                  <td className="py-2 text-right font-mono text-black/70">{row.streak}</td>
+                  <td className="py-2 text-right font-mono text-black/70">
+                    {row.streak}
+                    {streakSuffix}
+                  </td>
                 </tr>
               ))}
             </tbody>
