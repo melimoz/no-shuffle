@@ -170,12 +170,21 @@ function normalizeKeyTracks(value: unknown) {
 
 export function normalizePlaylistTracks(value: unknown) {
   if (!Array.isArray(value)) return [];
-  const out: { rank: number; title: string; artist: string; uri: string; href: string; durationMs?: number }[] = [];
+  const out: {
+    rank: number;
+    title: string;
+    artist: string;
+    album?: string;
+    uri: string;
+    href: string;
+    durationMs?: number;
+  }[] = [];
   for (const row of value.slice(0, 300)) {
     if (!row || typeof row !== "object") continue;
     const item = row as Record<string, unknown>;
     const title = text(item.title, 160);
     const artist = text(item.artist, 160);
+    const album = text(item.album, 160);
     const rawUri = text(item.uri, 120);
     const rawHref = text(item.href, 300);
     const idFromUri = /^spotify:track:([A-Za-z0-9]{10,40})$/.exec(rawUri)?.[1];
@@ -188,6 +197,7 @@ export function normalizePlaylistTracks(value: unknown) {
       rank: out.length + 1,
       title,
       artist: artist || "Unknown Artist",
+      ...(album ? { album } : {}),
       uri: `spotify:track:${trackId}`,
       href: `https://open.spotify.com/track/${trackId}`,
       ...(durationMs ? { durationMs } : {}),
