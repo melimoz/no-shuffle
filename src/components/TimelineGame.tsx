@@ -415,9 +415,9 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
               >
                 <div
                   style={{
-                    display: "flex",
+                    display: "grid",
+                    gridTemplateColumns: "1fr auto 1fr",
                     alignItems: "center",
-                    justifyContent: "space-between",
                     gap: "0.65rem",
                     padding: "0.35rem 0.65rem",
                     background: hasWrong
@@ -476,7 +476,11 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
                     >
                       + Also {group.year}
                     </button>
-                  ) : null}
+                  ) : (
+                    <div />
+                  )}
+
+                  <div />
                 </div>
 
                 <div style={{ display: "grid" }}>
