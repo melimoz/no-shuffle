@@ -29,6 +29,8 @@ type Round = {
   choices: Choice[];
 };
 
+const BEST_STREAK_STORAGE_KEY = "noshuffle_odd_one_out_best_streak";
+
 function shuffle<T>(list: T[]) {
   const copy = [...list];
   for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -104,6 +106,7 @@ export function OddOneOutGame({ playlists }: { playlists: OddPlaylist[] }) {
   const [round, setRound] = useState<Round | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
+  const [bestStreak, setBestStreak] = useState(0);
   const [played, setPlayed] = useState(0);
   const [won, setWon] = useState(0);
 
@@ -118,6 +121,20 @@ export function OddOneOutGame({ playlists }: { playlists: OddPlaylist[] }) {
   useEffect(() => {
     setRound(buildRound(playlists));
   }, [playlists]);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(BEST_STREAK_STORAGE_KEY);
+      if (saved) {
+        const parsed = Number.parseInt(saved, 10);
+        if (Number.isFinite(parsed) && parsed > 0) {
+          setBestStreak(parsed);
+        }
+      }
+    } catch {
+      // Ignore storage errors (e.g. private browsing restrictions)
+    }
+  }, []);
 
   if (playlists.filter((p) => p.tracks.length >= 3).length < 2) {
     return (
@@ -140,7 +157,21 @@ export function OddOneOutGame({ playlists }: { playlists: OddPlaylist[] }) {
     setPlayed((n) => n + 1);
     if (choice.isIntruder) {
       setWon((n) => n + 1);
-      setStreak((s) => s + 1);
+      setStreak((s) => {
+        const next = s + 1;
+        setBestStreak((prevBest) => {
+          if (next > prevBest) {
+            try {
+              window.localStorage.setItem(BEST_STREAK_STORAGE_KEY, String(next));
+            } catch {
+              // Ignore storage errors
+            }
+            return next;
+          }
+          return prevBest;
+        });
+        return next;
+      });
     } else {
       setStreak(0);
     }
@@ -167,6 +198,7 @@ export function OddOneOutGame({ playlists }: { playlists: OddPlaylist[] }) {
         <div
           style={{
             display: "flex",
+            flexWrap: "wrap",
             gap: "1rem",
             fontFamily: "var(--mono)",
             fontSize: "0.74rem",
@@ -175,6 +207,7 @@ export function OddOneOutGame({ playlists }: { playlists: OddPlaylist[] }) {
           }}
         >
           <span>Streak: {streak}</span>
+          <span style={{ color: "#009963" }}>Best: {bestStreak}</span>
           <span>
             Score: {won}/{played}
           </span>
