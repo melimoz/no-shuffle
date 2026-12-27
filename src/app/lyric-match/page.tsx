@@ -10,8 +10,9 @@ import { publishedPlaylists, publishedRecentSongs, publishedSiteSettings } from 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Lyric Match · Games",
-  description: "Guess which song each line from the No Shuffle Lyric Bank belongs to.",
+  title: "Lyric Match · Free Song Lyric Guessing Game",
+  description: "A free lyric trivia game. Match a line from the No Shuffle Lyric Bank " +
+    "to one of four songs and test your indie music memory.",
   alternates: { canonical: "/lyric-match" },
 };
 
