@@ -98,6 +98,8 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
   }, [board.id]);
 
   const solvedCount = useMemo(() => Object.keys(cells).length, [cells]);
+  const guessesUsed = MAX_GUESSES - guessesLeft;
+  const accuracy = guessesUsed > 0 ? Math.round((solvedCount / guessesUsed) * 100) : 0;
   const isFinished = solvedCount === 9 || guessesLeft === 0 || revealed;
 
   useEffect(() => {
@@ -831,8 +833,10 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
       <GameLeaderboard
         game="shuffle-grid"
         score={solvedCount}
-        streak={isFinished ? guessesLeft : 0}
+        streak={isFinished ? accuracy : 0}
         scoreLabel="Solved"
+        streakLabel="Accuracy"
+        streakSuffix="%"
         canSubmit={isFinished && solvedCount > 0}
       />
 
