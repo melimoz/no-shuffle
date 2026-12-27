@@ -9,10 +9,14 @@ import { publishedListicles, publishedPlaylists, publishedRecentSongs, published
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Odd One Out · Free Playlist Trivia Game",
-  description: "A free music trivia game. Three tracks belong on the same No Shuffle " +
-    "playlist and one is an intruder. Spot the odd song out and build your streak.",
+  title: "Odd One Out · Free Playlist Trivia",
+  description: "Three tracks belong together, one snuck in from somewhere else. Spot the intruder.",
   alternates: { canonical: "/odd-one-out" },
+  openGraph: {
+    title: "Odd One Out · No Shuffle Arcade",
+    description: "Three tracks belong together, one snuck in from somewhere else. Spot the intruder.",
+    url: "/odd-one-out",
+  },
 };
 
 const MINI_GRID_PATTERN = [true, false, true, true, true, false, true, true, false];
