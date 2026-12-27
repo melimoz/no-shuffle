@@ -6,8 +6,8 @@ import { PageIntro } from "@/components/PageIntro";
 import { publishedAppearancesForSong, publishedRecentSongs, publishedSiteSettings, type ContentLink } from "@/lib/published";
 
 export const metadata: Metadata = {
-  title: "Song of the Day",
-  description: "A daily track from Melissa Shain’s 2025 and 2026 lists, with the real Spotify page.",
+  title: "On Rotation · Song of the Day from No Shuffle",
+  description: "Daily song recommendations from No Shuffle. New releases, tracks still spinning, and back-catalog favorites with notes and listening links.",
   alternates: { canonical: "/song-of-the-day" },
 };
 
