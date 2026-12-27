@@ -13,9 +13,16 @@ import {
 
 export const metadata: Metadata = {
   title: "Timeline · Free Music Release Date Game",
-  description: "A free music timeline game. Place No Shuffle picks in chronological " +
+  description:
+    "A free music timeline game. Place No Shuffle picks in chronological " +
     "order by release year. One wrong drop ends your run.",
   alternates: { canonical: "/timeline" },
+  openGraph: {
+    title: "Timeline · No Shuffle Arcade",
+    description:
+      "Place No Shuffle picks in chronological order by release year. One wrong drop ends your run.",
+    url: "/timeline",
+  },
 };
 
 export const dynamic = "force-dynamic";
