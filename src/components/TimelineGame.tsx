@@ -158,100 +158,113 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
   }
 
   return (
-    <div style={{ display: "grid", gap: "1rem" }}>
+    <div style={{ display: "grid", gap: "0.75rem" }}>
       <div
         style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "0.75rem",
-          background: "#061a12",
-          color: "#f6f4ef",
-          border: "2px solid #009963",
-          padding: "0.75rem 1rem",
+          position: "sticky",
+          top: "0.6rem",
+          zIndex: 20,
+          display: "grid",
+          gap: "0.5rem",
+          background: "#f6f4ef",
+          paddingBottom: "0.4rem",
+          boxShadow: "0 8px 18px -12px rgba(6, 26, 18, 0.25)",
         }}
       >
-        <p className="kicker" style={{ margin: 0, color: "#009963" }}>
-          Place each track in chronological order
-        </p>
         <div
           style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "1rem",
-            fontFamily: "var(--mono)",
-            fontSize: "0.74rem",
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-          }}
-        >
-          <span>Streak: {streak}</span>
-          <span style={{ color: "#009963" }}>Best: {bestStreak}</span>
-          <span>Cards: {timeline.length}</span>
-        </div>
-      </div>
-
-      {current && !gameOver ? (
-        <div
-          className="scrap"
-          style={{
-            border: "2px solid #061a12",
-            background: "#f6f4ef",
             display: "flex",
             flexWrap: "wrap",
             alignItems: "center",
             justifyContent: "space-between",
-            gap: "1rem",
+            gap: "0.5rem",
+            background: "#061a12",
+            color: "#f6f4ef",
+            border: "2px solid #009963",
+            padding: "0.5rem 0.85rem",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "0.9rem", minWidth: 0 }}>
-            <TrackCover
-              title={current.title}
-              artist={current.artist}
-              initialCover={current.cover}
-              size={64}
-            />
-            <div style={{ display: "grid", gap: "0.2rem", minWidth: 0 }}>
-              <span
-                style={{
-                  fontFamily: "var(--mono)",
-                  fontSize: "0.68rem",
-                  letterSpacing: "0.08em",
-                  textTransform: "uppercase",
-                  color: "#009963",
-                  fontWeight: 700,
-                }}
-              >
-                Up next · Year hidden
-              </span>
-              <strong style={{ fontSize: "1.12rem", lineHeight: 1.2 }}>{current.title}</strong>
-              <span
-                style={{
-                  fontFamily: "var(--mono)",
-                  fontSize: "0.75rem",
-                  letterSpacing: "0.05em",
-                  textTransform: "uppercase",
-                  opacity: 0.78,
-                }}
-              >
-                {current.artist}
-              </span>
-            </div>
-          </div>
-          <span
+          <p className="kicker" style={{ margin: 0, color: "#009963", fontSize: "0.68rem" }}>
+            Place each track in chronological order
+          </p>
+          <div
             style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "0.85rem",
               fontFamily: "var(--mono)",
-              fontSize: "0.7rem",
-              letterSpacing: "0.06em",
+              fontSize: "0.72rem",
+              letterSpacing: "0.08em",
               textTransform: "uppercase",
-              opacity: 0.7,
             }}
           >
-            Tap a slot below
-          </span>
+            <span>Streak: {streak}</span>
+            <span style={{ color: "#009963" }}>Best: {bestStreak}</span>
+            <span>Cards: {timeline.length}</span>
+          </div>
         </div>
-      ) : null}
+
+        {current && !gameOver ? (
+          <div
+            style={{
+              border: "2px solid #061a12",
+              background: "#ffffff",
+              padding: "0.55rem 0.85rem",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "0.75rem",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", minWidth: 0 }}>
+              <TrackCover
+                title={current.title}
+                artist={current.artist}
+                initialCover={current.cover}
+                size={48}
+              />
+              <div style={{ display: "grid", gap: "0.1rem", minWidth: 0 }}>
+                <span
+                  style={{
+                    fontFamily: "var(--mono)",
+                    fontSize: "0.64rem",
+                    letterSpacing: "0.08em",
+                    textTransform: "uppercase",
+                    color: "#009963",
+                    fontWeight: 700,
+                  }}
+                >
+                  Up next · Year hidden
+                </span>
+                <strong style={{ fontSize: "1rem", lineHeight: 1.15 }}>{current.title}</strong>
+                <span
+                  style={{
+                    fontFamily: "var(--mono)",
+                    fontSize: "0.7rem",
+                    letterSpacing: "0.05em",
+                    textTransform: "uppercase",
+                    opacity: 0.78,
+                  }}
+                >
+                  {current.artist}
+                </span>
+              </div>
+            </div>
+            <span
+              style={{
+                fontFamily: "var(--mono)",
+                fontSize: "0.66rem",
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                opacity: 0.68,
+              }}
+            >
+              Tap a slot below
+            </span>
+          </div>
+        ) : null}
+      </div>
 
       {lastFeedback ? (
         <div
@@ -261,25 +274,33 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
             flexWrap: "wrap",
             alignItems: "center",
             justifyContent: "space-between",
-            gap: "0.85rem",
+            gap: "0.75rem",
+            padding: "0.6rem 0.85rem",
             border: lastFeedback.correct ? "2px solid #009963" : "2px solid #b42318",
             background: lastFeedback.correct ? "rgba(0, 153, 99, 0.06)" : "#f8ecec",
           }}
         >
-          <div>
-            <p className="kicker" style={{ margin: "0 0 0.2rem" }}>
+          <p style={{ margin: 0, fontSize: "0.9rem" }}>
+            <strong
+              style={{
+                fontFamily: "var(--mono)",
+                fontSize: "0.7rem",
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                marginRight: "0.5rem",
+                color: lastFeedback.correct ? "#009963" : "#b42318",
+              }}
+            >
               {lastFeedback.correct
                 ? "Locked in"
                 : gameOver && deck.length === 0
                   ? "Cleared the deck"
                   : "Out of order"}
-            </p>
-            <p style={{ margin: 0 }}>
-              <strong>{lastFeedback.track.artist}</strong> - “{lastFeedback.track.title}” came out in{" "}
-              <strong>{lastFeedback.track.year}</strong> (from{" "}
-              <Link href={lastFeedback.track.sourcePath}>{lastFeedback.track.sourceLabel}</Link>).
-            </p>
-          </div>
+            </strong>
+            <strong>{lastFeedback.track.artist}</strong> - “{lastFeedback.track.title}” came out in{" "}
+            <strong>{lastFeedback.track.year}</strong> (from{" "}
+            <Link href={lastFeedback.track.sourcePath}>{lastFeedback.track.sourceLabel}</Link>).
+          </p>
           {gameOver ? (
             <button type="button" className="solid" onClick={startNewRun}>
               Play again →
@@ -288,25 +309,25 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
         </div>
       ) : null}
 
-      <div style={{ display: "grid", gap: "0.4rem" }}>
+      <div style={{ display: "grid", gap: "0.18rem" }}>
         {Array.from({ length: timeline.length + 1 }).map((_, index) => {
           const item = index < timeline.length ? timeline[index] : null;
           return (
-            <div key={`slot-wrap-${index}`} style={{ display: "grid", gap: "0.4rem" }}>
+            <div key={`slot-wrap-${index}`} style={{ display: "grid", gap: "0.18rem" }}>
               {!gameOver && current ? (
                 <button
                   type="button"
                   onClick={() => placeAt(index)}
                   style={{
                     width: "100%",
-                    padding: "0.48rem 0.75rem",
+                    padding: "0.22rem 0.6rem",
                     background: "transparent",
-                    border: "1px dashed #009963",
+                    border: "1px dashed rgba(0, 153, 99, 0.6)",
                     color: "var(--moss-deep, #0f5b3f)",
                     fontFamily: "var(--mono)",
-                    fontSize: "0.7rem",
+                    fontSize: "0.64rem",
                     fontWeight: 700,
-                    letterSpacing: "0.08em",
+                    letterSpacing: "0.07em",
                     textTransform: "uppercase",
                     cursor: "pointer",
                   }}
@@ -321,8 +342,8 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    gap: "0.85rem",
-                    padding: "0.75rem 0.9rem",
+                    gap: "0.65rem",
+                    padding: "0.38rem 0.65rem",
                     background:
                       item.status === "wrong"
                         ? "#f8ecec"
@@ -334,19 +355,19 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
                       item.status === "wrong"
                         ? "2px solid #b42318"
                         : item.status === "correct"
-                          ? "2px solid #009963"
+                          ? "1px solid #009963"
                           : "1px solid var(--line)",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", minWidth: 0 }}>
                     <div
                       style={{
                         flexShrink: 0,
-                        minWidth: "56px",
-                        padding: "0.3rem 0.45rem",
+                        minWidth: "46px",
+                        padding: "0.2rem 0.35rem",
                         textAlign: "center",
                         fontFamily: "var(--mono)",
-                        fontSize: "0.82rem",
+                        fontSize: "0.74rem",
                         fontWeight: 800,
                         background:
                           item.status === "wrong"
@@ -363,17 +384,17 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
                       title={item.title}
                       artist={item.artist}
                       initialCover={item.cover}
-                      size={44}
+                      size={32}
                     />
-                    <div style={{ display: "grid", gap: "0.15rem", minWidth: 0 }}>
-                      <strong style={{ fontSize: "0.96rem", lineHeight: 1.2 }}>{item.title}</strong>
+                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "0.15rem 0.5rem", minWidth: 0 }}>
+                      <strong style={{ fontSize: "0.88rem", lineHeight: 1.15 }}>{item.title}</strong>
                       <span
                         style={{
                           fontFamily: "var(--mono)",
-                          fontSize: "0.7rem",
-                          letterSpacing: "0.05em",
+                          fontSize: "0.66rem",
+                          letterSpacing: "0.04em",
                           textTransform: "uppercase",
-                          opacity: item.status === "correct" ? 0.85 : 0.72,
+                          opacity: item.status === "correct" ? 0.8 : 0.68,
                         }}
                       >
                         {item.artist}
@@ -385,7 +406,7 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
                     style={{
                       flexShrink: 0,
                       fontFamily: "var(--mono)",
-                      fontSize: "0.66rem",
+                      fontSize: "0.62rem",
                       letterSpacing: "0.06em",
                       textTransform: "uppercase",
                       textDecoration: "none",
