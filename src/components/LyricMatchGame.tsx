@@ -251,10 +251,11 @@ export function LyricMatchGame({
           className="scrap"
           style={{
             display: "flex",
-            flexWrap: "wrap",
+            flexDirection: "column",
             alignItems: "center",
-            justifyContent: "space-between",
-            gap: "1rem",
+            justifyContent: "center",
+            textAlign: "center",
+            gap: "0.75rem",
             border: isCorrect ? "2px solid #009963" : "1px solid var(--line)",
           }}
         >
