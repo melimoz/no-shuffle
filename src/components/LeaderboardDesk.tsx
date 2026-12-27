@@ -1,7 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { GAME_SLUGS, type GameScoreRow, type GameSlug } from "@/lib/game-scores";
+import type { GameScoreRow, GameSlug } from "@/lib/game-scores";
+
+const GAME_SLUGS: GameSlug[] = [
+  "shuffle-grid",
+  "odd-one-out",
+  "lyric-match",
+  "cover-art",
+  "timeline",
+];
 
 const GAME_LABELS: Record<GameSlug, string> = {
   "shuffle-grid": "Shuffle Grid",
