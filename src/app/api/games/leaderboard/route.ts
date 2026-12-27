@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import {
   cleanPlayerName,
+  clearGameScores,
+  deleteGameScore,
   getAllGamesQuickStats,
   getGameLeaderboard,
   isValidGameSlug,
+  listRecentGameScores,
   saveGameScore,
 } from "@/lib/game-scores";
 
@@ -16,6 +19,24 @@ export async function GET(request: Request) {
     if (summary === "all") {
       const stats = await getAllGamesQuickStats();
       return NextResponse.json({ ok: true, stats });
+    }
+
+    const recent = searchParams.get("recent");
+    if (recent === "1" || recent === "true") {
+      const gameParam = (searchParams.get("game") ?? "").trim();
+      const limitParam = Number(searchParams.get("limit") ?? 100);
+      const limit = Number.isFinite(limitParam) ? Math.min(Math.max(Math.round(limitParam), 1), 200) : 100;
+
+      if (gameParam && gameParam !== "all") {
+        if (!isValidGameSlug(gameParam)) {
+          return NextResponse.json({ error: "Invalid game slug." }, { status: 400 });
+        }
+        const scores = await listRecentGameScores({ game: gameParam, limit });
+        return NextResponse.json({ ok: true, game: gameParam, scores });
+      }
+
+      const scores = await listRecentGameScores({ limit });
+      return NextResponse.json({ ok: true, game: "all", scores });
     }
 
     const game = (searchParams.get("game") ?? "").trim();
@@ -80,5 +101,34 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("POST /api/games/leaderboard failed:", err);
     return NextResponse.json({ error: "Could not save score." }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const id = (searchParams.get("id") ?? "").trim();
+
+    if (id) {
+      const deleted = await deleteGameScore(id);
+      if (!deleted) {
+        return NextResponse.json({ error: "Score not found." }, { status: 404 });
+      }
+      return NextResponse.json({ ok: true, deletedId: id });
+    }
+
+    const game = (searchParams.get("game") ?? "").trim();
+    if (game) {
+      if (!isValidGameSlug(game)) {
+        return NextResponse.json({ error: "Invalid game slug." }, { status: 400 });
+      }
+      const deletedCount = await clearGameScores(game);
+      return NextResponse.json({ ok: true, game, deletedCount });
+    }
+
+    return NextResponse.json({ error: "Provide an id or game to delete." }, { status: 400 });
+  } catch (err) {
+    console.error("DELETE /api/games/leaderboard failed:", err);
+    return NextResponse.json({ error: "Could not delete score." }, { status: 500 });
   }
 }
