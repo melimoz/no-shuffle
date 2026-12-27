@@ -838,6 +838,7 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
         streakLabel="Accuracy"
         streakSuffix="%"
         canSubmit={isFinished && solvedCount > 0}
+        autoSubmit={true}
       />
 
       {/* Search modal */}
