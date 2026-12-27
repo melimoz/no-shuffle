@@ -24,6 +24,7 @@ export const metadata: Metadata = {
     description:
       "Guess the song and artist from a zoomed-in crop of its sleeve. Zoom out if you need a clue.",
     url: "/cover-art",
+  },
 };
 
 const MINI_GRID_PATTERN = [true, false, true, true, true, false, true, true, false];
