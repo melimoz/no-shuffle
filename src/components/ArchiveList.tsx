@@ -456,7 +456,7 @@ export function ArchiveList({
                   <span className="archive-action">{expanded ? "Close" : "Play"}</span>
                 </button>
                 {expanded ? (
-                  <div className="archive-body">
+                  <div className="archive-body" style={{ paddingTop: "0.75rem" }}>
                     {isSurprisePick && surpriseNote ? (
                       <p
                         style={{
@@ -495,7 +495,7 @@ export function ArchiveList({
                             {song.commentary.map((paragraph, pIndex) => (
                               <p
                                 key={`${pIndex}-${paragraph.slice(0, 24)}`}
-                                style={{ marginTop: pIndex === 0 ? 0 : undefined }}
+                                style={{ marginTop: pIndex === 0 ? "0.25rem" : undefined }}
                               >
                                 <RichText text={paragraph} />
                               </p>
@@ -542,7 +542,10 @@ export function ArchiveList({
                     ) : (
                       <>
                         {song.commentary.map((paragraph, pIndex) => (
-                          <p key={`${pIndex}-${paragraph.slice(0, 24)}`}>
+                          <p
+                            key={`${pIndex}-${paragraph.slice(0, 24)}`}
+                            style={{ marginTop: pIndex === 0 ? "0.25rem" : undefined }}
+                          >
                             <RichText text={paragraph} />
                           </p>
                         ))}
