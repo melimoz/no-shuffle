@@ -37,7 +37,6 @@ export const metadata: Metadata = {
   authors: [{ name: AUTHOR, url: `${SITE_ORIGIN}/about` }],
   creator: AUTHOR,
   publisher: SITE_NAME,
-  robots: { index: true, follow: true },
   openGraph: {
     type: "website",
     locale: "en_US",
