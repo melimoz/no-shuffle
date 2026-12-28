@@ -261,7 +261,7 @@ export function LyricMatchGame({
         >
           <div>
             <p className="kicker" style={{ margin: "0 0 0.25rem" }}>
-              {isCorrect ? "Spot on" : "Close"}
+              {isCorrect ? "Spot on" : "Not quite"}
             </p>
             <p style={{ margin: 0 }}>
               <strong>{round.entry.artist}</strong> - “{round.entry.song}”
