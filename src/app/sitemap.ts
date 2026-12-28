@@ -30,6 +30,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_ORIGIN}/shuffle-grid`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_ORIGIN}/odd-one-out`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_ORIGIN}/lyric-match`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${SITE_ORIGIN}/cover-art`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${SITE_ORIGIN}/timeline`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_ORIGIN}/videos`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_ORIGIN}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_ORIGIN}/archive`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
