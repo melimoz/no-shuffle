@@ -9,8 +9,8 @@ const LASTFM = "https://www.last.fm/user/mmbizz";
 const NOW = [
   {
     year: "2026",
-    kicker: "Best of 2026 so far",
-    href: "/listicles/best-of-2026-so-far",
+    kicker: "Best of 2026",
+    href: "/listicles/best-of-2026",
     artist: "Grace Ives",
     title: "Dance With Me",
   },
