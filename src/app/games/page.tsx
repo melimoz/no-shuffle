@@ -8,14 +8,17 @@ import { getActiveShuffleGridBestScore, listShuffleGrids } from "@/lib/shuffle-g
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "No Shuffle Arcade · Free Music Trivia Games" },
+  title: "Games · No Shuffle Arcade",
   description:
-    "Play free music trivia games built from No Shuffle playlists, " +
-    "reviews, and lyric notes. No sign-up required. Jump into Shuffle Grid, " +
-    "Lyric Match, Cover Art, Timeline, and Odd One Out.",
+    "Free music games from No Shuffle: Shuffle Grid, Cover Art, Lyric Match, Odd One Out, and Timeline.",
   alternates: { canonical: "/games" },
+  openGraph: {
+    title: "Games · No Shuffle Arcade",
+    description:
+      "Play Shuffle Grid, Cover Art, Lyric Match, Odd One Out, and Timeline.",
+    url: "/games",
+  },
 };
-
 const SHUFFLE_GRID_IMAGE = "https://noshuffle.net/api/site-media/post-5ee549314408";
 
 const GAME_META: Record<
