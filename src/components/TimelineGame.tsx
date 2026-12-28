@@ -577,7 +577,7 @@ export function TimelineGame({ tracks }: { tracks: TimelineTrack[] }) {
         game="timeline"
         score={streak}
         streak={bestStreak}
-        scoreLabel="Streak"
+        scoreLabel="Score"
         canSubmit={gameOver && streak > 0}
         autoSubmit={true}
       />
