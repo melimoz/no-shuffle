@@ -71,7 +71,7 @@ export function YearCenterpiece({
             display: "flex",
             flexWrap: "wrap",
             alignItems: "center",
-            gap: "0.4rem",
+            gap: "0.3rem",
             marginTop: "1.35rem",
             paddingTop: "0.95rem",
             borderTop: "1px solid rgba(255, 255, 255, 0.16)",
@@ -80,16 +80,16 @@ export function YearCenterpiece({
           <span
             style={{
               fontFamily: "var(--font-mono)",
-              fontSize: "0.68rem",
+              fontSize: "0.66rem",
               fontWeight: 700,
-              letterSpacing: "0.08em",
+              letterSpacing: "0.07em",
               textTransform: "uppercase",
               color: "#009963",
-              marginRight: "0.35rem",
+              marginRight: "0.25rem",
               whiteSpace: "nowrap",
             }}
           >
-            {totalYears} Years Archived:
+            {totalYears} Years:
           </span>
           {others.map((item) => {
             const label = extractYear(item.stamp) ?? extractYear(item.title) ?? item.title;
@@ -101,14 +101,14 @@ export function YearCenterpiece({
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
-                  padding: "0.22rem 0.5rem",
+                  padding: "0.2rem 0.42rem",
                   background: isOrigin ? "rgba(0, 153, 99, 0.22)" : "rgba(255, 255, 255, 0.08)",
                   border: isOrigin ? "1px solid #009963" : "1px solid rgba(255, 255, 255, 0.22)",
                   color: isOrigin ? "#7ee8be" : "#f6f4ef",
                   fontFamily: "var(--font-mono)",
-                  fontSize: "0.72rem",
+                  fontSize: "0.68rem",
                   fontWeight: 700,
-                  letterSpacing: "0.04em",
+                  letterSpacing: "0.03em",
                   textDecoration: "none",
                 }}
               >
