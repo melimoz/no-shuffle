@@ -61,7 +61,6 @@ export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
           {visible.map((post) => {
             const href = post.href ?? `/reviews/${post.slug}`;
             const mark = pieceMark(post);
-            const isReview = post.category === "review";
             const isLive = post.category === "live";
             const liveLine = isLive && post.live ? formatLiveLine(post.live) : "";
             const newsLine =
@@ -69,14 +68,6 @@ export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
                 ? [post.news.keyDate, post.news.labelOrTour].filter(Boolean).join(" · ")
                 : "";
             const byline = [post.artist, post.work].filter(Boolean).join(" - ");
-            const rawPos = (post as FeedEntry & { coverPosition?: string }).coverPosition;
-            const objectPosition =
-              !isReview && typeof rawPos === "string" && rawPos.trim()
-                ? rawPos.trim()
-                : isLive
-                  ? "center 15%"
-                  : "center";
-
             return (
               <article key={post.slug} className={mark.record ? "card is-record" : "card"}>
                 {post.cover ? (
@@ -90,27 +81,25 @@ export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
                       aspectRatio: "16 / 10",
                       overflow: "hidden",
                       marginBottom: "0.85rem",
-                      background: isReview ? "#061a12" : "transparent",
+                      background: "#061a12",
                       border: "1px solid rgba(0, 0, 0, 0.12)",
                     }}
                   >
-                    {isReview ? (
-                      <img
-                        src={post.cover}
-                        alt=""
-                        aria-hidden="true"
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                          transform: "scale(1.12)",
-                          filter: "blur(18px) brightness(0.75)",
-                          pointerEvents: "none",
-                        }}
-                      />
-                    ) : null}
+                    <img
+                      src={post.cover}
+                      alt=""
+                      aria-hidden="true"
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                        transform: "scale(1.12)",
+                        filter: "blur(18px) brightness(0.75)",
+                        pointerEvents: "none",
+                      }}
+                    />
                     <img
                       src={post.cover}
                       alt={byline || post.title}
@@ -119,8 +108,8 @@ export function ReviewFeed({ posts }: { posts: FeedEntry[] }) {
                         inset: 0,
                         width: "100%",
                         height: "100%",
-                        objectFit: isReview ? "contain" : "cover",
-                        objectPosition: isReview ? "center" : objectPosition,
+                        objectFit: "contain",
+                        objectPosition: "center",
                         display: "block",
                       }}
                     />
