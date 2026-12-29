@@ -11,7 +11,7 @@ import {
   publishedSiteSettings,
 } from "@/lib/published";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Cover Art · Free Album Cover Game",
