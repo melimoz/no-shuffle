@@ -28,12 +28,18 @@ export function YearCenterpiece({
         <div className="centerpiece-grid">
           <div className="centerpiece-copy">
             <div className="centerpiece-head">
-              <Sleeve src={coverFromUri(first.uri)} alt={`${first.artist} - ${first.title}`} />
+              <Link href={piece.path} aria-label={`Read ${piece.title}`} style={{ display: "block", flexShrink: 0 }}>
+                <Sleeve src={coverFromUri(first.uri)} alt={`${first.artist} - ${first.title}`} />
+              </Link>
               <div className="centerpiece-meta">
                 <p className="sticker">
                   Best Of · {piece.trackCount} songs{piece.subtitle ? ` · By ${piece.subtitle}` : ""}
                 </p>
-                <h2 id="homepage-lead-title">{piece.title}</h2>
+                <h2 id="homepage-lead-title">
+                  <Link href={piece.path} style={{ color: "inherit", textDecoration: "none" }}>
+                    {piece.title}
+                  </Link>
+                </h2>
               </div>
             </div>
             <p className="lede">{piece.dek}</p>
