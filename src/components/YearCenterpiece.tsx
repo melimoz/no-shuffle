@@ -18,10 +18,31 @@ export function YearCenterpiece({
   allListicles?: CatalogPiece[];
 }) {
   const others = allListicles.filter((item) => item.slug !== piece.slug);
-  const totalYears = allListicles.length;
 
   return (
     <section className="feature-year" data-playlist-id={piece.id} aria-labelledby="homepage-lead-title">
+      <style>{`
+        .centerpiece-year-chip {
+          display: inline-flex;
+          align-items: center;
+          padding: 0.28rem 0.52rem;
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 255, 255, 0.22);
+          color: #f6f4ef;
+          font-family: var(--font-mono);
+          font-size: 0.76rem;
+          font-weight: 700;
+          letter-spacing: 0.03em;
+          text-decoration: none;
+          transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .centerpiece-year-chip:hover,
+        .centerpiece-year-chip:focus-visible {
+          background: rgba(0, 153, 99, 0.22);
+          border-color: #009963;
+          color: #7ee8be;
+        }
+      `}</style>
       <div className="centerpiece">
         <div className="centerpiece-grid" style={{ alignItems: "center" }}>
           <div className="centerpiece-copy">
@@ -71,7 +92,7 @@ export function YearCenterpiece({
             display: "flex",
             flexWrap: "wrap",
             alignItems: "center",
-            gap: "0.3rem",
+            gap: "0.35rem",
             marginTop: "1.35rem",
             paddingTop: "0.95rem",
             borderTop: "1px solid rgba(255, 255, 255, 0.16)",
@@ -80,38 +101,21 @@ export function YearCenterpiece({
           <span
             style={{
               fontFamily: "var(--font-mono)",
-              fontSize: "0.66rem",
+              fontSize: "0.72rem",
               fontWeight: 700,
               letterSpacing: "0.07em",
               textTransform: "uppercase",
               color: "#009963",
-              marginRight: "0.25rem",
+              marginRight: "0.3rem",
               whiteSpace: "nowrap",
             }}
           >
-            {totalYears} Years:
+            All years:
           </span>
           {others.map((item) => {
             const label = extractYear(item.stamp) ?? extractYear(item.title) ?? item.title;
-            const isOrigin = label === "2009";
             return (
-              <Link
-                key={item.slug}
-                href={item.path}
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  padding: "0.2rem 0.42rem",
-                  background: isOrigin ? "rgba(0, 153, 99, 0.22)" : "rgba(255, 255, 255, 0.08)",
-                  border: isOrigin ? "1px solid #009963" : "1px solid rgba(255, 255, 255, 0.22)",
-                  color: isOrigin ? "#7ee8be" : "#f6f4ef",
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "0.68rem",
-                  fontWeight: 700,
-                  letterSpacing: "0.03em",
-                  textDecoration: "none",
-                }}
-              >
+              <Link key={item.slug} href={item.path} className="centerpiece-year-chip">
                 {label}
               </Link>
             );
