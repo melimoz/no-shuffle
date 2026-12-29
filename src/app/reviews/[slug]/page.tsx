@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AuthorByline } from "@/components/AuthorByline";
 import { CommentThread } from "@/components/CommentThread";
+import { FollowBox } from "@/components/FollowBox";
 import { ShareBar } from "@/components/ShareBar";
 import { Player, ServiceToggle } from "@/components/Player";
 import { ProseBlocks } from "@/components/ProseBlocks";
@@ -480,6 +481,17 @@ export default async function ReviewPage({
             <ShuffleGridSidebarCard />
           </div>
         </aside>
+      </div>
+      <div style={{ marginTop: "2rem" }}>
+        <FollowBox
+          kicker="Stay in the loop"
+          heading={isNews ? "Want the next dispatch?" : "Liked this?"}
+          blurb={
+            isNews
+              ? "I'll email you when new music news, reviews, and lists go up. No schedule, no spam."
+              : "I'll email you when the next review drops. No schedule, no spam."
+          }
+        />
       </div>
       <div className="more-row">
         {newer ? (
