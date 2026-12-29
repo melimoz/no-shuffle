@@ -13,6 +13,8 @@ import { formatStamp } from "@/lib/format";
 import { publishedSongOnDay } from "@/lib/published";
 import { SITE_NAME, SITE_ORIGIN, SOCIAL_LINKS } from "@/lib/site";
 
+export const revalidate = 3600;
+
 export function generateStaticParams() {
   return ARCHIVE.map((post) => ({ slug: post.slug }));
 }
