@@ -7,7 +7,7 @@ import { SpotifyEmbed } from "@/components/SpotifyEmbed";
 import { publishedPlaylists, publishedSiteSettings } from "@/lib/published";
 import { listMixes } from "@/lib/submissions";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Playlists · Curated Mixes",
