@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/listicles" },
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 function extractYear(value: string | undefined | null): number | null {
   if (!value) return null;
