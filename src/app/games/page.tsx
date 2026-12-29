@@ -5,7 +5,7 @@ import { listLyrics } from "@/lib/lyrics";
 import { publishedListicles, publishedPlaylists } from "@/lib/published";
 import { getActiveShuffleGridBestScore, listShuffleGrids } from "@/lib/shuffle-grid-db";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 600;
 
 export const metadata: Metadata = {
   title: "Games · No Shuffle Arcade",
