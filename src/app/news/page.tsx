@@ -7,7 +7,7 @@ import { pieceMark, postCover } from "@/lib/content";
 import { formatStamp } from "@/lib/format";
 import { publishedPosts } from "@/lib/published";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "News · Indie Music Releases, Tours & Updates",
