@@ -6,7 +6,7 @@ import monthlyMixesData from "@/data/monthly-mixes.json";
 import { ARCHIVE, archiveCategories, archivePlain, archiveYears } from "@/lib/archive";
 import { publishedSiteSettings } from "@/lib/published";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Archive",
