@@ -7,7 +7,7 @@ import { pacificDayNumber } from "@/lib/format";
 import { listLyrics } from "@/lib/lyrics";
 import { publishedPlaylists, publishedRecentSongs, publishedSiteSettings } from "@/lib/published";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 1600;
 
 export const metadata: Metadata = {
   title: "Lyric Match · Free Lyric Guessing Game",
