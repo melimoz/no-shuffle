@@ -30,7 +30,7 @@ const NOW = [
   },
 ];
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const about = await publishedAbout();
