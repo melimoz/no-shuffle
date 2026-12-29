@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export default async function SongPage() {
   const [settings, recentSongs] = await Promise.all([publishedSiteSettings(), publishedRecentSongs(120)]);
