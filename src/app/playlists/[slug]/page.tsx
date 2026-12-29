@@ -7,11 +7,12 @@ import { PLAYLIST_PIECES, pieceNeighbors } from "@/lib/catalog";
 import { enrichPlaylistRuntime, publishedPlaylist, publishedPlaylists } from "@/lib/published";
 import { SITE_NAME, SITE_ORIGIN } from "@/lib/site";
 
+export const revalidate = 3600;
+
 export function generateStaticParams() {
   return PLAYLIST_PIECES.map((piece) => ({ slug: piece.slug }));
 }
 
-export const dynamic = "force-dynamic";
 export const dynamicParams = true;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
