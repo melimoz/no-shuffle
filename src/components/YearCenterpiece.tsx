@@ -30,13 +30,14 @@ export function YearCenterpiece({
             <div className="centerpiece-head">
               <Sleeve src={coverFromUri(first.uri)} alt={`${first.artist} - ${first.title}`} />
               <div className="centerpiece-meta">
-                <p className="sticker">Best Of · {piece.trackCount} songs</p>
+                <p className="sticker">
+                  Best Of · {piece.trackCount} songs{piece.subtitle ? ` · By ${piece.subtitle}` : ""}
+                </p>
                 <h2 id="homepage-lead-title">{piece.title}</h2>
               </div>
             </div>
             <p className="lede">{piece.dek}</p>
             <div className="centerpiece-foot">
-              <p className="byline">{piece.subtitle}</p>
               <Link className="centerpiece-cta" href={piece.path}>
                 Read the Best Of
               </Link>
