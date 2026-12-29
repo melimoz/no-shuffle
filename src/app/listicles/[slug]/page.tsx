@@ -2,17 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CatalogArticle } from "@/components/CatalogArticle";
+import { FollowBox } from "@/components/FollowBox";
 import { coverFromUri } from "@/lib/artwork";
 import { AUTHOR } from "@/lib/author";
 import { LISTICLES, pieceNeighbors } from "@/lib/catalog";
 import { publishedListicles } from "@/lib/published";
 import { SITE_NAME, SITE_ORIGIN } from "@/lib/site";
 
+export const revalidate = 3600;
+
 export function generateStaticParams() {
   return LISTICLES.map((piece) => ({ slug: piece.slug }));
 }
 
-export const dynamic = "force-dynamic";
 export const dynamicParams = true;
 
 function extractYear(value: string | undefined | null): number | null {
@@ -135,6 +137,13 @@ export default async function ListiclePage({ params }: { params: Promise<{ slug:
         </div>
       ) : null}
       <CatalogArticle piece={piece} crumb={{ href: "/listicles", label: "Best Of" }} newer={newer} older={older} />
+      <div className="page" style={{ paddingTop: 0 }}>
+        <FollowBox
+          kicker="Stay in the loop"
+          heading="Want more lists like this?"
+          blurb="I send an email when a new one goes up. No schedule, no spam."
+        />
+      </div>
     </>
   );
 }
