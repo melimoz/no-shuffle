@@ -18,7 +18,7 @@ import { publishedLead, publishedListicles, publishedPlaylists, publishedPosts, 
 import type { Metadata } from "next";
 import { RichText } from "@/components/RichText";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 600;
 export const metadata: Metadata = {
   title: { absolute: "No Shuffle · Indie Music Blog, Reviews & Playlists" },
   description:
