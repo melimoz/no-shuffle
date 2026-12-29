@@ -1,8 +1,6 @@
 import Link from "next/link";
-import { coverFromUri } from "@/lib/artwork";
 import { LISTICLES, type CatalogPiece } from "@/lib/catalog";
 import { Player } from "./Player";
-import { Sleeve } from "./Sleeve";
 import { SpotifyEmbed } from "./SpotifyEmbed";
 
 function extractYear(value: string | undefined | null): string | null {
@@ -20,44 +18,38 @@ export function YearCenterpiece({
   allListicles?: CatalogPiece[];
 }) {
   const others = allListicles.filter((item) => item.slug !== piece.slug);
-  const first = piece.tracks[0];
+  const totalYears = allListicles.length;
 
   return (
     <section className="feature-year" data-playlist-id={piece.id} aria-labelledby="homepage-lead-title">
       <div className="centerpiece">
-        <div className="centerpiece-grid">
+        <div className="centerpiece-grid" style={{ alignItems: "center" }}>
           <div className="centerpiece-copy">
-            <div className="centerpiece-head">
-              <Link href={piece.path} aria-label={`Read ${piece.title}`} style={{ display: "block", flexShrink: 0 }}>
-                <Sleeve src={coverFromUri(first.uri)} alt={`${first.artist} - ${first.title}`} />
-              </Link>
-              <div className="centerpiece-meta">
-                <p className="sticker">
-                  Best Of · {piece.trackCount} songs{piece.subtitle ? ` · By ${piece.subtitle}` : ""}
-                </p>
-                <h2 id="homepage-lead-title">
-                  <Link href={piece.path} style={{ color: "inherit", textDecoration: "none" }}>
-                    {piece.title}
-                  </Link>
-                </h2>
-              </div>
+            <div className="centerpiece-meta">
+              <p className="sticker">
+                Best Of · {piece.trackCount} songs{piece.subtitle ? ` · By ${piece.subtitle}` : ""}
+              </p>
+              <h2
+                id="homepage-lead-title"
+                style={{
+                  fontSize: "clamp(2.4rem, 5vw, 3.6rem)",
+                  lineHeight: 0.95,
+                  marginTop: "0.5rem",
+                  marginBottom: 0,
+                }}
+              >
+                <Link href={piece.path} style={{ color: "inherit", textDecoration: "none" }}>
+                  {piece.title}
+                </Link>
+              </h2>
             </div>
-            <p className="lede">{piece.dek}</p>
-            <div className="centerpiece-foot">
+            <p className="lede" style={{ marginTop: "0.85rem" }}>
+              {piece.dek}
+            </p>
+            <div className="centerpiece-foot" style={{ marginTop: "1rem" }}>
               <Link className="centerpiece-cta" href={piece.path}>
                 Read the Best Of
               </Link>
-            </div>
-            <div className="centerpiece-also">
-              <span>Also ranked:</span>
-              {others.map((item) => {
-                const label = extractYear(item.stamp) ?? extractYear(item.title) ?? item.title;
-                return (
-                  <Link key={item.slug} href={item.path}>
-                    {label}
-                  </Link>
-                );
-              })}
             </div>
           </div>
           {piece.apple ? (
@@ -72,6 +64,58 @@ export function YearCenterpiece({
           ) : (
             <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager height={152} />
           )}
+        </div>
+        <div
+          className="centerpiece-also"
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: "0.4rem",
+            marginTop: "1.35rem",
+            paddingTop: "0.95rem",
+            borderTop: "1px solid rgba(255, 255, 255, 0.16)",
+          }}
+        >
+          <span
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.68rem",
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "#009963",
+              marginRight: "0.35rem",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {totalYears} Years Archived:
+          </span>
+          {others.map((item) => {
+            const label = extractYear(item.stamp) ?? extractYear(item.title) ?? item.title;
+            const isOrigin = label === "2009";
+            return (
+              <Link
+                key={item.slug}
+                href={item.path}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  padding: "0.22rem 0.5rem",
+                  background: isOrigin ? "rgba(0, 153, 99, 0.22)" : "rgba(255, 255, 255, 0.08)",
+                  border: isOrigin ? "1px solid #009963" : "1px solid rgba(255, 255, 255, 0.22)",
+                  color: isOrigin ? "#7ee8be" : "#f6f4ef",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.72rem",
+                  fontWeight: 700,
+                  letterSpacing: "0.04em",
+                  textDecoration: "none",
+                }}
+              >
+                {label}
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>
