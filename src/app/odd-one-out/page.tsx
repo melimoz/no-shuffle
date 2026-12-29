@@ -6,7 +6,7 @@ import { coverFromUri } from "@/lib/artwork";
 import { pacificDayNumber } from "@/lib/format";
 import { publishedListicles, publishedPlaylists, publishedRecentSongs, publishedSiteSettings } from "@/lib/published";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Odd One Out · Free Playlist Trivia",
