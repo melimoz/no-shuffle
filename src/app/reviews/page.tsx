@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/reviews" },
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export default async function ReviewsPage() {
   const settings = await publishedSiteSettings();
