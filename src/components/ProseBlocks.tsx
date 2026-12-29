@@ -78,7 +78,20 @@ export function ProseBlocks({ blocks, dropCap = false }: { blocks: Block[]; drop
         }
         if (chunk.type === "h3") {
           return (
-            <h3 key={`h3-${index}-${chunk.text.slice(0, 20)}`} className="prose-h3">
+            <h3
+              key={`h3-${index}-${chunk.text.slice(0, 20)}`}
+              className="prose-h3"
+              style={{
+                fontFamily: "var(--serif, inherit)",
+                fontSize: "1.22rem",
+                fontWeight: 700,
+                lineHeight: 1.25,
+                letterSpacing: "-0.01em",
+                textTransform: "none",
+                color: "var(--ink)",
+                margin: "1.5rem 0 0.45rem",
+              }}
+            >
               <RichText text={chunk.text} />
             </h3>
           );
