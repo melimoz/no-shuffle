@@ -25,11 +25,12 @@ import { readStudioCookie, sessionValid } from "@/lib/studio-auth";
 
 import { SITE_NAME, SITE_ORIGIN } from "@/lib/site";
 
+export const revalidate = 3600;
+
 export function generateStaticParams() {
   return POSTS.filter((post) => post.status !== "draft").map((post) => ({ slug: post.slug }));
 }
 
-export const dynamic = "force-dynamic";
 export const dynamicParams = true;
 
 export async function generateMetadata({
