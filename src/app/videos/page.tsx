@@ -4,7 +4,7 @@ import { VideoBrowser } from "@/components/VideoBrowser";
 import { publishedSiteSettings, publishedVideos } from "@/lib/published";
 import { VIDEO_PLAYLIST_URL } from "@/lib/videos";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Videos",
