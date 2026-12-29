@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ArtistDirectory } from "@/components/ArtistDirectory";
 import { getArtistIndex } from "@/lib/artists";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Artists · Indie Music Index & Archive",
