@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CatalogArticle } from "@/components/CatalogArticle";
+import { FollowBox } from "@/components/FollowBox";
 import { coverFromUri } from "@/lib/artwork";
 import { AUTHOR } from "@/lib/author";
 import { PLAYLIST_PIECES, pieceNeighbors } from "@/lib/catalog";
@@ -66,6 +67,13 @@ export default async function PlaylistArticlePage({ params }: { params: Promise<
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <CatalogArticle piece={piece} crumb={{ href: "/playlists", label: "Playlists" }} newer={newer} older={older} />
+      <div className="page" style={{ paddingTop: 0 }}>
+        <FollowBox
+          kicker="Stay in the loop"
+          heading="Liked this playlist?"
+          blurb="I send an email when a new mix or review goes up. No schedule, no spam."
+        />
+      </div>
     </>
   );
 }
