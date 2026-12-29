@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { appleMusicFor, fetchAppleMusicUrl } from "@/lib/apple-music";
 import { fetchArtistPhoto } from "@/lib/artist-photo";
@@ -28,6 +29,41 @@ export const dynamic = "force-dynamic";
 
 const UPLOADED_MEDIA_RE = /^\/api\/site-media\/post-[a-f0-9]{12}$/;
 const COVER_POSITION_RE = /^\d{1,3}%\s+\d{1,3}%$/;
+
+function revalidateFor(kind: string, slug?: string) {
+  revalidatePath("/");
+  if (kind === "post") {
+    revalidatePath("/reviews");
+    if (slug) revalidatePath(`/reviews/${slug}`);
+    revalidatePath("/artists");
+  } else if (kind === "song") {
+    revalidatePath("/song-of-the-day");
+    revalidatePath("/artists");
+    revalidatePath("/cover-art");
+  } else if (kind === "listicle") {
+    revalidatePath("/listicles");
+    if (slug) revalidatePath(`/listicles/${slug}`);
+    revalidatePath("/artists");
+    revalidatePath("/games");
+    revalidatePath("/cover-art");
+  } else if (kind === "playlist") {
+    revalidatePath("/playlists");
+    if (slug) revalidatePath(`/playlists/${slug}`);
+    revalidatePath("/artists");
+    revalidatePath("/games");
+    revalidatePath("/cover-art");
+  } else if (kind === "about") {
+    revalidatePath("/about");
+  } else if (kind === "settings") {
+    revalidatePath("/about");
+    revalidatePath("/archive");
+    revalidatePath("/song-of-the-day");
+    revalidatePath("/listicles");
+    revalidatePath("/playlists");
+    revalidatePath("/reviews");
+    revalidatePath("/cover-art");
+  }
+}
 
 async function gate(request: Request) {
   if (!studioPassword()) {
@@ -73,9 +109,11 @@ export async function PUT(request: Request) {
     if ("error" in checked) return NextResponse.json({ error: checked.error }, { status: 400 });
     if (!checked.items.length) {
       await deleteDoc(id);
+      revalidateFor(kind, slug);
       return NextResponse.json({ ok: true, restored: true });
     }
     await saveDoc({ id, kind, slug, body: { items: checked.items }, seeded: true });
+    revalidateFor(kind, slug);
     return NextResponse.json({ ok: true, items: checked.items });
   }
   if (kind === "favorites") {
@@ -83,6 +121,7 @@ export async function PUT(request: Request) {
     if ("error" in checked) return NextResponse.json({ error: checked.error }, { status: 400 });
     if (!checked.items.length) {
       await deleteDoc(id);
+      revalidateFor(kind, slug);
       return NextResponse.json({ ok: true, restored: true });
     }
     const items = await Promise.all(
@@ -95,6 +134,7 @@ export async function PUT(request: Request) {
       }),
     );
     await saveDoc({ id, kind, slug, body: { items }, seeded: true });
+    revalidateFor(kind, slug);
     return NextResponse.json({ ok: true, items });
   }
   if (kind === "settings") {
@@ -363,6 +403,7 @@ export async function PUT(request: Request) {
     }
   }
   await saveDoc({ id, kind, slug, body, seeded });
+  revalidateFor(kind, slug);
   return NextResponse.json({ ok: true, id, body });
 }
 
@@ -377,6 +418,7 @@ export async function DELETE(request: Request) {
     const [kind, slug] = id.split(":");
     if ((kind === "post" || kind === "song" || kind === "playlist" || kind === "listicle") && isSeed(kind, slug)) {
       await saveDoc({ id, kind, slug, body: { deleted: true }, seeded: true });
+      revalidateFor(kind, slug);
       return NextResponse.json({ ok: true, deleted: true, restorable: true });
     }
   }
@@ -385,5 +427,7 @@ export async function DELETE(request: Request) {
     if (existing) await recordRevision(existing);
   }
   await deleteDoc(id);
+  const [kind, slug] = id.includes(":") ? id.split(":") : [id, undefined];
+  revalidateFor(kind, slug);
   return NextResponse.json({ ok: true, deleted: mode === "delete" });
 }
