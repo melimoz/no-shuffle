@@ -5,6 +5,12 @@ import { Player } from "./Player";
 import { Sleeve } from "./Sleeve";
 import { SpotifyEmbed } from "./SpotifyEmbed";
 
+function extractYear(value: string | undefined | null): string | null {
+  if (!value) return null;
+  const match = String(value).match(/\b(19|20)\d{2}\b/);
+  return match ? match[0] : null;
+}
+
 export function YearCenterpiece({
   piece,
   allListicles = LISTICLES,
@@ -37,11 +43,14 @@ export function YearCenterpiece({
             </div>
             <div className="centerpiece-also">
               <span>Also ranked:</span>
-              {others.map((item) => (
-                <Link key={item.slug} href={item.path}>
-                  {item.title}
-                </Link>
-              ))}
+              {others.map((item) => {
+                const label = extractYear(item.stamp) ?? extractYear(item.title) ?? item.title;
+                return (
+                  <Link key={item.slug} href={item.path}>
+                    {label}
+                  </Link>
+                );
+              })}
             </div>
           </div>
           {piece.apple ? (
