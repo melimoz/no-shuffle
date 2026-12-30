@@ -7,6 +7,8 @@ const LINKS = [
   { href: "/listicles", label: "Best Of" },
   { href: "/song-of-the-day", label: "On Rotation" },
   { href: "/playlists", label: "Playlists" },
+  { href: "/games", label: "Games" },
+  { href: "/artists", label: "Artists" },
   { href: "/videos", label: "Videos" },
   { href: "/submit", label: "Submit" },
   { href: "/archive", label: "Archive" },
