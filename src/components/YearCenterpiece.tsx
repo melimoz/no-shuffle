@@ -42,6 +42,30 @@ export function YearCenterpiece({
           border-color: #009963;
           color: #7ee8be;
         }
+        .centerpiece .service-toggle button {
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 255, 255, 0.22);
+          color: #f6f4ef;
+          font-family: var(--font-mono);
+          font-size: 0.76rem;
+          font-weight: 700;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          padding: 0.42rem 0.85rem;
+          transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .centerpiece .service-toggle button:hover,
+        .centerpiece .service-toggle button:focus-visible {
+          background: rgba(0, 153, 99, 0.22);
+          border-color: #009963;
+          color: #7ee8be;
+        }
+        .centerpiece .service-toggle button[aria-pressed="true"],
+        .centerpiece .service-toggle button[aria-pressed="true"]:hover {
+          background: #009963;
+          border-color: #009963;
+          color: #061a12;
+        }
       `}</style>
       <div className="centerpiece">
         <div className="centerpiece-grid" style={{ alignItems: "center" }}>
