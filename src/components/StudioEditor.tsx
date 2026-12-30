@@ -2088,21 +2088,32 @@ export function StudioEditor({
               onChange={(value) => update("heroCaption", value)}
               placeholder="Shown underneath the large hero photo"
             />
-            <div className="artist-photo-tools">
-              <label className="studio-check">
+            <div
+              className="artist-photo-tools"
+              style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem 1.5rem", margin: "0.5rem 0 1rem" }}
+            >
+              <label
+                className="studio-check"
+                style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", cursor: "pointer", margin: 0 }}
+              >
                 <input
                   type="checkbox"
                   checked={Boolean(body.featureLayout)}
+                  style={{ width: "auto", margin: 0 }}
                   onChange={(event) =>
                     replace({ ...current, body: { ...current.body, featureLayout: event.target.checked } }, true)
                   }
                 />
                 <span>Feature layout (centered headline, wider hero photo)</span>
               </label>
-              <label className="studio-check">
+              <label
+                className="studio-check"
+                style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", cursor: "pointer", margin: 0 }}
+              >
                 <input
                   type="checkbox"
                   checked={Boolean(body.dropCap)}
+                  style={{ width: "auto", margin: 0 }}
                   onChange={(event) =>
                     replace({ ...current, body: { ...current.body, dropCap: event.target.checked } }, true)
                   }
@@ -2908,6 +2919,17 @@ function placeList(value: string, start: number, end: number) {
   return { next, from: lineStart, to: lineStart + updated.length };
 }
 
+function placeHeading(value: string, start: number, end: number, prefix: string) {
+  const lineStart = value.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
+  const rawLineEnd = value.indexOf("\n", end);
+  const lineEnd = rawLineEnd === -1 ? value.length : rawLineEnd;
+  const line = value.slice(lineStart, lineEnd);
+  const cleaned = line.replace(/^#{1,3}\s+/, "");
+  const updated = line.startsWith(`${prefix} `) ? cleaned : `${prefix} ${cleaned}`;
+  const next = `${value.slice(0, lineStart)}${updated}${value.slice(lineEnd)}`;
+  return { next, from: lineStart + updated.length, to: lineStart + updated.length };
+}
+
 function Field({
   label,
   value,
@@ -2927,6 +2949,8 @@ function Field({
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const [preview, setPreview] = useState(false);
 
+  const isLongCopy = label === "Body" || label === "About" || label === "Notes";
+
   function applyEdit(placed: { next: string; from: number; to: number }) {
     setPreview(false);
     onChange(placed.next);
@@ -2943,6 +2967,13 @@ function Field({
     const start = node?.selectionStart ?? value.length;
     const end = node?.selectionEnd ?? start;
     applyEdit(wrapSelection(value, start, end, marker, fallback));
+  }
+
+  function addHeading(prefix: string) {
+    const node = areaRef.current;
+    const start = node?.selectionStart ?? value.length;
+    const end = node?.selectionEnd ?? start;
+    applyEdit(placeHeading(value, start, end, prefix));
   }
 
   function addLink() {
@@ -2991,6 +3022,12 @@ function Field({
             <button type="button" className="fmt-btn" title="Strikethrough" onClick={() => format("~~", "struck text")}>
               <del>S</del>
             </button>
+            <button type="button" className="fmt-btn" title="Subheading (##)" onClick={() => addHeading("##")}>
+              H2
+            </button>
+            <button type="button" className="fmt-btn" title="Smaller heading (###)" onClick={() => addHeading("###")}>
+              H3
+            </button>
             <button type="button" className="fmt-btn" title="Bullet list (great for tour dates & tracklists)" onClick={addList}>
               - List
             </button>
@@ -3006,12 +3043,12 @@ function Field({
               {preview ? "Edit" : "Preview"}
             </button>
           </div>
-          <p className="hint">Highlight text for Bold, Italic, Strike, List, or Link.</p>
+          <p className="hint">Highlight text for Bold, Italic, Strike, H2/H3, List, or Link.</p>
         </div>
       ) : null}
       {area ? (
         links && preview ? (
-          <div className="prose studio-preview">
+          <div className="prose studio-preview" style={{ minHeight: isLongCopy ? "520px" : undefined }}>
             {previewParagraphs.length ? (
               <ProseBlocks blocks={previewParagraphs.map((text) => ({ type: "p", text }))} />
             ) : (
@@ -3026,7 +3063,16 @@ function Field({
             placeholder={placeholder}
             onKeyDown={onAreaKeyDown}
             onChange={(event) => onChange(event.target.value)}
-            rows={label === "Sticker sheet artists" ? 12 : label === "Body" || label === "About" || label === "Notes" ? 10 : 3}
+            rows={label === "Sticker sheet artists" ? 12 : isLongCopy ? 24 : 3}
+            style={
+              isLongCopy
+                ? {
+                    minHeight: "520px",
+                    lineHeight: 1.6,
+                    resize: "vertical",
+                  }
+                : undefined
+            }
           />
         )
       ) : (
@@ -3138,7 +3184,7 @@ function CoverFocalPicker({
     <div className="studio-field" style={{ marginTop: "0.5rem" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", marginBottom: "0.35rem" }}>
         <span className="hint" style={{ margin: 0 }}>
-          <strong>Homepage 4:3 crop</strong> — click or drag the focal point ({activePos})
+          <strong>Homepage 4:3 crop</strong>: click or drag the focal point ({activePos})
         </span>
         {value.trim() ? (
           <button type="button" className="inline-button" onClick={() => onChange("")}>
