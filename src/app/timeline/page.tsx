@@ -7,6 +7,7 @@ import { pacificDayNumber } from "@/lib/format";
 import {
   publishedListicles,
   publishedPlaylists,
+  publishedPostPlaylists,
   publishedRecentSongs,
   publishedSiteSettings,
 } from "@/lib/published";
@@ -46,9 +47,10 @@ function trackKey(artist: string, title: string) {
 
 export default async function TimelinePage() {
   const day = pacificDayNumber();
-  const [listicles, playlists, recentSongs, settings] = await Promise.all([
+  const [listicles, playlists, postPlaylists, recentSongs, settings] = await Promise.all([
     publishedListicles(),
     publishedPlaylists(),
+    publishedPostPlaylists(),
     publishedRecentSongs(200, day),
     publishedSiteSettings(),
   ]);
@@ -110,8 +112,9 @@ export default async function TimelinePage() {
     });
   }
 
-  // 3. Playlists (includes any track that has a real release year synced)
-  for (const playlist of playlists) {
+  // 3. Playlists & post-embedded playlists (includes any track that has a real release year synced)
+  const allPlaylists = [...playlists, ...postPlaylists];
+  for (const playlist of allPlaylists) {
     for (const track of playlist.tracks) {
       const raw = track as typeof track & {
         year?: string | number;
