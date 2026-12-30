@@ -7,6 +7,7 @@ import { pacificDayNumber } from "@/lib/format";
 import {
   publishedListicles,
   publishedPlaylists,
+  publishedPostPlaylists,
   publishedRecentSongs,
   publishedSiteSettings,
 } from "@/lib/published";
@@ -35,9 +36,10 @@ function itemKey(artist: string, label: string) {
 
 export default async function CoverArtPage() {
   const day = pacificDayNumber();
-  const [listicles, playlists, allSongs, settings] = await Promise.all([
+  const [listicles, playlists, postPlaylists, allSongs, settings] = await Promise.all([
     publishedListicles(),
     publishedPlaylists(),
+    publishedPostPlaylists(),
     publishedRecentSongs(500, day),
     publishedSiteSettings(),
   ]);
@@ -66,7 +68,8 @@ export default async function CoverArtPage() {
     }
   }
 
-  for (const playlist of playlists) {
+  const allPlaylists = [...playlists, ...postPlaylists];
+  for (const playlist of allPlaylists) {
     for (const track of playlist.tracks) {
       const raw = track as typeof track & { cover?: string | null; album?: string | null };
       const cover = raw.cover ?? coverFromUri(track.uri);
