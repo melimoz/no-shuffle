@@ -67,6 +67,7 @@ export type PostEdit = {
   heroCaption?: string;
   featureLayout?: boolean;
   dropCap?: boolean;
+  playlistTracks?: CatalogTrack[];
 };
 
 export type SongEdit = {
@@ -227,6 +228,7 @@ function coercePost(body: PostEdit): PostEdit {
     skips: live || unrated ? "" : (body.skips ?? ""),
     sideTags: live || unrated ? [] : rating.sideTags,
     paragraphs: legacyVerdictProse(String(body.verdict ?? ""), body.paragraphs ?? []),
+    playlistTracks: Array.isArray(body.playlistTracks) ? body.playlistTracks : undefined,
   };
 }
 
@@ -534,6 +536,71 @@ export async function publishedPosts() {
 export async function publishedPost(slug: string) {
   const posts = await publishedPosts();
   return posts.find((post) => post.slug === slug) ?? null;
+}
+
+/**
+ * Returns CatalogPiece entries for any published post (review, news, opinion,
+ * essays, live) that has an embedded Spotify playlist. Tracks are cached on the
+ * post's Studio row as `playlistTracks` so Spotify is only hit once.
+ */
+export async function publishedPostPlaylists(): Promise<CatalogPiece[]> {
+  const [posts, rows] = await Promise.all([publishedPosts(), docsOrEmpty()]);
+  const map = byId(rows);
+  const playlistPosts = posts.filter((post) => post.media?.kind === "playlist" && post.media.spotifyId);
+  if (!playlistPosts.length) return [];
+
+  const resolved = await Promise.all(
+    playlistPosts.map(async (post): Promise<CatalogPiece | null> => {
+      const spotifyId = post.media?.spotifyId;
+      if (!spotifyId) return null;
+      const row = map.get(`post:${post.slug}`) ?? null;
+      const stored = normalizePlaylistTracks((row?.body as PostEdit | undefined)?.playlistTracks);
+      let tracks = stored;
+      let cover = post.cover;
+
+      if (!tracks.length) {
+        const synced = await fetchSpotifyPlaylistTracks(spotifyId).catch(() => null);
+        if (synced?.tracks.length) {
+          tracks = synced.tracks;
+          if (!cover && synced.cover) cover = synced.cover;
+          if (row) {
+            row.body = {
+              ...row.body,
+              playlistTracks: synced.tracks,
+              ...(cover && !row.body.cover ? { cover } : {}),
+            };
+            await saveDoc({ ...row, body: row.body }).catch(() => undefined);
+          }
+        }
+      }
+
+      if (!tracks.length) return null;
+      const apple = post.media?.appleUrl ? appleLinkFrom(post.media.appleUrl, ["playlist"]) : undefined;
+      return {
+        key: `post:${post.slug}`,
+        slug: post.slug,
+        path: `/reviews/${post.slug}`,
+        kind: "playlist",
+        title: post.title,
+        subtitle: post.artist || "Melissa Shain",
+        dek: post.dek,
+        date: post.date,
+        stamp: post.category.toUpperCase(),
+        paragraphs: [],
+        pull: "",
+        id: spotifyId,
+        url: spotifyOpen("playlist", spotifyId),
+        embedUrl: spotifyEmbed("playlist", spotifyId),
+        trackCount: tracks.length,
+        tracks,
+        cover: cover || (tracks[0] ? coverFromUri(tracks[0].uri) ?? undefined : undefined),
+        appleUrl: apple ? apple.open : undefined,
+        apple,
+      };
+    }),
+  );
+
+  return resolved.filter((item): item is CatalogPiece => item !== null);
 }
 
 export async function previewPost(slug: string) {
@@ -1548,8 +1615,8 @@ function artistMatches(candidate: string | undefined, targetNorm: string): boole
 }
 
 /**
-- Returns every published post, playlist, listicle, and Song of the Day entry
-- that features the given artist.
+ * Returns every published post, playlist (including playlists embedded inside
+ * posts), listicle, and Song of the Day entry that features the given artist.
  */
 export async function publishedConnectionsForArtist(artist: string): Promise<{
   posts: Post[];
@@ -1560,24 +1627,28 @@ export async function publishedConnectionsForArtist(artist: string): Promise<{
   const target = normText(artist);
   if (!target) return { posts: [], playlists: [], listicles: [], songs: [] };
 
-  const [posts, playlists, listicles, songs] = await Promise.all([
+  const [posts, playlists, postPlaylists, listicles, songs] = await Promise.all([
     publishedPosts(),
     publishedPlaylists(),
+    publishedPostPlaylists(),
     publishedListicles(),
     publishedAllSongs(),
   ]);
 
+  const allPlaylists = [...playlists, ...postPlaylists];
+
   return {
     posts: posts.filter((post) => artistMatches(post.artist, target)),
-    playlists: playlists.filter((piece) => piece.tracks.some((track) => artistMatches(track.artist, target))),
+    playlists: allPlaylists.filter((piece) => piece.tracks.some((track) => artistMatches(track.artist, target))),
     listicles: listicles.filter((piece) => piece.tracks.some((track) => artistMatches(track.artist, target))),
     songs: songs.filter((entry) => artistMatches(entry.song.artist, target)),
   };
 }
 
 /**
-- Returns related posts (by artist or shared tags) plus playlists, listicles,
-- and Song of the Day appearances for a given post.
+ * Returns related posts (by artist or shared tags) plus playlists (including
+ * playlists embedded inside posts), listicles, and Song of the Day appearances
+ * for a given post.
  */
 export async function publishedRelatedForPost(post: Post, limit = 4): Promise<{
   posts: Post[];
@@ -1586,12 +1657,15 @@ export async function publishedRelatedForPost(post: Post, limit = 4): Promise<{
   const targetArtist = normText(post.artist);
   const tagSet = new Set(post.tags.map((tag) => normText(tag)).filter(Boolean));
 
-  const [allPosts, playlists, listicles, songs] = await Promise.all([
+  const [allPosts, playlists, postPlaylists, listicles, songs] = await Promise.all([
     publishedPosts(),
     publishedPlaylists(),
+    publishedPostPlaylists(),
     publishedListicles(),
     publishedAllSongs(),
   ]);
+
+  const allPlaylists = [...playlists, ...postPlaylists].filter((piece) => piece.key !== `post:${post.slug}`);
 
   const scoredPosts = allPosts
     .filter((candidate) => candidate.slug !== post.slug)
@@ -1622,7 +1696,7 @@ export async function publishedRelatedForPost(post: Post, limit = 4): Promise<{
         });
       }
     }
-    for (const piece of playlists) {
+    for (const piece of allPlaylists) {
       if (piece.tracks.some((track) => artistMatches(track.artist, targetArtist))) {
         alsoIn.push({
           kind: "playlist",
@@ -1649,19 +1723,23 @@ export async function publishedRelatedForPost(post: Post, limit = 4): Promise<{
 }
 
 /**
-- Given a Song of the Day artist + title, returns cross-links to any reviews,
-- playlists, or listicles where that artist or track appears.
+ * Given a Song of the Day artist + title, returns cross-links to any reviews,
+ * playlists (including playlists embedded inside posts), or listicles where
+ * that artist or track appears.
  */
 export async function publishedAppearancesForSong(artist: string, title?: string): Promise<ContentLink[]> {
   const targetArtist = normText(artist);
   const targetTitle = normText(title);
   if (!targetArtist) return [];
 
-  const [posts, playlists, listicles] = await Promise.all([
+  const [posts, playlists, postPlaylists, listicles] = await Promise.all([
     publishedPosts(),
     publishedPlaylists(),
+    publishedPostPlaylists(),
     publishedListicles(),
   ]);
+
+  const allPlaylists = [...playlists, ...postPlaylists];
 
   const links: ContentLink[] = [];
   for (const post of posts) {
@@ -1690,7 +1768,7 @@ export async function publishedAppearancesForSong(artist: string, title?: string
       });
     }
   }
-  for (const piece of playlists) {
+  for (const piece of allPlaylists) {
     const hasMatch = piece.tracks.some(
       (track) =>
         artistMatches(track.artist, targetArtist) && (!targetTitle || normText(track.title) === targetTitle),
