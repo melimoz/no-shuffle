@@ -2630,7 +2630,7 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
 }
 .foot-nav {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   border-top: 1px solid rgba(247, 249, 248, 0.2);
   border-left: 1px solid rgba(247, 249, 248, 0.2);
 }
