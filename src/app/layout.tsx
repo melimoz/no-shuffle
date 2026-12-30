@@ -135,6 +135,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           data-cf-beacon='{"token": "cf2275df0811475cb631bac67ea2a866"}'
           strategy="afterInteractive"
         />
+        <Script
+          defer
+          src="https://cloud.umami.is/script.js"
+          data-website-id="a27411aa-411a-4d89-87b6-8e75699880cd"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
