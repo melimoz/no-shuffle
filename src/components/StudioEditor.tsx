@@ -144,7 +144,7 @@ export function StudioEditor({
   const pinnedTargetFieldId = useId();
   const bannerTargetFieldId = useId();
   const [key, setKey] = useState("pinned");
-  const [settingsTab, setSettingsTab] = useState<"brand" | "banner" | "about" | "copy">("brand");
+  const [settingsTab, setSettingsTab] = useState<"brand" | "banner" | "about">("brand");
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -166,7 +166,7 @@ export function StudioEditor({
 
   function groupForKey(itemKey: string) {
     if (itemKey === "lead" || itemKey === "pinned" || itemKey === "favorites") return "Homepage";
-    if (itemKey === "about" || itemKey === "settings") return "Site & Pages";
+    if (itemKey === "about" || itemKey === "settings" || itemKey === "page-copy") return "Site & Pages";
     if (itemKey === "draft-post" || itemKey.startsWith("post:")) return "Articles";
     if (itemKey === "draft-song" || itemKey.startsWith("song:")) return "Songs of the Day";
     if (itemKey === "draft-playlist" || itemKey.startsWith("playlist:")) return "Playlists";
@@ -179,6 +179,7 @@ export function StudioEditor({
     if (item.id === "pinned") return "Pinned / Back Catalog";
     if (item.id === "about") return "About Page (Bio)";
     if (item.id === "settings") return "Site Settings";
+    if (item.id === "page-copy") return "Page Intros & Copy";
     return String(item.body.title || item.body.note || groupLabel).slice(0, 48);
   }
 
@@ -218,28 +219,34 @@ export function StudioEditor({
     });
   }
 
+  const pageCopyItem: Item = {
+    ...settings,
+    id: "page-copy",
+    body: settings.body,
+  };
+
   const groups = [
     { label: "Homepage", items: [lead, pinned] },
-    { label: "Site & Pages", items: [about, settings] },
+    { label: "Site & Pages", items: [settings, pageCopyItem, about] },
     { label: "Articles", items: sortStudioItems(posts, "date") },
     { label: "Songs of the Day", items: sortStudioItems(songs, "pinDate") },
     { label: "Playlists", items: sortStudioItems(playlists, "date") },
     { label: "Best Of", items: sortStudioItems(listicles, "date") },
   ];
   const current =
-    settings.id === key
+    key === "page-copy" || settings.id === key
       ? settings
       : lead.id === key
-      ? lead
-      : pinned.id === key
-        ? pinned
-        : about.id === key
-        ? about
-        : posts.find((item) => item.id === key) ??
-          songs.find((item) => item.id === key) ??
-          listicles.find((item) => item.id === key) ??
-          playlists.find((item) => item.id === key) ??
-          pinned;
+        ? lead
+        : pinned.id === key
+          ? pinned
+          : about.id === key
+            ? about
+            : posts.find((item) => item.id === key) ??
+              songs.find((item) => item.id === key) ??
+              listicles.find((item) => item.id === key) ??
+              playlists.find((item) => item.id === key) ??
+              pinned;
 
   function replace(next: Item, markDirty = false) {
     if (next.id === "settings" || current.id === "settings") setSettings(next);
@@ -255,7 +262,9 @@ export function StudioEditor({
     } else {
       setListicles((items) => items.map((item) => (item.id === current.id ? next : item)));
     }
-    if (next.id && next.id !== key) setKey(next.id);
+    if (next.id && next.id !== key && !(key === "page-copy" && next.id === "settings")) {
+      setKey(next.id);
+    }
     if (markDirty) setDirty(true);
   }
 
@@ -1263,8 +1272,16 @@ export function StudioEditor({
             </button>
           </div>
         </div>
-        <h1>{String(body.title || body.note || "Studio")}</h1>
-        {kind === "settings" ? (
+        <h1>{key === "page-copy" ? "Page Intros & Copy" : String(body.title || body.note || "Studio")}</h1>
+        {kind === "settings" && key === "page-copy" ? (
+          <>
+            <p className="hint">
+              Edit page kickers, headings, and intros across the site. Clear a line and save to bring the original wording back.
+            </p>
+            <SiteCopyFields body={body} update={update} />
+          </>
+        ) : null}
+        {kind === "settings" && key !== "page-copy" ? (
           <>
             <div className="service-toggle" role="tablist" aria-label="Site settings sections" style={{ marginBottom: "1rem" }}>
               {(
@@ -1272,7 +1289,6 @@ export function StudioEditor({
                   { id: "brand", label: "Brand & Footer" },
                   { id: "banner", label: "Announcement Banner" },
                   { id: "about", label: "About Extras" },
-                  { id: "copy", label: "Page Intros & Copy" },
                 ] as const
               ).map((t) => (
                 <button
@@ -1362,7 +1378,7 @@ export function StudioEditor({
                   </>
                 ) : null}
               </>
-            ) : settingsTab === "about" ? (
+            ) : (
               <>
                 <p className="hint">
                   Photo, pull quote, and sticker sheet for the About page. Edit the main bio in{" "}
@@ -1393,8 +1409,6 @@ export function StudioEditor({
                   placeholder="One per line, or separated by commas"
                 />
               </>
-            ) : (
-              <SiteCopyFields body={body} update={update} />
             )}
           </>
         ) : null}
