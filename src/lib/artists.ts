@@ -73,7 +73,14 @@ export async function getArtistIndex(): Promise<ArtistEntry[]> {
     entry.total += 1;
   }
 
-  const allPlaylists = [...playlists, ...postPlaylists];
+  // Filter out live show setlists from post-embedded playlists so they don't
+  // flood the headliner's own artist page with 20+ duplicate track rows.
+  const indexablePostPlaylists = postPlaylists.filter((playlist) => {
+    if (playlist.stamp.toUpperCase() === "LIVE") return false;
+    return true;
+  });
+
+  const allPlaylists = [...playlists, ...indexablePostPlaylists];
   for (const playlist of allPlaylists) {
     if (!Array.isArray(playlist.tracks)) continue;
     for (const track of playlist.tracks) {
