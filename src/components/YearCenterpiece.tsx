@@ -103,11 +103,11 @@ export function YearCenterpiece({
               kind="playlist"
               spotify={{ embed: piece.embedUrl, open: piece.url, credit: "Spotify" }}
               apple={piece.apple}
-              height={175}
+              height={240}
               eager
             />
           ) : (
-            <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager height={152} />
+            <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager height={240} />
           )}
         </div>
         <div
