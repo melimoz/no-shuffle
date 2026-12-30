@@ -2,6 +2,7 @@ import {
   publishedAllSongs,
   publishedListicles,
   publishedPlaylists,
+  publishedPostPlaylists,
   publishedPosts,
 } from "@/lib/published";
 
@@ -10,7 +11,7 @@ export type ArtistEntry = {
   name: string;
   reviews: { slug: string; title: string; date: string; category: string }[];
   songs: { slug: string; title: string; pinDate: string }[];
-  playlists: { slug: string; title: string; trackTitle: string }[];
+  playlists: { slug: string; title: string; trackTitle: string; href?: string }[];
   listicles: { slug: string; title: string; trackTitle: string }[];
   total: number;
 };
@@ -39,10 +40,11 @@ function getOrCreate(map: Map<string, ArtistEntry>, rawName: string) {
 }
 
 export async function getArtistIndex(): Promise<ArtistEntry[]> {
-  const [posts, songs, playlists, listicles] = await Promise.all([
+  const [posts, songs, playlists, postPlaylists, listicles] = await Promise.all([
     publishedPosts(),
     publishedAllSongs(),
     publishedPlaylists(),
+    publishedPostPlaylists(),
     publishedListicles(),
   ]);
 
@@ -71,7 +73,8 @@ export async function getArtistIndex(): Promise<ArtistEntry[]> {
     entry.total += 1;
   }
 
-  for (const playlist of playlists) {
+  const allPlaylists = [...playlists, ...postPlaylists];
+  for (const playlist of allPlaylists) {
     if (!Array.isArray(playlist.tracks)) continue;
     for (const track of playlist.tracks) {
       const entry = getOrCreate(map, String(track.artist ?? ""));
@@ -80,6 +83,7 @@ export async function getArtistIndex(): Promise<ArtistEntry[]> {
         slug: playlist.slug,
         title: String(playlist.title ?? playlist.slug),
         trackTitle: String(track.title ?? ""),
+        href: playlist.path,
       });
       entry.total += 1;
     }
