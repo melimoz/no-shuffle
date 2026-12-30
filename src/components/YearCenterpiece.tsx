@@ -38,9 +38,9 @@ export function YearCenterpiece({
         }
         .centerpiece-year-chip:hover,
         .centerpiece-year-chip:focus-visible {
-          background: rgba(0, 153, 99, 0.22);
-          border-color: #009963;
-          color: #7ee8be;
+          background: rgba(52, 211, 153, 0.18);
+          border-color: var(--mint);
+          color: var(--mint);
         }
         .centerpiece .service-toggle button {
           background: rgba(255, 255, 255, 0.08);
@@ -51,20 +51,21 @@ export function YearCenterpiece({
           font-weight: 700;
           letter-spacing: 0.06em;
           text-transform: uppercase;
-          padding: 0.42rem 0.85rem;
+          padding: 0.4rem 0.85rem;
+          min-height: 0;
           transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
         .centerpiece .service-toggle button:hover,
         .centerpiece .service-toggle button:focus-visible {
-          background: rgba(0, 153, 99, 0.22);
-          border-color: #009963;
-          color: #7ee8be;
+          background: rgba(52, 211, 153, 0.18);
+          border-color: var(--mint);
+          color: var(--mint);
         }
         .centerpiece .service-toggle button[aria-pressed="true"],
         .centerpiece .service-toggle button[aria-pressed="true"]:hover {
-          background: #009963;
-          border-color: #009963;
-          color: #061a12;
+          background: var(--moss);
+          border-color: var(--moss);
+          color: #ffffff;
         }
       `}</style>
       <div className="centerpiece">
@@ -103,11 +104,11 @@ export function YearCenterpiece({
               kind="playlist"
               spotify={{ embed: piece.embedUrl, open: piece.url, credit: "Spotify" }}
               apple={piece.apple}
-              height={240}
+              height={152}
               eager
             />
           ) : (
-            <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager height={240} />
+            <SpotifyEmbed title={`${piece.title} on Spotify`} src={piece.embedUrl} eager height={152} />
           )}
         </div>
         <div
@@ -117,8 +118,8 @@ export function YearCenterpiece({
             flexWrap: "wrap",
             alignItems: "center",
             gap: "0.35rem",
-            marginTop: "1.35rem",
-            paddingTop: "0.95rem",
+            marginTop: "1.1rem",
+            paddingTop: "0.85rem",
             borderTop: "1px solid rgba(255, 255, 255, 0.16)",
           }}
         >
@@ -129,7 +130,7 @@ export function YearCenterpiece({
               fontWeight: 700,
               letterSpacing: "0.07em",
               textTransform: "uppercase",
-              color: "#009963",
+              color: "var(--mint)",
               marginRight: "0.3rem",
               whiteSpace: "nowrap",
             }}
