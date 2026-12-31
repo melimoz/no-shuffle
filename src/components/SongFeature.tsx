@@ -385,7 +385,7 @@ export function SongFeature({
                   gap: "0.55rem",
                 }}
               >
-                {recent.slice(0, 4).map((item) => (
+                {recent.slice(0, 5).map((item) => (
                   <li key={item.iso}>
                     <Link
                       href={`/song-of-the-day#${item.iso}`}
