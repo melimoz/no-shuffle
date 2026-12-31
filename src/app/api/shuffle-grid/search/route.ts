@@ -14,6 +14,8 @@ type ItunesResult = {
   trackExplicitness?: string;
   artworkUrl100?: string;
   previewUrl?: string;
+  trackNumber?: number;
+  trackCount?: number;
 };
 
 export async function GET(request: Request) {
@@ -57,6 +59,9 @@ export async function GET(request: Request) {
           durationMs: item.trackTimeMillis ?? 0,
           explicit: item.trackExplicitness === "explicit",
           artworkUrl: item.artworkUrl100 ?? "",
+          trackNumber: typeof item.trackNumber === "number" ? item.trackNumber : undefined,
+          trackCount: typeof item.trackCount === "number" ? item.trackCount : undefined,
+          releaseDate: item.releaseDate ?? undefined,
           previewUrl: item.previewUrl ?? null,
         };
       });
