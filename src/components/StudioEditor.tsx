@@ -2176,13 +2176,25 @@ export function StudioEditor({
               <button
                 type="button"
                 className="inline-button"
+                onClick={() =>
+                  insertBodySnippet(
+                    ">> Quote text here | Artist or source",
+                    "Source quote added to the end of Body. Edit the text and attribution (or delete the | part for none).",
+                  )
+                }
+              >
+                Insert source quote
+              </button>
+              <button
+                type="button"
+                className="inline-button"
                 onClick={insertBodyYoutube}
               >
                 Insert YouTube clip
               </button>
             </div>
             <p className="hint">
-              Body supports <code>## Subheading</code>, <code>&gt; Pull quote</code>, <code>![Caption](url)</code>, and <code>{`{{youtube:ID}}`}</code> on their own lines.
+              Body supports <code>## Subheading</code>, <code>&gt; Pull quote</code>, <code>&gt;&gt; Source quote | Attribution</code>, <code>![Caption](url)</code>, and <code>{`{{youtube:ID}}`}</code> on their own lines.
             </p>
           </>
         ) : null}
