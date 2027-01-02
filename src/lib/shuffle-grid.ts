@@ -762,12 +762,18 @@ export const GRID_RULES = {
 
 export type GridRuleId = keyof typeof GRID_RULES;
 
+export type ShuffleGridRecap = {
+  imageUrl: string;
+  note?: string;
+};
+
 export type ShuffleGridBoard = {
   id: string;
   number: number;
   title: string;
   rows: [GridRuleId, GridRuleId, GridRuleId];
   cols: [GridRuleId, GridRuleId, GridRuleId];
+  recap?: ShuffleGridRecap;
 };
 
 export const STARTER_BOARD: ShuffleGridBoard = {
