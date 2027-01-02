@@ -5039,3 +5039,41 @@ h1, h2, h3 { font-family: var(--black); font-weight: 700; letter-spacing: -0.02e
     padding-top: 0.85rem;
   }
 }
+/* Quieter artist / press-release / source quote (keeps .pull for big pull quotes) */
+.prose blockquote.source-quote {
+  clear: left;
+  margin: 1.25rem 0 1.4rem;
+  padding: 0.85rem 1.05rem;
+  border: 0;
+  border-left: 3px solid var(--moss-deep);
+  background: rgba(15, 91, 63, 0.045);
+  box-shadow: none;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-style: normal;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.prose blockquote.source-quote p {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.prose blockquote.source-quote p + p {
+  margin-top: 0.65rem;
+}
+
+.prose blockquote.source-quote cite,
+.prose blockquote.source-quote .source-quote-cite {
+  display: block;
+  margin-top: 0.55rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
