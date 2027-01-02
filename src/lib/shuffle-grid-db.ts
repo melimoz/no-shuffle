@@ -5,6 +5,7 @@ import {
   STARTER_BOARD,
   type GridRuleId,
   type ShuffleGridBoard,
+  type ShuffleGridRecap,
 } from "./shuffle-grid";
 
 export type StoredShuffleGrid = ShuffleGridBoard & {
@@ -21,6 +22,7 @@ type GridRow = {
   title: string;
   rows_json: GridRuleId[] | string;
   cols_json: GridRuleId[] | string;
+  recap_json?: ShuffleGridRecap | string | null;
   active: boolean | string | number;
   publish_date?: string | Date | null;
   created_at: Date | string;
@@ -38,6 +40,7 @@ function ensureTable() {
         title text not null,
         rows_json jsonb not null,
         cols_json jsonb not null,
+        recap_json jsonb,
         active boolean not null default false,
         publish_date text,
         created_at timestamptz not null default now()
@@ -45,6 +48,9 @@ function ensureTable() {
     )
       .then(() =>
         sql(`alter table shuffle_grids add column if not exists publish_date text`),
+      )
+      .then(() =>
+        sql(`alter table shuffle_grids add column if not exists recap_json jsonb`),
       )
       .then(() => undefined);
   }
@@ -68,6 +74,17 @@ function parseRules(raw: GridRuleId[] | string): [GridRuleId, GridRuleId, GridRu
   return [arr[0] as GridRuleId, arr[1] as GridRuleId, arr[2] as GridRuleId];
 }
 
+function parseRecap(raw: unknown): ShuffleGridRecap | undefined {
+  if (!raw) return undefined;
+  const parsed = typeof raw === "string" ? (JSON.parse(raw) as unknown) : raw;
+  if (!parsed || typeof parsed !== "object") return undefined;
+  const obj = parsed as { imageUrl?: unknown; note?: unknown };
+  const imageUrl = typeof obj.imageUrl === "string" ? obj.imageUrl.trim() : "";
+  if (!imageUrl) return undefined;
+  const note = typeof obj.note === "string" ? obj.note.trim() : "";
+  return note ? { imageUrl, note } : { imageUrl };
+}
+
 function fromRow(row: GridRow): StoredShuffleGrid | null {
   const rows = parseRules(row.rows_json);
   const cols = parseRules(row.cols_json);
@@ -78,6 +95,7 @@ function fromRow(row: GridRow): StoredShuffleGrid | null {
     row.publish_date instanceof Date
       ? row.publish_date.toISOString().slice(0, 10)
       : parsePublishDate(row.publish_date);
+  const recap = parseRecap(row.recap_json);
 
   return {
     id: row.id,
@@ -85,6 +103,7 @@ function fromRow(row: GridRow): StoredShuffleGrid | null {
     title: row.title,
     rows,
     cols,
+    recap,
     active: asBool(row.active),
     publishDate,
     plays,
@@ -94,12 +113,12 @@ function fromRow(row: GridRow): StoredShuffleGrid | null {
 }
 
 /**
-- Returns ALL boards (including future-scheduled ones) for The Desk.
+ * Returns ALL boards (including future-scheduled ones) for The Desk.
  */
 export async function listShuffleGrids(): Promise<StoredShuffleGrid[]> {
   await ensureTable();
   const rows = await sql<GridRow>(
-    `select g.id, g.number, g.title, g.rows_json, g.cols_json, g.active, g.publish_date, g.created_at,
+    `select g.id, g.number, g.title, g.rows_json, g.cols_json, g.recap_json, g.active, g.publish_date, g.created_at,
             (select count(*)::int from shuffle_grid_plays p where p.board_id = g.id) as plays,
             (select round(avg(p.score)::numeric, 1)::text from shuffle_grid_plays p where p.board_id = g.id) as avg_score
      from shuffle_grids g
@@ -109,13 +128,13 @@ export async function listShuffleGrids(): Promise<StoredShuffleGrid[]> {
 }
 
 /**
-- Returns ONLY published boards (hides future-scheduled ones) for the live site.
+ * Returns ONLY published boards (hides future-scheduled ones) for the live site.
  */
 export async function listPublicShuffleGrids(): Promise<StoredShuffleGrid[]> {
   await ensureTable();
   const today = new Date().toISOString().slice(0, 10);
   const rows = await sql<GridRow>(
-    `select g.id, g.number, g.title, g.rows_json, g.cols_json, g.active, g.publish_date, g.created_at,
+    `select g.id, g.number, g.title, g.rows_json, g.cols_json, g.recap_json, g.active, g.publish_date, g.created_at,
             (select count(*)::int from shuffle_grid_plays p where p.board_id = g.id) as plays,
             (select round(avg(p.score)::numeric, 1)::text from shuffle_grid_plays p where p.board_id = g.id) as avg_score
      from shuffle_grids g
@@ -132,7 +151,7 @@ export async function getActiveShuffleGrid(): Promise<ShuffleGridBoard> {
     const today = new Date().toISOString().slice(0, 10);
 
     const rows = await sql<GridRow>(
-      `select id, number, title, rows_json, cols_json, active, publish_date, created_at
+      `select id, number, title, rows_json, cols_json, recap_json, active, publish_date, created_at
        from shuffle_grids
        where (active = true and (publish_date is null or publish_date <= $1))
           or (publish_date is not null and publish_date <= $1)
@@ -152,6 +171,7 @@ export async function getActiveShuffleGrid(): Promise<ShuffleGridBoard> {
         title: active.title,
         rows: active.rows,
         cols: active.cols,
+        recap: active.recap,
       };
     }
   } catch {
@@ -198,6 +218,7 @@ export async function saveShuffleGrid(input: {
   title?: unknown;
   rows?: unknown;
   cols?: unknown;
+  recap?: unknown;
   active?: unknown;
   publishDate?: unknown;
 }) {
@@ -222,6 +243,7 @@ export async function saveShuffleGrid(input: {
     return { error: "Pick 3 valid rows and 3 valid columns.", status: 400 as const };
   }
 
+  const recap = parseRecap(input.recap) ?? null;
   const publishDate = parsePublishDate(input.publishDate) ?? null;
   const today = new Date().toISOString().slice(0, 10);
   const isScheduledFuture = Boolean(publishDate && publishDate > today);
@@ -233,16 +255,17 @@ export async function saveShuffleGrid(input: {
   }
 
   await sql(
-    `insert into shuffle_grids (id, number, title, rows_json, cols_json, active, publish_date)
-     values ($1, $2, $3, $4::jsonb, $5::jsonb, $6, $7)
+    `insert into shuffle_grids (id, number, title, rows_json, cols_json, recap_json, active, publish_date)
+     values ($1, $2, $3, $4::jsonb, $5::jsonb, $6::jsonb, $7, $8)
      on conflict (id) do update
      set number = excluded.number,
          title = excluded.title,
          rows_json = excluded.rows_json,
          cols_json = excluded.cols_json,
+         recap_json = excluded.recap_json,
          active = excluded.active,
          publish_date = excluded.publish_date`,
-    [id, number, title, JSON.stringify(rows), JSON.stringify(cols), active, publishDate],
+    [id, number, title, JSON.stringify(rows), JSON.stringify(cols), recap ? JSON.stringify(recap) : null, active, publishDate],
   );
 
   return { boards: await listShuffleGrids() };
