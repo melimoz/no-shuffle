@@ -802,14 +802,45 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
 
               {board.recap?.imageUrl ? (
                 <details
-                  className="prose-spoiler"
-                  style={{ marginTop: "1rem", marginBottom: 0 }}
+                  style={{
+                    marginTop: "1rem",
+                    border: "1.5px solid var(--moss-deep, #0f5b3f)",
+                    background: "#fff",
+                  }}
                 >
-                  <summary className="prose-spoiler-summary">
-                    <span className="prose-spoiler-badge">My 9/9 Board</span>
-                    <span>See Melissa&apos;s answers</span>
+                  <summary
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      gap: "0.65rem",
+                      padding: "0.75rem 1rem",
+                      background: "var(--forest, #0c1a16)",
+                      color: "#f7f4ee",
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "0.74rem",
+                      fontWeight: 600,
+                      letterSpacing: "0.06em",
+                      textTransform: "uppercase",
+                      cursor: "pointer",
+                      listStyle: "none",
+                    }}
+                  >
+                    <span
+                      style={{
+                        display: "inline-block",
+                        padding: "0.16rem 0.42rem",
+                        background: "var(--moss, #059669)",
+                        color: "#fff",
+                        fontSize: "0.62rem",
+                        letterSpacing: "0.1em",
+                      }}
+                    >
+                      Editor&apos;s Picks
+                    </span>
+                    <span>See how we solved it</span>
                   </summary>
-                  <div className="prose-spoiler-body" style={{ background: "#fff" }}>
+                  <div style={{ padding: "1rem 1.1rem", borderTop: "1px solid var(--line)" }}>
                     {board.recap.note ? (
                       <p style={{ margin: "0 0 0.85rem", fontSize: "0.95rem", lineHeight: 1.5 }}>
                         {board.recap.note}
