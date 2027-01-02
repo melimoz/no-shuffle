@@ -4,6 +4,7 @@ import type { Block } from "@/lib/content";
 type RenderChunk =
   | { type: "p"; text: string }
   | { type: "quote"; text: string }
+  | { type: "source-quote"; text: string; cite?: string }
   | { type: "h2"; text: string }
   | { type: "h3"; text: string }
   | { type: "image"; alt: string; src: string }
@@ -15,7 +16,16 @@ const IMAGE_LINE = /^!\[([^\]]*)\]\(((?:https:\/\/[^)\s]+|\/api\/site-media\/pos
 const YOUTUBE_LINE = /^\{\{youtube:([A-Za-z0-9_-]{11})\}\}$/;
 const H2_LINE = /^##\s+(.+)$/;
 const H3_LINE = /^###\s+(.+)$/;
+const SOURCE_QUOTE_LINE = /^>>\s+(.+)$/;
 const QUOTE_LINE = /^>\s+(.+)$/;
+
+function parseSourceQuote(raw: string): { text: string; cite?: string } {
+  const pipeIndex = raw.lastIndexOf("|");
+  if (pipeIndex === -1) return { text: raw.trim() };
+  const text = raw.slice(0, pipeIndex).trim();
+  const cite = raw.slice(pipeIndex + 1).trim();
+  return cite ? { text, cite } : { text: raw.trim() };
+}
 
 function groupBlocks(blocks: Block[]): RenderChunk[] {
   const chunks: RenderChunk[] = [];
@@ -43,6 +53,12 @@ function groupBlocks(blocks: Block[]): RenderChunk[] {
     const h2Match = H2_LINE.exec(trimmed);
     if (h2Match) {
       chunks.push({ type: "h2", text: h2Match[1].trim() });
+      continue;
+    }
+    const sourceQuoteMatch = SOURCE_QUOTE_LINE.exec(trimmed);
+    if (sourceQuoteMatch) {
+      const { text, cite } = parseSourceQuote(sourceQuoteMatch[1]);
+      chunks.push({ type: "source-quote", text, cite });
       continue;
     }
     const quoteMatch = QUOTE_LINE.exec(trimmed);
@@ -94,6 +110,16 @@ export function ProseBlocks({ blocks, dropCap = false }: { blocks: Block[]; drop
             >
               <RichText text={chunk.text} />
             </h3>
+          );
+        }
+        if (chunk.type === "source-quote") {
+          return (
+            <blockquote key={`sq-${index}-${chunk.text.slice(0, 24)}`} className="source-quote">
+              <p>
+                <RichText text={chunk.text} />
+              </p>
+              {chunk.cite ? <cite className="source-quote-cite">{chunk.cite}</cite> : null}
+            </blockquote>
           );
         }
         if (chunk.type === "quote") {
