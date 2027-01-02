@@ -745,59 +745,85 @@ export function ShuffleGridGame({ board }: { board: ShuffleGridBoard }) {
 
           {/* End-of-game summary bar */}
           {isFinished ? (
-            <div
-              style={{
-                marginTop: "1.25rem",
-                padding: "0.9rem 1.1rem",
-                background: "#fff",
-                border: "1px solid rgba(15, 91, 63, 0.25)",
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "0.75rem",
-              }}
-            >
-              <div>
-                <strong style={{ fontSize: "0.96rem", color: "#111" }}>
-                  {solvedCount === 9
-                    ? "Clean sweep. 9 for 9."
-                    : `Finished with ${solvedCount} of 9.`}
-                </strong>
-                {stats.plays > 0 && stats.average !== null ? (
-                  <span
-                    style={{
-                      display: "block",
-                      fontFamily: "var(--font-mono)",
-                      fontSize: "0.72rem",
-                      opacity: 0.72,
-                      marginTop: "0.15rem",
-                    }}
-                  >
-                    Community average: {stats.average.toFixed(1)}/9 across {stats.plays}{" "}
-                    {stats.plays === 1 ? "play" : "plays"}
-                  </span>
-                ) : null}
-              </div>
-              <button
-                type="button"
-                onClick={() => void shareResult()}
+            <>
+              <div
                 style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "0.72rem",
-                  fontWeight: 700,
-                  letterSpacing: "0.08em",
-                  textTransform: "uppercase",
-                  padding: "0.55rem 1.1rem",
-                  border: 0,
-                  background: "var(--moss-deep, #0f5b3f)",
-                  color: "#f7f4ee",
-                  cursor: "pointer",
+                  marginTop: "1.25rem",
+                  padding: "0.9rem 1.1rem",
+                  background: "#fff",
+                  border: "1px solid rgba(15, 91, 63, 0.25)",
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "0.75rem",
                 }}
               >
-                {copied ? "Copied to clipboard!" : "Copy share card"}
-              </button>
-            </div>
+                <div>
+                  <strong style={{ fontSize: "0.96rem", color: "#111" }}>
+                    {solvedCount === 9
+                      ? "Clean sweep. 9 for 9."
+                      : `Finished with ${solvedCount} of 9.`}
+                  </strong>
+                  {stats.plays > 0 && stats.average !== null ? (
+                    <span
+                      style={{
+                        display: "block",
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "0.72rem",
+                        opacity: 0.72,
+                        marginTop: "0.15rem",
+                      }}
+                    >
+                      Community average: {stats.average.toFixed(1)}/9 across {stats.plays}{" "}
+                      {stats.plays === 1 ? "play" : "plays"}
+                    </span>
+                  ) : null}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void shareResult()}
+                  style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "0.72rem",
+                    fontWeight: 700,
+                    letterSpacing: "0.08em",
+                    textTransform: "uppercase",
+                    padding: "0.55rem 1.1rem",
+                    border: 0,
+                    background: "var(--moss-deep, #0f5b3f)",
+                    color: "#f7f4ee",
+                    cursor: "pointer",
+                  }}
+                >
+                  {copied ? "Copied to clipboard!" : "Copy share card"}
+                </button>
+              </div>
+
+              {board.recap?.imageUrl ? (
+                <details
+                  className="prose-spoiler"
+                  style={{ marginTop: "1rem", marginBottom: 0 }}
+                >
+                  <summary className="prose-spoiler-summary">
+                    <span className="prose-spoiler-badge">My 9/9 Board</span>
+                    <span>See Melissa&apos;s answers</span>
+                  </summary>
+                  <div className="prose-spoiler-body" style={{ background: "#fff" }}>
+                    {board.recap.note ? (
+                      <p style={{ margin: "0 0 0.85rem", fontSize: "0.95rem", lineHeight: 1.5 }}>
+                        {board.recap.note}
+                      </p>
+                    ) : null}
+                    <img
+                      src={board.recap.imageUrl}
+                      alt={`Completed 9/9 board for ${board.title}`}
+                      style={{ width: "100%", height: "auto", display: "block", border: "1px solid var(--line)" }}
+                    />
+                  </div>
+                </details>
+              ) : null}
+            </>
           ) : null}
         </div>
       </div>
