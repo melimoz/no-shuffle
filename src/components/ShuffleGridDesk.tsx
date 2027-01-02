@@ -1,11 +1,18 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { GRID_RULES, type GridRuleId, type GridTrack, validateGridCell } from "@/lib/shuffle-grid";
+import {
+  GRID_RULES,
+  type GridRuleId,
+  type GridTrack,
+  type ShuffleGridRecap,
+  validateGridCell,
+} from "@/lib/shuffle-grid";
 import type { StoredShuffleGrid } from "@/lib/shuffle-grid-db";
 
 type BoardWithSchedule = StoredShuffleGrid & {
   publishDate?: string;
+  recap?: ShuffleGridRecap;
 };
 
 const RULE_OPTIONS = Object.values(GRID_RULES);
@@ -18,6 +25,8 @@ const EMPTY_FORM = {
   rows: ["decade_1990s", "genre_rock", "over_5_min"] as [GridRuleId, GridRuleId, GridRuleId],
   cols: ["starts_with_the", "contains_number", "is_question"] as [GridRuleId, GridRuleId, GridRuleId],
   active: true,
+  recapImageUrl: "",
+  recapNote: "",
 };
 
 type ItunesResult = {
@@ -62,6 +71,7 @@ export function ShuffleGridDesk() {
   const [boards, setBoards] = useState<BoardWithSchedule[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingRecap, setUploadingRecap] = useState(false);
   const [note, setNote] = useState("");
   const [form, setForm] = useState(EMPTY_FORM);
 
@@ -123,6 +133,8 @@ export function ShuffleGridDesk() {
       rows: [...board.rows] as [GridRuleId, GridRuleId, GridRuleId],
       cols: [...board.cols] as [GridRuleId, GridRuleId, GridRuleId],
       active: board.active,
+      recapImageUrl: board.recap?.imageUrl ?? "",
+      recapNote: board.recap?.note ?? "",
     });
     setTestMatches({});
     setSelectedCell(null);
@@ -130,14 +142,52 @@ export function ShuffleGridDesk() {
     setNote(`Editing ${board.title}`);
   }
 
+  async function uploadRecapPhoto(file: File | undefined) {
+    if (!file) return;
+    if (file.size > 8_000_000) {
+      setNote("That file is too big. Use one under 8 MB.");
+      return;
+    }
+    setUploadingRecap(true);
+    setNote("");
+    try {
+      const data = new FormData();
+      data.set("slot", "post-photo");
+      data.set("file", file);
+      const res = await fetch("/api/studio/media", { method: "POST", body: data });
+      const result = (await res.json().catch(() => null)) as { error?: string; src?: string } | null;
+      if (!res.ok || !result?.src) {
+        setNote(result?.error ?? "Couldn’t upload screenshot.");
+        return;
+      }
+      setForm((prev) => ({ ...prev, recapImageUrl: result.src ?? "" }));
+      setNote("Screenshot uploaded. Click Save board to publish it.");
+    } finally {
+      setUploadingRecap(false);
+    }
+  }
+
   async function handleSave(event: React.FormEvent) {
     event.preventDefault();
     setSaving(true);
     setNote("");
     try {
+      const recapImageUrl = form.recapImageUrl.trim();
+      const recapNote = form.recapNote.trim();
       const payload = {
-        ...form,
+        id: form.id,
+        number: form.number,
+        title: form.title,
+        rows: form.rows,
+        cols: form.cols,
+        active: form.active,
         publishDate: form.publishDate.trim() || undefined,
+        recap: recapImageUrl
+          ? {
+              imageUrl: recapImageUrl,
+              note: recapNote || undefined,
+            }
+          : undefined,
       };
       const res = await fetch("/api/shuffle-grid/boards", {
         method: "POST",
@@ -310,6 +360,99 @@ export function ShuffleGridDesk() {
           </div>
         </div>
 
+        {/* Optional completed 9/9 board recap shown after the game ends */}
+        <div
+          style={{
+            borderTop: "1px solid var(--line)",
+            paddingTop: "0.95rem",
+            display: "flex",
+            flexDirection: "column",
+            gap: "0.65rem",
+          }}
+        >
+          <strong style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", textTransform: "uppercase" }}>
+            My 9/9 Board Recap (optional, shown after game ends)
+          </strong>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem", alignItems: "center" }}>
+            <input
+              type="text"
+              value={form.recapImageUrl}
+              onChange={(e) => setForm((p) => ({ ...p, recapImageUrl: e.target.value }))}
+              placeholder="Paste screenshot URL or upload below..."
+              style={{
+                flex: "1 1 240px",
+                padding: "0.45rem 0.6rem",
+                border: "1px solid var(--line)",
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.8rem",
+              }}
+            />
+            <label
+              htmlFor="sg-recap-upload"
+              style={{
+                padding: "0.45rem 0.75rem",
+                border: "1px solid var(--moss-deep, #0f5b3f)",
+                color: "var(--moss-deep, #0f5b3f)",
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.7rem",
+                textTransform: "uppercase",
+                cursor: "pointer",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {uploadingRecap ? "Uploading..." : "Upload screenshot"}
+            </label>
+            <input
+              id="sg-recap-upload"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              style={{ display: "none" }}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                void uploadRecapPhoto(file);
+              }}
+            />
+            {form.recapImageUrl ? (
+              <button
+                type="button"
+                onClick={() => setForm((p) => ({ ...p, recapImageUrl: "", recapNote: "" }))}
+                style={{
+                  padding: "0.45rem 0.65rem",
+                  border: "1px solid var(--line)",
+                  background: "transparent",
+                  color: "#8a2c2c",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.7rem",
+                  textTransform: "uppercase",
+                  cursor: "pointer",
+                }}
+              >
+                Clear
+              </button>
+            ) : null}
+          </div>
+          {form.recapImageUrl ? (
+            <img
+              src={form.recapImageUrl}
+              alt="Recap preview"
+              style={{ maxWidth: "240px", border: "1px solid var(--line)", display: "block" }}
+            />
+          ) : null}
+          <textarea
+            rows={2}
+            value={form.recapNote}
+            onChange={(e) => setForm((p) => ({ ...p, recapNote: e.target.value }))}
+            placeholder="Quick note on your toughest square or favorite pull (optional)..."
+            style={{
+              padding: "0.45rem 0.6rem",
+              border: "1px solid var(--line)",
+              fontSize: "0.85rem",
+              resize: "vertical",
+            }}
+          />
+        </div>
+
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
           <label style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontSize: "0.85rem", cursor: "pointer" }}>
             <input
@@ -321,7 +464,7 @@ export function ShuffleGridDesk() {
           </label>
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || uploadingRecap}
             style={{
               padding: "0.5rem 1rem",
               background: "var(--moss-deep, #0f5b3f)",
@@ -331,7 +474,7 @@ export function ShuffleGridDesk() {
               fontSize: "0.75rem",
               textTransform: "uppercase",
               letterSpacing: "0.06em",
-              cursor: saving ? "default" : "pointer",
+              cursor: saving || uploadingRecap ? "default" : "pointer",
             }}
           >
             {saving ? "Saving..." : "Save board"}
@@ -602,6 +745,11 @@ export function ShuffleGridDesk() {
                       ) : scheduled ? (
                         <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.65rem", opacity: 0.75, textTransform: "uppercase", marginLeft: "0.35rem" }}>
                           Scheduled {board.publishDate}
+                        </span>
+                      ) : null}
+                      {board.recap?.imageUrl ? (
+                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.62rem", opacity: 0.7, textTransform: "uppercase", marginLeft: "0.45rem" }}>
+                          · Recap ready
                         </span>
                       ) : null}
                     </strong>
