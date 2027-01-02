@@ -25,6 +25,7 @@ export async function POST(request: Request) {
     title?: unknown;
     rows?: unknown;
     cols?: unknown;
+    recap?: unknown;
     active?: unknown;
     publishDate?: unknown;
   } | null;
@@ -53,11 +54,12 @@ export async function POST(request: Request) {
       title: body.title,
       rows: body.rows,
       cols: body.cols,
+      recap: body.recap,
       active: body.active,
       publishDate: body.publishDate,
     });
     if ("error" in result) {
-      return NextResponse.json({ error: result.error }, { status: result.status });
+      return NextResponse.json({ error: result.error }, { status: 400 });
     }
     return NextResponse.json(result);
   } catch {
